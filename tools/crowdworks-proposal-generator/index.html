@@ -1,0 +1,1194 @@
+<!doctype html>
+<!-- 公開用コピー（2026-11-29 夜間開発で作成）。原本：~/workspace/goals/ai/crowdworks-proposal-generator/index.html。
+     原本との差分は Fake Door セクション（月額¥500・申込メール導線）、OGメタ、GoatCounter 計測タグのみ。 -->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="クラウドワークスの募集文を貼ると、5部構成の提案文の下書きと手取り・時給フロア計算が出る無料ツール。ブラウザの中だけで動くので、入力内容が外に出ることはありません。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="クラウドワークス提案文ジェネレーター">
+  <meta property="og:description" content="募集文を貼るだけで、5部構成の提案文の下書きと手取り・時給フロア計算が出ます。ブラウザ完結で、入力内容は外に出ません。">
+  <meta property="og:url" content="https://fairblue.github.io/tools/crowdworks-proposal-generator/">
+  <meta property="og:image" content="https://fairblue.github.io/tools/crowdworks-proposal-generator/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>クラウドワークス提案文ジェネレーター</title>
+  <style>
+    :root {
+      --paper: #FFFFFF;
+      --ink: #1C2B45;
+      --pencil: #5B6B82;
+      --blue: #2563EB;
+      --red-text: #B83224;
+      --bg: #E9EDF2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button,
+    input,
+    textarea {
+      color: var(--ink);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .document {
+      width: min(100% - 32px, 860px);
+      margin: 32px auto;
+      padding: 36px 48px 40px;
+      background: var(--paper);
+      border: 1px solid var(--pencil);
+    }
+
+    .eyebrow,
+    .meta,
+    .hint {
+      color: var(--pencil);
+      font-size: 0.875rem;
+    }
+
+    h1,
+    h2,
+    h3 {
+      letter-spacing: 0.05em;
+      line-height: 1.5;
+    }
+
+    h1 {
+      max-width: 680px;
+      margin: 12px 0 16px;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 1.45rem;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.1rem;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .hero {
+      padding: 4px 0 30px;
+    }
+
+    .hero-copy {
+      max-width: 680px;
+      margin-bottom: 22px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      min-height: 46px;
+      padding: 9px 18px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      background: var(--paper);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--bg);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .primary-button {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: var(--paper);
+    }
+
+    .primary-button:hover {
+      background: var(--blue);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      color: var(--pencil);
+      border-color: var(--pencil);
+      background: var(--paper);
+    }
+
+    .error {
+      min-height: 1.75em;
+      margin: 14px 0 0;
+      color: var(--red-text);
+    }
+
+    .form-section {
+      padding: 28px 0 30px;
+      border-top: 1px solid var(--pencil);
+    }
+
+    .fee-panel {
+      border: 2px solid var(--ink);
+      padding-right: 24px;
+      padding-left: 24px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--pencil);
+      border-radius: 2px;
+      background: var(--paper);
+    }
+
+    input {
+      min-height: 46px;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.75;
+    }
+
+    #job-text {
+      min-height: 190px;
+    }
+
+    #profile-works {
+      min-height: 110px;
+    }
+
+    #output-text {
+      min-height: 360px;
+    }
+
+    .parse-list,
+    .check-list {
+      margin: 0;
+      padding-left: 1.4em;
+    }
+
+    .parse-list li,
+    .check-list li {
+      padding-left: 3px;
+    }
+
+    .results {
+      padding: 20px;
+      border: 1px solid var(--pencil);
+    }
+
+    .result-enter {
+      animation: result-slide-in 0.25s ease-out;
+    }
+
+    @keyframes result-slide-in {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fee-list {
+      margin: 0;
+    }
+
+    .fee-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--bg);
+    }
+
+    .fee-row:last-child {
+      border-bottom: 0;
+    }
+
+    .fee-row dt,
+    .fee-row dd {
+      margin: 0;
+    }
+
+    .net-value {
+      color: var(--blue);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .warning {
+      margin-top: 12px;
+      color: var(--red-text);
+      font-weight: 600;
+    }
+
+    .success-note {
+      margin-top: 12px;
+    }
+
+    .empty-state {
+      margin-bottom: 16px;
+      padding: 16px;
+      border-left: 3px solid var(--pencil);
+    }
+
+    .empty-state p:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-actions {
+      margin-top: 14px;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding-top: 22px;
+      border-top: 1px solid var(--pencil);
+    }
+
+    #save-status {
+      color: var(--pencil);
+      font-size: 0.875rem;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .document {
+        width: 100%;
+        margin: 0;
+        padding: 26px 20px 30px;
+        border-right: 0;
+        border-left: 0;
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field-full {
+        grid-column: auto;
+      }
+
+      .results {
+        padding: 15px;
+      }
+
+      .fee-row {
+        flex-direction: column;
+        gap: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .result-enter {
+        animation: none;
+      }
+    }
+    .fake-door { border-top: 2px solid var(--blue); margin-top: 36px; padding-top: 28px; }
+    .fake-door .price { font-size: 1.5rem; font-weight: 700; margin: 0 0 14px; }
+    .fake-door a.button {
+      display: inline-block;
+      border: 1px solid var(--blue);
+      border-radius: 4px;
+      padding: 9px 15px;
+      background: var(--paper);
+      color: var(--blue);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .fake-door a.button.primary { color: var(--paper); background: var(--blue); }
+    .fake-door a.button:hover, .fake-door a.button:focus-visible { background: var(--blue); color: var(--paper); }
+    .fake-door a.button.primary:hover, .fake-door a.button.primary:focus-visible { color: var(--blue); background: var(--paper); }
+  </style>
+</head>
+<body>
+  <main class="document">
+    <header class="hero">
+      <p class="eyebrow">見積書に添える手紙</p>
+      <h1>募集文から提案文の下書きと手取り・時給を出す</h1>
+      <p class="hero-copy">募集内容と自分の条件をもとに、伝わりやすい提案文と手取り額の目安をまとめます。</p>
+      <div class="actions">
+        <button class="primary-button" id="btn-generate" type="button">提案文の下書きを作る</button>
+        <button id="btn-sample" type="button">サンプル募集文で試す</button>
+      </div>
+      <p id="error" class="error" role="alert" aria-live="assertive"></p>
+    </header>
+
+    <section class="form-section" aria-labelledby="job-heading">
+      <h2 id="job-heading">募集文</h2>
+      <div class="field">
+        <label for="job-text">募集文を貼り付ける</label>
+        <textarea id="job-text" placeholder="募集文を貼り付けてください"></textarea>
+      </div>
+      <h3>読み取った内容</h3>
+      <div id="parse-result" aria-live="polite"><p class="hint">募集文を貼って「提案文の下書きを作る」を押すと、読み取った予算・納期・キーワードがここに表示されます。</p></div>
+    </section>
+
+    <section class="form-section" aria-labelledby="profile-heading">
+      <h2 id="profile-heading">自分の条件</h2>
+      <div class="field-grid">
+        <div class="field">
+          <label for="profile-role">職種</label>
+          <input id="profile-role" type="text" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="profile-skills">スキル</label>
+          <input id="profile-skills" type="text" autocomplete="off">
+        </div>
+        <div class="field field-full">
+          <label for="profile-works">実績</label>
+          <textarea id="profile-works"></textarea>
+        </div>
+        <div class="field">
+          <label for="profile-url">見本URL</label>
+          <input id="profile-url" type="url" inputmode="url" autocomplete="url">
+        </div>
+        <div class="field">
+          <label for="profile-hours">対応可能時間</label>
+          <input id="profile-hours" type="text" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="amount">希望金額（税別・円）</label>
+          <input id="amount" type="number" min="0" step="1" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="est-hours">見積作業時間（時間）</label>
+          <input id="est-hours" type="number" min="0" step="any" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="deadline-days">納期（日数）</label>
+          <input id="deadline-days" type="number" min="0" step="any" inputmode="decimal">
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section" id="draft-result-panel" aria-labelledby="draft-heading">
+      <h2 id="draft-heading">提案文の下書き</h2>
+      <div id="empty-state" class="empty-state">
+        <p>まだ提案文の下書きはありません</p>
+        <p>募集文を貼るだけでは足りません。希望金額・見積作業時間・納期の入力も必須です。すべて揃うと、5部構成の提案文の下書きと手取り計算が得られます。</p>
+        <p><button id="btn-generate-empty" class="primary-button" type="button">提案文の下書きを作る</button></p>
+      </div>
+      <div class="field">
+        <label for="output-text">生成された提案文</label>
+        <textarea id="output-text" readonly aria-label="生成された提案文全文"></textarea>
+      </div>
+      <div class="section-actions">
+        <button id="btn-copy" type="button" disabled>提案文をコピーする</button>
+      </div>
+      <h3>入力の確認（自己紹介・スキル）</h3>
+      <p class="hint">質問と納期は下書き生成時に自動で入るため、ここで確認するのは自己紹介とスキルの2項目です。</p>
+      <div id="four-check" aria-live="polite"><p class="hint">下書きを作ると、自己紹介とスキルの入力状況がここに表示されます。</p></div>
+    </section>
+
+    <section class="form-section fee-panel" id="fee-panel" aria-labelledby="fee-heading">
+      <h2 id="fee-heading">金額の妥当性チェック — 募集の予算と見積の比較</h2>
+      <p>希望金額から手取り額と時給換算を出し、時給が¥1,500を満たすかを確認します。</p>
+      <div id="fee-result" aria-live="polite">
+        <p class="hint">提案文を作成すると、手取り額・システム利用料・時給換算を確認できます。</p>
+      </div>
+    </section>
+
+    <footer class="footer-actions">
+      <button id="btn-reset" type="button">入力をリセットする</button>
+      <span id="save-status" aria-live="polite"></span>
+    </footer>
+    <section class="form-section fake-door" aria-labelledby="fake-door-heading">
+      <h2 id="fake-door-heading">このツールを仕事で使う方へ</h2>
+      <p>このページのツールは無料でお試しいただけます。受注活動でくり返し使う方向けに、月額プランをご用意しています。</p>
+      <p class="price">月額¥500（税込）</p>
+      <ul>
+        <li>5部構成の提案文の下書き生成</li>
+        <li>手取り・時給フロア計算</li>
+        <li>入力内容の確認（自己紹介・スキル）</li>
+      </ul>
+      <p class="hint">申し込み後は利用案内をメールでお送りします。課金は申し込みの確定後に発生します。</p>
+      <p><a class="button primary" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E7%94%B3%E8%BE%BC%E3%80%91%E3%82%AF%E3%83%A9%E3%82%A6%E3%83%89%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B9%E6%8F%90%E6%A1%88%E6%96%87%E3%82%B8%E3%82%A7%E3%83%8D%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%BC%EF%BC%88%E6%9C%88%E9%A1%8D%C2%A5500%EF%BC%89&body=%E3%81%8A%E5%90%8D%E5%89%8D%EF%BC%9A%0A%E3%81%94%E9%80%A3%E7%B5%A1%E5%85%88%E3%83%A1%E3%83%BC%E3%83%AB%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%EF%BC%9A%0A%E3%82%AF%E3%83%A9%E3%82%A6%E3%83%89%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B9%E3%81%A7%E6%8F%90%E6%A1%88%E3%82%92%E5%87%BA%E3%81%97%E3%81%9F%E7%B5%8C%E9%A8%93%EF%BC%88%E5%87%BA%E3%81%97%E3%81%9F%E3%81%93%E3%81%A8%E3%81%8C%E3%81%82%E3%82%8B%EF%BC%8F%E3%81%93%E3%82%8C%E3%81%8B%E3%82%89%E5%87%BA%E3%81%99%EF%BC%8F%E5%87%BA%E3%81%97%E3%81%9F%E3%81%93%E3%81%A8%E3%81%8C%E3%81%AA%E3%81%84%EF%BC%89%EF%BC%9A%0A%E6%8F%90%E6%A1%88%E6%96%87%E3%81%A7%E4%B8%80%E7%95%AA%E5%9B%B0%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E3%81%93%E3%81%A8%EF%BC%9A%0A%0A%E2%80%95%E2%80%95%20%E3%82%AF%E3%83%A9%E3%82%A6%E3%83%89%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B9%E6%8F%90%E6%A1%88%E6%96%87%E3%82%B8%E3%82%A7%E3%83%8D%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%BC%EF%BC%88%E6%9C%88%E9%A1%8D%C2%A5500%EF%BC%89%E3%81%AE%E5%88%A9%E7%94%A8%E7%94%B3%E8%BE%BC%E3%81%A7%E3%81%99%E3%80%82">月額¥500で利用を申し込む</a></p>
+      <p class="hint">申し込みメールには「提案文で一番困っていること」を1行でお書き添えください。</p>
+      <p class="hint"><a href="../index.html">無料ツール一覧へ戻る</a> ／ <a href="https://fairblue.github.io/">ポートフォリオトップへ</a></p>
+    </section>
+  </main>
+
+  <script>
+    (function (global) {
+      "use strict";
+
+      var STORAGE_KEY = "cw-proposal-generator-v1";
+      var hasAnimated = false;
+      var fieldIds = [
+        "job-text",
+        "profile-role",
+        "profile-skills",
+        "profile-works",
+        "profile-url",
+        "profile-hours",
+        "amount",
+        "est-hours",
+        "deadline-days"
+      ];
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function formatNumber(value) {
+        return Number(value).toLocaleString("ja-JP");
+      }
+
+      function normalizeDigits(text) {
+        return String(text || "")
+          .replace(/[０-９]/g, function (ch) {
+            return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
+          })
+          .replace(/，/g, ",");
+      }
+
+      // 英字キーワードは前後が英字でない場合にだけ一致させる
+      // （例：「project」「check」「tech」中の EC、「help」中の LP、「PHP」中の HP は誤検出しない）。
+      function keywordFound(source, keyword) {
+        var lowerSource = String(source || "").toLowerCase();
+        var lowerKeyword = String(keyword || "").toLowerCase();
+        if (!/^[a-z]+$/.test(lowerKeyword)) {
+          return lowerSource.indexOf(lowerKeyword) !== -1;
+        }
+        var start = 0;
+        var found;
+        while ((found = lowerSource.indexOf(lowerKeyword, start)) !== -1) {
+          var before = found === 0 ? "" : lowerSource.charAt(found - 1);
+          var after = lowerSource.charAt(found + lowerKeyword.length);
+          if (!/[a-z]/.test(before) && !/[a-z]/.test(after)) {
+            return true;
+          }
+          start = found + 1;
+        }
+        return false;
+      }
+
+      function parseJobText(text) {
+        var source = String(text || "");
+        var norm = normalizeDigits(source);
+        var budget = null;
+        var budgetRange = null;
+        // 「〜」の範囲表記は、単位のある最初の1件を採る。単位のない「〜」
+        // （例：「稼働10:00〜18:00」）が先にあっても読み飛ばして次を探す。
+        var rangePattern = /(\d[\d,]*(?:\.\d+)?)\s*(万円|万|円)?\s*[〜～~]\s*(\d[\d,]*(?:\.\d+)?)\s*(万円|万|円)?/g;
+        var rangeMatch;
+        while ((rangeMatch = rangePattern.exec(norm)) !== null) {
+          if (rangeMatch[2] || rangeMatch[4]) {
+            break;
+          }
+        }
+        if (rangeMatch && (rangeMatch[2] || rangeMatch[4])) {
+          var rangeMinUnit = rangeMatch[2] ? (rangeMatch[2] === "円" ? 1 : 10000) : (rangeMatch[4] === "円" ? 1 : 10000);
+          var rangeMaxUnit = rangeMatch[4] ? (rangeMatch[4] === "円" ? 1 : 10000) : (rangeMatch[2] === "円" ? 1 : 10000);
+          var rangeMin = Math.round(Number(rangeMatch[1].replace(/,/g, "")) * rangeMinUnit);
+          var rangeMax = Math.round(Number(rangeMatch[3].replace(/,/g, "")) * rangeMaxUnit);
+          budgetRange = { min: rangeMin, max: rangeMax };
+          budget = rangeMax;
+        } else {
+          var budgetMatch = /(\d[\d,]*(?:\.\d+)?)\s*(万円|円)/i.exec(norm);
+          if (budgetMatch) {
+            var budgetNumber = Number(budgetMatch[1].replace(/,/g, ""));
+            budget = Math.round(budgetNumber * (budgetMatch[2] === "万円" ? 10000 : 1));
+          }
+        }
+
+        var deadline = null;
+        var deadlinePattern = /(\d+(?:\.\d+)?)\s*(週間|か月|カ月|ヵ月|ヶ月|日)/g;
+        var deadlineMatch;
+        while ((deadlineMatch = deadlinePattern.exec(norm)) !== null) {
+          if (deadlineMatch[2] === "日") {
+            // 「12月15日」「12月 15日」のような日付の「日」は納期ではないので除外する。
+            // 直前（空白を除く）が「月」「週」「あと」「残り」の場合も納期ではない。
+            var prefix = norm.slice(0, deadlineMatch.index).replace(/\s+$/, "");
+            if (/月$/.test(prefix) || /週$/.test(prefix) || /あと$/.test(prefix) || /残り$/.test(prefix)) {
+              continue;
+            }
+            // 「週2〜3日」のように「週○〜○日」の形も納期ではない。
+            if (/週\s*\d+\s*[〜～~]$/.test(prefix)) {
+              continue;
+            }
+            // 直後に「3時間」のような時間数が続く場合（「1日3時間程度」
+            // 「1日あたり3時間」）も納期ではない。
+            var afterDeadline = norm.slice(deadlineMatch.index + deadlineMatch[0].length);
+            if (/^\s*(あたり)?\s*\d+\s*時間/.test(afterDeadline)) {
+              continue;
+            }
+          }
+          var amount = Number(deadlineMatch[1]);
+          var unit = deadlineMatch[2];
+          var days = unit === "週間" ? amount * 7 : (unit === "日" ? amount : amount * 30);
+          deadline = { value: days, unit: "日" };
+          break;
+        }
+
+        var keywordList = [
+          "LP",
+          "HP",
+          "ランディングページ",
+          "デザイン",
+          "コーディング",
+          "WordPress",
+          "EC",
+          "バナー",
+          "ロゴ",
+          "動画",
+          "データ分析",
+          "自動化",
+          "ライティング",
+          "SEO",
+          "アプリ"
+        ];
+        var keywords = keywordList.filter(function (keyword) {
+          return keywordFound(source, keyword);
+        });
+        var urgentTerms = ["急ぎ", "スピード", "短納期", "至急", "早め"];
+        var urgent = urgentTerms.some(function (term) {
+          return source.indexOf(term) !== -1;
+        });
+
+        return {
+          budget: budget,
+          budgetRange: budgetRange,
+          deadline: deadline,
+          keywords: keywords,
+          urgent: urgent
+        };
+      }
+
+      function calcNet(grossExclTax) {
+        var gross = Number(grossExclTax);
+        var grossInclRaw = gross * 1.1;
+        var firstTier = Math.min(grossInclRaw, 100000) * 0.20;
+        var secondTier = Math.min(Math.max(grossInclRaw - 100000, 0), 100000) * 0.10;
+        var thirdTier = Math.max(grossInclRaw - 200000, 0) * 0.05;
+        var feeRaw = firstTier + secondTier + thirdTier;
+        var feeWithTaxRaw = feeRaw * 1.1;
+
+        return {
+          grossExclTax: gross,
+          grossInclTax: Math.round(grossInclRaw),
+          fee: Math.round(feeRaw),
+          feeWithTax: Math.round(feeWithTaxRaw),
+          net: Math.round(grossInclRaw - feeWithTaxRaw)
+        };
+      }
+
+      function calcHourly(net, hours) {
+        var workHours = Number(hours);
+        if (!Number.isFinite(workHours) || workHours <= 0 || hours === "") {
+          return null;
+        }
+        return Math.round(Number(net) / workHours);
+      }
+
+      function checkFourElements(inputs) {
+        var names = [
+          ["intro", "自己紹介"],
+          ["skills", "案件に関連したスキル"],
+          ["question", "質問"],
+          ["deadline", "納期"]
+        ];
+        return names.filter(function (item) {
+          return !String(inputs[item[0]] || "").trim();
+        }).map(function (item) {
+          return item[1];
+        });
+      }
+
+      function materialPrepared(jobText) {
+        var text = String(jobText || "");
+        if (text.indexOf("素材") === -1) {
+          return false;
+        }
+        return text.indexOf("用意") !== -1 || text.indexOf("準備") !== -1 || text.indexOf("そろ") !== -1;
+      }
+
+      // 質問の話題を返す（文末は buildDraft が付ける）。
+      // 順序：キーワード → 納期 → 素材（素材を用意すると書かれている場合は聞かない） → 既定。
+      function questionFor(parsed, jobText) {
+        if (parsed.keywords.length > 0) {
+          return "「" + parsed.keywords[0] + "」の範囲や優先順位で、特に重視される点";
+        }
+        if (parsed.deadline) {
+          return "ご希望の納期に向けて、確認や素材共有が可能な時期";
+        }
+        if (String(jobText || "").indexOf("素材") !== -1 && !materialPrepared(jobText)) {
+          return "原稿や画像などの素材のご用意の状況";
+        }
+        return "ご依頼内容の詳細や優先順位";
+      }
+
+      function splitSentences(text) {
+        var matches = String(text || "").match(/[^。！？\n]+[。！？]?/g);
+        return matches || [];
+      }
+
+      function buildDraft(parsed, profile, amount, estHours, deadlineDays, net, hourly) {
+        var jobText = String(profile.jobText || "").trim();
+        var sentences = splitSentences(jobText);
+        var reference = "";
+        var quoted = sentences.find(function (sentence) {
+          return parsed.keywords.some(function (keyword) {
+            return keywordFound(sentence, keyword);
+          });
+        });
+        if (quoted) {
+          reference = quoted.trim().replace(/[。！？]+$/, "");
+        } else if (sentences.length > 0) {
+          reference = sentences[0].trim().replace(/[。！？]+$/, "");
+        }
+        if (!reference) {
+          reference = "ご依頼内容";
+        }
+
+        var role = String(profile.role || "").trim();
+        var skills = String(profile.skills || "").trim();
+        var works = String(profile.works || "").trim();
+        var intro = "はじめまして。募集文の「" + reference + "」を拝見しました。";
+        if (role) {
+          intro += role + "として、募集内容に沿って丁寧に対応いたします。";
+        } else {
+          intro += "内容を整理し、目的に沿った形で丁寧に対応いたします。";
+        }
+        if (skills) {
+          intro += skills + "を活かして進めます。";
+        }
+
+        var second;
+        if (parsed.deadline && Number(deadlineDays) < parsed.deadline.value) {
+          second = "募集の納期" + formatNumber(parsed.deadline.value) + "日に対し、約" +
+            formatNumber(estHours) + "時間の作業を" + formatNumber(deadlineDays) +
+            "日で納品できます（" + formatNumber(parsed.deadline.value - Number(deadlineDays)) + "日短縮）。";
+        } else {
+          second = "進行手順を整理して確認の往復を抑え、約" +
+            formatNumber(estHours) + "時間の作業を" + formatNumber(deadlineDays) +
+            "日で納品する想定です。";
+        }
+
+        var sampleParts = [];
+        if (works) {
+          var worksLine = "関連する実績：" + works;
+          if (!/[。.!?！？]$/.test(worksLine)) {
+            worksLine += "。";
+          }
+          sampleParts.push(worksLine);
+        }
+        var sampleUrl = String(profile.url || "").trim();
+        if (sampleUrl) {
+          sampleParts.push("見本はこちらです：" + sampleUrl);
+        }
+        if (sampleParts.length === 0) {
+          sampleParts.push("ご希望に応じて実績・見本をお送りします。");
+        }
+        var sampleLine = sampleParts.join("\n");
+
+        // ④は範囲と金額だけにする。手取り額と時給換算はクライアントに送る
+        // 下書きには入れず、「金額の妥当性チェック」欄にだけ出す。
+        var amountLine = "対応範囲は募集内容に合わせてご相談させてください。お見積りは税別¥" +
+          formatNumber(amount) + "です。";
+
+        var question = questionFor(parsed, jobText);
+        var finalLine = "進めるにあたり、" + question + "について教えていただけますでしょうか。";
+
+        return [intro, second, sampleLine, amountLine, finalLine].join("\n\n");
+      }
+
+      function appendList(container, items) {
+        container.textContent = "";
+        var list = document.createElement("ul");
+        list.className = "parse-list";
+        items.forEach(function (item) {
+          var entry = document.createElement("li");
+          entry.textContent = item;
+          list.appendChild(entry);
+        });
+        container.appendChild(list);
+      }
+
+      function renderParsed(parsed, source) {
+        var urgentTerms = ["急ぎ", "スピード", "短納期", "至急", "早め"];
+        var foundUrgent = urgentTerms.filter(function (term) {
+          return String(source || "").indexOf(term) !== -1;
+        });
+        var items = [
+          "予算：" + (parsed.budget === null ? "募集文から確認できませんでした" : "¥" + formatNumber(parsed.budget) + (parsed.budgetRange ? "（範囲あり：¥" + formatNumber(parsed.budgetRange.min) + "〜¥" + formatNumber(parsed.budgetRange.max) + "）" : "")),
+          "納期：" + (parsed.deadline === null ? "募集文から確認できませんでした" : formatNumber(parsed.deadline.value) + "日"),
+          "キーワード：" + (parsed.keywords.length ? parsed.keywords.join("、") : "該当する語句は見つかりませんでした"),
+          "強調語句：" + (foundUrgent.length ? foundUrgent.join("、") : "急ぎを示す語句は見つかりませんでした")
+        ];
+        appendList(byId("parse-result"), items);
+      }
+
+      function renderFee(netInfo, hourly, compare) {
+        var container = byId("fee-result");
+        container.textContent = "";
+        compare = compare || {};
+
+        var list = document.createElement("dl");
+        list.className = "fee-list";
+
+        var budgetText = "募集文から確認できませんでした";
+        if (compare.budget != null) {
+          budgetText = compare.budgetRange
+            ? "¥" + formatNumber(compare.budgetRange.min) + "〜¥" + formatNumber(compare.budgetRange.max)
+            : "¥" + formatNumber(compare.budget);
+        }
+
+        var rows = [
+          ["募集の予算", budgetText, ""],
+          ["見積（希望金額・税別）", compare.amount == null ? "—" : "¥" + formatNumber(compare.amount), ""],
+          ["手取り額", "¥" + formatNumber(netInfo.net), "net-value"],
+          ["システム利用料（税込）", "¥" + formatNumber(netInfo.feeWithTax), ""],
+          ["時給換算", hourly === null ? "算出できません" : "¥" + formatNumber(hourly) + "／時間", ""]
+        ];
+
+        rows.forEach(function (row) {
+          var wrapper = document.createElement("div");
+          wrapper.className = "fee-row";
+          var term = document.createElement("dt");
+          var value = document.createElement("dd");
+          term.textContent = row[0];
+          value.textContent = row[1];
+          if (row[2]) {
+            value.className = row[2];
+          }
+          wrapper.appendChild(term);
+          wrapper.appendChild(value);
+          list.appendChild(wrapper);
+        });
+        container.appendChild(list);
+
+        var budgetOutOfRange = false;
+        if (compare.budget != null && compare.amount != null) {
+          if (compare.budgetRange) {
+            budgetOutOfRange = compare.amount < compare.budgetRange.min * 0.5 ||
+              compare.amount > compare.budgetRange.max * 1.5;
+          } else {
+            budgetOutOfRange = compare.amount > compare.budget * 1.5 ||
+              compare.amount < compare.budget * 0.5;
+          }
+        }
+        if (budgetOutOfRange) {
+          var budgetNote = document.createElement("p");
+          budgetNote.className = "warning";
+          budgetNote.textContent = "注意：希望金額が募集の予算から大きく外れています（募集の予算" + budgetText + "に対し、見積は税別¥" + formatNumber(compare.amount) + "です）。金額または対応範囲を見直してください。";
+          container.appendChild(budgetNote);
+        }
+
+        if (compare.parsedDeadline != null && compare.inputDeadlineDays != null &&
+            Number(compare.inputDeadlineDays) !== compare.parsedDeadline.value) {
+          var deadlineNote = document.createElement("p");
+          if (Number(compare.inputDeadlineDays) < compare.parsedDeadline.value) {
+            deadlineNote.textContent = "募集の納期" + formatNumber(compare.parsedDeadline.value) + "日に対し、入力した納期は" + formatNumber(compare.inputDeadlineDays) + "日で、" + formatNumber(compare.parsedDeadline.value - Number(compare.inputDeadlineDays)) + "日短縮できます。";
+          } else {
+            deadlineNote.className = "warning";
+            deadlineNote.textContent = "注意：募集の納期" + formatNumber(compare.parsedDeadline.value) + "日に対し、入力した納期は" + formatNumber(compare.inputDeadlineDays) + "日で、募集の納期より長くなっています。";
+          }
+          container.appendChild(deadlineNote);
+        }
+
+        var status = document.createElement("p");
+        if (hourly !== null && hourly < 1500) {
+          status.className = "warning";
+          status.textContent = "警告：時給がフロアを下回っています。金額または作業時間を見直してください。";
+        } else {
+          status.className = "success-note";
+          status.textContent = "時給フロア¥1,500を満たしています。";
+        }
+        container.appendChild(status);
+      }
+
+      function renderFourCheck(missing) {
+        var container = byId("four-check");
+        container.textContent = "";
+        if (missing.length === 0) {
+          var complete = document.createElement("p");
+          complete.textContent = "自己紹介とスキルが揃っています。質問と納期は下書きに自動で入ります。";
+          container.appendChild(complete);
+          return;
+        }
+
+        var note = document.createElement("p");
+        note.textContent = "未入力の項目";
+        container.appendChild(note);
+        var list = document.createElement("ul");
+        list.className = "check-list";
+        missing.forEach(function (name) {
+          var item = document.createElement("li");
+          item.textContent = name;
+          list.appendChild(item);
+        });
+        container.appendChild(list);
+      }
+
+      function setError(message) {
+        byId("error").textContent = message;
+      }
+
+      function readProfile() {
+        return {
+          role: byId("profile-role").value,
+          skills: byId("profile-skills").value,
+          works: byId("profile-works").value,
+          url: byId("profile-url").value,
+          hours: byId("profile-hours").value,
+          jobText: byId("job-text").value
+        };
+      }
+
+      function generate(options) {
+        options = options || {};
+        var jobText = byId("job-text").value;
+        if (!String(jobText || "").trim()) {
+          setError("募集文が入力されていません。募集文を貼り付けてから生成してください。");
+          byId("job-text").focus();
+          return false;
+        }
+
+        var required = [
+          ["amount", "希望金額"],
+          ["est-hours", "見積作業時間"],
+          ["deadline-days", "納期"]
+        ];
+        var values = {};
+        for (var i = 0; i < required.length; i += 1) {
+          var input = byId(required[i][0]);
+          var raw = input.value;
+          var value = Number(raw);
+          // type="number" の欄に全角数字などを入れると value は空になり、
+          // validity.badInput が true になる。空欄と区別して伝える。
+          if (input.validity && input.validity.badInput) {
+            setError(required[i][1] + "が半角数字ではありません。半角数字で入れてください。");
+            input.focus();
+            return false;
+          }
+          if (raw.trim() === "" || !Number.isFinite(value) || value <= 0) {
+            var cause;
+            if (raw.trim() === "") {
+              cause = required[i][1] + "が空欄です。";
+            } else if (!Number.isFinite(value)) {
+              cause = required[i][1] + "が数字ではありません。";
+            } else {
+              cause = required[i][1] + "が0以下です。";
+            }
+            setError(cause + "0より大きい半角数字を入れてください。");
+            input.focus();
+            return false;
+          }
+          values[required[i][0]] = value;
+        }
+
+        setError("");
+        var parsed = parseJobText(jobText);
+        var netInfo = calcNet(values.amount);
+        var hourly = calcHourly(netInfo.net, values["est-hours"]);
+        var profile = readProfile();
+        var draft = buildDraft(
+          parsed,
+          profile,
+          values.amount,
+          values["est-hours"],
+          values["deadline-days"],
+          netInfo.net,
+          hourly
+        );
+
+        byId("output-text").value = draft;
+        byId("btn-copy").disabled = false;
+        byId("empty-state").hidden = true;
+        renderParsed(parsed, jobText);
+        renderFee(netInfo, hourly, {
+          budget: parsed.budget,
+          budgetRange: parsed.budgetRange,
+          amount: values.amount,
+          parsedDeadline: parsed.deadline,
+          inputDeadlineDays: values["deadline-days"]
+        });
+
+        var question = questionFor(parsed, jobText);
+        var missing = checkFourElements({
+          intro: profile.role || profile.works,
+          skills: profile.skills,
+          question: question,
+          deadline: String(values["deadline-days"])
+        });
+        renderFourCheck(missing);
+
+        if (!hasAnimated) {
+          if (!options.skipMotion) {
+            byId("draft-result-panel").classList.add("result-enter");
+          }
+          hasAnimated = true;
+        }
+
+        if (!options.skipScroll && typeof byId("draft-result-panel").scrollIntoView === "function") {
+          byId("draft-result-panel").scrollIntoView({
+            behavior: "auto",
+            block: "start"
+          });
+        }
+
+        if (!options.skipSave) {
+          saveToStorage();
+        }
+        return true;
+      }
+
+      function loadSample() {
+        byId("job-text").value =
+          "LP制作をお願いできる方を募集します。新サービスの案内ページについて、デザインからコーディングまで一貫して対応いただける方を希望しています。急ぎの案件のため、納期は7日を予定しています。予算は5万円です。原稿と画像素材はこちらで準備し、内容を確認しながら進めたいと考えています。スマートフォンでも見やすく、問い合わせにつながる構成をご提案ください。";
+        byId("profile-role").value = "Web制作者";
+        byId("profile-skills").value = "LP制作・コーディング";
+        byId("profile-works").value = "LP制作の実績があります";
+        byId("profile-url").value = "https://example.com/portfolio";
+        byId("profile-hours").value = "平日10:00〜18:00";
+        byId("amount").value = "30000";
+        byId("est-hours").value = "20";
+        byId("deadline-days").value = "7";
+        generate();
+      }
+
+      function saveToStorage() {
+        try {
+          var data = { fields: {}, output: byId("output-text").value };
+          fieldIds.forEach(function (id) {
+            data.fields[id] = byId(id).value;
+          });
+          global.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          byId("save-status").textContent = "保存しました";
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          var raw = global.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return false;
+          }
+          var data = JSON.parse(raw);
+          if (data && data.fields) {
+            fieldIds.forEach(function (id) {
+              if (Object.prototype.hasOwnProperty.call(data.fields, id)) {
+                byId(id).value = String(data.fields[id]);
+              }
+            });
+          }
+          if (data && typeof data.output === "string" && data.output) {
+            // 復元時は表示だけ戻す。保存後に金額欄などが空になっていても、
+            // generate を呼び直して検証エラーを出さない（開いた直後に
+            // エラーとフォーカス移動が起きるのを防ぐ）。
+            byId("output-text").value = data.output;
+            byId("btn-copy").disabled = false;
+            byId("empty-state").hidden = true;
+          }
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function addGuide(container, text) {
+        var guide = document.createElement("p");
+        guide.className = "hint";
+        guide.textContent = text;
+        container.appendChild(guide);
+      }
+
+      function restoreInitialGuides() {
+        addGuide(byId("parse-result"), "募集文を貼って「提案文の下書きを作る」を押すと、読み取った予算・納期・キーワードがここに表示されます。");
+        addGuide(byId("fee-result"), "提案文を作成すると、手取り額・システム利用料・時給換算を確認できます。");
+        addGuide(byId("four-check"), "下書きを作ると、自己紹介とスキルの入力状況がここに表示されます。");
+      }
+
+      // リセットの確認は分離しておく（confirm のない環境ではそのまま進む）。
+      function askResetConfirm() {
+        if (typeof global.confirm === "function") {
+          return global.confirm("入力内容と保存した下書きをすべて消去します。よろしいですか？");
+        }
+        return true;
+      }
+
+      function resetAll() {
+        if (!askResetConfirm()) {
+          return false;
+        }
+        fieldIds.forEach(function (id) {
+          byId(id).value = "";
+        });
+        byId("output-text").value = "";
+        byId("btn-copy").disabled = true;
+        byId("empty-state").hidden = false;
+        byId("parse-result").textContent = "";
+        byId("fee-result").textContent = "";
+        byId("four-check").textContent = "";
+        restoreInitialGuides();
+        setError("");
+        byId("save-status").textContent = "リセットしました";
+        try {
+          global.localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+          /* localStorage is optional */
+        }
+        hasAnimated = false;
+        return true;
+      }
+
+      function copyDraft() {
+        var output = byId("output-text");
+        var button = byId("btn-copy");
+        var text = output.value;
+
+        if (!text) {
+          setError("コピーする提案文がありません。先に提案文の下書きを作成してください。");
+          return;
+        }
+
+        function succeeded() {
+          setError("");
+          button.textContent = "コピーしました";
+          global.setTimeout(function () {
+            button.textContent = "提案文をコピーする";
+          }, 1800);
+        }
+
+        function fallbackCopy() {
+          try {
+            output.focus();
+            output.select();
+            var copied = document.execCommand("copy");
+            if (copied) {
+              succeeded();
+            } else {
+              setError("提案文をコピーできませんでした。下書きを選択して手動でコピーしてください。");
+            }
+          } catch (error) {
+            setError("提案文をコピーできませんでした。下書きを選択して手動でコピーしてください。");
+          }
+        }
+
+        if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === "function") {
+          global.navigator.clipboard.writeText(text).then(succeeded, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      function init() {
+        if (init.started || typeof document === "undefined") {
+          return;
+        }
+        init.started = true;
+
+        byId("btn-generate").addEventListener("click", function () {
+          generate();
+        });
+        byId("btn-generate-empty").addEventListener("click", function () {
+          generate();
+        });
+        byId("btn-sample").addEventListener("click", loadSample);
+        byId("btn-copy").addEventListener("click", copyDraft);
+        byId("btn-reset").addEventListener("click", resetAll);
+
+        fieldIds.forEach(function (id) {
+          byId(id).addEventListener("input", saveToStorage);
+          byId(id).addEventListener("change", saveToStorage);
+        });
+
+        loadFromStorage();
+      }
+
+      global.CWProposal = {
+        parseJobText: parseJobText,
+        calcNet: calcNet,
+        calcHourly: calcHourly,
+        checkFourElements: checkFourElements,
+        buildDraft: buildDraft,
+        generate: generate,
+        loadSample: loadSample,
+        saveToStorage: saveToStorage,
+        loadFromStorage: loadFromStorage,
+        resetAll: resetAll,
+        copyDraft: copyDraft,
+        init: init
+      };
+
+      if (typeof document !== "undefined") {
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", init, { once: true });
+        } else {
+          init();
+        }
+      }
+    })(typeof window !== "undefined" ? window : globalThis);
+  </script>
+  <script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
