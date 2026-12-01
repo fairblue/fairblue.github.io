@@ -1,0 +1,1039 @@
+<!-- 公開用コピー（2026-12-01 夜間開発で作成）。原本：~/workspace/goals/ai/browser-task-generator/index.html。
+ 原本との差分は Fake Door セクション（¥1,000買い切り・申込メール導線）、OGメタ、GoatCounter 計測タグ、および公開に伴う表示の訂正2か所（ヒーローの「個人用・非公開」→「無料ツール」、フッターの「外部への通信は行いません」→入力内容は外部送信なしの旨）のみ。 -->
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ブラウザ定型作業 自動化スクリプト生成ツール</title>
+ <meta name="description" content="日本語で定型ブラウザ作業を書くだけで、browser-useとPlaywrightの自動化スクリプトの骨子が一式で出る無料ツール。ブラウザの中だけで動くので、入力内容が外に出ることはありません。">
+ <meta property="og:type" content="website">
+ <meta property="og:title" content="ブラウザ定型作業 自動化スクリプト生成ツール">
+ <meta property="og:description" content="日本語で手順を書くだけで、自動化の骨子が一式で出ます。browser-useとPlaywrightに対応。">
+ <meta property="og:url" content="https://fairblue.github.io/tools/browser-task-generator/">
+ <meta property="og:image" content="https://fairblue.github.io/tools/browser-task-generator/og.png">
+ <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --paper: #FFFFFF;
+      --ink: #1C2B45;
+      --pencil: #5B6B82;
+      --blue: #2563EB;
+      --red-text: #B83224;
+      --bg: #E9EDF2;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    button,
+    textarea,
+    input {
+      font: inherit;
+    }
+
+    button {
+      min-height: 2.75rem;
+      padding: 0.55rem 1rem;
+      color: var(--paper);
+      background: var(--blue);
+      border: 1px solid var(--blue);
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      color: var(--ink);
+      background: var(--paper);
+      border-color: var(--pencil);
+    }
+
+    button:hover {
+      text-decoration: underline;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    .shell {
+      width: min(100% - 2rem, 58rem);
+      margin-inline: auto;
+    }
+
+    header,
+    main,
+    footer {
+      background: var(--paper);
+    }
+
+    .hero {
+      padding: 3rem 0 2.5rem;
+      border-bottom: 1px solid var(--bg);
+    }
+
+    .eyebrow {
+      margin: 0 0 0.5rem;
+      color: var(--pencil);
+      font-size: 0.9rem;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin-top: 0;
+      letter-spacing: 0.05em;
+      line-height: 1.4;
+    }
+
+    h1 {
+      max-width: 45rem;
+      margin-bottom: 0.75rem;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+    }
+
+    h2 {
+      margin-bottom: 0.6rem;
+      font-size: 1.35rem;
+    }
+
+    h3 {
+      margin-bottom: 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    p {
+      margin: 0 0 1rem;
+    }
+
+    .hero-copy {
+      max-width: 49rem;
+      font-size: 1.1rem;
+    }
+
+    .hero-note {
+      max-width: 49rem;
+      font-size: 0.9rem;
+      color: var(--pencil);
+    }
+
+    .button-row,
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .reassurance,
+    .muted {
+      color: var(--pencil);
+    }
+
+    .reassurance {
+      margin-top: 0.8rem;
+      margin-bottom: 0;
+    }
+
+    .section {
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--bg);
+    }
+
+    label,
+    legend {
+      font-weight: 650;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 10rem;
+      margin-top: 0.45rem;
+      padding: 0.8rem;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--pencil);
+      border-radius: 0.25rem;
+      resize: vertical;
+    }
+
+    .help {
+      margin-top: 0.45rem;
+      color: var(--pencil);
+      font-size: 0.93rem;
+    }
+
+    fieldset {
+      margin: 1.5rem 0 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-top: 0.45rem;
+    }
+
+    .radio-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 400;
+    }
+
+    input[type="radio"] {
+      accent-color: var(--blue);
+    }
+
+    .empty-state,
+    .error-box,
+    .notice-box {
+      padding: 1rem;
+      border: 1px solid var(--bg);
+      border-radius: 0.25rem;
+    }
+
+    .empty-state {
+      margin: 2rem 0;
+      background: var(--paper);
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 1rem;
+      color: var(--red-text);
+      border-color: var(--red-text);
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    .results {
+      display: none;
+      padding: 2rem 0;
+    }
+
+    .results.visible {
+      display: block;
+      animation: slide-in 0.25s ease-out;
+    }
+
+    @keyframes slide-in {
+      from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-section {
+      padding: 1.5rem 0;
+      border-top: 1px solid var(--bg);
+    }
+
+    .step-list {
+      display: grid;
+      gap: 0.75rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step-card {
+      padding: 0.85rem;
+      border: 1px solid var(--bg);
+      border-radius: 0.25rem;
+    }
+
+    .step-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.45rem 0.75rem;
+    }
+
+    .step-number,
+    .step-type,
+    .annotation,
+    .numeric {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-type {
+      color: var(--blue);
+      font-weight: 650;
+    }
+
+    .annotation {
+      color: var(--pencil);
+      font-size: 0.9rem;
+    }
+
+    .step-text {
+      margin: 0.35rem 0 0;
+      overflow-wrap: anywhere;
+    }
+
+    .arrow {
+      display: block;
+      margin: 0.25rem 0;
+      color: var(--pencil);
+      text-align: center;
+    }
+
+    pre {
+      max-width: 100%;
+      margin: 0.75rem 0 0;
+      padding: 1rem;
+      overflow: auto;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--bg);
+      border-radius: 0.25rem;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      tab-size: 4;
+      white-space: pre;
+    }
+
+    code,
+    .numeric {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notice-box {
+      margin-top: 0.75rem;
+    }
+
+    .notice {
+      border-left: 3px solid var(--red-text);
+      padding-left: 0.75rem;
+    }
+
+    .warning {
+      color: var(--red-text);
+    }
+
+    .unclassified-list {
+      margin: 0.5rem 0 0;
+      padding-left: 1.5rem;
+    }
+
+    .unclassified-list li {
+      overflow-wrap: anywhere;
+    }
+
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 2rem;
+      margin: 0;
+    }
+
+    .metrics div {
+      min-width: 9rem;
+    }
+
+    .metrics dt {
+      color: var(--pencil);
+    }
+
+    .metrics dd {
+      margin: 0.15rem 0 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    footer {
+      padding: 1.25rem 0;
+      color: var(--pencil);
+      font-size: 0.9rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 38rem) {
+      .shell {
+        width: min(100% - 1.25rem, 58rem);
+      }
+
+      .hero {
+        padding-top: 2rem;
+      }
+
+      .button-row,
+      .actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .button-row button,
+      .actions button {
+        width: 100%;
+      }
+    }
+ .fake-door { border-top: 2px solid var(--blue); margin-top: 36px; padding-top: 28px;}
+.fake-door .price { font-size: 1.5rem; font-weight: 700; margin: 0 0 14px;}
+.fake-door .hint { color: var(--pencil); font-size: 0.95rem;}
+.fake-door a.button {
+ display: inline-block;
+ border: 1px solid var(--blue);
+ border-radius: 4px;
+ padding: 9px 15px;
+ background: var(--paper);
+ color: var(--blue);
+ text-decoration: none;
+ cursor: pointer;
+}
+.fake-door a.button.primary { color: var(--paper); background: var(--blue);}
+.fake-door a.button:hover,.fake-door a.button:focus-visible { background: var(--blue); color: var(--paper);}
+.fake-door a.button.primary:hover,.fake-door a.button.primary:focus-visible { color: var(--blue); background: var(--paper);}
+ </style>
+</head>
+<body>
+  <header>
+    <div class="shell hero">
+      <p class="eyebrow">無料ツール・ブラウザ内処理</p>
+      <h1>ブラウザ定型作業 自動化スクリプト生成ツール</h1>
+      <p class="hero-copy">日本語で手順を書くだけで、自動化の骨子が一式で出ます。browser-useとPlaywrightの両方に対応し、置き換え箇所は注記付きで示します。</p>
+      <p class="hero-note">これは設計図（骨子）であって、実行環境ではありません。実行前に中身を確認してください。</p>
+      <div class="button-row">
+        <button id="heroSample" type="button">サンプル作業で骨子を作る</button>
+        <button id="heroWrite" class="secondary" type="button">自分の作業を書く</button>
+      </div>
+      <p class="reassurance">登録不要・端末内でのみ処理・サンプル付き</p>
+      <div class="button-row">
+        <button id="heroSample2" type="button">サンプル作業で骨子を作る</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="shell">
+      <section class="section" id="inputSection" aria-labelledby="inputHeading">
+        <h2 id="inputHeading">作業を書く</h2>
+        <label for="taskInput">ブラウザ作業の手順</label>
+        <textarea id="taskInput" placeholder="例：&#10;毎朝9時にウェブサイトを開く&#10;一覧から必要な情報を取得する&#10;結果を保存する"></textarea>
+        <p class="help">1行に1ステップを書きます。空行は無視し、全角数字は半角にそろえます。</p>
+        <p class="notice">パスワードなどの認証情報は書かないでください。入力内容はこのブラウザに平文で保存され、生成したコードにも埋め込まれます。</p>
+
+        <fieldset>
+          <legend>実行のしかた</legend>
+          <div class="radio-row">
+            <label><input type="radio" name="runner" value="browser-use" checked> browser-use</label>
+            <label><input type="radio" name="runner" value="playwright"> Playwright</label>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button id="generateButton" type="button">骨子を作る</button>
+          <button id="trySampleButton" class="secondary" type="button">サンプル作業で試す</button>
+          <button id="resetButton" class="secondary" type="button">入力をリセットする</button>
+        </div>
+
+        <div id="errorBox" class="error-box" role="alert" aria-live="assertive"></div>
+      </section>
+
+      <section id="emptyState" class="empty-state" aria-labelledby="emptyHeading">
+        <h2 id="emptyHeading">作業文を入力すると骨子を作れます</h2>
+        <p>日本語の手順を分類して、経路図・コード・設定ひな形・安全上の注意・見積もりをまとめて表示します。</p>
+        <button id="emptySampleButton" type="button">サンプル作業で試す</button>
+      </section>
+
+      <section id="results" class="results" aria-labelledby="resultsHeading" aria-live="polite">
+        <h2 id="resultsHeading">生成結果</h2>
+
+        <section class="result-section" aria-labelledby="pathHeading">
+          <h3 id="pathHeading">手順の経路図</h3>
+          <p class="muted">各ステップはルールベースで分類しています。注記は、その種類に対応するテンプレートを選んだことを示します。分類できなかった行にはテンプレートがありません。</p>
+          <ol id="stepList" class="step-list"></ol>
+          <div id="unclassifiedBox" class="notice-box" hidden>
+            <strong>分類できなかった行</strong>
+            <p>作業内容が伝わるよう、操作を具体的な言葉に書き直してください。</p>
+            <ul id="unclassifiedList" class="unclassified-list"></ul>
+          </div>
+        </section>
+
+        <section class="result-section" aria-labelledby="codeHeading">
+          <h3 id="codeHeading">骨子コード</h3>
+          <pre><code id="codeOutput"></code></pre>
+          <div class="actions">
+            <button id="copyButton" type="button">骨子をコピーする</button>
+          </div>
+          <p id="copyStatus" class="muted" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="result-section" aria-labelledby="configHeading">
+          <h3 id="configHeading">設定ひな形</h3>
+          <pre><code id="configOutput"></code></pre>
+        </section>
+
+        <section class="result-section" aria-labelledby="safetyHeading">
+          <h3 id="safetyHeading">安全上の注意</h3>
+          <ul>
+            <li>パスワードをスクリプトに書かないでください。</li>
+            <li>ログインは専用プロファイルで事前に済ませてください。</li>
+            <li id="authWarning" class="warning">認証ステップがある場合は、警告を確認してから実行してください。</li>
+          </ul>
+        </section>
+
+        <section class="result-section" aria-labelledby="estimateHeading">
+          <h3 id="estimateHeading">見積もり</h3>
+          <dl class="metrics">
+            <div>
+              <dt>ステップ数</dt>
+              <dd id="stepCount" class="numeric">0</dd>
+            </div>
+            <div>
+              <dt>脆いステップ数（目安）</dt>
+              <dd id="fragileCount" class="numeric">0</dd>
+            </div>
+          </dl>
+          <p>壊れやすさの目安：脆いステップ（クリック・入力・待機・ダウンロード・未分類の5種と、認証が関わるステップ）の数です。少ないほど壊れにくくなります。ステップの並べ替えはしません。</p>
+        </section>
+      </section>
+ <section class="section fake-door" aria-labelledby="fake-door-heading">
+ <h2 id="fake-door-heading">このツールを仕事で使う方へ</h2>
+ <p>このページのツールは無料でお試しいただけます。定型作業の自動化を現場でくり返し使う方向けに、買い切りの利用権をご用意しています。</p>
+ <p class="price">¥1,000（買い切り・税込）</p>
+ <ul>
+ <li>ツールの利用権（1ライセンス）</li>
+ <li>定型作業の持ち込み相談（メール）</li>
+ <li>生成した骨子の見直し相談（メール）</li>
+ </ul>
+ <p class="hint">申し込み後は利用案内をメールでお送りします。課金は申し込みの確定後に発生します。</p>
+ <p><a class="button primary" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E7%94%B3%E8%BE%BC%E3%80%91%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E5%AE%9A%E5%9E%8B%E4%BD%9C%E6%A5%AD%20%E8%87%AA%E5%8B%95%E5%8C%96%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E7%94%9F%E6%88%90%E3%83%84%E3%83%BC%E3%83%AB%EF%BC%88%C2%A51%2C000%EF%BC%89&body=%E3%81%8A%E5%90%8D%E5%89%8D%EF%BC%9A%0A%E3%81%94%E9%80%A3%E7%B5%A1%E5%85%88%E3%83%A1%E3%83%BC%E3%83%AB%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%EF%BC%9A%0A%E5%AE%9A%E5%9E%8B%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E4%BD%9C%E6%A5%AD%E3%81%A7%E4%B8%80%E7%95%AA%E6%89%8B%E9%96%93%E3%81%8C%E3%81%8B%E3%81%8B%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E3%81%93%E3%81%A8%EF%BC%9A%0A%0A%E2%80%95%E2%80%95%20%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E5%AE%9A%E5%9E%8B%E4%BD%9C%E6%A5%AD%20%E8%87%AA%E5%8B%95%E5%8C%96%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E7%94%9F%E6%88%90%E3%83%84%E3%83%BC%E3%83%AB%EF%BC%88%C2%A51%2C000%E3%83%BB%E8%B2%B7%E3%81%84%E5%88%87%E3%82%8A%EF%BC%89%E3%81%AE%E5%88%A9%E7%94%A8%E7%94%B3%E8%BE%BC%E3%81%A7%E3%81%99%E3%80%82">¥1,000で利用を申し込む</a></p>
+ <p class="hint">申し込みメールには「定型ブラウザ作業で一番手間がかかっていること」を1行でお書き添えください。</p>
+ <p class="hint"><a href="../index.html">無料ツール一覧へ戻る</a> ／ <a href="https://fairblue.github.io/">ポートフォリオトップへ</a></p>
+ </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell">入力内容と選択はこのブラウザのlocalStorageに保存され、外部に送信されることはありません（アクセス計測タグを除く）。</div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_TEXT = "browser-task-generator-task";
+      const STORAGE_RUNNER = "browser-task-generator-runner";
+      const SAMPLE = [
+        "毎朝9時にクラウドワークスのマイページを開く",
+        "新着案件の一覧を取得する",
+        "予算3万円以上の案件だけを保存する"
+      ].join("\n");
+
+      const taskInput = document.getElementById("taskInput");
+      const errorBox = document.getElementById("errorBox");
+      const results = document.getElementById("results");
+      const emptyState = document.getElementById("emptyState");
+      const stepList = document.getElementById("stepList");
+      const unclassifiedBox = document.getElementById("unclassifiedBox");
+      const unclassifiedList = document.getElementById("unclassifiedList");
+      const codeOutput = document.getElementById("codeOutput");
+      const configOutput = document.getElementById("configOutput");
+      const copyStatus = document.getElementById("copyStatus");
+      let lastGeneratedCode = "";
+      let hasAnimatedResults = false;
+
+      const TYPES = {
+        open: "開く",
+        input: "入力",
+        click: "クリック・選択",
+        extract: "取得・保存",
+        wait: "待機",
+        loop: "繰り返し",
+        auth: "認証",
+        download: "ダウンロード",
+        branch: "条件分岐",
+        other: "その他"
+      };
+
+      function selectedRunner() {
+        const checked = document.querySelector('input[name="runner"]:checked');
+        return checked ? checked.value : "browser-use";
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_TEXT, taskInput.value);
+          localStorage.setItem(STORAGE_RUNNER, selectedRunner());
+        } catch (error) {
+          showError("入力をこのブラウザに保存できませんでした。", "ブラウザの保存設定を確認してください。");
+        }
+      }
+
+      function restoreState() {
+        try {
+          const savedText = localStorage.getItem(STORAGE_TEXT);
+          const savedRunner = localStorage.getItem(STORAGE_RUNNER);
+          if (savedText !== null) {
+            taskInput.value = savedText;
+          }
+          if (savedRunner === "browser-use" || savedRunner === "playwright") {
+            const radio = document.querySelector('input[name="runner"][value="' + savedRunner + '"]');
+            if (radio) {
+              radio.checked = true;
+            }
+          }
+        } catch (error) {
+          showError("保存済みの入力を読み込めませんでした。", "入力し直してお試しください。");
+        }
+      }
+
+      function normalizeDigits(text) {
+        return text.replace(/[０-９]/g, function (digit) {
+          return String.fromCharCode(digit.charCodeAt(0) - 0xFEE0);
+        });
+      }
+
+      function classify(text) {
+        // 具体的な操作の動詞を先に見る。条件分岐・認証は、操作の動詞がないときだけ当てる。
+        const rules = [
+          ["open", /開く|アクセス/],
+          ["input", /入力|記入|タイプ|入力欄/],
+          ["click", /クリック|押す|選択|選ぶ/],
+          ["download", /ダウンロード/],
+          ["extract", /取得|抽出|コピー|保存/],
+          ["wait", /待つ|待機|読み込み待ち/],
+          ["loop", /繰り返す|すべて|全て|一覧|件数分/],
+          ["branch", /もし|場合|条件/],
+          ["auth", /ログイン|認証|サインイン/]
+        ];
+
+        for (const rule of rules) {
+          if (rule[1].test(text)) {
+            return rule[0];
+          }
+        }
+        return "other";
+      }
+
+      function extractSchedule(text) {
+        const match = text.match(/(毎朝|毎日|毎週|毎月|定期)([0-9]{1,2}時(?!間))?/);
+        if (match) {
+          return match[0];
+        }
+        const timeOnly = text.match(/[0-9]{1,2}時(?!間)/);
+        return timeOnly ? timeOnly[0] : null;
+      }
+
+      function extractAuth(text) {
+        return /ログイン|認証|サインイン/.test(text);
+      }
+
+      function getSteps() {
+        return normalizeDigits(taskInput.value)
+          .split(/\r?\n/)
+          .map(function (line) { return line.trim(); })
+          .filter(function (line) { return line.length > 0; })
+          .map(function (text) {
+            return { text: text, type: classify(text), schedule: extractSchedule(text), auth: extractAuth(text) };
+          });
+      }
+
+      function showError(message, fix) {
+        errorBox.replaceChildren();
+        const paragraph = document.createElement("p");
+        paragraph.textContent = message;
+        errorBox.appendChild(paragraph);
+        const fixElement = document.createElement("p");
+        fixElement.textContent = "対処：" + (fix || "入力内容を確認して、もう一度お試しください。");
+        errorBox.appendChild(fixElement);
+        errorBox.classList.add("visible");
+      }
+
+      function clearError() {
+        errorBox.replaceChildren();
+        errorBox.classList.remove("visible");
+      }
+
+      function addText(parent, tagName, className, text) {
+        const element = document.createElement(tagName);
+        if (className) {
+          element.className = className;
+        }
+        element.textContent = text;
+        parent.appendChild(element);
+        return element;
+      }
+
+      function renderSteps(steps) {
+        stepList.replaceChildren();
+        unclassifiedList.replaceChildren();
+        const unknown = [];
+
+        steps.forEach(function (step, index) {
+          const item = document.createElement("li");
+          item.className = "step-card";
+
+          const heading = document.createElement("div");
+          heading.className = "step-heading";
+          addText(heading, "span", "step-number numeric", "ステップ " + (index + 1));
+          addText(heading, "span", "step-type", TYPES[step.type]);
+          addText(heading, "span", "annotation", step.type === "other" ? "該当するテンプレートなし" : "この種類のテンプレートを選択");
+          item.appendChild(heading);
+          addText(item, "p", "step-text", step.text);
+
+          if (step.schedule) {
+            addText(item, "p", "schedule-note", "定期実行：" + step.schedule + "（スケジューラでの実行を検討）");
+          }
+
+          if (step.auth) {
+            addText(item, "p", "warning", "注意：認証は専用プロファイルで事前に済ませてください。");
+          }
+          stepList.appendChild(item);
+
+          if (index < steps.length - 1) {
+            addText(stepList, "li", "arrow", "→");
+          }
+          if (step.type === "other") {
+            const line = document.createElement("li");
+            line.textContent = step.text;
+            unclassifiedList.appendChild(line);
+            unknown.push(step);
+          }
+        });
+
+        unclassifiedBox.hidden = unknown.length === 0;
+      }
+
+      function pythonString(value) {
+        return JSON.stringify(value)
+          .replace(/\u2028/g, "\\u2028")
+          .replace(/\u2029/g, "\\u2029");
+      }
+
+      function safeComment(value) {
+        return value.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function buildBrowserUseCode(steps) {
+        const task = steps.map(function (step, index) {
+          return (index + 1) + ". [" + TYPES[step.type] + "] " + step.text;
+        }).join("\n");
+
+        const comments = steps.map(function (step, index) {
+          let line = "# ステップ " + (index + 1) + " [" + step.type + "] " + safeComment(step.text);
+          if (step.schedule) {
+            line += "\n# 定期実行：" + step.schedule + "（スケジューラでの実行を検討）";
+          }
+          if (step.auth) {
+            line += "\n# 注意：認証は専用プロファイルで事前に済ませる。パスワードをスクリプトへ書かない";
+          }
+          return line;
+        }).join("\n");
+
+        return [
+          "# 引数・importの形は、ご利用の browser-use 1.0 のドキュメントで確認してください",
+          "# judge=False は 2026-11-23 の導入時に Mac の run_agent.py（browser-use 1.0.8）で使った設定です。ご利用のバージョンで引数名を確認してください",
+          "import os",
+          "os.environ[\"ANONYMIZED_TELEMETRY\"] = \"false\"",
+          "",
+          "import asyncio",
+          "from browser_use import Agent, Browser, ChatOpenAI",
+          "",
+          "llm = ChatOpenAI(model=\"qwen-agent-8b\", base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")",
+          "browser = Browser(user_data_dir=\"./専用Chromeプロファイル\")",
+          "task = " + pythonString(task),
+          "",
+          comments,
+          "agent = Agent(task=task, llm=llm, browser=browser, judge=False)",
+          "asyncio.run(agent.run())",
+          ""
+        ].join("\n");
+      }
+
+      function buildPlaywrightCode(steps) {
+        const lines = [
+          "from playwright.sync_api import sync_playwright",
+          "",
+          'USER_DATA_DIR = "./専用Chromeプロファイル"',
+          "",
+          "with sync_playwright() as p:",
+          "    # 専用プロファイルを永続利用するため、launch_persistent_context を既定にします。",
+          "    # 事前のログインが引き継がれるので、認証ステップのある作業でも同じプロファイルで動きます。",
+          "    context = p.chromium.launch_persistent_context(user_data_dir=USER_DATA_DIR, headless=False)",
+          "    page = context.new_page()",
+          ""
+        ];
+
+        steps.forEach(function (step, index) {
+          lines.push("    # ステップ " + (index + 1) + " [" + step.type + "] " + safeComment(step.text));
+          if (step.schedule) {
+            lines.push("    # 定期実行：" + step.schedule + "（スケジューラでの実行を検討）");
+          }
+          if (step.auth && step.type !== "auth") {
+            lines.push("    # 注意：認証が関わる操作です。事前に専用プロファイルでログイン済みであること");
+            lines.push("    # パスワードをスクリプトへ書かない");
+          }
+          switch (step.type) {
+            case "open":
+              lines.push('    page.goto("https://example.com")  # 対象URLに置き換える');
+              break;
+            case "input":
+              if (step.auth) {
+                lines.push("    # 認証が関わる入力のため、fill は出さない");
+              } else {
+                lines.push('    page.locator("input").first.fill("入力値を設定")  # 入力欄と値を指定する');
+              }
+              break;
+            case "click":
+              lines.push('    page.locator("button").first.click()  # 対象のボタンや要素に置き換える');
+              break;
+            case "extract":
+              lines.push('    result = page.locator("body").inner_text()  # 対象範囲を絞り込む');
+              lines.push("    print(result)");
+              break;
+            case "wait":
+              lines.push("    page.wait_for_timeout(1000)  # 必要な待機時間に調整する");
+              break;
+            case "loop":
+              lines.push("    for item in []:  # 対象一覧を取得して繰り返す");
+              lines.push("        pass  # itemごとの処理を追加する");
+              break;
+            case "branch":
+              lines.push("    if True:  # 実際の判定条件に置き換える");
+              lines.push("        pass  # 条件に合う場合の処理を追加する");
+              break;
+            case "auth":
+              lines.push("    # 事前に専用プロファイルでログイン済みであること");
+              lines.push("    # パスワードをスクリプトへ書かない");
+              break;
+            case "download":
+              lines.push('    with page.expect_download() as download_info:');
+              lines.push('        page.locator("a").first.click()  # ダウンロード操作に置き換える');
+              lines.push("    download = download_info.value");
+              lines.push('    download.save_as("downloaded_file")  # 保存先を指定する');
+              break;
+            default:
+              lines.push("    # 操作を具体化して、対応するPlaywright処理を追加する");
+              lines.push("    pass");
+          }
+          lines.push("");
+        });
+
+        lines.push("    context.close()");
+        lines.push("");
+        lines.push("# 一時コンテキストで試す場合は、launch(headless=False) と browser.new_context() に置き換えてください。");
+        lines.push("# その場合は事前のログインは引き継がれないため、認証ステップのある作業には向きません。");
+        return lines.join("\n");
+      }
+
+      function buildConfig(runner) {
+        const common = [
+          "専用Chromeプロファイルのパス: ./専用Chromeプロファイル",
+          "ログイン: 実行前に専用プロファイルで事前に済ませる",
+          "パスワード: スクリプトや設定ファイルに記載しない",
+          "実行コマンド例: python run_task.py"
+        ];
+
+        if (runner === "playwright") {
+          common.unshift("実行方式: Playwright Python（sync_playwright）");
+          common.push("永続プロファイル: launch_persistent_context の user_data_dir に上記パスを指定");
+        } else {
+          common.unshift("実行方式: browser-use Python");
+          common.push("テレメトリ: OFF（ANONYMIZED_TELEMETRY=false）");
+          common.push("judge: 無効化（judge=False）");
+          common.push("Browser の user_data_dir に上記パスを指定");
+        }
+        return common.join("\n");
+      }
+
+      function generate() {
+        clearError();
+        copyStatus.textContent = "";
+        const steps = getSteps();
+
+        if (steps.length === 0) {
+          showError("作業文が空です。", "手順を1行以上入力してから、もう一度「骨子を作る」を押してください。");
+          results.classList.remove("visible");
+          results.style.animation = "";
+          emptyState.hidden = false;
+          stepList.replaceChildren();
+          unclassifiedList.replaceChildren();
+          codeOutput.textContent = "";
+          configOutput.textContent = "";
+          copyStatus.textContent = "";
+          lastGeneratedCode = "";
+          hasAnimatedResults = false;
+          taskInput.focus();
+          return;
+        }
+
+        const runner = selectedRunner();
+        renderSteps(steps);
+        lastGeneratedCode = runner === "playwright"
+          ? buildPlaywrightCode(steps)
+          : buildBrowserUseCode(steps);
+
+        codeOutput.textContent = lastGeneratedCode;
+        configOutput.textContent = buildConfig(runner);
+        document.getElementById("stepCount").textContent = String(steps.length);
+
+        // 脆いステップ：クリック・入力・待機・ダウンロード・未分類の5種と、認証が関わるステップ（種類を問わない）。
+        // 待機は時間の不確実さ、ダウンロードはクリック＋ファイル保存を含むため数える。
+        // 認証は種類ではなく手順の属性として数える（auth=true のステップは種類を問わず脆い）。
+        const fragileTypes = ["click", "input", "auth", "other", "wait", "download"];
+        const fragileCount = steps.filter(function (step) {
+          return fragileTypes.includes(step.type) || step.auth;
+        }).length;
+        document.getElementById("fragileCount").textContent = String(fragileCount);
+        document.getElementById("authWarning").textContent = steps.some(function (step) {
+          return step.auth;
+        })
+          ? "認証ステップが含まれています。専用プロファイルで事前にログインし、認証情報をスクリプトに含めないでください。"
+          : "ログインが必要な作業では、専用プロファイルで事前にログインしてください。";
+
+        emptyState.hidden = true;
+        results.classList.add("visible");
+        if (hasAnimatedResults) {
+          results.style.animation = "none";
+        } else {
+          hasAnimatedResults = true;
+        }
+        saveState();
+      }
+
+      function loadSampleAndGenerate() {
+        taskInput.value = SAMPLE;
+        saveState();
+        generate();
+        document.getElementById("resultsHeading").scrollIntoView({ behavior: "auto", block: "start" });
+      }
+
+      async function copyCode() {
+        if (!lastGeneratedCode) {
+          showError("コピーする骨子がありません。", "先に「骨子を作る」を押してください。");
+          return;
+        }
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(lastGeneratedCode);
+          } else {
+            throw new Error("Clipboard API unavailable");
+          }
+          copyStatus.textContent = "骨子をコピーしました。";
+        } catch (error) {
+          const temporary = document.createElement("textarea");
+          temporary.value = lastGeneratedCode;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.left = "-9999px";
+          document.body.appendChild(temporary);
+          temporary.select();
+
+          let copied = false;
+          try {
+            copied = document.execCommand("copy");
+          } catch (fallbackError) {
+            copied = false;
+          }
+          temporary.remove();
+          copyStatus.textContent = copied
+            ? "骨子をコピーしました。"
+            : "コピーできませんでした。コードを選択して手動でコピーしてください。";
+        }
+      }
+
+      document.getElementById("generateButton").addEventListener("click", generate);
+      document.getElementById("trySampleButton").addEventListener("click", loadSampleAndGenerate);
+      document.getElementById("emptySampleButton").addEventListener("click", loadSampleAndGenerate);
+      document.getElementById("heroSample").addEventListener("click", loadSampleAndGenerate);
+      document.getElementById("heroSample2").addEventListener("click", loadSampleAndGenerate);
+      document.getElementById("heroWrite").addEventListener("click", function () {
+        document.getElementById("inputSection").scrollIntoView({ behavior: "auto", block: "start" });
+        taskInput.focus();
+      });
+      document.getElementById("copyButton").addEventListener("click", copyCode);
+      document.getElementById("resetButton").addEventListener("click", function () {
+        if (!window.confirm("入力内容と保存済みの選択をリセットしますか？")) {
+          return;
+        }
+        taskInput.value = "";
+        document.querySelector('input[name="runner"][value="browser-use"]').checked = true;
+        clearError();
+        try {
+          localStorage.removeItem(STORAGE_TEXT);
+          localStorage.removeItem(STORAGE_RUNNER);
+        } catch (error) {
+          showError("保存済みの内容を削除できませんでした。", "ブラウザの保存設定を確認してください。");
+        }
+        results.classList.remove("visible");
+        results.style.animation = "";
+        emptyState.hidden = false;
+        stepList.replaceChildren();
+        unclassifiedList.replaceChildren();
+        document.getElementById("stepCount").textContent = "0";
+        document.getElementById("fragileCount").textContent = "0";
+        codeOutput.textContent = "";
+        configOutput.textContent = "";
+        copyStatus.textContent = "";
+        lastGeneratedCode = "";
+        hasAnimatedResults = false;
+        taskInput.focus();
+      });
+
+      taskInput.addEventListener("input", saveState);
+      document.querySelectorAll('input[name="runner"]').forEach(function (radio) {
+        radio.addEventListener("change", saveState);
+      });
+
+      restoreState();
+
+      // 検証用フック（テストからのみ使う。画面の動作には影響しない）
+      window.BrowserTaskGen = {
+        classify: classify,
+        getSteps: getSteps,
+        normalizeDigits: normalizeDigits,
+        extractSchedule: extractSchedule,
+        extractAuth: extractAuth,
+        TYPES: TYPES
+      };
+    }());
+  </script>
+ <script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
