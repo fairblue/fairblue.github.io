@@ -1,0 +1,2950 @@
+<!doctype html>
+<!-- 公開版：原本（~/workspace/goals/ai/自分博物館/index.html）との差分は OG メタと GoatCounter 計測タグのみ。Fake Door（自分博物館 Pro 月額¥500）は原本に含まれる。 -->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>自分博物館</title>
+  <meta name="description" content="見た・読んだ・聴いた・行ったものを寄贈して、部屋を巡って眺める自分だけの博物館。アカウント不要で、データはこのブラウザの中だけに保存します。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="自分博物館">
+  <meta property="og:description" content="観た・読んだ・聴いた・行ったを、自分の博物館に寄贈する。7つの展示室に写真＋感想＋★5段階で記録。アカウントなし、データは自分の端末だけ。">
+  <meta property="og:url" content="https://fairblue.github.io/tools/自分博物館/">
+  <meta property="og:image" content="https://fairblue.github.io/tools/自分博物館/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="自分博物館">
+  <meta name="twitter:description" content="観た・読んだ・聴いた・行ったを、自分の博物館に寄贈する。7つの展示室に写真＋感想＋★5段階で記録。アカウントなし、データは自分の端末だけ。">
+  <meta name="twitter:image" content="https://fairblue.github.io/tools/自分博物館/og.png">
+  <style>
+    /* v2：芝生の上の「壁のない博物館」。トークンは DESIGN-PLAN-V2.md の 3.1 を参照 */
+    :root {
+      --lawn: #CBE8B4;
+      --sand: #FFF1CC;
+      --bark: #5C3D24;
+      --sun: #FFC93C;
+      --sky: #BDE4F4;
+      --berry: #E8546B;
+      --bark-soft: #7A5A3F;
+      --berry-deep: #B3263E;
+      --lawn-deep: #A9D58E;
+      --glass: #FFFFFF;
+      --room: #2B3A67;
+      --tint: #D3DBF6;
+      --mc: rgba(43, 58, 103, 0.2);
+      --motif: linear-gradient(transparent, transparent);
+      --line: 3px;
+      --column: 440px;
+      --font-round: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "M PLUS Rounded 1c", "Kosugi Maru", "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", sans-serif;
+      --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+    }
+    /* 部屋ごとの地（パステル）・輪郭（v1の確定色）・柄 */
+    /* 映画＝フィルムストリップ：上下の端の帯にだけ白い四角の穴が等間隔に並び、中央は無地 */
+    [data-room="movie"] { --room: #2B3A67; --tint: #D3DBF6; --mc: rgba(43, 58, 103, 0.3);
+      --motif:
+        linear-gradient(90deg, #FFFFFF 0 7px, transparent 7px) 4px 4px / 15px 7px repeat-x,
+        linear-gradient(90deg, #FFFFFF 0 7px, transparent 7px) 4px calc(100% - 4px) / 15px 7px repeat-x,
+        linear-gradient(var(--mc), var(--mc)) 0 0 / 100% 15px no-repeat,
+        linear-gradient(var(--mc), var(--mc)) 0 100% / 100% 15px no-repeat; }
+    [data-room="drama"] { --room: #6B3A5E; --tint: #F4D5E6; --mc: rgba(107, 58, 94, 0.16);
+      --motif: repeating-linear-gradient(90deg, var(--mc) 0 6px, transparent 6px 15px); }
+    [data-room="anime"] { --room: #2E6F8E; --tint: #CDEBF6; --mc: rgba(46, 111, 142, 0.26);
+      --motif: radial-gradient(circle, var(--mc) 0 2.5px, transparent 3px) 0 0 / 14px 14px, radial-gradient(circle, var(--mc) 0 1.5px, transparent 2px) 7px 7px / 14px 14px; }
+    [data-room="book"] { --room: #3E6B4F; --tint: #D9EECB; --mc: rgba(62, 107, 79, 0.2);
+      --motif: repeating-linear-gradient(0deg, var(--mc) 0 2px, transparent 2px 11px); }
+    [data-room="game"] { --room: #B45A1B; --tint: #FFE1BF; --mc: rgba(180, 90, 27, 0.14);
+      --motif: conic-gradient(var(--mc) 0 25%, transparent 0 50%, var(--mc) 0 75%, transparent 0) 0 0 / 14px 14px; }
+    [data-room="music"] { --room: #5B4A8A; --tint: #E3DAF6; --mc: rgba(91, 74, 138, 0.22);
+      --motif: radial-gradient(circle at 50% 100%, transparent 0 5px, var(--mc) 5.5px 7.5px, transparent 8px) 0 0 / 16px 10px; }
+    [data-room="live"] { --room: #A63A3A; --tint: #FFD7D0; --mc: rgba(166, 58, 58, 0.18);
+      --motif: linear-gradient(135deg, var(--mc) 0 25%, transparent 25%) 0 0 / 16px 16px, linear-gradient(315deg, var(--mc) 0 20%, transparent 20%) 8px 8px / 16px 16px; }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-weight: 500;
+      color: var(--bark);
+      background-color: var(--lawn);
+      background-image:
+        radial-gradient(circle at 30% 30%, var(--lawn-deep) 0 1.6px, transparent 2.2px),
+        radial-gradient(circle at 70% 75%, var(--lawn-deep) 0 1.3px, transparent 1.9px);
+      background-size: 26px 26px, 34px 34px;
+      line-height: 1.6;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 4px solid var(--bark); outline-offset: 3px; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .page { position: relative; max-width: var(--column); margin: 0 auto; padding: 0 14px 120px; min-height: 100vh; }
+    h1, h2, h3, .btn, .tab, .stat-value, .room-name, .plate-title { font-family: var(--font-round); }
+
+    /* 案内所：空の帯にミミが常駐する（どのタブでも同じ場所） */
+    .guide {
+      position: sticky; top: 0; z-index: 15; margin: 0 -14px; padding: 8px 14px 10px;
+      background-color: var(--sky);
+      background-image: radial-gradient(ellipse 34px 12px at 20% 30%, rgba(255,255,255,0.75) 0 98%, transparent 100%),
+        radial-gradient(ellipse 26px 9px at 82% 22%, rgba(255,255,255,0.7) 0 98%, transparent 100%);
+      border-bottom: var(--line) solid var(--bark); border-radius: 0 0 22px 22px;
+    }
+    .mimi { display: flex; gap: 10px; align-items: flex-start; }
+    .mimi-avatar {
+      flex: none; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: var(--sand); border: var(--line) solid var(--bark); box-shadow: 0 3px 0 var(--bark);
+    }
+    .mimi-avatar svg { width: 40px; height: 40px; display: block; }
+    .bubble {
+      position: relative; flex: 1; min-width: 0; background: var(--glass); border: var(--line) solid var(--bark);
+      border-radius: 16px; padding: 5px 12px 7px; box-shadow: 0 3px 0 var(--bark);
+    }
+    .bubble::before {
+      content: ""; position: absolute; left: -10px; top: 18px; width: 14px; height: 14px; background: var(--glass);
+      border-left: var(--line) solid var(--bark); border-bottom: var(--line) solid var(--bark); transform: rotate(45deg);
+    }
+    .mimi-name { margin: 0; font-family: var(--font-round); font-size: 12px; font-weight: 800; line-height: 1.35; color: var(--bark-soft); }
+    .mimi-line { margin: 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+    .msg.data-note { margin: 0 0 14px; }
+
+    .view { padding-top: 12px; }
+    .view-title { margin: 0 0 4px; font-size: 26px; font-weight: 800; line-height: 1.3; }
+    /* 芝生の上に直に置く文字は --bark（芝 7.3:1、芝の点 5.9:1）。--bark-soft は砂・白の地の上だけで使う */
+    .view-lead { margin: 0 0 14px; font-size: 14px; color: var(--bark); }
+
+    .lobby-head h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.3; }
+    .lobby-head .lead { margin: 2px 0 10px; font-size: 14px; line-height: 1.5; color: var(--bark); }
+
+    /* 所蔵サマリー：紐で下げた木札3枚。ピン穴（上端4〜16px）とラベルの間を6pxあける */
+    .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+    .stat {
+      position: relative; text-align: center; background: var(--sand); border: var(--line) solid var(--bark);
+      border-radius: 12px; padding: 22px 4px 6px; box-shadow: 0 4px 0 var(--bark);
+    }
+    .stat::before {
+      content: ""; position: absolute; top: 4px; left: 50%; width: 8px; height: 8px; margin-left: -4px;
+      border-radius: 50%; background: var(--lawn); border: 2px solid var(--bark);
+    }
+    .stat-label { margin: 0; font-size: 12px; font-weight: 700; color: var(--bark-soft); }
+    .stat-value { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat-value small { font-size: 13px; margin-left: 2px; }
+
+    /* サンプルの立て札 */
+    .banner {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+      background: var(--sand); border: var(--line) dashed var(--bark); border-radius: 14px; padding: 8px 12px 10px; margin: 0 0 14px;
+      font-size: 13px; line-height: 1.5;
+    }
+    .banner p { margin: 0; }
+    .banner .actions { gap: 8px; }
+    .banner .btn { min-height: 44px; padding: 6px 16px; font-size: 14px; box-shadow: 0 3px 0 var(--bark); }
+
+    .section { margin: 0 0 28px; }
+    .section-title {
+      display: inline-block; margin: 0 0 10px; padding: 2px 16px; font-size: 16px; font-weight: 800;
+      background: var(--sand); border: var(--line) solid var(--bark); border-radius: 8px; box-shadow: 0 3px 0 var(--bark);
+    }
+    .section-note { font-size: 12px; margin: 12px 0 0; color: var(--bark); text-align: center; }
+
+    /* 館内マップ：散歩道の左右に互い違いの区画。最後はステージ区画 */
+    /* 区画は左右それぞれ45%。真ん中の10%（約36px）が散歩道 */
+    .map { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 45%)); justify-content: space-between; gap: 18px 0; padding: 8px 0 8px; }
+    .map::before {
+      content: ""; position: absolute; top: -6px; bottom: 30px; left: 50%; width: 40px; margin-left: -20px;
+      background: radial-gradient(ellipse 15px 10px at 50% 50%, var(--sand) 0 96%, transparent 100%) 0 0 / 40px 30px repeat-y;
+    }
+    .room-tile {
+      position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; text-align: left;
+      padding: 0 0 12px; border: var(--line) solid var(--bark); border-radius: 28px 28px 14px 14px;
+      background: var(--sand); color: var(--bark); box-shadow: 0 5px 0 var(--bark); cursor: pointer; overflow: hidden;
+    }
+    .room-tile:nth-child(even) { margin-top: 48px; }
+    .room-tile:last-child { grid-column: 1 / -1; margin-top: 4px; }
+    .room-tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--bark); }
+    /* いまの部屋：地は他と同じ --sand のまま、外枠（日なた色5px＋木の幹色3px）と屋根の上の札で示す */
+    .room-tile[aria-pressed="true"] { box-shadow: 0 5px 0 var(--bark), 0 0 0 5px var(--sun), 0 0 0 8px var(--bark); }
+    .room-tile[aria-pressed="true"]::after {
+      content: "いまの部屋"; position: absolute; top: 6px; right: 10px; z-index: 2; padding: 0 8px;
+      font-family: var(--font-round); font-size: 11px; font-weight: 800; line-height: 1.6;
+      background: var(--sun); border: 2px solid var(--bark); border-radius: 999px;
+    }
+    .awning { position: relative; display: block; height: 46px; background: var(--motif), var(--tint); }
+    .awning::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px;
+      background: radial-gradient(circle at 50% 0, var(--tint) 0 7px, var(--room) 7.5px 9.5px, transparent 10px) 0 0 / 18px 12px repeat-x;
+    }
+    .room-tile:last-child .awning { height: 54px; }
+    .room-head { position: relative; display: flex; align-items: center; gap: 8px; margin: -16px 10px 0; }
+    .room-icon {
+      flex: none; display: block; width: 44px; height: 44px; padding: 10px; border-radius: 50%;
+      background: var(--room); border: var(--line) solid var(--bark); box-shadow: 0 3px 0 var(--bark);
+    }
+    .room-icon svg { width: 100%; height: 100%; display: block; }
+    .room-name { margin-top: 14px; font-weight: 800; font-size: 16px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+    .room-count { display: flex; align-items: center; flex-wrap: wrap; margin: 0 12px; font-size: 14px; font-weight: 700; }
+    .room-fav { margin: 0 12px; font-size: 12px; min-height: 1.2em; }
+    .room-fav:not(:empty)::before { content: "♥ "; color: var(--berry-deep); }
+    .progress { display: block; height: 12px; margin: 0 12px; background: var(--glass); border: 2px solid var(--bark); border-radius: 999px; overflow: hidden; }
+    .progress-fill { display: block; height: 100%; background: var(--room); width: 0; transition: width 0.4s ease; }
+
+    /* 展示室 */
+    /* 部屋ヘッダー帯：横1行（左＝アイコン＋部屋名、右＝コンパクトな寄贈ボタン）、高さ約70px */
+    .room-hero {
+      display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 64px; padding: 10px;
+      background: var(--motif), var(--tint); border: var(--line) solid var(--bark); border-radius: 24px 24px 14px 14px;
+      box-shadow: 0 5px 0 var(--bark);
+    }
+    .room-hero h2 {
+      display: inline-flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 6px; margin: 0; padding: 3px 12px 3px 3px;
+      font-size: 18px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere;
+      background: var(--sand); border: var(--line) solid var(--bark); border-radius: 999px;
+    }
+    .room-panel[data-room="live"] .room-hero h2 { font-size: 15px; }
+    .room-hero h2 .room-icon { width: 32px; height: 32px; padding: 6px; box-shadow: none; }
+    .room-hero .btn { flex: none; min-height: 44px; padding: 6px 12px; font-size: 13px; box-shadow: 0 3px 0 var(--bark); }
+    .room-chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 8px; margin: 0 -14px; padding-left: 14px; padding-right: 14px; scrollbar-width: none; }
+    .room-chips::-webkit-scrollbar { display: none; }
+    .room-chip {
+      flex: none; min-height: 44px; padding: 4px 16px; border: var(--line) solid var(--bark); border-radius: 999px;
+      background: var(--tint); color: var(--bark); font-family: var(--font-round); font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 3px 0 var(--bark);
+    }
+    .room-chip[aria-pressed="true"] { background: var(--sun); }
+    .room-chip:active { transform: translateY(3px); box-shadow: 0 0 0 var(--bark); }
+    .tools { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 10px; align-items: end; }
+    .tools label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 700; color: var(--bark); }
+    .room-status { margin: 8px 0 0; font-size: 14px; font-weight: 700; }
+    .cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; padding: 10px 0 4px; }
+    .empty { margin: 14px 0 0; padding: 18px; font-size: 14px; background: var(--sand); border: var(--line) dashed var(--bark); border-radius: 14px; }
+
+    /* 展示ケース：アーチ窓＋木の看板 */
+    .case { display: flex; flex-direction: column; }
+    .case.just-donated { animation: hop 0.8s cubic-bezier(.3, 1.6, .5, 1); }
+    /* 2列の看板の底辺を揃える：ケースは行の高さまで伸び、看板が残りを埋める */
+    .case-open { display: flex; flex: 1 1 auto; flex-direction: column; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; width: 100%; color: var(--bark); border-radius: 14px; }
+    .case-glass {
+      position: relative; display: block; flex: none; aspect-ratio: 6 / 5; overflow: hidden;
+      background: var(--motif), var(--tint); border: var(--line) solid var(--bark); border-radius: 999px 999px 14px 14px;
+      box-shadow: inset 0 0 0 5px rgba(255,255,255,0.6), 0 4px 0 var(--bark);
+    }
+    /* 映画室のケースは上が丸屋根・下が看板で隠れるので、フィルムの穴は左右の端に縦に並べる */
+    .case[data-room="movie"] .case-glass {
+      background:
+        linear-gradient(#FFFFFF 0 7px, transparent 7px) 4px 30% / 7px 15px repeat-y,
+        linear-gradient(#FFFFFF 0 7px, transparent 7px) calc(100% - 4px) 30% / 7px 15px repeat-y,
+        linear-gradient(var(--mc), var(--mc)) 0 0 / 15px 100% no-repeat,
+        linear-gradient(var(--mc), var(--mc)) 100% 0 / 15px 100% no-repeat,
+        var(--tint);
+    }
+    .case-glass::after {
+      content: ""; position: absolute; top: 12%; left: 16%; width: 18%; height: 34%; border-radius: 999px;
+      background: rgba(255,255,255,0.55); transform: rotate(18deg); pointer-events: none;
+    }
+    .case-glass img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding-top: 6%; padding-bottom: 14%; }
+    .placeholder svg { width: 34%; height: auto; }
+    .badges { position: absolute; left: 6px; bottom: 16px; right: 6px; display: flex; gap: 3px; flex-wrap: wrap; z-index: 1; }
+    .badge { font-size: 11px; font-weight: 800; padding: 0 6px; background: var(--sand); border: 2px solid var(--bark); border-radius: 999px; line-height: 1.5; white-space: nowrap; }
+    .badge.sample { background: var(--sun); }
+    .badge.fav::before { content: "♥ "; color: var(--berry-deep); }
+    .plate {
+      position: relative; display: block; flex: 1 1 auto; margin: -12px 6px 0; padding: 12px 10px 9px;
+      background: var(--sand); border: var(--line) solid var(--bark); border-radius: 10px; box-shadow: 0 4px 0 var(--bark);
+    }
+    .plate::before, .plate::after {
+      content: ""; position: absolute; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--bark-soft);
+    }
+    .plate::before { left: 6px; }
+    .plate::after { right: 6px; }
+    .plate-title {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      font-weight: 800; font-size: 15px; line-height: 1.4; min-height: 2.8em; overflow-wrap: anywhere;
+    }
+    .plate-meta { display: block; font-size: 12px; margin-top: 2px; color: var(--bark-soft); }
+    .plate-stars { letter-spacing: 1px; }
+    .plate-note {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      font-size: 12px; margin-top: 4px; overflow-wrap: anywhere;
+    }
+    .share-pick {
+      display: flex; align-items: center; gap: 8px; margin: 12px 6px 0; min-height: 44px; padding: 0 12px;
+      border: 2px dashed var(--bark-soft); border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .share-pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--bark); }
+    .share-pick:has(input:checked) { background: var(--sun); border-style: solid; border-color: var(--bark); }
+
+    /* ボタン：完全な丸＋ずらしたベタ影。押すと影の分だけ沈む */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 48px; padding: 8px 20px; border: var(--line) solid var(--bark); border-radius: 999px;
+      background: var(--glass); color: var(--bark); font-size: 15px; font-weight: 800; line-height: 1.3;
+      box-shadow: 0 4px 0 var(--bark); cursor: pointer; text-decoration: none; text-align: center;
+    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--bark); }
+    .btn.primary { background: var(--sun); }
+    /* 削除は控えめなアウトライン：地は透明、文字は --berry-deep（砂の上で約5.7:1）、影は2pxだけ */
+    .btn.danger { background: transparent; color: var(--berry-deep); box-shadow: 0 2px 0 var(--bark); }
+    .btn.sub { min-height: 44px; border-width: 2px; background: transparent; box-shadow: 0 2px 0 var(--bark); }
+    .btn.armed { background: var(--berry-deep); color: #FFFFFF; }
+    .btn[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: 0 2px 0 var(--bark); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* 共有トレイ */
+    .share-bar {
+      display: flex; flex-direction: column; gap: 12px; padding: 16px 14px; background: var(--sand);
+      border: var(--line) solid var(--bark); border-radius: 22px; box-shadow: 0 5px 0 var(--bark);
+    }
+    .share-bar p { margin: 0; }
+    .share-count { font-weight: 800; }
+    .share-picked { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .share-picked li {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; background: var(--glass);
+      border: 2px solid var(--bark); border-radius: 10px;
+    }
+    .share-picked-title { min-width: 0; overflow-wrap: anywhere; }
+    /* 下の操作ボタンは一覧と同じ幅に揃える（主ボタンは1行ぶち抜き、残りは2等分） */
+    .share-bar .actions { gap: 10px; }
+    .share-bar .actions .btn { flex: 1 1 140px; }
+    .share-bar .actions .btn.primary { flex-basis: 100%; }
+    .share-result { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+    .share-result[hidden] { display: none; }
+    .share-url { width: 100%; padding: 10px 12px; border: var(--line) solid var(--bark); border-radius: 12px; background: var(--glass); font-size: 13px; }
+
+    /* 寄贈カウンター（フォーム） */
+    .panel {
+      background: var(--sand); padding: 18px 16px; border: var(--line) solid var(--bark);
+      border-radius: 22px; box-shadow: 0 5px 0 var(--bark);
+    }
+    .counter-title { margin: 0; font-size: 22px; font-weight: 800; }
+    .form { display: grid; gap: 16px; margin-top: 14px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field[hidden] { display: none; }
+    .field > label, .field-label { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+    .hint { font-size: 12px; color: var(--bark-soft); margin: 0; }
+    .form input[type="text"], .form input[type="date"], .form select, .form textarea, .tools input, .tools select {
+      width: 100%; min-height: 48px; padding: 10px 12px; font-size: 16px; border: var(--line) solid var(--bark);
+      border-radius: 12px; background: var(--glass);
+    }
+    .form textarea { min-height: 132px; resize: vertical; }
+    /* 写真の選択：ブラウザ既定の表示は隠し（読み上げとフォーカスは残す）、ぽってりボタン＋日本語のファイル名にする */
+    .file-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .file-pick .btn { min-height: 44px; padding: 6px 18px; font-size: 14px; }
+    .file-name { flex: 1 1 140px; min-width: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .stars-input { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .star-btn {
+      width: 48px; height: 48px; border: var(--line) solid var(--bark); border-radius: 50%; background: var(--glass);
+      font-size: 22px; line-height: 1; cursor: pointer; color: #A08A70; box-shadow: 0 3px 0 var(--bark);
+    }
+    .star-btn[aria-pressed="true"] { color: var(--bark); background: var(--sun); }
+    .star-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--bark); }
+    .rating-text { margin-left: 6px; font-size: 14px; font-weight: 700; }
+    .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; }
+    .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--berry-deep); }
+    .preview { display: flex; align-items: center; gap: 12px; }
+    .preview img { width: 96px; height: 96px; object-fit: cover; border: var(--line) solid var(--bark); border-radius: 999px 999px 10px 10px; }
+    .msg { margin: 0; padding: 10px 12px; font-size: 14px; border-radius: 12px; border: 2px solid var(--bark); }
+    .msg[hidden] { display: none; }
+    .msg p { margin: 0; }
+    .msg.error { background: #FFE3E6; border-left: 8px solid var(--berry-deep); }
+    .msg.warn { background: #FFF5D6; border-left: 8px solid #C99A1E; }
+    .msg.info { background: #E4F3FA; border-left: 8px solid #3F7E9E; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .form-actions .btn.primary { flex: 1 1 100%; min-height: 56px; font-size: 18px; }
+
+    /* 保管庫 */
+    /* 保管庫：1つの木の棚に引き出しが3段。段は区切り線で分け、見出しは取っ手つきの木箱ラベル */
+    .io-grid {
+      display: grid; gap: 0; background: var(--sand); border: var(--line) solid var(--bark);
+      border-radius: 12px; box-shadow: 0 5px 0 var(--bark); overflow: hidden;
+    }
+    .io-card { padding: 12px 14px 14px; }
+    .io-card + .io-card { border-top: var(--line) solid var(--bark); }
+    .io-grid h3 {
+      display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 17px; font-weight: 800;
+    }
+    .io-grid h3::before {
+      content: ""; flex: none; width: 28px; height: 10px; border: var(--line) solid var(--bark); border-radius: 999px;
+      background: var(--sun);
+    }
+    .io-grid p { margin: 0 0 10px; font-size: 14px; }
+    .io-card .msg { margin-top: 12px; }
+    .io-card .actions.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .io-card .actions.pair .btn { min-height: 44px; padding: 6px 8px; font-size: 14px; }
+    .file-label { position: relative; }
+    .file-label input[type="file"]:not(.visually-hidden) { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+    .file-label:focus-within { outline: 4px solid var(--bark); outline-offset: 3px; }
+    .storage-note { margin: 14px 4px 0; color: var(--bark); }
+
+    /* 招待展示 */
+    .invite-head {
+      padding: 16px 14px; margin: 16px 0 18px; background: var(--sky); border: var(--line) solid var(--bark);
+      border-radius: 22px; box-shadow: 0 5px 0 var(--bark);
+    }
+    .invite-head h2 { margin: 0 0 4px; font-size: 22px; font-weight: 800; }
+    .invite-head p { margin: 0 0 12px; font-size: 14px; }
+
+    /* Fake Door（Proの案内）：空色の掲示板 */
+    .pro {
+      padding: 18px 16px; background: var(--sky); border: var(--line) solid var(--bark); border-radius: 22px;
+      box-shadow: 0 5px 0 var(--bark);
+    }
+    .pro h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+    .pro .honest { margin: 0 0 10px; font-weight: 800; }
+    .pro p { font-size: 14px; }
+    .pro ul { margin: 0 0 12px; padding-left: 1.2em; font-size: 14px; }
+    .pro .price { display: inline-block; font-family: var(--font-round); font-size: 22px; font-weight: 800; margin: 0 0 14px; padding: 2px 14px; background: var(--sand); border: var(--line) solid var(--bark); border-radius: 10px; }
+    .pro .fine { font-size: 13px; margin: 14px 0 0; }
+
+    .footer { font-size: 13px; padding: 6px 4px 0; }
+    .footer p { margin: 0 0 6px; }
+
+    /* 下部タブバー：中央の「寄贈」だけが飛び出す丸ボタン */
+    .tabbar {
+      position: fixed; left: 50%; bottom: 0; z-index: 18; transform: translateX(-50%);
+      width: 100%; max-width: var(--column); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end;
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--sand);
+      border: var(--line) solid var(--bark); border-bottom: 0; border-radius: 24px 24px 0 0;
+    }
+    .tab {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 58px; padding: 2px 0 0;
+      border: 0; background: none; color: var(--bark); font-size: 11px; font-weight: 800; cursor: pointer; border-radius: 14px;
+    }
+    .tab-icon {
+      display: flex; align-items: center; justify-content: center; width: 46px; height: 36px; border-radius: 14px;
+      border: var(--line) solid transparent;
+    }
+    .tab svg { width: 24px; height: 24px; fill: none; stroke: var(--bark); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .tab[aria-current="page"] .tab-icon { background: var(--sun); border-color: var(--bark); box-shadow: 0 3px 0 var(--bark); }
+    /* 寄贈の丸：径58px。ずらし影4pxの下端とラベルの間を6pxあける（gap 2 + margin-bottom 8 − 影 4） */
+    .tab-donate .tab-icon {
+      width: 58px; height: 58px; margin-top: -30px; margin-bottom: 8px; border-radius: 50%; background: var(--berry);
+      border-color: var(--bark); box-shadow: 0 4px 0 var(--bark);
+    }
+    .tab-donate svg { width: 28px; height: 28px; stroke: #FFFFFF; stroke-width: 3.2; }
+    .tab:active .tab-icon { transform: translateY(3px); }
+    .tab-donate:active .tab-icon { transform: translateY(2px); box-shadow: 0 2px 0 var(--bark); }
+    /* 寄贈を開いているとき：日なた色の地＋木の幹色の「＋」、内側に砂色の二重リング、2px沈む、ラベルに日なた色の札 */
+    .tab-donate[aria-current="page"] .tab-icon {
+      background: var(--sun); box-shadow: inset 0 0 0 4px var(--sand), 0 2px 0 var(--bark); transform: translateY(2px);
+    }
+    .tab-donate[aria-current="page"] svg { stroke: var(--bark); }
+    .tab-donate[aria-current="page"] .tab-label { padding: 0 8px; background: var(--sun); border-radius: 999px; }
+    .tab-badge {
+      position: absolute; top: -4px; left: 50%; margin-left: 8px; min-width: 22px; height: 22px; padding: 0 6px;
+      border-radius: 999px; background: var(--berry-deep); color: #FFFFFF; border: 2px solid var(--bark);
+      font-size: 12px; line-height: 18px; text-align: center;
+    }
+
+    /* 詳細シート：下から出る。上だけ大きく丸い */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(60, 40, 22, 0.55); display: flex; align-items: flex-end; justify-content: center; z-index: 30; }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      position: relative; width: 100%; max-width: var(--column); max-height: 92vh; overflow-y: auto;
+      background: var(--sand); border: var(--line) solid var(--bark); border-bottom: 0; border-radius: 28px 28px 0 0;
+      padding: 0 16px calc(22px + env(safe-area-inset-bottom, 0px)); animation: sheet 0.32s ease-out;
+    }
+    /* 帯は72px（下の境界線は69〜72px）。閉じるボタン（8〜56px＋影4px＝60px）との間に9pxあける */
+    .modal-band { height: 72px; margin: 0 -16px 12px; background: var(--motif), var(--tint); border-bottom: var(--line) solid var(--bark); }
+    .modal-close { position: absolute; top: 8px; right: 12px; }
+    /* 部屋バッジ：詳細シートと共有トレイで同じパステルの札 */
+    .modal-room, .room-badge {
+      display: inline-block; margin: 0; padding: 0 12px; font-size: 13px; font-weight: 800;
+      background: var(--tint); border: 2px solid var(--bark); border-radius: 999px;
+    }
+    .room-badge { flex: none; padding: 0 10px; font-family: var(--font-round); font-size: 12px; line-height: 1.6; white-space: nowrap; }
+    .modal h2 { margin: 8px 0 8px; font-size: 22px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+    .modal-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .modal-image img { display: block; width: 100%; max-height: 320px; object-fit: contain; background: var(--glass); border: var(--line) solid var(--bark); border-radius: 18px; }
+    .meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 14px 0; font-size: 14px; }
+    .meta dt { font-weight: 800; color: var(--bark-soft); }
+    .meta dd { margin: 0; overflow-wrap: anywhere; }
+    .commentary { background: var(--glass); border: var(--line) solid var(--bark); border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; }
+    .commentary h3 { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: var(--bark-soft); }
+    .commentary p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .modal .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+    .modal .actions .btn { padding: 8px 10px; font-size: 14px; }
+    .modal .actions .btn.sub { font-size: 13px; }
+    /* 削除（と2回押しの確認状態）は横幅いっぱい。requestDelete が className を "btn armed" に替えても位置は動かない */
+    .modal .actions .btn.danger, .modal .actions .btn.armed { grid-column: 1 / -1; min-height: 44px; }
+
+    /* 寄贈のロゼット（受け入れ章） */
+    .stamp-layer { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 40; }
+    .stamp-layer[hidden] { display: none; }
+    .stamp {
+      position: relative; width: 216px; height: 216px; border-radius: 50%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px; text-align: center; color: #FFFFFF;
+      font-family: var(--font-round); font-size: 26px; font-weight: 800; line-height: 1.25;
+      background: radial-gradient(circle, var(--berry-deep) 0 60%, var(--sand) 60% 64%, var(--berry-deep) 64%);
+      border: 4px solid var(--bark); box-shadow: 0 6px 0 var(--bark); animation: rosette 0.6s cubic-bezier(.2, 1.5, .4, 1) both;
+    }
+    .stamp small { display: block; font-size: 14px; color: var(--bark); background: var(--sand); border: 2px solid var(--bark); border-radius: 999px; padding: 0 12px; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 45;
+      width: max-content; max-width: min(calc(100% - 28px), 412px); padding: 10px 18px; font-size: 14px; font-weight: 700;
+      background: var(--bark); color: var(--sand); border: var(--line) solid var(--sun); border-radius: 999px;
+    }
+    .toast[hidden] { display: none; }
+
+    @keyframes rosette { from { transform: scale(1.8) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+    @keyframes hop { 0% { transform: translateY(-18px) scale(0.94); } 55% { transform: translateY(3px) scale(1.02); } 100% { transform: none; } }
+    @keyframes sheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* PC：中央の1カラムを木の柵で囲む（左右は芝生のまま） */
+    @media (min-width: 641px) {
+      .page { border-left: var(--line) solid var(--bark); border-right: var(--line) solid var(--bark); background: rgba(255, 255, 255, 0.18); }
+      .guide { border-radius: 0 0 22px 22px; }
+    }
+    @media (max-width: 640px) {
+      .page { padding-left: 14px; padding-right: 14px; }
+      .modal { max-height: 94vh; }
+    }
+    @media (max-width: 360px) {
+      .stat-value { font-size: 24px; }
+      .room-name { font-size: 15px; }
+      .tools { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .room-tile:active, .btn:active, .room-chip:active, .star-btn:active, .tab:active .tab-icon { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <noscript>自分博物館を使うには、JavaScriptを有効にしてください。</noscript>
+  <script>
+    (function () {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const DB_NAME = "jibun-museum";
+      const DB_VERSION = 1;
+      const STORE_NAME = "items";
+      const LS_ITEMS_KEY = "jibun-museum:items";
+      const LS_SEEDED_KEY = "jibun-museum:seeded";
+      const GOAL = 10;
+      const LIMITS = {
+        title: 200,
+        note: 2000,
+        venue: 100,
+        imageBytes: 5 * 1024 * 1024,
+        shareUrl: 4000,
+        shareItems: 50,
+        exportImages: 8 * 1024 * 1024,
+        localItems: 100,
+        idLength: 100
+      };
+      const IMAGE_TYPES = ["image/jpeg", "image/png"];
+      const MAIL_TO = "velvet-orbit-317@muse.ai";
+
+      // 部屋アイコン（8×8のドット）。X が描く点。
+      const ROOMS = [
+        { id: "movie", name: "映画", color: "#2B3A67", icon: [
+          "XXXXXXXX", "X.X.X.XX", "XXXXXXXX", "X..X..XX", "X..X..XX", "XXXXXXXX", "X.X.X.XX", "XXXXXXXX"] },
+        { id: "drama", name: "ドラマ", color: "#6B3A5E", icon: [
+          "..X..X..", "...XX...", "XXXXXXXX", "X......X", "X......X", "X......X", "XXXXXXXX", ".X....X."] },
+        { id: "anime", name: "アニメ", color: "#2E6F8E", icon: [
+          "...XX...", "...XX...", "XXXXXXXX", ".XXXXXX.", "..XXXX..", ".XXXXXX.", ".XX..XX.", "XX....XX"] },
+        { id: "book", name: "本・漫画", color: "#3E6B4F", icon: [
+          "........", "XXX..XXX", "X..XX..X", "X..XX..X", "X..XX..X", "X..XX..X", "XXXXXXXX", "...XX..."] },
+        { id: "game", name: "ゲーム", color: "#B45A1B", icon: [
+          "........", "XXXXXXXX", "XX.XXXXX", "X...XX.X", "XX.XX.XX", "XXXXXXXX", "XX....XX", "........"] },
+        { id: "music", name: "音楽", color: "#5B4A8A", icon: [
+          "...XXXXX", "...XXXXX", "...X...X", "...X...X", "...X...X", ".XXX.XXX", "XXXXXXXX", ".XX..XX."] },
+        { id: "live", name: "ライブ・イベント", color: "#A63A3A", icon: [
+          "..XXXX..", ".XXXXXX.", ".XXXXXX.", "..XXXX..", "...XX...", "...XX...", "..XXXX..", ".XXXXXX."] }
+      ];
+      const ROOM_IDS = ROOMS.map(function (room) { return room.id; });
+
+      // 館長ミミ（自作のフクロウ。12×12のドット）
+      const MIMI_ROWS = [
+        ".B........B.",
+        ".BB......BB.",
+        ".BBBBBBBBBB.",
+        "BBWWWBBWWWBB",
+        "BWWKWBBWKWWB",
+        "BBWWWYYWWWBB",
+        "BBBBBYYBBBBB",
+        "BBCCCCCCCCBB",
+        "BCCcCCCCcCCB",
+        "BBCCCcCCCCBB",
+        ".BBCCCCCCBB.",
+        "..YY....YY.."
+      ];
+      const MIMI_PALETTE = { B: "#7A4E2D", W: "#FFF8E7", K: "#1F2A44", Y: "#D9A441", C: "#E8CFA0", c: "#B98A5A" };
+
+      const SORTS = [
+        { id: "new", label: "新しい順" },
+        { id: "rating", label: "評価順" },
+        { id: "favorite", label: "お気に入り順" }
+      ];
+
+      // ---------- 小さな道具 ----------
+      function roomById(id) {
+        for (let i = 0; i < ROOMS.length; i++) if (ROOMS[i].id === id) return ROOMS[i];
+        return null;
+      }
+      function roomHall(id) {
+        const room = roomById(id);
+        return room ? room.name + "室" : "";
+      }
+      function charLength(text) {
+        return Array.from(String(text || "")).length;
+      }
+      function isDate(value) {
+        return Boolean(value) && typeof value.getTime === "function" && !isNaN(value.getTime());
+      }
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function localDateString(date) {
+        return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate());
+      }
+      function isValidDateString(text) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text || ""));
+        if (!m) return false;
+        const y = Number(m[1]);
+        const mo = Number(m[2]);
+        const d = Number(m[3]);
+        if (y < 1900) return false;
+        const date = new Date(y, mo - 1, d);
+        return date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d;
+      }
+      function isFutureDate(text, now) {
+        return isValidDateString(text) && text > localDateString(now);
+      }
+      function formatDate(text) {
+        if (!isValidDateString(text)) return "";
+        const parts = text.split("-");
+        return Number(parts[0]) + "年" + Number(parts[1]) + "月" + Number(parts[2]) + "日";
+      }
+      function formatMB(bytes) {
+        return (bytes / (1024 * 1024)).toFixed(1) + "MB";
+      }
+      function stars(rating) {
+        const r = Math.max(0, Math.min(5, Number(rating) || 0));
+        return "★★★★★".slice(0, r) + "☆☆☆☆☆".slice(0, 5 - r);
+      }
+      function excerpt(note, max) {
+        const limit = max || 40;
+        const firstLine = String(note || "").split(/\r?\n/).map(function (line) { return line.trim(); })
+          .filter(Boolean)[0] || "";
+        const chars = Array.from(firstLine);
+        return chars.length > limit ? chars.slice(0, limit).join("") + "…" : firstLine;
+      }
+      function makeId(cryptoObj, now, random) {
+        if (cryptoObj && typeof cryptoObj.randomUUID === "function") {
+          try { return cryptoObj.randomUUID(); } catch (error) { /* 下の方式に切り替える */ }
+        }
+        const rand = typeof random === "function" ? random : Math.random;
+        const time = (isDate(now) ? now : new Date()).getTime().toString(36);
+        let tail = "";
+        for (let i = 0; i < 3; i++) tail += Math.floor(rand() * 0x100000000).toString(36).padStart(7, "0");
+        return "m-" + time + "-" + tail;
+      }
+      function normalizeForSearch(text) {
+        const s = String(text || "");
+        return (typeof s.normalize === "function" ? s.normalize("NFKC") : s).toLowerCase();
+      }
+
+      // ---------- 入力の検証 ----------
+      function validateItemInput(input, now) {
+        const errors = [];
+        const warnings = [];
+        const title = String(input.title == null ? "" : input.title).trim();
+        const titleLength = charLength(title);
+        if (!title) errors.push({ field: "title", message: "タイトルを入力してください。" });
+        else if (titleLength > LIMITS.title) errors.push({ field: "title", message: "タイトルは200文字以内にしてください（いま" + titleLength + "文字）。" });
+
+        const category = String(input.category || "");
+        if (ROOM_IDS.indexOf(category) < 0) errors.push({ field: "category", message: "展示室を選んでください。" });
+
+        const rating = input.rating == null || input.rating === "" ? 0 : Number(input.rating);
+        if (!Number.isInteger(rating) || rating < 0 || rating > 5) errors.push({ field: "rating", message: "評価は1〜5の星から選んでください。" });
+
+        const note = String(input.note == null ? "" : input.note).replace(/\r\n/g, "\n");
+        const noteLength = charLength(note);
+        if (noteLength > LIMITS.note) errors.push({ field: "note", message: "感想文は2,000文字以内にしてください（いま" + noteLength + "文字）。" });
+
+        const date = String(input.date || "").trim();
+        if (date && !isValidDateString(date)) errors.push({ field: "date", message: "体験した日が正しい日付ではありません。" });
+        else if (date && isFutureDate(date, now || new Date())) warnings.push({ field: "date", message: "体験した日が今日より後の日付です。このままでも寄贈できます。" });
+
+        let venue = String(input.venue == null ? "" : input.venue).trim();
+        if (category !== "live") venue = "";
+        if (charLength(venue) > LIMITS.venue) errors.push({ field: "venue", message: "会場は100文字以内にしてください。" });
+
+        return {
+          ok: errors.length === 0,
+          errors: errors,
+          warnings: warnings,
+          value: {
+            title: title,
+            category: category,
+            rating: Number.isInteger(rating) ? rating : 0,
+            note: note.trim(),
+            date: date,
+            favorite: input.favorite === true,
+            venue: venue
+          }
+        };
+      }
+
+      function validateImageFile(file) {
+        if (!file) return { ok: false, error: "画像が選ばれていません。" };
+        if (IMAGE_TYPES.indexOf(file.type) < 0) return { ok: false, error: "画像はJPEGかPNGの写真を選んでください。" };
+        if (!(file.size > 0)) return { ok: false, error: "画像ファイルが空です。別の写真を選んでください。" };
+        if (file.size > LIMITS.imageBytes) return { ok: false, error: "画像は5MB以内にしてください（いま" + formatMB(file.size) + "）。" };
+        return { ok: true, error: "" };
+      }
+
+      function sniffImageType(bytes) {
+        if (!bytes || bytes.length < 4) return null;
+        if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return "image/jpeg";
+        if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) return "image/png";
+        return null;
+      }
+
+      async function checkImageFile(file) {
+        const basic = validateImageFile(file);
+        if (!basic.ok) return basic;
+        try {
+          const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+          const sniffed = sniffImageType(head);
+          if (sniffed !== file.type) return { ok: false, error: "画像ファイルを読み取れませんでした。JPEGかPNGの写真を選んでください。" };
+        } catch (error) {
+          return { ok: false, error: "画像ファイルを読み取れませんでした。JPEGかPNGの写真を選んでください。" };
+        }
+        return { ok: true, error: "" };
+      }
+
+      // ---------- 展示物 ----------
+      function createItem(value, options) {
+        const opts = options || {};
+        const now = isDate(opts.now) ? opts.now : new Date();
+        const stamp = now.toISOString();
+        return {
+          id: opts.id || makeId(opts.crypto, now),
+          category: value.category,
+          title: value.title,
+          rating: value.rating || 0,
+          note: value.note || "",
+          date: value.date || "",
+          favorite: value.favorite === true,
+          venue: value.category === "live" ? (value.venue || "") : "",
+          sample: opts.sample === true,
+          createdAt: opts.createdAt || stamp,
+          updatedAt: stamp,
+          image: opts.image || null
+        };
+      }
+
+      function isPlainObject(value) {
+        return value !== null && typeof value === "object" && !Array.isArray(value);
+      }
+
+      // 取り込み・共有リンク・簡易保存の読み戻しに共通の検証。
+      // 壊れた値や想定外の型があれば null を返す。
+      function sanitizeRecord(raw, mode, now) {
+        if (!isPlainObject(raw)) return null;
+        if (typeof raw.title !== "string") return null;
+        const checked = validateItemInput({
+          title: raw.title,
+          category: typeof raw.category === "string" ? raw.category : "",
+          rating: raw.rating == null ? 0 : raw.rating,
+          note: raw.note == null ? "" : (typeof raw.note === "string" ? raw.note : null),
+          date: raw.date == null ? "" : (typeof raw.date === "string" ? raw.date : "bad"),
+          favorite: raw.favorite === true,
+          venue: typeof raw.venue === "string" ? raw.venue : ""
+        }, now);
+        if (raw.note != null && typeof raw.note !== "string") return null;
+        if (raw.rating != null && typeof raw.rating !== "number") return null;
+        if (!checked.ok) return null;
+        const item = createItem(checked.value, { id: "tmp", now: isDate(now) ? now : new Date() });
+        if (mode === "share") {
+          item.id = "";
+          item.createdAt = "";
+          item.updatedAt = "";
+          item.image = null;
+          return item;
+        }
+        if (raw.id != null) {
+          if (typeof raw.id !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(raw.id)) return null;
+          item.id = raw.id;
+        } else {
+          item.id = "";
+        }
+        if (typeof raw.createdAt === "string" && !isNaN(Date.parse(raw.createdAt))) item.createdAt = new Date(raw.createdAt).toISOString();
+        if (typeof raw.updatedAt === "string" && !isNaN(Date.parse(raw.updatedAt))) item.updatedAt = new Date(raw.updatedAt).toISOString();
+        item.sample = raw.sample === true;
+        item.image = null;
+        if (mode === "import" && typeof raw.image === "string" && parseImageDataUrl(raw.image)) item.image = raw.image;
+        return item;
+      }
+
+      // ---------- 集計・並び替え ----------
+      function computeStats(items, now) {
+        const year = (isDate(now) ? now : new Date()).getFullYear();
+        const rooms = {};
+        ROOMS.forEach(function (room) { rooms[room.id] = { count: 0, favorites: 0, progress: 0 }; });
+        let thisYear = 0;
+        let favorites = 0;
+        items.forEach(function (item) {
+          const bucket = rooms[item.category];
+          if (!bucket) return;
+          bucket.count += 1;
+          if (item.favorite) { bucket.favorites += 1; favorites += 1; }
+          const created = new Date(item.createdAt);
+          if (!isNaN(created.getTime()) && created.getFullYear() === year) thisYear += 1;
+        });
+        ROOMS.forEach(function (room) {
+          rooms[room.id].progress = Math.min(1, rooms[room.id].count / GOAL);
+        });
+        let total = 0;
+        ROOMS.forEach(function (room) { total += rooms[room.id].count; });
+        return { total: total, thisYear: thisYear, favorites: favorites, rooms: rooms };
+      }
+
+      function sortKeyNew(item) {
+        if (item.date) return item.date;
+        const created = new Date(item.createdAt);
+        return isNaN(created.getTime()) ? "" : localDateString(created);
+      }
+      function compareNew(a, b) {
+        const ka = sortKeyNew(a);
+        const kb = sortKeyNew(b);
+        if (ka !== kb) return ka < kb ? 1 : -1;
+        if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
+        return 0;
+      }
+      function filterAndSort(items, options) {
+        const opts = options || {};
+        const query = normalizeForSearch(String(opts.query || "").trim());
+        const list = items.filter(function (item) {
+          if (opts.room && item.category !== opts.room) return false;
+          if (!query) return true;
+          return normalizeForSearch(item.title).indexOf(query) >= 0 || normalizeForSearch(item.note).indexOf(query) >= 0;
+        });
+        const sort = opts.sort || "new";
+        list.sort(function (a, b) {
+          if (sort === "rating" && (b.rating || 0) !== (a.rating || 0)) return (b.rating || 0) - (a.rating || 0);
+          if (sort === "favorite" && Boolean(b.favorite) !== Boolean(a.favorite)) return b.favorite ? 1 : -1;
+          return compareNew(a, b);
+        });
+        return list;
+      }
+
+      // ---------- 館長ミミの一言 ----------
+      function mimiLine(context) {
+        const c = context || {};
+        if (c.kind === "invite") return "招待展示が" + c.count + "点届いています。ゆっくり見ていってください。";
+        if (c.kind === "donated") {
+          const hall = roomHall(c.room);
+          const n = c.count;
+          if (n === 1) return hall + "に最初の1点が入りました。ここから棚が育っていきます。";
+          if (n < GOAL) return hall + "は" + n + "点目です。目標の10点まで、あと" + (GOAL - n) + "点です。";
+          if (n === GOAL) return hall + "は10点目です。目標の10点に届きました。";
+          return hall + "は" + n + "点目です。棚がにぎやかになってきました。";
+        }
+        if (c.kind === "room") {
+          const hall = roomHall(c.room);
+          const n = c.count;
+          if (n === 0) return hall + "はまだ空っぽです。最初の1点を待っています。";
+          if (n < GOAL) return hall + "の所蔵は" + n + "点です。目標の10点まで、あと" + (GOAL - n) + "点です。";
+          return hall + "の所蔵は" + n + "点です。棚がにぎやかになってきました。";
+        }
+        const items = c.items || [];
+        if (items.length === 0) return "館長のミミです。展示室はまだがらんとしています。最初の1点を寄贈してみませんか。";
+        if (items.every(function (item) { return item.sample; })) {
+          return "館長のミミです。いま並んでいるのはサンプルです。「自分の館にする」を押すと、空の館から始められます。";
+        }
+        const stats = computeStats(items, c.now);
+        let top = ROOMS[0];
+        ROOMS.forEach(function (room) { if (stats.rooms[room.id].count > stats.rooms[top.id].count) top = room; });
+        return "館長のミミです。今年は" + stats.thisYear + "点を新しく収蔵しました。いちばん多いのは" + top.name + "室で、" + stats.rooms[top.id].count + "点あります。";
+      }
+
+      // ---------- base64 / base64url ----------
+      const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+      function bytesToBase64(bytes) {
+        let out = "";
+        let i = 0;
+        for (; i + 2 < bytes.length; i += 3) {
+          const n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+          out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + B64[(n >> 6) & 63] + B64[n & 63];
+        }
+        const rest = bytes.length - i;
+        if (rest === 1) {
+          const n = bytes[i] << 16;
+          out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + "==";
+        } else if (rest === 2) {
+          const n = (bytes[i] << 16) | (bytes[i + 1] << 8);
+          out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + B64[(n >> 6) & 63] + "=";
+        }
+        return out;
+      }
+      function base64ToBytes(text) {
+        const clean = String(text || "");
+        if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 !== 0) return null;
+        const pad = clean.endsWith("==") ? 2 : clean.endsWith("=") ? 1 : 0;
+        const length = clean.length / 4 * 3 - pad;
+        const bytes = new Uint8Array(length);
+        let p = 0;
+        for (let i = 0; i < clean.length; i += 4) {
+          const a = B64.indexOf(clean[i]);
+          const b = B64.indexOf(clean[i + 1]);
+          const c = clean[i + 2] === "=" ? 0 : B64.indexOf(clean[i + 2]);
+          const d = clean[i + 3] === "=" ? 0 : B64.indexOf(clean[i + 3]);
+          const n = (a << 18) | (b << 12) | (c << 6) | d;
+          if (p < length) bytes[p++] = (n >> 16) & 255;
+          if (p < length) bytes[p++] = (n >> 8) & 255;
+          if (p < length) bytes[p++] = n & 255;
+        }
+        return bytes;
+      }
+      function toBase64Url(text) {
+        const bytes = new TextEncoder().encode(String(text));
+        return bytesToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+      function fromBase64Url(encoded) {
+        const s = String(encoded || "");
+        if (!/^[A-Za-z0-9_-]+$/.test(s) || s.length % 4 === 1) return null;
+        let b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bytes = base64ToBytes(b64);
+        if (!bytes) return null;
+        try {
+          return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        } catch (error) {
+          return null;
+        }
+      }
+
+      // ---------- 共有リンク ----------
+      function encodeShare(items) {
+        const payload = {
+          v: 1,
+          i: items.map(function (item) {
+            const entry = { t: item.title, c: item.category };
+            if (item.rating) entry.r = item.rating;
+            if (item.note) entry.n = item.note;
+            if (item.date) entry.d = item.date;
+            if (item.favorite) entry.f = 1;
+            if (item.category === "live" && item.venue) entry.p = item.venue;
+            return entry;
+          })
+        };
+        return toBase64Url(JSON.stringify(payload));
+      }
+      function shareBase(href) {
+        return String(href || "").split("#")[0];
+      }
+      function buildShareUrl(items, href) {
+        if (!items || items.length === 0) return { ok: false, error: "共有する展示物を選んでください。" };
+        if (items.length > LIMITS.shareItems) return { ok: false, error: "一度に共有できるのは50点までです。" };
+        const url = shareBase(href) + "#share=" + encodeShare(items);
+        if (url.length > LIMITS.shareUrl) {
+          return {
+            ok: false,
+            length: url.length,
+            error: "リンクが長すぎるため作れませんでした（" + url.length + "文字。上限は4,000文字）。選ぶ展示物を減らすか、感想文を短くしてください。"
+          };
+        }
+        return { ok: true, url: url, length: url.length };
+      }
+      function decodeShare(hash, now) {
+        const text = String(hash || "");
+        const m = /^#?share=(.*)$/.exec(text);
+        if (!m) return { ok: false, error: "共有リンクではありません。" };
+        const fail = { ok: false, error: "共有リンクを読み取れませんでした。リンクが途中で切れていないか確かめてください。" };
+        if (m[1].length > LIMITS.shareUrl) return fail;
+        const json = fromBase64Url(m[1]);
+        if (json === null) return fail;
+        let payload;
+        try { payload = JSON.parse(json); } catch (error) { return fail; }
+        if (!isPlainObject(payload) || payload.v !== 1 || !Array.isArray(payload.i)) return fail;
+        if (payload.i.length === 0 || payload.i.length > LIMITS.shareItems) return fail;
+        const items = [];
+        for (let k = 0; k < payload.i.length; k++) {
+          const e = payload.i[k];
+          if (!isPlainObject(e)) return fail;
+          const item = sanitizeRecord({
+            title: e.t, category: e.c, rating: e.r, note: e.n, date: e.d, favorite: e.f === 1, venue: e.p
+          }, "share", now);
+          if (!item) return fail;
+          item.id = "invite-" + k;
+          items.push(item);
+        }
+        return { ok: true, items: items };
+      }
+
+      // ---------- JSONの書き出し・取り込み ----------
+      function parseImageDataUrl(text) {
+        const m = /^data:(image\/jpeg|image\/png);base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(text || ""));
+        if (!m) return null;
+        const approxBytes = Math.floor(m[2].length * 3 / 4);
+        if (approxBytes > LIMITS.imageBytes + 3) return null;
+        return { type: m[1], base64: m[2] };
+      }
+      function dataUrlToBlob(text) {
+        const parsed = parseImageDataUrl(text);
+        if (!parsed) return null;
+        const bytes = base64ToBytes(parsed.base64);
+        if (!bytes || bytes.length > LIMITS.imageBytes) return null;
+        if (sniffImageType(bytes) !== parsed.type) return null;
+        return new Blob([bytes], { type: parsed.type });
+      }
+      async function blobToDataUrl(blob) {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        return "data:" + (blob.type || "application/octet-stream") + ";base64," + bytesToBase64(bytes);
+      }
+      function estimateImageExportSize(items) {
+        let total = 0;
+        items.forEach(function (item) {
+          if (item.image && typeof item.image.size === "number") total += Math.ceil(item.image.size / 3) * 4 + 32;
+        });
+        return total;
+      }
+      async function serializeExport(items, includeImages, now) {
+        const list = [];
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          const record = {
+            id: item.id, category: item.category, title: item.title, rating: item.rating || 0,
+            note: item.note || "", date: item.date || "", favorite: item.favorite === true,
+            venue: item.venue || "", sample: item.sample === true,
+            createdAt: item.createdAt, updatedAt: item.updatedAt || item.createdAt,
+            image: null
+          };
+          if (includeImages && item.image && typeof item.image.arrayBuffer === "function") {
+            record.image = await blobToDataUrl(item.image);
+          }
+          list.push(record);
+        }
+        return JSON.stringify({
+          app: "jibun-museum",
+          version: 1,
+          exportedAt: (isDate(now) ? now : new Date()).toISOString(),
+          items: list
+        }, null, 2);
+      }
+      function parseImport(text, now) {
+        let data;
+        try { data = JSON.parse(String(text || "")); } catch (error) {
+          return { ok: false, error: "JSONとして読み取れませんでした。自分博物館で書き出したファイルを選んでください。" };
+        }
+        const raw = Array.isArray(data) ? data : (isPlainObject(data) && Array.isArray(data.items) ? data.items : null);
+        if (!raw) return { ok: false, error: "展示物の一覧が見つかりませんでした。自分博物館で書き出したファイルを選んでください。" };
+        const items = [];
+        // items と同じ並びで、画像の欄に値はあったのに形式・大きさの検証で外れたものを true にする。
+        // 展示物そのものに印を付けると保存先まで残るため、別の配列で返す。
+        const imageBroken = [];
+        let invalid = 0;
+        raw.forEach(function (entry) {
+          const item = sanitizeRecord(entry, "import", now);
+          if (!item) { invalid += 1; return; }
+          items.push(item);
+          imageBroken.push(entry.image != null && entry.image !== "" && !item.image);
+        });
+        return { ok: true, items: items, invalid: invalid, imageBroken: imageBroken };
+      }
+      function importReport(result) {
+        const parts = [];
+        parts.push(result.added + "点を取り込みました。");
+        const skipped = [];
+        if (result.duplicates) skipped.push("すでにある展示と同じものが" + result.duplicates + "点");
+        if (result.invalid) skipped.push("読み取れなかったものが" + result.invalid + "点");
+        if (result.overLimit) skipped.push("保存の上限を超えたものが" + result.overLimit + "点");
+        if (skipped.length) parts.push(skipped.join("、") + "あり、取り込まずに飛ばしました。");
+        if (result.imagesBroken) parts.push("画像のデータが壊れているか、形式（JPEG・PNG）か大きさ（5MBまで）が合わないため、画像" + result.imagesBroken + "点は外しました。");
+        if (result.imagesUnsupported) parts.push("この環境では画像を保存できないため、画像" + result.imagesUnsupported + "点は外しました。");
+        return parts.join("");
+      }
+
+      // ---------- サンプル（架空の作品だけ） ----------
+      const SAMPLE_SOURCE = [
+        { category: "movie", title: "霧の灯台と七つの手紙", rating: 4, date: "2026-10-12", favorite: true,
+          note: "サンプルの展示です。ここに書いた感想文は、詳細を開くと「解説文」として表示されます。\n灯台の明かりが手紙を照らす場面が好きでした。" },
+        { category: "drama", title: "月曜日だけの郵便局", rating: 3, date: "2026-09-03",
+          note: "サンプルの展示です。週に一度しか開かない郵便局の話。毎週の楽しみでした。" },
+        { category: "anime", title: "ほしくず配達ねこ", rating: 5, date: "2026-08-21", favorite: true,
+          note: "サンプルの展示です。ねこが夜空に星を配って回る話。最終回で少し泣きました。" },
+        { category: "book", title: "雨の日の植物ノート", rating: 4, date: "2026-07-15",
+          note: "サンプルの展示です。本も漫画もこの部屋に並べます。雨の日に読み返したくなる一冊。" },
+        { category: "game", title: "迷宮パン屋の朝ごはん", rating: 4, date: "2026-06-30",
+          note: "サンプルの展示です。迷宮の中でパン屋を営むゲーム。焼き上がりの音が気持ちいい。" },
+        { category: "music", title: "港町のカセットテープ 第2集", rating: 3, date: "2026-05-18",
+          note: "サンプルの展示です。アルバム単位で記録すると棚が見やすくなります。" },
+        { category: "live", title: "真夜中の館内コンサート", rating: 5, date: "2026-04-05", venue: "みみずく市民ホール（架空）",
+          note: "サンプルの展示です。ライブ・イベント室だけは会場も記録できます。チケットの写真を展示するのもおすすめです。" }
+      ];
+      function sampleItems(now, cryptoObj) {
+        const base = isDate(now) ? now : new Date();
+        return SAMPLE_SOURCE.map(function (src, index) {
+          return createItem({
+            title: src.title, category: src.category, rating: src.rating, note: src.note,
+            date: src.date, favorite: src.favorite === true, venue: src.venue || ""
+          }, { now: new Date(base.getTime() - index * 1000), sample: true, crypto: cryptoObj });
+        });
+      }
+
+      function sampleToastText(wanted, added, failure) {
+        if (!failure) return added ? "サンプル展示を" + added + "点入れました。" : "サンプル展示はすでに入っています。";
+        const reason = failure === "limit" ? "保存の上限に達したため、" : "";
+        if (!added) return reason + "サンプル展示を保存できませんでした。";
+        return "サンプル展示を" + added + "点入れました。" + reason + "残りの" + (wanted - added) + "点は保存できませんでした。";
+      }
+
+      // ---------- 保存先 ----------
+      function limitError() {
+        const error = new Error("保存の上限に達しました。");
+        error.code = "LIMIT";
+        return error;
+      }
+      function createMemoryStore(initial) {
+        const map = new Map();
+        (initial || []).forEach(function (item) { map.set(item.id, item); });
+        return {
+          kind: "memory", supportsImages: true, limit: Infinity,
+          getAll: async function () { return Array.from(map.values()); },
+          put: async function (item) { map.set(item.id, item); },
+          remove: async function (id) { map.delete(id); },
+          clear: async function () { map.clear(); }
+        };
+      }
+      function storageWorks(storage) {
+        if (!storage) return false;
+        try {
+          const key = "jibun-museum:probe";
+          storage.setItem(key, "1");
+          storage.removeItem(key);
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+      function createLocalStore(storage) {
+        function read() {
+          try {
+            const list = JSON.parse(storage.getItem(LS_ITEMS_KEY) || "[]");
+            return Array.isArray(list) ? list : [];
+          } catch (error) {
+            return [];
+          }
+        }
+        function write(list) { storage.setItem(LS_ITEMS_KEY, JSON.stringify(list)); }
+        function plain(item) {
+          return {
+            id: item.id, category: item.category, title: item.title, rating: item.rating || 0,
+            note: item.note || "", date: item.date || "", favorite: item.favorite === true,
+            venue: item.venue || "", sample: item.sample === true,
+            createdAt: item.createdAt, updatedAt: item.updatedAt || item.createdAt
+          };
+        }
+        return {
+          kind: "local", supportsImages: false, limit: LIMITS.localItems,
+          getAll: async function () {
+            return read().map(function (raw) { return sanitizeRecord(raw, "stored"); })
+              .filter(function (item) { return item && item.id; });
+          },
+          put: async function (item) {
+            const list = read();
+            const index = list.findIndex(function (x) { return x && x.id === item.id; });
+            if (index >= 0) list[index] = plain(item);
+            else {
+              if (list.length >= LIMITS.localItems) throw limitError();
+              list.push(plain(item));
+            }
+            write(list);
+          },
+          remove: async function (id) { write(read().filter(function (x) { return x && x.id !== id; })); },
+          clear: async function () { write([]); }
+        };
+      }
+      function wrapIdb(db) {
+        function run(mode, action) {
+          return new Promise(function (resolve, reject) {
+            let tx;
+            try { tx = db.transaction(STORE_NAME, mode); } catch (error) { reject(error); return; }
+            let result;
+            const request = action(tx.objectStore(STORE_NAME));
+            if (request) request.onsuccess = function () { result = request.result; };
+            tx.oncomplete = function () { resolve(result); };
+            tx.onerror = function () { reject(tx.error || new Error("IndexedDBの処理に失敗しました。")); };
+            tx.onabort = function () { reject(tx.error || new Error("IndexedDBの処理が中断されました。")); };
+          });
+        }
+        return {
+          kind: "idb", supportsImages: true, limit: Infinity,
+          getAll: function () { return run("readonly", function (s) { return s.getAll(); }).then(function (r) { return r || []; }); },
+          put: function (item) { return run("readwrite", function (s) { return s.put(item); }).then(function () {}); },
+          remove: function (id) { return run("readwrite", function (s) { return s.delete(id); }).then(function () {}); },
+          clear: function () { return run("readwrite", function (s) { return s.clear(); }).then(function () {}); }
+        };
+      }
+      // 環境によっては open が応答しないまま止まるため、待ち時間を区切って次の保存先に切り替える。
+      function openIdbStore(idb, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          let settled = false;
+          let timer = null;
+          function done(fn, value) {
+            if (settled) return;
+            settled = true;
+            if (timer) clearTimeout(timer);
+            fn(value);
+          }
+          let request;
+          try { request = idb.open(DB_NAME, DB_VERSION); } catch (error) { done(reject, error); return; }
+          timer = setTimeout(function () { done(reject, new Error("IndexedDBの応答がありませんでした。")); }, timeoutMs || 8000);
+          request.onupgradeneeded = function () {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "id" });
+          };
+          request.onsuccess = function () {
+            if (settled) { try { request.result.close(); } catch (error) { /* 何もしない */ } return; }
+            const store = wrapIdb(request.result);
+            // 読み出しまで通ることを確かめてから使う。
+            store.getAll().then(function () { done(resolve, store); }, function (error) { done(reject, error); });
+          };
+          request.onerror = function () { done(reject, request.error || new Error("IndexedDBを開けませんでした。")); };
+          request.onblocked = function () { done(reject, new Error("IndexedDBが別のタブで使用中です。")); };
+        });
+      }
+      function safeLocalStorage(win) {
+        try { return win && win.localStorage ? win.localStorage : null; } catch (error) { return null; }
+      }
+      async function openBestStore(win) {
+        let idb = null;
+        try { idb = win && win.indexedDB ? win.indexedDB : null; } catch (error) { idb = null; }
+        if (idb) {
+          try { return await openIdbStore(idb); } catch (error) { /* 次の保存先を試す */ }
+        }
+        const ls = safeLocalStorage(win);
+        if (storageWorks(ls)) return createLocalStore(ls);
+        return createMemoryStore();
+      }
+      function storageNoteText(kind) {
+        if (kind === "idb") return "展示はこのブラウザの中（IndexedDB）に保存しています。ブラウザのデータを消すと展示も消えるため、ときどきJSONで書き出してください。";
+        if (kind === "local") return "この環境ではIndexedDBが使えないため、簡易保存（localStorage）に切り替えています。画像は保存できず、保存できるのは100件までです。";
+        return "この環境では保存ができないため、ページを閉じると展示が消えます。残したい展示はJSONで書き出してください。";
+      }
+
+      // ---------- 展示カード（Canvas） ----------
+      function wrapText(ctx, text, maxWidth, maxLines) {
+        const chars = Array.from(String(text || ""));
+        const lines = [];
+        let line = "";
+        for (let i = 0; i < chars.length; i++) {
+          const next = line + chars[i];
+          if (ctx.measureText(next).width > maxWidth && line) {
+            lines.push(line);
+            line = chars[i];
+            if (lines.length === maxLines) {
+              let last = lines[maxLines - 1];
+              while (last && ctx.measureText(last + "…").width > maxWidth) last = Array.from(last).slice(0, -1).join("");
+              lines[maxLines - 1] = last + "…";
+              return lines;
+            }
+          } else {
+            line = next;
+          }
+        }
+        if (line) lines.push(line);
+        return lines.slice(0, maxLines);
+      }
+      function drawStar(ctx, cx, cy, r, filled) {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const radius = i % 2 === 0 ? r : r * 0.45;
+          const angle = -Math.PI / 2 + i * Math.PI / 5;
+          const x = cx + Math.cos(angle) * radius;
+          const y = cy + Math.sin(angle) * radius;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = filled ? "#D9A441" : "#E9DFC7";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#1F2A44";
+        ctx.stroke();
+      }
+      function drawPixels(ctx, rows, palette, x, y, size) {
+        rows.forEach(function (row, ry) {
+          for (let rx = 0; rx < row.length; rx++) {
+            const color = palette[row[rx]];
+            if (!color) continue;
+            ctx.fillStyle = color;
+            ctx.fillRect(x + rx * size, y + ry * size, size, size);
+          }
+        });
+      }
+      function drawCard(canvas, item) {
+        canvas.width = 1200;
+        canvas.height = 630;
+        const ctx = canvas.getContext && canvas.getContext("2d");
+        if (!ctx) return false;
+        const room = roomById(item.category) || ROOMS[0];
+        const font = '"Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif';
+        ctx.fillStyle = room.color;
+        ctx.fillRect(0, 0, 1200, 630);
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        for (let x = 0; x < 1200; x += 16) for (let y = (x / 16) % 2 ? 0 : 8; y < 630; y += 16) ctx.fillRect(x, y, 8, 8);
+        ctx.fillStyle = "#1F2A44";
+        ctx.fillRect(56, 56, 1096, 526);
+        ctx.fillStyle = "#FFF8E7";
+        ctx.fillRect(60, 60, 1080, 510);
+        ctx.fillStyle = room.color;
+        ctx.fillRect(60, 60, 1080, 20);
+        ctx.textBaseline = "top";
+        ctx.fillStyle = room.color;
+        ctx.font = "bold 30px " + font;
+        ctx.fillText(roomHall(room.id) + (item.sample ? "（サンプル）" : ""), 110, 112);
+        ctx.fillStyle = "#1F2A44";
+        ctx.font = "bold 64px " + font;
+        const titleLines = wrapText(ctx, item.title, 980, 2);
+        titleLines.forEach(function (line, i) { ctx.fillText(line, 110, 170 + i * 80); });
+        const starsY = 170 + titleLines.length * 80 + 40;
+        for (let s = 0; s < 5; s++) drawStar(ctx, 140 + s * 64, starsY, 26, s < (item.rating || 0));
+        ctx.font = "30px " + font;
+        ctx.fillStyle = "#1F2A44";
+        const line = excerpt(item.note, 60);
+        if (line) wrapText(ctx, line, 820, titleLines.length > 1 ? 1 : 2).forEach(function (l, i) { ctx.fillText(l, 110, starsY + 50 + i * 44); });
+        drawPixels(ctx, MIMI_ROWS, MIMI_PALETTE, 960, 470, 7);
+        ctx.fillStyle = "#123B33";
+        ctx.font = "bold 34px " + font;
+        ctx.fillText("自分博物館", 750, 512);
+        return true;
+      }
+
+      // ---------- DOMの道具 ----------
+      function el(doc, tag, className, text) {
+        const node = doc.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+      function add(parent, child) {
+        parent.appendChild(child);
+        return child;
+      }
+      function clear(node) {
+        while (node.children && node.children.length) node.removeChild(node.children[0]);
+        node.textContent = "";
+      }
+      function pixelSvg(doc, rows, palette, label) {
+        const svg = doc.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", "0 0 " + rows[0].length + " " + rows.length);
+        svg.setAttribute("shape-rendering", "crispEdges");
+        if (label) {
+          svg.setAttribute("role", "img");
+          svg.setAttribute("aria-label", label);
+        } else {
+          svg.setAttribute("aria-hidden", "true");
+        }
+        rows.forEach(function (row, y) {
+          let x = 0;
+          while (x < row.length) {
+            const key = row[x];
+            let w = 1;
+            while (x + w < row.length && row[x + w] === key) w += 1;
+            if (palette[key]) {
+              const rect = doc.createElementNS(SVG_NS, "rect");
+              rect.setAttribute("x", String(x));
+              rect.setAttribute("y", String(y));
+              rect.setAttribute("width", String(w));
+              rect.setAttribute("height", "1");
+              rect.setAttribute("fill", palette[key]);
+              svg.appendChild(rect);
+            }
+            x += w;
+          }
+        });
+        return svg;
+      }
+      function roomIcon(doc, room, color) {
+        const box = el(doc, "span", "room-icon");
+        box.style.background = room.color;
+        box.appendChild(pixelSvg(doc, room.icon, { X: color || "#FFF8E7" }));
+        return box;
+      }
+      function button(doc, text, className) {
+        const node = el(doc, "button", className || "btn", text);
+        node.type = "button";
+        return node;
+      }
+      // タブバーの線アイコン（24×24、線だけで描く）
+      function lineIcon(doc, d) {
+        const svg = doc.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        const path = doc.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", d);
+        svg.appendChild(path);
+        return svg;
+      }
+      const TABS = [
+        { id: "lobby", label: "ロビー", icon: "M3.5 11.5 12 4l8.5 7.5M6 10v10h12V10M10 20v-5h4v5" },
+        { id: "room", label: "展示室", icon: "M6 21V11a6 6 0 0 1 12 0v10M4 21h16M9.5 16.5h5" },
+        { id: "donate", label: "寄贈", icon: "M12 5v14M5 12h14" },
+        { id: "share", label: "共有", icon: "M8 12.5 16 8M8 11.5l8 4.5M6 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" },
+        { id: "vault", label: "保管庫", icon: "M4 9h16v11H4zM3 4.5h18V9H3zM10 13h4" }
+      ];
+
+      // ---------- アプリ本体 ----------
+      class App {
+        constructor(doc, options) {
+          const opts = options || {};
+          this.doc = doc;
+          this.win = opts.win || null;
+          this.now = typeof opts.now === "function" ? opts.now : function () { return new Date(); };
+          this.setTimer = opts.setTimeout || (this.win && this.win.setTimeout ? this.win.setTimeout.bind(this.win) : setTimeout);
+          this.clearTimer = opts.clearTimeout || (this.win && this.win.clearTimeout ? this.win.clearTimeout.bind(this.win) : clearTimeout);
+          this.flagStorage = opts.flagStorage !== undefined ? opts.flagStorage : safeLocalStorage(this.win);
+          this.cryptoObj = opts.crypto !== undefined ? opts.crypto : (this.win && this.win.crypto) || null;
+          this.downloadHook = opts.download || null;
+          this.storeOverride = opts.store || null;
+          this.items = [];
+          this.saving = false;
+          this.store = null;
+          this.room = "movie";
+          this.query = "";
+          this.sort = "new";
+          this.selected = new Set();
+          this.rating = 0;
+          this.pendingImage = null;
+          this.removeImage = false;
+          this.editingId = null;
+          this.previewUrl = null;
+          this.seeding = null;
+          this.pendingImport = null;
+          this.detailId = null;
+          this.detailInvite = false;
+          this.mode = "museum";
+          this.invite = [];
+          this.ceremony = { state: "idle", room: null };
+          this.resetArmed = false;
+          this.deleteArmed = false;
+          this.pendingExport = null;
+          this.persisted = null;
+          this.lastFocus = null;
+          this.urls = new Map();
+          this.toastTimer = null;
+          this.ceremonyTimer = null;
+          this.mimiContext = null;
+          this.refs = {};
+          this.reducedMotion = this.detectReducedMotion();
+          this.build();
+          this.ready = this.init();
+        }
+
+        detectReducedMotion() {
+          try {
+            const view = this.doc.defaultView || this.win;
+            return Boolean(view && view.matchMedia && view.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          } catch (error) {
+            return false;
+          }
+        }
+
+        async init() {
+          this.store = this.storeOverride || await openBestStore(this.win);
+          try {
+            this.items = await this.store.getAll();
+          } catch (error) {
+            this.items = [];
+          }
+          // 招待展示のリンクで開いただけのときは、サンプルも初回の印も書き込まない。
+          // 自分の館を開いたときに初めて入れる。
+          if (!this.isInviteHash()) await this.ensureSeeded();
+          this.refs.storageNote.textContent = storageNoteText(this.store.kind);
+          this.refs.imageField.hidden = !this.store.supportsImages;
+          this.refs.imageUnavailable.hidden = this.store.supportsImages;
+          this.route();
+          return this;
+        }
+
+        ensureSeeded() {
+          if (!this.seeding) {
+            const self = this;
+            this.seeding = (async function () {
+              if (self.items.length === 0 && !self.isSeeded()) await self.addSamples();
+              self.markSeeded();
+              self.requestPersist();
+            }());
+          }
+          return this.seeding;
+        }
+        isInviteHash() {
+          const loc = this.win && this.win.location;
+          return Boolean(loc && loc.hash && String(loc.hash).indexOf("#share=") === 0);
+        }
+        isSeeded() {
+          try { return Boolean(this.flagStorage && this.flagStorage.getItem(LS_SEEDED_KEY)); } catch (error) { return false; }
+        }
+        markSeeded() {
+          try { if (this.flagStorage) this.flagStorage.setItem(LS_SEEDED_KEY, "1"); } catch (error) { /* 印を残せなくても動作は続ける */ }
+        }
+
+        requestPersist() {
+          const nav = this.win && this.win.navigator;
+          if (!this.store || this.store.kind !== "idb") return;
+          if (!nav || !nav.storage || typeof nav.storage.persist !== "function") return;
+          const self = this;
+          try {
+            Promise.resolve(nav.storage.persist()).then(function (granted) { self.persisted = Boolean(granted); }, function () { self.persisted = false; });
+          } catch (error) {
+            this.persisted = false;
+          }
+        }
+
+        // ---- 画面の組み立て ----
+        build() {
+          const doc = this.doc;
+          const self = this;
+          const refs = this.refs;
+          const page = el(doc, "main", "page");
+          this.root = page;
+          doc.body.appendChild(page);
+
+          // 案内所（空の帯）：館長ミミはどのタブでもここで話す
+          const guide = add(page, el(doc, "header", "guide"));
+          const mimi = add(guide, el(doc, "section", "mimi"));
+          mimi.setAttribute("aria-label", "館長ミミの一言");
+          const avatar = add(mimi, el(doc, "span", "mimi-avatar"));
+          avatar.appendChild(pixelSvg(doc, MIMI_ROWS, MIMI_PALETTE, "館長のフクロウ、ミミ"));
+          const bubble = add(mimi, el(doc, "div", "bubble"));
+          add(bubble, el(doc, "p", "mimi-name", "館長ミミ"));
+          refs.mimi = add(bubble, el(doc, "p", "mimi-line"));
+          refs.mimi.setAttribute("aria-live", "polite");
+
+          // 招待展示
+          refs.inviteSection = add(page, el(doc, "section", "view invite"));
+          refs.inviteSection.hidden = true;
+          const inviteHead = add(refs.inviteSection, el(doc, "div", "invite-head"));
+          add(inviteHead, el(doc, "h2", "", "招待展示"));
+          refs.inviteNote = add(inviteHead, el(doc, "p", "", "共有リンクで届いた展示です。見るだけの展示で、あなたの館には保存されません。"));
+          refs.inviteError = add(inviteHead, el(doc, "p", "msg error"));
+          refs.inviteError.hidden = true;
+          refs.inviteExit = add(inviteHead, button(doc, "自分の館を開く", "btn primary"));
+          refs.inviteExit.addEventListener("click", function () { self.exitInvite(); });
+          const invitePanel = add(refs.inviteSection, el(doc, "div", "room-panel"));
+          refs.inviteCases = add(invitePanel, el(doc, "div", "cases"));
+
+          // 自分の館：タブごとの画面を最初に全部作り、hidden で切り替える
+          refs.museum = add(page, el(doc, "div", "museum"));
+          refs.views = {};
+
+          // ロビー（入口）
+          const lobby = this.buildView("lobby", "ロビー");
+          const lobbyHead = add(lobby, el(doc, "div", "lobby-head"));
+          add(lobbyHead, el(doc, "h1", "", "自分博物館"));
+          add(lobbyHead, el(doc, "p", "lead", "見た・読んだ・聴いた・行ったものを寄贈して、部屋を巡って眺める自分だけの博物館です。"));
+
+          refs.summary = add(lobby, el(doc, "section", "summary"));
+          refs.summary.setAttribute("aria-label", "所蔵サマリー");
+          refs.statTotal = this.buildStat(refs.summary, "所蔵");
+          refs.statYear = this.buildStat(refs.summary, "今年の新収蔵");
+          refs.statFav = this.buildStat(refs.summary, "お気に入り");
+
+          refs.sampleBanner = add(lobby, el(doc, "div", "banner"));
+          refs.sampleBannerText = add(refs.sampleBanner, el(doc, "p"));
+          const bannerActions = add(refs.sampleBanner, el(doc, "div", "actions"));
+          refs.resetButton = add(bannerActions, button(doc, "自分の館にする", "btn primary"));
+          refs.resetButton.addEventListener("click", function () { self.resetMuseum(); });
+          refs.resetCancel = add(bannerActions, button(doc, "やめる"));
+          refs.resetCancel.hidden = true;
+          refs.resetCancel.addEventListener("click", function () { self.cancelReset(); });
+          refs.resetMessage = add(refs.sampleBanner, el(doc, "p", "msg warn"));
+          refs.resetMessage.hidden = true;
+
+          // 館内マップ：散歩道の左右に7室の区画
+          const mapSection = add(lobby, el(doc, "section", "section"));
+          mapSection.setAttribute("aria-labelledby", "map-title");
+          const mapTitle = add(mapSection, el(doc, "h2", "section-title", "館内マップ"));
+          mapTitle.id = "map-title";
+          refs.map = add(mapSection, el(doc, "div", "map"));
+          refs.roomTiles = {};
+          ROOMS.forEach(function (room) {
+            const tile = add(refs.map, el(doc, "button", "room-tile"));
+            tile.type = "button";
+            tile.setAttribute("data-room", room.id);
+            tile.style.setProperty("--room", room.color);
+            add(tile, el(doc, "span", "awning")).setAttribute("aria-hidden", "true");
+            const head = add(tile, el(doc, "span", "room-head"));
+            head.appendChild(roomIcon(doc, room));
+            add(head, el(doc, "span", "room-name", room.name + "室"));
+            const count = add(tile, el(doc, "span", "room-count"));
+            const bar = add(tile, el(doc, "span", "progress"));
+            bar.setAttribute("role", "progressbar");
+            bar.setAttribute("aria-label", room.name + "室の目標10点（目安）までの進み具合");
+            bar.setAttribute("aria-valuemin", "0");
+            bar.setAttribute("aria-valuemax", String(GOAL));
+            const fill = add(bar, el(doc, "span", "progress-fill"));
+            const fav = add(tile, el(doc, "span", "room-fav"));
+            tile.addEventListener("click", function () { self.setRoom(room.id, true); });
+            refs.roomTiles[room.id] = { tile: tile, count: count, bar: bar, fill: fill, fav: fav };
+          });
+          add(mapSection, el(doc, "p", "section-note", "進捗バーは、1室10点を目安にしています。"));
+
+          // 展示室
+          const roomView = this.buildView("room", "展示室");
+          refs.roomPanel = add(roomView, el(doc, "div", "room-panel"));
+          const roomHero = add(refs.roomPanel, el(doc, "div", "room-hero"));
+          refs.roomTitle = add(roomHero, el(doc, "h2"));
+          refs.roomTitle.id = "room-title";
+          refs.donateHere = add(roomHero, button(doc, "この部屋に寄贈", "btn primary"));
+          refs.donateHere.addEventListener("click", function () { self.openForm(self.room); });
+          const chips = add(refs.roomPanel, el(doc, "div", "room-chips"));
+          chips.setAttribute("role", "group");
+          chips.setAttribute("aria-label", "展示室を切り替える");
+          refs.roomChips = {};
+          ROOMS.forEach(function (room) {
+            const chip = add(chips, button(doc, room.name, "room-chip"));
+            chip.setAttribute("data-room", room.id);
+            chip.setAttribute("aria-pressed", "false");
+            chip.addEventListener("click", function () { self.setRoom(room.id, true); });
+            refs.roomChips[room.id] = chip;
+          });
+          const tools = add(refs.roomPanel, el(doc, "div", "tools"));
+          const searchLabel = add(tools, el(doc, "label", "", "この部屋で探す"));
+          refs.search = add(searchLabel, el(doc, "input"));
+          refs.search.type = "search";
+          refs.search.setAttribute("placeholder", "タイトルや感想文の言葉");
+          refs.search.addEventListener("input", function () { self.setQuery(refs.search.value); });
+          const sortLabel = add(tools, el(doc, "label", "", "並び順"));
+          refs.sort = add(sortLabel, el(doc, "select"));
+          SORTS.forEach(function (s) {
+            const option = add(refs.sort, el(doc, "option", "", s.label));
+            option.value = s.id;
+          });
+          refs.sort.value = "new";
+          refs.sort.addEventListener("change", function () { self.setSort(refs.sort.value); });
+          refs.roomStatus = add(refs.roomPanel, el(doc, "p", "room-status"));
+          refs.roomStatus.setAttribute("aria-live", "polite");
+          refs.cases = add(refs.roomPanel, el(doc, "div", "cases"));
+          refs.roomEmpty = add(refs.roomPanel, el(doc, "p", "empty"));
+          refs.roomEmpty.hidden = true;
+
+          // 寄贈カウンター（フォーム）
+          const donateView = this.buildView("donate", "寄贈");
+          refs.formDetails = add(donateView, el(doc, "section", "panel counter"));
+          refs.formDetails.setAttribute("aria-labelledby", "form-title");
+          refs.formSummary = add(refs.formDetails, el(doc, "h2", "counter-title", "展示物を寄贈する"));
+          refs.formSummary.id = "form-title";
+          this.buildForm(refs.formDetails);
+
+          // 共有トレイ
+          const shareView = this.buildView("share", "共有");
+          add(shareView, el(doc, "h2", "view-title", "共有"));
+          add(shareView, el(doc, "p", "view-lead", "見せたい展示だけを選んで、見るだけの共有リンクを作ります。リンクを開いた人の館には保存されません。"));
+          refs.shareBar = add(shareView, el(doc, "div", "share-bar"));
+          refs.shareCount = add(refs.shareBar, el(doc, "p", "share-count"));
+          refs.sharePicked = add(refs.shareBar, el(doc, "ul", "share-picked"));
+          refs.sharePicked.setAttribute("aria-label", "共有に選んだ展示");
+          refs.sharePicked.hidden = true;
+          const shareActions = add(refs.shareBar, el(doc, "div", "actions"));
+          refs.shareButton = add(shareActions, button(doc, "選んだ展示の共有リンクを作る", "btn primary"));
+          refs.shareButton.addEventListener("click", function () { self.createShareLink(Array.from(self.selected)); });
+          refs.shareClear = add(shareActions, button(doc, "選ぶのをやめる"));
+          refs.shareClear.addEventListener("click", function () { self.clearSelection(); });
+          refs.sharePick = add(shareActions, button(doc, "展示室で選ぶ"));
+          refs.sharePick.addEventListener("click", function () { self.showTab("room", true); });
+          refs.shareResult = add(shareView, el(doc, "div", "share-result"));
+          refs.shareResult.hidden = true;
+
+          // 保管庫（書き出し・読み込み・サンプル・Proの案内・注意書き）
+          const vault = this.buildView("vault", "保管庫");
+          add(vault, el(doc, "h2", "view-title", "保管庫"));
+          add(vault, el(doc, "p", "view-lead", "バックアップとサンプル展示の出し入れができます。"));
+          // データ保護の案内（館長ミミ）
+          const dataNote = add(vault, el(doc, "div", "msg warn data-note"));
+          dataNote.setAttribute("aria-label", "館長ミミからのデータ保護の案内");
+          add(dataNote, el(doc, "p", "mimi-name", "館長ミミ"));
+          add(dataNote, el(doc, "p", "", "展示のデータは、どこにも送らず、この端末のブラウザの中にだけ保管しています。ただ、iPhoneのSafariでは、7日ほど開かない日が続くと、ブラウザの仕組みで展示が消えてしまう場合があります。大切な記録は、この画面の『JSONで書き出す』を使って、ときどき控えを手元に残しておいてください。"));
+          const ioSection = add(vault, el(doc, "section", "section"));
+          const ioPanel = add(ioSection, el(doc, "div", "io-panel"));
+          const ioGrid = add(ioPanel, el(doc, "div", "io-grid"));
+          const exportBox = add(ioGrid, el(doc, "div", "io-card"));
+          add(exportBox, el(doc, "h3", "", "JSONで書き出す"));
+          add(exportBox, el(doc, "p", "", "全部の展示を1つのファイルに保存します。別の端末に移すときや、バックアップに使えます。"));
+          refs.exportButton = add(exportBox, button(doc, "JSONで書き出す", "btn primary"));
+          refs.exportButton.addEventListener("click", function () { self.exportJSON(); });
+          refs.exportWarn = add(exportBox, el(doc, "div", "msg warn"));
+          refs.exportWarn.hidden = true;
+          refs.exportWarnText = add(refs.exportWarn, el(doc, "p"));
+          const warnActions = add(refs.exportWarn, el(doc, "div", "actions"));
+          refs.exportNoImages = add(warnActions, button(doc, "画像なしで書き出す", "btn primary"));
+          refs.exportNoImages.addEventListener("click", function () { self.exportJSON({ includeImages: false }); });
+          refs.exportWithImages = add(warnActions, button(doc, "画像も含めて書き出す"));
+          refs.exportWithImages.addEventListener("click", function () { self.exportJSON({ includeImages: true }); });
+          refs.exportMessage = add(exportBox, el(doc, "p", "msg info"));
+          refs.exportMessage.hidden = true;
+
+          const importBox = add(ioGrid, el(doc, "div", "io-card"));
+          add(importBox, el(doc, "h3", "", "JSONを読み込む"));
+          add(importBox, el(doc, "p", "", "書き出したファイルから展示を戻します。すでにある展示と同じものは飛ばします。"));
+          const importLabel = add(importBox, el(doc, "label", "btn file-label", "JSONファイルを選ぶ"));
+          refs.importInput = add(importLabel, el(doc, "input"));
+          refs.importInput.type = "file";
+          refs.importInput.setAttribute("accept", "application/json,.json");
+          refs.importInput.addEventListener("change", function () {
+            const file = refs.importInput.files && refs.importInput.files[0];
+            if (file) self.importFile(file);
+            refs.importInput.value = "";
+          });
+          refs.importMessage = add(importBox, el(doc, "p", "msg info"));
+          refs.importMessage.setAttribute("role", "status");
+          refs.importMessage.hidden = true;
+
+          const sampleBox = add(ioGrid, el(doc, "div", "io-card"));
+          add(sampleBox, el(doc, "h3", "", "サンプル展示"));
+          add(sampleBox, el(doc, "p", "", "架空の作品7点（各室1点）を出し入れできます。自分の展示は消えません。"));
+          const sampleActions = add(sampleBox, el(doc, "div", "actions pair"));
+          refs.sampleAdd = add(sampleActions, button(doc, "サンプルを入れる"));
+          refs.sampleAdd.addEventListener("click", function () { self.addSamples(true); });
+          refs.sampleRemove = add(sampleActions, button(doc, "サンプルを消す"));
+          refs.sampleRemove.addEventListener("click", function () { self.removeSamples(); });
+
+          refs.storageNote = add(ioPanel, el(doc, "p", "hint storage-note"));
+
+          // Fake Door（有料版の案内）
+          const pro = add(vault, el(doc, "section", "section"));
+          const proBox = add(pro, el(doc, "div", "pro"));
+          add(proBox, el(doc, "h2", "", "自分博物館 Pro（準備中）"));
+          add(proBox, el(doc, "p", "honest", "無料で全部使えます。有料版は準備中です。"));
+          add(proBox, el(doc, "p", "", "Proで使えるようにする予定の機能は次の3つです。"));
+          const proList = add(proBox, el(doc, "ul"));
+          add(proList, el(doc, "li", "", "クラウド同期（スマホとパソコンなど、端末をまたいで同じ館を見られます）"));
+          add(proList, el(doc, "li", "", "全カテゴリ解放（旅行・食べ物・グッズなどの部屋を追加します）"));
+          add(proList, el(doc, "li", "", "共有リンクの画像つきカード"));
+          add(proBox, el(doc, "p", "price", "月額¥500（税込）"));
+          refs.proLink = add(proBox, el(doc, "a", "btn primary", "Proの案内をメールで申し込む"));
+          refs.proLink.href = buildMailto();
+          add(proBox, el(doc, "p", "fine", "メールアプリが開きます。「使いたい端末」と「一番ほしい機能」を書いて送ってください。申し込み後に、利用案内をメールでお送りします。料金がかかるのは、利用を確定した後だけです。"));
+
+          const footer = add(vault, el(doc, "footer", "footer"));
+          add(footer, el(doc, "p", "", "展示のデータはこのブラウザの中だけに保存し、外部には送信しません。"));
+          add(footer, el(doc, "p", "", "写真は自分で撮ったものを使ってください。ポスターや書影の画像は使わないでください。無料版では展示カードと共有リンクに写真を含めません。"));
+          add(footer, el(doc, "p", "", "館長ミミとサンプル展示は、このアプリのための自作です。"));
+
+          // 下部タブバー
+          refs.tabbar = add(page, el(doc, "nav", "tabbar"));
+          refs.tabbar.setAttribute("aria-label", "画面の切り替え");
+          refs.tabs = {};
+          TABS.forEach(function (tab) {
+            const node = add(refs.tabbar, button(doc, "", "tab tab-" + tab.id));
+            const icon = add(node, el(doc, "span", "tab-icon"));
+            icon.appendChild(lineIcon(doc, tab.icon));
+            add(node, el(doc, "span", "tab-label", tab.label));
+            node.setAttribute("aria-controls", "view-" + tab.id);
+            node.addEventListener("click", function () { self.showTab(tab.id, true); });
+            refs.tabs[tab.id] = node;
+          });
+          refs.shareBadge = add(refs.tabs.share, el(doc, "span", "tab-badge"));
+          refs.shareBadge.setAttribute("aria-hidden", "true");
+          refs.shareBadge.hidden = true;
+          this.showTab("lobby");
+
+          // 詳細モーダル
+          refs.modal = add(doc.body, el(doc, "div", "modal-backdrop"));
+          refs.modal.hidden = true;
+          refs.modal.addEventListener("click", function (event) { if (event.target === refs.modal) self.closeDetail(); });
+          refs.dialog = add(refs.modal, el(doc, "div", "modal"));
+          refs.dialog.setAttribute("role", "dialog");
+          refs.dialog.setAttribute("aria-modal", "true");
+          refs.dialog.setAttribute("aria-labelledby", "detail-title");
+
+          // 寄贈スタンプとトースト
+          refs.stampLayer = add(doc.body, el(doc, "div", "stamp-layer"));
+          refs.stampLayer.hidden = true;
+          refs.stampLayer.setAttribute("aria-hidden", "true");
+          refs.stamp = add(refs.stampLayer, el(doc, "div", "stamp"));
+          refs.toast = add(doc.body, el(doc, "div", "toast"));
+          refs.toast.setAttribute("role", "status");
+          refs.toast.setAttribute("aria-live", "polite");
+          refs.toast.hidden = true;
+
+          if (doc.addEventListener) {
+            doc.addEventListener("keydown", function (event) {
+              if (event.key === "Escape" && !refs.modal.hidden) self.closeDetail();
+            });
+          }
+          if (this.win && this.win.addEventListener) {
+            this.win.addEventListener("hashchange", function () { self.route(); });
+          }
+        }
+
+        buildView(name, label) {
+          const view = add(this.refs.museum, el(this.doc, "section", "view view-" + name));
+          view.id = "view-" + name;
+          view.setAttribute("aria-label", label);
+          this.refs.views[name] = view;
+          return view;
+        }
+
+        // タブの切り替え。画面は作り直さず、hidden だけを切り替える。
+        showTab(name, fromUser) {
+          const refs = this.refs;
+          if (!refs.views || !refs.views[name]) return false;
+          this.tab = name;
+          Object.keys(refs.views).forEach(function (key) { refs.views[key].hidden = key !== name; });
+          Object.keys(refs.tabs || {}).forEach(function (key) {
+            refs.tabs[key].setAttribute("aria-current", key === name ? "page" : "false");
+          });
+          if (fromUser && this.win && typeof this.win.scrollTo === "function") {
+            try { this.win.scrollTo(0, 0); } catch (error) { /* 何もしない */ }
+          }
+          return true;
+        }
+
+        buildStat(parent, label) {
+          const box = add(parent, el(this.doc, "div", "stat"));
+          add(box, el(this.doc, "p", "stat-label", label));
+          const value = add(box, el(this.doc, "p", "stat-value"));
+          return value;
+        }
+
+        buildForm(container) {
+          const doc = this.doc;
+          const self = this;
+          const refs = this.refs;
+          const form = add(container, el(doc, "form", "form"));
+          form.setAttribute("novalidate", "");
+          refs.form = form;
+          form.addEventListener("submit", function (event) {
+            if (event && event.preventDefault) event.preventDefault();
+            self.submitForm();
+          });
+
+          const catField = add(form, el(doc, "div", "field"));
+          const catLabel = add(catField, el(doc, "label", "", "展示室"));
+          catLabel.setAttribute("for", "f-category");
+          refs.category = add(catField, el(doc, "select"));
+          refs.category.id = "f-category";
+          ROOMS.forEach(function (room) {
+            const option = add(refs.category, el(doc, "option", "", room.name + "室"));
+            option.value = room.id;
+          });
+          refs.category.value = "movie";
+          refs.category.addEventListener("change", function () { self.updateVenueField(); });
+
+          const titleField = add(form, el(doc, "div", "field"));
+          const titleLabel = add(titleField, el(doc, "label", "", "タイトル（必須）"));
+          titleLabel.setAttribute("for", "f-title");
+          refs.title = add(titleField, el(doc, "input"));
+          refs.title.type = "text";
+          refs.title.id = "f-title";
+          refs.title.setAttribute("autocomplete", "off");
+          add(titleField, el(doc, "p", "hint", "200文字以内"));
+
+          refs.imageField = add(form, el(doc, "div", "field"));
+          const imageLabel = add(refs.imageField, el(doc, "label", "", "写真（任意・1枚）"));
+          imageLabel.setAttribute("for", "f-image");
+          // ブラウザ既定の「Choose File」は出さない。input は見えなくするだけで、フォーカスと読み上げは残す
+          const picker = add(refs.imageField, el(doc, "div", "file-pick"));
+          const pickLabel = add(picker, el(doc, "label", "btn file-label", "写真を選ぶ"));
+          pickLabel.setAttribute("for", "f-image");
+          refs.image = add(pickLabel, el(doc, "input", "visually-hidden"));
+          refs.image.type = "file";
+          refs.image.id = "f-image";
+          refs.image.setAttribute("accept", "image/jpeg,image/png");
+          refs.imageName = add(picker, el(doc, "span", "file-name", "選択されていません"));
+          refs.imageName.setAttribute("aria-live", "polite");
+          refs.image.addEventListener("change", function () {
+            const file = refs.image.files && refs.image.files[0];
+            if (file) self.setImageFile(file);
+          });
+          add(refs.imageField, el(doc, "p", "hint", "JPEGかPNG、5MBまで。自分で撮った写真を使ってください。写真はこの端末の中だけに保存し、展示カードや共有リンクには入りません。"));
+          refs.preview = add(refs.imageField, el(doc, "div", "preview"));
+          refs.preview.hidden = true;
+          refs.previewImg = add(refs.preview, el(doc, "img"));
+          refs.previewImg.alt = "選んだ写真のプレビュー";
+          refs.imageRemove = add(refs.preview, button(doc, "写真を外す"));
+          refs.imageRemove.addEventListener("click", function () { self.clearImage(); });
+          refs.imageError = add(refs.imageField, el(doc, "p", "msg error"));
+          refs.imageError.hidden = true;
+          refs.imageUnavailable = add(form, el(doc, "p", "hint", "この環境では写真を保存できないため、写真の欄は表示していません。"));
+          refs.imageUnavailable.hidden = true;
+
+          const ratingField = add(form, el(doc, "div", "field"));
+          const ratingLabel = add(ratingField, el(doc, "span", "field-label", "評価（任意）"));
+          ratingLabel.id = "f-rating-label";
+          const starsBox = add(ratingField, el(doc, "div", "stars-input"));
+          starsBox.setAttribute("role", "group");
+          starsBox.setAttribute("aria-labelledby", "f-rating-label");
+          refs.starButtons = [];
+          for (let n = 1; n <= 5; n++) {
+            const star = add(starsBox, button(doc, "★", "star-btn"));
+            star.setAttribute("aria-label", "星" + n + "つ");
+            star.setAttribute("aria-pressed", "false");
+            star.addEventListener("click", function () { self.setRating(self.rating === n ? 0 : n); });
+            refs.starButtons.push(star);
+          }
+          refs.ratingText = add(starsBox, el(doc, "span", "rating-text", "未評価"));
+          add(ratingField, el(doc, "p", "hint", "選んだ星をもう一度押すと、未評価に戻ります。"));
+
+          const noteField = add(form, el(doc, "div", "field"));
+          const noteLabel = add(noteField, el(doc, "label", "", "感想文（任意・詳細では解説文として表示）"));
+          noteLabel.setAttribute("for", "f-note");
+          refs.note = add(noteField, el(doc, "textarea"));
+          refs.note.id = "f-note";
+          refs.noteCount = add(noteField, el(doc, "p", "hint", "0 / 2,000文字"));
+          refs.note.addEventListener("input", function () { self.updateNoteCount(); });
+
+          const dateField = add(form, el(doc, "div", "field"));
+          const dateLabel = add(dateField, el(doc, "label", "", "体験した日（任意）"));
+          dateLabel.setAttribute("for", "f-date");
+          refs.date = add(dateField, el(doc, "input"));
+          refs.date.type = "date";
+          refs.date.id = "f-date";
+
+          refs.venueField = add(form, el(doc, "div", "field"));
+          const venueLabel = add(refs.venueField, el(doc, "label", "", "会場（任意）"));
+          venueLabel.setAttribute("for", "f-venue");
+          refs.venue = add(refs.venueField, el(doc, "input"));
+          refs.venue.type = "text";
+          refs.venue.id = "f-venue";
+          add(refs.venueField, el(doc, "p", "hint", "ライブ・イベント室だけの項目です。100文字以内"));
+          refs.venueField.hidden = true;
+
+          const favLabel = add(form, el(doc, "label", "check"));
+          refs.favorite = add(favLabel, el(doc, "input"));
+          refs.favorite.type = "checkbox";
+          add(favLabel, el(doc, "span", "", "お気に入りにする"));
+
+          refs.formErrors = add(form, el(doc, "div", "msg error"));
+          refs.formErrors.setAttribute("role", "alert");
+          refs.formErrors.hidden = true;
+          refs.formWarnings = add(form, el(doc, "div", "msg warn"));
+          refs.formWarnings.hidden = true;
+
+          const actions = add(form, el(doc, "div", "form-actions"));
+          refs.submit = add(actions, el(doc, "button", "btn primary", "寄贈する"));
+          refs.submit.type = "submit";
+          refs.cancelEdit = add(actions, button(doc, "編集をやめる"));
+          refs.cancelEdit.hidden = true;
+          refs.cancelEdit.addEventListener("click", function () { self.resetForm(); });
+        }
+
+        // ---- 状態の変更 ----
+        setRoom(id, fromUser) {
+          if (!roomById(id)) return false;
+          if (this.room !== id) {
+            this.room = id;
+            this.query = "";
+            this.refs.search.value = "";
+          }
+          if (fromUser) this.mimiContext = { kind: "room", room: id };
+          this.render();
+          if (fromUser) this.showTab("room", true);
+          return true;
+        }
+        setQuery(query) {
+          this.query = String(query || "");
+          this.renderRoom();
+        }
+        setSort(sort) {
+          if (!SORTS.some(function (s) { return s.id === sort; })) return false;
+          this.sort = sort;
+          this.refs.sort.value = sort;
+          this.renderRoom();
+          return true;
+        }
+        setRating(n) {
+          const value = Math.max(0, Math.min(5, Number(n) || 0));
+          this.rating = value;
+          this.refs.starButtons.forEach(function (star, i) {
+            star.setAttribute("aria-pressed", i < value ? "true" : "false");
+          });
+          this.refs.ratingText.textContent = value ? "星" + value + "つ" : "未評価";
+        }
+        updateNoteCount() {
+          this.refs.noteCount.textContent = charLength(this.refs.note.value).toLocaleString("ja-JP") + " / 2,000文字";
+        }
+        updateVenueField() {
+          this.refs.venueField.hidden = this.refs.category.value !== "live";
+        }
+        openForm(room) {
+          // 部屋を指定して開くのは新規寄贈のとき。編集中だった展示を上書きしないよう、編集状態を解く。
+          if (room) {
+            if (this.editingId) this.resetForm();
+            this.refs.category.value = room;
+          }
+          this.updateVenueField();
+          this.showTab("donate", true);
+          if (this.refs.title.focus) this.refs.title.focus();
+        }
+
+        async setImageFile(file) {
+          const result = await checkImageFile(file);
+          if (!result.ok) {
+            this.pendingImage = null;
+            this.revokePreview();
+            this.refs.imageError.textContent = result.error;
+            this.refs.imageError.hidden = false;
+            this.refs.image.value = "";
+            this.refs.preview.hidden = true;
+            this.showImageName("");
+            return false;
+          }
+          this.showImageName(file && file.name ? String(file.name) : "選んだ写真");
+          this.pendingImage = file.slice(0, file.size, file.type);
+          this.removeImage = false;
+          this.refs.imageError.hidden = true;
+          this.revokePreview();
+          const url = this.objectUrl(this.pendingImage);
+          this.previewUrl = url || null;
+          if (url) {
+            this.refs.previewImg.src = url;
+            this.refs.preview.hidden = false;
+          }
+          return true;
+        }
+        clearImage() {
+          this.pendingImage = null;
+          this.revokePreview();
+          this.removeImage = true;
+          this.refs.image.value = "";
+          this.refs.preview.hidden = true;
+          this.refs.imageError.hidden = true;
+          this.showImageName("");
+        }
+        // 写真欄の横に出すファイル名（空なら「選択されていません」）
+        showImageName(text) {
+          if (this.refs.imageName) this.refs.imageName.textContent = text || "選択されていません";
+        }
+        // プレビュー用のURLは setImageFile で作ったものだけを持つ。編集開始時に出す展示のURLは
+        // 展示ケースと共有しているので、ここでは解放しない。
+        revokePreview() {
+          const url = this.previewUrl;
+          this.previewUrl = null;
+          const URLx = this.win && this.win.URL;
+          if (url && URLx && typeof URLx.revokeObjectURL === "function") {
+            try { URLx.revokeObjectURL(url); } catch (error) { /* 何もしない */ }
+          }
+        }
+        objectUrl(blob) {
+          const URLx = this.win && this.win.URL;
+          if (!blob || !URLx || typeof URLx.createObjectURL !== "function") return "";
+          try { return URLx.createObjectURL(blob); } catch (error) { return ""; }
+        }
+        itemUrl(item) {
+          const cached = this.urls.get(item.id);
+          if (!item.image) {
+            if (cached) this.revokeUrl(item.id);
+            return "";
+          }
+          if (cached && cached.blob === item.image) return cached.url;
+          if (cached) this.revokeUrl(item.id);
+          const url = this.objectUrl(item.image);
+          if (url) this.urls.set(item.id, { blob: item.image, url: url });
+          return url;
+        }
+        revokeUrl(id) {
+          const cached = this.urls.get(id);
+          const URLx = this.win && this.win.URL;
+          if (cached && URLx && typeof URLx.revokeObjectURL === "function") {
+            try { URLx.revokeObjectURL(cached.url); } catch (error) { /* 何もしない */ }
+          }
+          this.urls.delete(id);
+        }
+
+        readForm() {
+          return {
+            title: this.refs.title.value,
+            category: this.refs.category.value,
+            rating: this.rating,
+            note: this.refs.note.value,
+            date: this.refs.date.value,
+            favorite: this.refs.favorite.checked === true,
+            venue: this.refs.venue.value
+          };
+        }
+
+        showMessages(box, list) {
+          clear(box);
+          list.forEach((entry) => { add(box, el(this.doc, "p", "", entry.message)); });
+          box.hidden = list.length === 0;
+        }
+
+        async submitForm() {
+          // 保存中にもう一度押されても、同じ展示を2点作らない。
+          if (this.saving) return { ok: false, busy: true, errors: [] };
+          const checked = validateItemInput(this.readForm(), this.now());
+          this.showMessages(this.refs.formErrors, checked.errors);
+          this.showMessages(this.refs.formWarnings, checked.warnings);
+          if (!checked.ok) {
+            const first = checked.errors[0].field;
+            const target = { title: this.refs.title, note: this.refs.note, date: this.refs.date, venue: this.refs.venue, category: this.refs.category }[first];
+            if (target && target.focus) target.focus();
+            return { ok: false, errors: checked.errors };
+          }
+          const now = this.now();
+          const editing = this.editingId ? this.items.find((x) => x.id === this.editingId) : null;
+          let image = null;
+          if (this.store.supportsImages) {
+            if (this.pendingImage) image = this.pendingImage;
+            else if (editing && !this.removeImage) image = editing.image || null;
+          }
+          let item;
+          if (editing) {
+            item = createItem(checked.value, { id: editing.id, now: now, createdAt: editing.createdAt, image: image, sample: false });
+          } else {
+            item = createItem(checked.value, { now: now, image: image, crypto: this.cryptoObj });
+          }
+          this.saving = true;
+          this.refs.submit.disabled = true;
+          try {
+            await this.store.put(item);
+          } catch (error) {
+            this.saving = false;
+            this.refs.submit.disabled = false;
+            const message = error && error.code === "LIMIT"
+              ? "簡易保存の上限（100件）に達したため寄贈できませんでした。JSONで書き出してから、いらない展示を消してください。"
+              : "保存できませんでした。ブラウザの空き容量を確かめてから、もう一度試してください。";
+            this.showMessages(this.refs.formErrors, [{ field: "store", message: message }]);
+            return { ok: false, errors: [{ field: "store", message: message }] };
+          }
+          this.saving = false;
+          this.refs.submit.disabled = false;
+          if (editing) {
+            this.items = this.items.map((x) => (x.id === item.id ? item : x));
+            if (editing.image !== item.image) this.revokeUrl(item.id);
+          } else {
+            this.items.push(item);
+          }
+          // 寄贈・編集した展示が検索の絞り込みで隠れないよう、検索を解いてからその部屋を開く。
+          this.room = item.category;
+          this.query = "";
+          this.refs.search.value = "";
+          this.cancelReset();
+          this.resetForm(true);
+          // 寄贈・編集した展示が収まる様子を見せるため、展示室の画面に移る。
+          this.showTab("room", true);
+          if (editing) {
+            this.mimiContext = { kind: "room", room: item.category };
+            this.render();
+            this.toast("変更を保存しました。");
+          } else {
+            const count = this.items.filter((x) => x.category === item.category).length;
+            this.mimiContext = { kind: "donated", room: item.category, count: count };
+            this.justDonated = item.id;
+            this.render();
+            this.startCeremony(item);
+          }
+          return { ok: true, item: item, warnings: checked.warnings };
+        }
+
+        resetForm(keepWarnings) {
+          const refs = this.refs;
+          refs.title.value = "";
+          refs.note.value = "";
+          refs.date.value = "";
+          refs.venue.value = "";
+          refs.favorite.checked = false;
+          refs.image.value = "";
+          refs.preview.hidden = true;
+          refs.previewImg.src = "";
+          refs.imageError.hidden = true;
+          this.showImageName("");
+          this.pendingImage = null;
+          this.revokePreview();
+          this.removeImage = false;
+          this.setRating(0);
+          this.updateNoteCount();
+          refs.category.value = this.room;
+          this.updateVenueField();
+          this.showMessages(refs.formErrors, []);
+          if (!keepWarnings) this.showMessages(refs.formWarnings, []);
+          this.editingId = null;
+          refs.submit.textContent = "寄贈する";
+          refs.formSummary.textContent = "展示物を寄贈する";
+          refs.cancelEdit.hidden = true;
+        }
+
+        startEdit(id) {
+          const item = this.items.find((x) => x.id === id);
+          if (!item) return false;
+          this.closeDetail();
+          const refs = this.refs;
+          this.resetForm();
+          this.editingId = id;
+          refs.category.value = item.category;
+          refs.title.value = item.title;
+          refs.note.value = item.note;
+          refs.date.value = item.date;
+          refs.venue.value = item.venue || "";
+          refs.favorite.checked = item.favorite === true;
+          this.setRating(item.rating || 0);
+          this.updateNoteCount();
+          this.updateVenueField();
+          const url = this.itemUrl(item);
+          if (url) {
+            refs.previewImg.src = url;
+            refs.preview.hidden = false;
+            this.showImageName("いまの写真");
+          }
+          refs.submit.textContent = "変更を保存する";
+          refs.formSummary.textContent = "展示物を編集する";
+          refs.cancelEdit.hidden = false;
+          this.openForm();
+          return true;
+        }
+
+        // ---- 寄贈セレモニー ----
+        startCeremony(item) {
+          const refs = this.refs;
+          if (this.ceremonyTimer) this.clearTimer(this.ceremonyTimer);
+          this.ceremony = { state: "stamping", room: item.category };
+          clear(refs.stamp);
+          refs.stamp.textContent = "寄贈されました";
+          add(refs.stamp, el(this.doc, "small", "", roomHall(item.category)));
+          refs.stampLayer.hidden = false;
+          this.toast(roomHall(item.category) + "に寄贈されました");
+          const self = this;
+          this.ceremonyTimer = this.setTimer(function () { self.finishCeremony(); }, this.reducedMotion ? 700 : 1400);
+        }
+        finishCeremony() {
+          if (this.ceremony.state !== "stamping") return false;
+          this.ceremonyTimer = null;
+          this.ceremony = { state: "done", room: this.ceremony.room };
+          this.refs.stampLayer.hidden = true;
+          return true;
+        }
+
+        toast(message) {
+          const refs = this.refs;
+          refs.toast.textContent = message;
+          refs.toast.hidden = false;
+          if (this.toastTimer) this.clearTimer(this.toastTimer);
+          const self = this;
+          this.toastTimer = this.setTimer(function () { refs.toast.hidden = true; self.toastTimer = null; }, 3200);
+        }
+
+        // ---- 展示物の操作 ----
+        async toggleFavorite(id) {
+          const item = this.items.find((x) => x.id === id);
+          if (!item) return false;
+          const updated = Object.assign({}, item, { favorite: !item.favorite, updatedAt: this.now().toISOString() });
+          try { await this.store.put(updated); } catch (error) { this.toast("保存できませんでした。"); return false; }
+          this.items = this.items.map((x) => (x.id === id ? updated : x));
+          this.render();
+          if (this.detailId === id) this.openDetail(id);
+          this.toast(updated.favorite ? "お気に入りにしました。" : "お気に入りから外しました。");
+          return true;
+        }
+
+        async deleteItem(id) {
+          const item = this.items.find((x) => x.id === id);
+          if (!item) return false;
+          try { await this.store.remove(id); } catch (error) { this.toast("削除できませんでした。"); return false; }
+          this.items = this.items.filter((x) => x.id !== id);
+          this.selected.delete(id);
+          this.revokeUrl(id);
+          if (this.detailId === id) this.closeDetail();
+          if (this.editingId === id) this.resetForm();
+          this.clearShareResult();
+          this.cancelReset();
+          this.render();
+          this.toast("「" + item.title + "」を展示から外しました。");
+          return true;
+        }
+
+        requestDelete(id) {
+          if (!this.deleteArmed) {
+            this.deleteArmed = true;
+            if (this.refs.deleteButton) {
+              this.refs.deleteButton.textContent = "もう一度押すと削除します";
+              this.refs.deleteButton.className = "btn armed";
+            }
+            return Promise.resolve(false);
+          }
+          this.deleteArmed = false;
+          return this.deleteItem(id);
+        }
+
+        async addSamples(fromUser) {
+          const existing = new Set(this.items.filter((x) => x.sample).map((x) => x.title));
+          const samples = sampleItems(this.now(), this.cryptoObj).filter((x) => !existing.has(x.title));
+          let added = 0;
+          let failure = null;
+          for (let i = 0; i < samples.length; i++) {
+            try {
+              await this.store.put(samples[i]);
+              this.items.push(samples[i]);
+              added += 1;
+            } catch (error) {
+              failure = error && error.code === "LIMIT" ? "limit" : "error";
+              break;
+            }
+          }
+          this.cancelReset();
+          if (fromUser) {
+            this.mimiContext = null;
+            this.render();
+            this.toast(sampleToastText(samples.length, added, failure));
+          }
+          return added;
+        }
+
+        async removeSamples() {
+          const samples = this.items.filter((x) => x.sample);
+          const removed = new Set();
+          let failed = false;
+          for (let i = 0; i < samples.length; i++) {
+            try {
+              await this.store.remove(samples[i].id);
+            } catch (error) {
+              failed = true;
+              break;
+            }
+            removed.add(samples[i].id);
+            this.selected.delete(samples[i].id);
+            this.revokeUrl(samples[i].id);
+            if (this.editingId === samples[i].id) this.resetForm();
+            if (this.detailId === samples[i].id) this.closeDetail();
+          }
+          // 保存から消せた分だけ画面からも消し、画面と保存内容をそろえる。
+          this.items = this.items.filter((x) => !removed.has(x.id));
+          if (removed.size) this.clearShareResult();
+          this.cancelReset();
+          this.mimiContext = null;
+          this.render();
+          if (failed) {
+            const message = removed.size
+              ? "サンプル展示を" + removed.size + "点消したところで、残りを消せませんでした。もう一度試してください。"
+              : "サンプル展示を消せませんでした。もう一度試してください。";
+            this.showResetError(message);
+            return removed.size;
+          }
+          this.toast(samples.length ? "サンプル展示を" + samples.length + "点消しました。" : "サンプル展示はありません。");
+          return samples.length;
+        }
+
+        async resetMuseum() {
+          const refs = this.refs;
+          if (!this.resetArmed) {
+            const own = this.items.filter((x) => !x.sample).length;
+            this.resetArmed = true;
+            refs.resetButton.textContent = "もう一度押すと全部消します";
+            refs.resetButton.className = "btn armed";
+            refs.resetCancel.hidden = false;
+            refs.resetMessage.className = "msg warn";
+            refs.resetMessage.textContent = own
+              ? "展示" + this.items.length + "点をすべて消します。自分で寄贈した" + own + "点も含まれます。必要ならJSONで書き出してから消してください。"
+              : "サンプル展示" + this.items.length + "点をすべて消して、空の館から始めます。";
+            refs.resetMessage.hidden = false;
+            return false;
+          }
+          try {
+            await this.store.clear();
+          } catch (error) {
+            // 途中まで消えた場合に備えて、保存内容を読み直して画面をそろえる。
+            try { this.items = await this.store.getAll(); } catch (reloadError) { /* 画面の状態はそのまま */ }
+            const keep = new Set(this.items.map((x) => x.id));
+            this.selected.forEach((id) => { if (!keep.has(id)) this.selected.delete(id); });
+            Array.from(this.urls.keys()).forEach((id) => { if (!keep.has(id)) this.revokeUrl(id); });
+            if (this.editingId && !keep.has(this.editingId)) this.resetForm();
+            if (this.detailId && !keep.has(this.detailId)) this.closeDetail();
+            this.cancelReset();
+            this.mimiContext = null;
+            this.render();
+            this.showResetError("展示を消せませんでした。ブラウザの状態を確かめてから、もう一度試してください。");
+            return false;
+          }
+          this.urls.forEach((value, id) => this.revokeUrl(id));
+          this.items = [];
+          this.selected.clear();
+          this.markSeeded();
+          this.cancelReset();
+          this.closeDetail();
+          if (this.editingId) this.resetForm();
+          this.clearShareResult();
+          this.mimiContext = null;
+          this.render();
+          this.toast("展示をすべて消しました。ここからが自分の館です。");
+          return true;
+        }
+        cancelReset() {
+          const refs = this.refs;
+          this.resetArmed = false;
+          refs.resetButton.textContent = "自分の館にする";
+          refs.resetButton.className = "btn primary";
+          refs.resetCancel.hidden = true;
+          refs.resetMessage.className = "msg warn";
+          refs.resetMessage.hidden = true;
+        }
+        showResetError(message) {
+          const refs = this.refs;
+          refs.resetMessage.textContent = message;
+          refs.resetMessage.className = "msg error";
+          refs.resetMessage.hidden = false;
+          this.toast(message);
+        }
+
+        // ---- 共有 ----
+        toggleSelect(id, on) {
+          if (on) this.selected.add(id); else this.selected.delete(id);
+          this.renderShareBar();
+        }
+        clearSelection() {
+          this.selected.clear();
+          this.clearShareResult();
+          this.renderRoom();
+        }
+        clearShareResult() {
+          clear(this.refs.shareResult);
+          this.refs.shareResult.hidden = true;
+        }
+        currentHref() {
+          const loc = this.win && this.win.location;
+          return loc && loc.href ? String(loc.href) : "";
+        }
+        createShareLink(ids, container) {
+          const items = ids.map((id) => this.items.find((x) => x.id === id)).filter(Boolean);
+          const result = buildShareUrl(items, this.currentHref());
+          this.renderShareResult(container || this.refs.shareResult, result);
+          return result;
+        }
+        renderShareResult(box, result) {
+          const doc = this.doc;
+          clear(box);
+          box.hidden = false;
+          if (!result.ok) {
+            add(box, el(doc, "p", "msg error", result.error)).setAttribute("role", "alert");
+            return;
+          }
+          add(box, el(doc, "p", "msg info", "共有リンクを作りました（" + result.length + "文字）。写真は含まれません。リンクを知っている人なら誰でも見られます。"));
+          const input = add(box, el(doc, "input", "share-url"));
+          input.type = "text";
+          input.readOnly = true;
+          input.value = result.url;
+          input.setAttribute("aria-label", "共有リンク");
+          const copy = add(box, button(doc, "リンクをコピーする", "btn primary"));
+          copy.style.marginTop = "8px";
+          const self = this;
+          copy.addEventListener("click", function () { self.copyText(result.url); });
+        }
+        copyText(text) {
+          const nav = this.win && this.win.navigator;
+          const self = this;
+          if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
+            return nav.clipboard.writeText(text).then(function () { self.toast("リンクをコピーしました。"); return true; },
+              function () { self.toast("コピーできませんでした。リンクを選んでコピーしてください。"); return false; });
+          }
+          this.toast("コピーできませんでした。リンクを選んでコピーしてください。");
+          return Promise.resolve(false);
+        }
+
+        exportCard(item) {
+          const canvas = this.doc.createElement("canvas");
+          if (!drawCard(canvas, item)) {
+            this.toast("この環境では展示カードを作れませんでした。");
+            return Promise.resolve(false);
+          }
+          const self = this;
+          const name = "jibun-museum-card.png";
+          return new Promise(function (resolve) {
+            if (typeof canvas.toBlob === "function") {
+              canvas.toBlob(function (blob) {
+                if (!blob) { self.toast("展示カードを作れませんでした。"); resolve(false); return; }
+                self.download(name, blob);
+                self.toast("展示カードを書き出しました。");
+                resolve(true);
+              }, "image/png");
+            } else {
+              self.toast("この環境では展示カードを書き出せませんでした。");
+              resolve(false);
+            }
+          });
+        }
+
+        download(name, blob) {
+          if (this.downloadHook) return this.downloadHook(name, blob);
+          const URLx = this.win && this.win.URL;
+          if (!URLx || typeof URLx.createObjectURL !== "function") return false;
+          const url = URLx.createObjectURL(blob);
+          const a = el(this.doc, "a");
+          a.href = url;
+          a.download = name;
+          this.doc.body.appendChild(a);
+          a.click();
+          a.remove();
+          this.setTimer(function () { URLx.revokeObjectURL(url); }, 2000);
+          return true;
+        }
+
+        // ---- 書き出し・取り込み ----
+        async exportJSON(options) {
+          const opts = options || {};
+          const refs = this.refs;
+          refs.exportMessage.hidden = true;
+          let includeImages = opts.includeImages;
+          if (includeImages === undefined) {
+            const size = estimateImageExportSize(this.items);
+            if (size > LIMITS.exportImages) {
+              refs.exportWarnText.textContent = "画像を含めるとファイルが約" + formatMB(size) + "になり、8MBを超えます。画像なしで書き出すこともできます。";
+              refs.exportWarn.hidden = false;
+              this.pendingExport = { size: size };
+              return { status: "needs-choice", size: size };
+            }
+            includeImages = true;
+          }
+          refs.exportWarn.hidden = true;
+          this.pendingExport = null;
+          const text = await serializeExport(this.items, includeImages, this.now());
+          const blob = new Blob([text], { type: "application/json" });
+          const name = "jibun-museum-" + localDateString(this.now()).replace(/-/g, "") + ".json";
+          this.download(name, blob);
+          refs.exportMessage.textContent = this.items.length + "点を書き出しました" + (includeImages ? "。" : "（画像なし）。");
+          refs.exportMessage.hidden = false;
+          return { status: "done", text: text, includeImages: includeImages, name: name };
+        }
+
+        importFile(file) {
+          const self = this;
+          const refs = this.refs;
+          let reading;
+          try { reading = Promise.resolve(file.text()); } catch (error) { reading = Promise.reject(error); }
+          this.pendingImport = reading.then(function (text) { return self.importJSONText(text); }, function () {
+            const message = "ファイルを読み込めませんでした。もう一度ファイルを選んでください。";
+            refs.importMessage.className = "msg error";
+            refs.importMessage.textContent = message;
+            refs.importMessage.hidden = false;
+            return { ok: false, error: message };
+          });
+          return this.pendingImport;
+        }
+
+        async importJSONText(text) {
+          const refs = this.refs;
+          const parsed = parseImport(text, this.now());
+          if (!parsed.ok) {
+            refs.importMessage.className = "msg error";
+            refs.importMessage.textContent = parsed.error;
+            refs.importMessage.hidden = false;
+            return { ok: false, error: parsed.error };
+          }
+          this.cancelReset();
+          const ids = new Set(this.items.map((x) => x.id));
+          const result = { ok: true, added: 0, duplicates: 0, invalid: parsed.invalid, overLimit: 0, imagesDropped: 0, imagesBroken: 0, imagesUnsupported: 0 };
+          for (let i = 0; i < parsed.items.length; i++) {
+            const item = parsed.items[i];
+            if (!item.id) item.id = makeId(this.cryptoObj, this.now());
+            if (ids.has(item.id)) { result.duplicates += 1; continue; }
+            // 画像を外した理由は、保存できた展示についてだけ数える。
+            let imageDrop = parsed.imageBroken && parsed.imageBroken[i] ? "broken" : "";
+            if (item.image) {
+              if (this.store.supportsImages) {
+                let blob = null;
+                try {
+                  blob = dataUrlToBlob(item.image);
+                  if (!blob) imageDrop = "broken";
+                } catch (error) {
+                  imageDrop = "unsupported";
+                }
+                item.image = blob;
+              } else {
+                item.image = null;
+                imageDrop = "unsupported";
+              }
+            }
+            try {
+              await this.store.put(item);
+            } catch (error) {
+              if (error && error.code === "LIMIT") { result.overLimit += 1; continue; }
+              // 画像つきで保存できないときは、画像を外してもう一度だけ試す。
+              if (!item.image) { result.invalid += 1; continue; }
+              item.image = null;
+              try {
+                await this.store.put(item);
+                imageDrop = "unsupported";
+              } catch (retryError) {
+                if (retryError && retryError.code === "LIMIT") result.overLimit += 1; else result.invalid += 1;
+                continue;
+              }
+            }
+            ids.add(item.id);
+            this.items.push(item);
+            result.added += 1;
+            if (imageDrop === "broken") result.imagesBroken += 1;
+            if (imageDrop === "unsupported") result.imagesUnsupported += 1;
+          }
+          result.imagesDropped = result.imagesBroken + result.imagesUnsupported;
+          result.message = importReport(result);
+          refs.importMessage.className = "msg info";
+          refs.importMessage.textContent = result.message;
+          refs.importMessage.hidden = false;
+          this.mimiContext = null;
+          this.render();
+          return result;
+        }
+
+        // ---- 招待展示 ----
+        route() {
+          const loc = this.win && this.win.location;
+          const hash = loc && loc.hash ? String(loc.hash) : "";
+          if (hash.indexOf("#share=") === 0) {
+            const decoded = decodeShare(hash, this.now());
+            this.mode = "invite";
+            this.invite = decoded.ok ? decoded.items : [];
+            this.inviteError = decoded.ok ? "" : decoded.error;
+          } else {
+            this.mode = "museum";
+            this.invite = [];
+            this.inviteError = "";
+          }
+          this.render();
+          return this.mode === "museum" && this.store ? this.seedThenRender() : Promise.resolve();
+        }
+        seedThenRender() {
+          const first = !this.seeding;
+          const self = this;
+          return this.ensureSeeded().then(function () { if (first && self.mode === "museum") self.render(); });
+        }
+        exitInvite() {
+          const win = this.win;
+          if (win && win.history && typeof win.history.replaceState === "function" && win.location) {
+            win.history.replaceState(null, "", shareBase(win.location.href));
+          } else if (win && win.location) {
+            win.location.hash = "";
+          }
+          this.mode = "museum";
+          this.invite = [];
+          this.inviteError = "";
+          this.mimiContext = null;
+          this.render();
+          return this.seedThenRender();
+        }
+
+        // ---- 描画 ----
+        render() {
+          const refs = this.refs;
+          const invite = this.mode === "invite";
+          refs.inviteSection.hidden = !invite;
+          refs.museum.hidden = invite;
+          refs.tabbar.hidden = invite;
+          refs.summary.hidden = invite;
+          refs.sampleBanner.hidden = invite || !this.items.some((x) => x.sample);
+          refs.sampleBannerText.textContent = this.items.every((x) => x.sample)
+            ? "いま並んでいるのは架空のサンプル展示です。空の館から始めるときは「自分の館にする」を押してください。"
+            : "架空のサンプルも並んでいます。サンプルだけなら保管庫の「サンプルを消す」で消せます。「自分の館にする」は、自分で寄贈した展示も含めて全部消します。";
+          if (invite) {
+            this.renderInvite();
+            refs.mimi.textContent = this.inviteError ? "このリンクは読み取れませんでした。リンクをもう一度確かめてください。" : mimiLine({ kind: "invite", count: this.invite.length });
+            return;
+          }
+          this.renderSummary();
+          this.renderMap();
+          this.renderRoom();
+          this.renderMimi();
+        }
+
+        renderMimi() {
+          const ctx = this.mimiContext;
+          if (ctx && ctx.kind === "room") {
+            const count = this.items.filter((x) => x.category === ctx.room).length;
+            this.refs.mimi.textContent = mimiLine({ kind: "room", room: ctx.room, count: count });
+          } else if (ctx && ctx.kind === "donated") {
+            this.refs.mimi.textContent = mimiLine(ctx);
+          } else {
+            this.refs.mimi.textContent = mimiLine({ items: this.items, now: this.now() });
+          }
+        }
+
+        renderSummary() {
+          const stats = computeStats(this.items, this.now());
+          this.stats = stats;
+          this.setStat(this.refs.statTotal, stats.total);
+          this.setStat(this.refs.statYear, stats.thisYear);
+          this.setStat(this.refs.statFav, stats.favorites);
+        }
+        setStat(node, value) {
+          clear(node);
+          node.textContent = String(value);
+          add(node, el(this.doc, "small", "", "点"));
+        }
+
+        renderMap() {
+          const stats = this.stats || computeStats(this.items, this.now());
+          const self = this;
+          ROOMS.forEach(function (room) {
+            const ref = self.refs.roomTiles[room.id];
+            const s = stats.rooms[room.id];
+            ref.count.textContent = "所蔵 " + s.count + "点";
+            ref.fill.style.width = Math.round(s.progress * 100) + "%";
+            ref.bar.setAttribute("aria-valuenow", String(Math.min(s.count, GOAL)));
+            ref.bar.setAttribute("aria-valuetext", "目標10点（目安）のうち" + Math.min(s.count, GOAL) + "点");
+            ref.fav.textContent = s.favorites ? "お気に入り " + s.favorites + "点" : "";
+            ref.tile.setAttribute("aria-pressed", self.room === room.id ? "true" : "false");
+          });
+        }
+
+        renderRoom() {
+          const refs = this.refs;
+          const doc = this.doc;
+          const room = roomById(this.room);
+          refs.roomPanel.style.setProperty("--room", room.color);
+          refs.roomPanel.setAttribute("data-room", room.id);
+          ROOMS.forEach((r) => { refs.roomChips[r.id].setAttribute("aria-pressed", r.id === room.id ? "true" : "false"); });
+          clear(refs.roomTitle);
+          refs.roomTitle.appendChild(roomIcon(doc, room));
+          add(refs.roomTitle, el(doc, "span", "", room.name + "室"));
+          const inRoom = this.items.filter((x) => x.category === room.id);
+          const list = filterAndSort(this.items, { room: room.id, query: this.query, sort: this.sort });
+          this.visible = list;
+          clear(refs.cases);
+          const self = this;
+          list.forEach(function (item) { refs.cases.appendChild(self.buildCase(item, false)); });
+          const q = this.query.trim();
+          if (q) refs.roomStatus.textContent = "「" + q + "」に合う展示：" + list.length + "点（この部屋の所蔵 " + inRoom.length + "点）";
+          else refs.roomStatus.textContent = inRoom.length + "点を展示中";
+          if (list.length === 0) {
+            refs.roomEmpty.textContent = q ? "条件に合う展示はありません。別の言葉で探してみてください。"
+              : "この部屋にはまだ展示がありません。「この部屋に寄贈」から最初の1点を寄贈できます。";
+            refs.roomEmpty.hidden = false;
+          } else {
+            refs.roomEmpty.hidden = true;
+          }
+          this.justDonated = null;
+          this.renderShareBar();
+        }
+
+        renderShareBar() {
+          const refs = this.refs;
+          const valid = Array.from(this.selected).filter((id) => this.items.some((x) => x.id === id));
+          this.selected = new Set(valid);
+          refs.shareCount.textContent = valid.length
+            ? "共有に選んだ展示：" + valid.length + "点（部屋をまたいで選べます）"
+            : "展示ケースの「共有に選ぶ」で、見せたい展示だけを選べます。";
+          refs.shareButton.disabled = valid.length === 0;
+          refs.shareClear.hidden = valid.length === 0;
+          // 共有トレイの一覧と、タブのバッジ
+          clear(refs.sharePicked);
+          valid.forEach((id) => {
+            const picked = this.items.find((x) => x.id === id);
+            if (!picked) return;
+            const row = add(refs.sharePicked, el(this.doc, "li"));
+            const badge = add(row, el(this.doc, "span", "room-badge", roomHall(picked.category)));
+            badge.setAttribute("data-room", picked.category);
+            add(row, el(this.doc, "span", "share-picked-title", picked.title));
+          });
+          refs.sharePicked.hidden = valid.length === 0;
+          refs.shareBadge.textContent = valid.length ? String(valid.length) : "";
+          refs.shareBadge.hidden = valid.length === 0;
+          refs.tabs.share.setAttribute("aria-label", valid.length ? "共有（選んだ展示 " + valid.length + "点）" : "共有");
+        }
+
+        buildCase(item, readOnly) {
+          const doc = this.doc;
+          const self = this;
+          const room = roomById(item.category) || ROOMS[0];
+          const card = el(doc, "article", "case");
+          card.style.setProperty("--room", room.color);
+          card.setAttribute("data-room", room.id);
+          if (!readOnly && this.justDonated === item.id && !this.reducedMotion) card.classList.add("just-donated");
+          const open = add(card, el(doc, "button", "case-open"));
+          open.type = "button";
+          const glass = add(open, el(doc, "span", "case-glass"));
+          const badges = add(glass, el(doc, "span", "badges"));
+          if (item.sample) add(badges, el(doc, "span", "badge sample", "サンプル"));
+          if (item.favorite) add(badges, el(doc, "span", "badge fav", "お気に入り"));
+          const url = readOnly ? "" : this.itemUrl(item);
+          if (url) {
+            const img = add(glass, el(doc, "img"));
+            img.src = url;
+            img.alt = item.title + "の写真";
+            img.setAttribute("loading", "lazy");
+          } else {
+            const ph = add(glass, el(doc, "span", "placeholder"));
+            ph.appendChild(pixelSvg(doc, room.icon, { X: room.color }));
+          }
+          const plate = add(open, el(doc, "span", "plate"));
+          add(plate, el(doc, "span", "plate-title", item.title));
+          const meta = add(plate, el(doc, "span", "plate-meta"));
+          if (item.date) add(meta, el(doc, "span", "", formatDate(item.date) + "　"));
+          const st = add(meta, el(doc, "span", "plate-stars", item.rating ? stars(item.rating) : "未評価"));
+          if (item.rating) st.setAttribute("aria-label", "評価 星" + item.rating + "つ");
+          const line = excerpt(item.note, 40);
+          if (line) add(plate, el(doc, "span", "plate-note", line));
+          open.addEventListener("click", function () { self.openDetail(item.id, readOnly); });
+          if (!readOnly) {
+            const pick = add(card, el(doc, "label", "share-pick"));
+            const box = add(pick, el(doc, "input"));
+            box.type = "checkbox";
+            box.checked = this.selected.has(item.id);
+            box.addEventListener("change", function () { self.toggleSelect(item.id, box.checked); });
+            add(pick, el(doc, "span", "", "共有に選ぶ"));
+          }
+          return card;
+        }
+
+        renderInvite() {
+          const refs = this.refs;
+          clear(refs.inviteCases);
+          if (this.inviteError) {
+            refs.inviteError.textContent = this.inviteError;
+            refs.inviteError.hidden = false;
+            refs.inviteNote.hidden = true;
+            return;
+          }
+          refs.inviteError.hidden = true;
+          refs.inviteNote.hidden = false;
+          const self = this;
+          this.invite.forEach(function (item) { refs.inviteCases.appendChild(self.buildCase(item, true)); });
+        }
+
+        // ---- 詳細モーダル ----
+        openDetail(id, readOnly) {
+          const pool = readOnly ? this.invite : this.items;
+          const item = pool.find((x) => x.id === id);
+          if (!item) return false;
+          const doc = this.doc;
+          const refs = this.refs;
+          const self = this;
+          const room = roomById(item.category) || ROOMS[0];
+          if (refs.modal.hidden) this.lastFocus = doc.activeElement || null;
+          this.detailId = id;
+          this.detailInvite = Boolean(readOnly);
+          this.deleteArmed = false;
+          const dialog = refs.dialog;
+          clear(dialog);
+          dialog.style.setProperty("--room", room.color);
+          dialog.setAttribute("data-room", room.id);
+          add(dialog, el(doc, "div", "modal-band"));
+          refs.closeButton = add(dialog, button(doc, "閉じる", "btn modal-close"));
+          refs.closeButton.addEventListener("click", function () { self.closeDetail(); });
+          add(dialog, el(doc, "p", "modal-room", room.name + "室" + (readOnly ? "（招待展示）" : "")));
+          const title = add(dialog, el(doc, "h2", "", item.title));
+          title.id = "detail-title";
+          const badges = add(dialog, el(doc, "div", "modal-badges"));
+          if (item.sample) add(badges, el(doc, "span", "badge sample", "サンプル"));
+          if (item.favorite) add(badges, el(doc, "span", "badge fav", "お気に入り"));
+          const url = readOnly ? "" : this.itemUrl(item);
+          if (url) {
+            const box = add(dialog, el(doc, "div", "modal-image"));
+            const img = add(box, el(doc, "img"));
+            img.src = url;
+            img.alt = item.title + "の写真";
+          }
+          const meta = add(dialog, el(doc, "dl", "meta"));
+          function row(label, value) {
+            add(meta, el(doc, "dt", "", label));
+            add(meta, el(doc, "dd", "", value));
+          }
+          row("評価", item.rating ? stars(item.rating) + "（星" + item.rating + "つ）" : "未評価");
+          row("体験した日", item.date ? formatDate(item.date) : "記録なし");
+          if (item.category === "live" && item.venue) row("会場", item.venue);
+          if (!readOnly && item.createdAt) row("寄贈した日", formatDate(localDateString(new Date(item.createdAt))));
+          const commentary = add(dialog, el(doc, "div", "commentary"));
+          add(commentary, el(doc, "h3", "", "解説文"));
+          refs.detailNote = add(commentary, el(doc, "p", "", item.note || "解説文はまだありません。"));
+          if (!readOnly) {
+            const actions = add(dialog, el(doc, "div", "actions"));
+            refs.favButton = add(actions, button(doc, item.favorite ? "お気に入りを外す" : "お気に入りにする"));
+            refs.favButton.addEventListener("click", function () { self.toggleFavorite(item.id); });
+            refs.editButton = add(actions, button(doc, "編集する", "btn primary"));
+            refs.editButton.addEventListener("click", function () { self.startEdit(item.id); });
+            refs.cardButton = add(actions, button(doc, "展示カードを書き出す", "btn sub"));
+            refs.cardButton.addEventListener("click", function () { self.exportCard(item); });
+            refs.detailShareButton = add(actions, button(doc, "この展示の共有リンクを作る", "btn sub"));
+            refs.deleteButton = add(actions, button(doc, "削除する", "btn danger"));
+            refs.deleteButton.addEventListener("click", function () { self.requestDelete(item.id); });
+            refs.detailShare = add(dialog, el(doc, "div", "share-result"));
+            refs.detailShare.hidden = true;
+            refs.detailShareButton.addEventListener("click", function () { self.createShareLink([item.id], refs.detailShare); });
+            add(dialog, el(doc, "p", "hint", "展示カードと共有リンクには、写真を含めません。")).style.marginTop = "10px";
+          } else {
+            refs.favButton = null;
+            refs.editButton = null;
+            refs.cardButton = null;
+            refs.deleteButton = null;
+          }
+          refs.modal.hidden = false;
+          if (refs.closeButton.focus) refs.closeButton.focus();
+          return true;
+        }
+        closeDetail() {
+          if (this.refs.modal.hidden) return false;
+          this.refs.modal.hidden = true;
+          this.detailId = null;
+          this.deleteArmed = false;
+          if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+          this.lastFocus = null;
+          return true;
+        }
+      }
+
+      function buildMailto() {
+        const subject = "自分博物館 Pro 申し込み";
+        const body = "使いたい端末：\n\n一番ほしい機能：\n\n";
+        return "mailto:" + MAIL_TO + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      }
+
+      const API = {
+        ROOMS: ROOMS,
+        LIMITS: LIMITS,
+        GOAL: GOAL,
+        DB_NAME: DB_NAME,
+        STORE_NAME: STORE_NAME,
+        LS_ITEMS_KEY: LS_ITEMS_KEY,
+        LS_SEEDED_KEY: LS_SEEDED_KEY,
+        MAIL_TO: MAIL_TO,
+        SAMPLE_SOURCE: SAMPLE_SOURCE,
+        MIMI_ROWS: MIMI_ROWS,
+        roomById: roomById,
+        roomHall: roomHall,
+        charLength: charLength,
+        localDateString: localDateString,
+        isValidDateString: isValidDateString,
+        isFutureDate: isFutureDate,
+        formatDate: formatDate,
+        stars: stars,
+        excerpt: excerpt,
+        makeId: makeId,
+        validateItemInput: validateItemInput,
+        validateImageFile: validateImageFile,
+        sniffImageType: sniffImageType,
+        checkImageFile: checkImageFile,
+        createItem: createItem,
+        sanitizeRecord: sanitizeRecord,
+        computeStats: computeStats,
+        filterAndSort: filterAndSort,
+        mimiLine: mimiLine,
+        bytesToBase64: bytesToBase64,
+        base64ToBytes: base64ToBytes,
+        toBase64Url: toBase64Url,
+        fromBase64Url: fromBase64Url,
+        encodeShare: encodeShare,
+        buildShareUrl: buildShareUrl,
+        decodeShare: decodeShare,
+        parseImageDataUrl: parseImageDataUrl,
+        dataUrlToBlob: dataUrlToBlob,
+        blobToDataUrl: blobToDataUrl,
+        estimateImageExportSize: estimateImageExportSize,
+        serializeExport: serializeExport,
+        parseImport: parseImport,
+        importReport: importReport,
+        sampleToastText: sampleToastText,
+        sampleItems: sampleItems,
+        createMemoryStore: createMemoryStore,
+        createLocalStore: createLocalStore,
+        openIdbStore: openIdbStore,
+        openBestStore: openBestStore,
+        storageNoteText: storageNoteText,
+        wrapText: wrapText,
+        drawCard: drawCard,
+        buildMailto: buildMailto,
+        App: App,
+        mount: function (doc, options) { return new App(doc, options); }
+      };
+
+      if (typeof globalThis !== "undefined") globalThis.JibunMuseum = API;
+      if (typeof window !== "undefined" && window.document === document) {
+        new App(document, { win: window });
+      }
+    }());
+  </script>
+  <script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
