@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HgtsuozZ6H4h+ZETptylEKC0v6zoAaegZtQIq/Sq5Bg=' https://gc.zgo.at; style-src 'sha256-OGQKTSYS5TqNPfzd+2arbj0KCJ7lfQAGZtts/UQEJhk='; connect-src https://fairblue.goatcounter.com; img-src https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5YvaoWybF4jHUjYnXOQ13Gm3rYPklpRFv/srMlSiMF8=' https://gc.zgo.at; style-src 'sha256-cS+y2X2KUowsE+1lcyQ2lpu3HVaXJvYT6oSh/qGZmGY='; connect-src https://fairblue.goatcounter.com; img-src https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#ffe3f0">
 <title>P ちいかわ なんか小さくてかわいいやつ 99ver.（妄想機種）｜架空のパチンコ台シリーズ</title>
 <meta property="og:type" content="website">
@@ -31,40 +31,75 @@ body {
 .wrap { max-width: 480px; margin: 0 auto; padding: 0 10px calc(16px + env(safe-area-inset-bottom)); }
 header.top { background: linear-gradient(180deg, #ffe3f0, #fff7fb); padding: 10px 10px 8px; text-align: center; border-bottom: 1px solid var(--line); }
 header.top .kicker { margin: 0; font-size: 12px; color: var(--sub); }
-header.top h1 { margin: 2px 0 4px; font-size: 18px; line-height: 1.35; }
+.kicker span { display: block; }
+.kicker .sep { display: none; } /* 区切りの「｜」は改行で代える */
+header.top h1 span, .notice span { display: inline-block; white-space: nowrap; }
+header.top h1 { margin: 2px 0 4px; font-size: 18px; line-height: 1.35; text-wrap: balance; }
 header.top h1 small { font-size: 12px; font-weight: normal; color: var(--sub); }
-.notice { margin: 0; font-size: 12px; color: #8a2f5a; background: #fff0f6; border: 1px solid #ffc6dd; border-radius: 8px; padding: 4px 8px; display: inline-block; }
+.notice { margin: 0; font-size: 12px; color: #8a2f5a; background: #fff0f6; border: 1px solid #ffc6dd; border-radius: 8px; padding: 4px 8px; display: inline-block; text-wrap: balance; }
 .toolbar { display: flex; gap: 6px; align-items: center; margin: 10px 0 6px; }
 .modes { display: flex; flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .modes button { flex: 1; border: 0; background: transparent; border-radius: 999px; padding: 6px 4px; font: inherit; font-size: 13px; color: var(--sub); cursor: pointer; }
 .modes button[aria-pressed="true"] { background: var(--pink); color: #fff; font-weight: bold; }
 .icon-btn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink); white-space: nowrap; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
-.stat { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 3px 4px; text-align: center; min-width: 0; }
-.stat .k { display: block; font-size: 10px; color: var(--sub); line-height: 1.3; }
-.stat .v { display: block; font-size: 14px; font-weight: bold; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 0; margin-bottom: 6px; padding: 8px; border-radius: 14px;
+  background: linear-gradient(180deg, #2c1a40, #1a0f28); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 2px 8px rgba(40, 15, 60, .25);
+}
+.stat { border-right: 1px solid rgba(255, 255, 255, .08); padding: 3px 4px; text-align: center; min-width: 0; }
+.stat:nth-child(4), .stat:nth-child(7) { border-right: 0; }
+.stat .k { display: block; font-size: 10px; color: #c9a8c0; line-height: 1.3; }
+.stat .v { display: block; font-size: 14px; font-weight: bold; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat:not(.wide) .v { text-shadow: 0 0 6px rgba(255, 216, 74, .35); }
+#s-state.lit { text-shadow: 0 0 6px #ff7fb0, 0 0 14px rgba(255, 127, 176, .8); }
+.stat:nth-child(n+5) { border-top: 1px solid rgba(255, 255, 255, .10); }
 .stat.wide { grid-column: span 2; }
 .board-wrap { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 18px rgba(200, 90, 140, .18); background: #fdf2f8; }
 canvas#board { display: block; width: 100%; aspect-ratio: 360 / 540; touch-action: manipulation; }
 .telop {
-  position: absolute; left: 50%; top: 11%; transform: translateX(-50%); max-width: 92%;
-  background: rgba(20, 10, 30, .82); color: #fff; border-radius: 10px; padding: 5px 12px; font-size: 13px; font-weight: bold;
+  position: absolute; left: 50%; top: 7.5%; transform: translateX(-50%); width: max-content; max-width: 86%;
+  background: rgba(20, 10, 30, .82); color: #fff; border-radius: 10px; padding: 4px 10px; font-size: 12px; line-height: 1.35; font-weight: bold;
   text-align: center; pointer-events: none; transition: opacity .25s; border: 2px solid var(--gold);
 }
 .telop[hidden] { display: block; opacity: 0; }
 .telop .pct { color: var(--gold); margin-left: 6px; }
-.holds { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 4px; font-size: 12px; color: var(--sub); }
-.hold { width: 18px; height: 18px; border-radius: 50%; border: 2px dashed #e5c8d8; background: transparent; }
-.hold.on { border: 2px solid rgba(0, 0, 0, .15); }
-.hold.rainbow { background: conic-gradient(#ff5f6d, #ffc371, #f9f871, #7cf29c, #5ac8fa, #a77bff, #ff5f6d) !important; }
+.holds { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 8px; font-size: 12px; color: var(--sub); }
+.hold { position: relative; width: 24px; height: 24px; border-radius: 50%; border: 2px dashed #e5c8d8; background: transparent; }
+.hold:not(.on) { background: radial-gradient(circle, #fdf3f8, #f0cfdf); box-shadow: inset 0 2px 4px rgba(120, 50, 90, .30); }
+.hold.on { border: 1px solid rgba(60, 20, 50, .3); box-shadow: 0 0 7px currentColor; }
+.hold.on::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 42% 34%, rgba(255, 255, 255, .95), rgba(255, 255, 255, .3) 32%, rgba(255, 255, 255, 0) 58%, rgba(60, 20, 50, .28));
+}
+.hold.gold { --spread: 5px; }
+.hold.rainbow { color: #ff9ec7; --spread: 6px; background: conic-gradient(#ff5f6d, #ffc371, #f9f871, #7cf29c, #5ac8fa, #a77bff, #ff5f6d) !important; }
+.hold.rainbow::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: hold-turn 1.8s linear infinite; }
+.hold.hot { animation: hold-pulse .7s ease-in-out infinite alternate; }
+.hold.pop { animation: hold-pop .36s ease-out; }
+.hold.hot.pop { animation: hold-pop .36s ease-out, hold-pulse .7s ease-in-out infinite alternate; }
+@keyframes hold-pop { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes hold-pulse { from { box-shadow: 0 0 5px currentColor; } to { box-shadow: 0 0 14px var(--spread, 2px) currentColor; } }
+@keyframes hold-turn { to { transform: rotate(360deg); } }
 .controls { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 6px; margin: 6px 0; }
-.controls button { font: inherit; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 10px 6px; cursor: pointer; color: var(--ink); }
-#handle {
-  background: radial-gradient(circle at 40% 35%, #ffd0e4, var(--pink) 60%, var(--pink-d)); color: #fff; font-weight: bold; border: 0;
+.controls button {
+  font: inherit; border-radius: 14px; border: 1px solid #dcb4c9; background: linear-gradient(180deg, #fff, #fde8f2); padding: 10px 6px; cursor: pointer; color: var(--ink);
+  box-shadow: 0 2px 5px rgba(160, 70, 115, .2);
+}
+.controls #handle {
+  background: radial-gradient(ellipse 44% 26% at 50% 14%, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0)), radial-gradient(circle at 50% 35%, #ff9ec7, var(--pink) 45%, var(--pink-d));
+  color: #fff; font-weight: bold; border: 0; text-shadow: 0 1px 2px rgba(120, 15, 65, .6);
+  box-shadow: 0 4px 10px rgba(200, 60, 120, .35), inset 0 0 0 3px rgba(255, 255, 255, .3);
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; min-height: 64px; font-size: 15px;
 }
-#handle.active { filter: brightness(1.1); box-shadow: 0 0 0 4px rgba(255, 127, 176, .35) inset; }
-#auto[aria-pressed="true"] { background: var(--mint); color: #fff; border-color: var(--mint); font-weight: bold; }
+.controls #handle.active { filter: brightness(1.1); animation: handle-pulse .45s ease-in-out infinite alternate; }
+@keyframes handle-pulse {
+  from { box-shadow: 0 2px 5px rgba(200, 60, 120, .35), inset 0 0 0 3px rgba(255, 255, 255, .35); }
+  to { box-shadow: 0 2px 14px 3px rgba(255, 127, 176, .65), inset 0 0 0 5px rgba(255, 255, 255, .5); }
+}
+#auto[aria-pressed="true"] {
+  background: linear-gradient(180deg, #57b894, #2f7d63); color: #fff; border: 1px solid #1f5c48; font-weight: bold; text-shadow: 0 1px 2px rgba(10, 55, 40, .7);
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, .45), 0 4px 10px rgba(30, 90, 70, .4);
+}
 .msg { min-height: 1.6em; margin: 4px 0 8px; font-size: 13px; text-align: center; color: #8a2f5a; }
 details { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
 details summary { cursor: pointer; font-weight: bold; }
@@ -101,14 +136,15 @@ footer.bottom a { color: var(--pink-d); }
 }
 @media (prefers-reduced-motion: reduce) {
   .telop { transition: none; }
+  .hold, .hold::before, .controls #handle { animation: none !important; }
 }
 </style>
 </head>
 <body>
 <header class="top">
-  <p class="kicker">架空のパチンコ台シリーズ 第1弾｜もしも『ちいかわ』がパチンコになったら</p>
-  <h1>P ちいかわ なんか小さくてかわいいやつ 99ver.<small>（妄想機種）</small></h1>
-  <p class="notice">非公式のファン妄想企画です。ちいかわの公式パチンコ化ではありません。無料・課金なし・換金なし。</p>
+  <p class="kicker"><span>架空のパチンコ台シリーズ 第1弾</span><span class="sep">｜</span><span>もしも『ちいかわ』がパチンコになったら</span></p>
+  <h1><span>P ちいかわ</span> <span>なんか小さくてかわいいやつ</span> <span>99ver.<small>（妄想機種）</small></span></h1>
+  <p class="notice"><span>非公式のファン妄想企画です。</span><span>ちいかわの公式パチンコ化ではありません。</span><span>無料・課金なし・換金なし。</span></p>
 </header>
 
 <div class="wrap">
@@ -357,6 +393,12 @@ footer.bottom a { color: var(--pink-d); }
   var bonus = null;      // { start, phase, phaseStart, round, rounds, symbol, next, premium }
   var telopUntil = 0, relNow = null;
   var clock = 0;         // ゲーム内時計（ms）。1フレームの進みを100msまでに抑えて積算する
+  // 表示だけに使う状態
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var lampFlashUntil = 0, lampFlashColor = null; // 赤以上の保留が出たときの枠ランプ
+  var parts = [], partsAt = 0;                   // 大当たり中の紙吹雪と光の粒
+  // 装飾釘（当たり判定なし）。玉と重なりにくい液晶の脇と下部の壁ぎわに置く
+  for (var di = 0; di < 5; di++) board.deco.push([62, 118 + di * 17], [298, 118 + di * 17], [26, 404 + di * 26], [346, 404 + di * 26]);
 
   // ================================================================ 音（Web Audio のプログラム生成のみ）
   var AC = null, master = null, muted = false;
@@ -396,7 +438,27 @@ footer.bottom a { color: var(--pink-d); }
     revival: function () { [392, 523, 659, 880, 1175].forEach(function (f, i) { tone(f, 0.2, 'sawtooth', 0.07, i * 0.06); }); },
     round: function () { tone(784, 0.1, 'square', 0.06); tone(1047, 0.18, 'square', 0.06, 0.1); },
     count: function () { tone(1568, 0.04, 'sine', 0.04); },
-    kakutei: function () { tone(2093, 0.4, 'sine', 0.1); tone(1568, 0.5, 'sine', 0.08, 0.05); }
+    kakutei: function () { tone(2093, 0.4, 'sine', 0.1); tone(1568, 0.5, 'sine', 0.08, 0.05); },
+    holdUp: function (tier) { // 赤=2音、金=3音、虹=4音
+      [880, 1109, 1319, 1760].slice(0, { red: 2, gold: 3, rainbow: 4 }[tier]).forEach(function (f, i) { tone(f, 0.12, 'sine', 0.09, i * 0.07); });
+    },
+    riser: function () {
+      if (!AC || muted || AC.state !== 'running') return;
+      var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.35);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.28); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.4);
+    },
+    fanfare: function (premium) { // 告知音2連 → 和音アルペジオ
+      tone(2093, 0.12, 'sine', 0.1); tone(2093, 0.2, 'sine', 0.1, 0.15);
+      var seq = premium ? [523, 659, 784, 1047, 1319, 1568, 2093] : [523, 659, 784, 1047];
+      seq.forEach(function (f, i) { tone(f, 0.22, 'square', 0.05, 0.4 + i * 0.09); });
+      var end = 0.4 + seq.length * 0.09;
+      [523, 659, 784].forEach(function (f) { tone(f, 0.6, 'triangle', 0.06, end); });
+      if (premium) [2637, 3136, 2637, 3520, 3136, 4186].forEach(function (f, i) { tone(f, 0.1, 'sine', 0.04, end + 0.1 + i * 0.08); });
+    }
   };
   // BGM：五音音階の短いループ（状態でテンポと音色を変える）
   var bgmStep = 0, bgmNext = 0;
@@ -444,6 +506,24 @@ footer.bottom a { color: var(--pink-d); }
     c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
   }
 
+  // 色は '#rrggbb' か、虹色用の色相（数値）で渡す
+  function rgba(col, a) {
+    a = Math.max(0, Math.min(1, a)).toFixed(3);
+    if (typeof col === 'number') return 'hsla(' + Math.round(col % 360) + ',100%,62%,' + a + ')';
+    var n = parseInt(col.slice(1), 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function mix(a, b, k) { // a に b を k の割合で混ぜる
+    var p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16);
+    function ch(s) { var v = (p >> s) & 255; return Math.round(v + (((q >> s) & 255) - v) * k); }
+    return 'rgb(' + ch(16) + ',' + ch(8) + ',' + ch(0) + ')';
+  }
+  function glow(c, x, y, r, col, a) {
+    var g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  }
+
   function buildStatic() {
     staticLayer = document.createElement('canvas');
     staticLayer.width = canvas.width; staticLayer.height = canvas.height;
@@ -453,11 +533,22 @@ footer.bottom a { color: var(--pink-d); }
     g.addColorStop(0, '#ffeef6'); g.addColorStop(0.5, '#eef7ff'); g.addColorStop(1, '#fff6e8');
     c.fillStyle = g; c.fillRect(0, 0, board.W, board.H);
     // 背景の抽象モチーフ（やわらかい丸と草）
-    var blobs = [[50, 120, 30, '#ffd6e8'], [320, 150, 26, '#d6ecff'], [60, 440, 34, '#e3f8d8'], [300, 470, 30, '#fff0c8'], [180, 520, 40, '#ffe3f0']];
+    var blobs = [[50, 120, 30, '#ffd6e8'], [320, 150, 26, '#d6ecff'], [60, 440, 34, '#e3f8d8'], [300, 470, 30, '#fff0c8']];
     blobs.forEach(function (b) { c.fillStyle = b[3]; c.beginPath(); c.arc(b[0], b[1], b[2], 0, Math.PI * 2); c.fill(); });
-    // 外周
-    c.strokeStyle = '#d9b3c8'; c.lineWidth = 3;
-    c.beginPath(); c.arc(180, 200, 172, Math.PI, Math.PI * 2); c.lineTo(352, board.H); c.moveTo(8, board.H); c.lineTo(8, 200); c.stroke();
+    // 最下部中央の半円（銀の縁取りと影）
+    c.save(); c.shadowColor = 'rgba(60,20,50,.3)'; c.shadowBlur = 6 * scale * dpr; c.shadowOffsetY = 2 * scale * dpr;
+    c.fillStyle = '#ffe3f0'; c.beginPath(); c.arc(180, 520, 40, 0, Math.PI * 2); c.fill(); c.restore();
+    [['#9aa1ad', 2.6], ['#e8ecf2', 1.2]].forEach(function (m) { c.strokeStyle = m[0]; c.lineWidth = m[1]; c.beginPath(); c.arc(180, 520, 40, 0, Math.PI * 2); c.stroke(); });
+    // 微細ドットと透かしモチーフ
+    c.fillStyle = 'rgba(150,60,110,.05)';
+    for (var dy = 4; dy < board.H; dy += 8) for (var dx = 4; dx < board.W; dx += 8) c.fillRect(dx, dy, 1.5, 1.5);
+    c.save(); c.globalAlpha = 0.1;
+    [['ribbon', 180, 48, 46], ['star', 78, 436, 70], ['ribbon', 282, 436, 66], ['grass', 104, 504, 58], ['star', 256, 504, 54]].forEach(function (m) { drawMotif(c, m[0], m[1], m[2], m[3], 0); });
+    c.restore();
+    // 外周を締めるビネット
+    var vg = c.createRadialGradient(180, 270, 150, 180, 270, 330);
+    vg.addColorStop(0, 'rgba(190,120,160,0)'); vg.addColorStop(1, 'rgba(190,120,160,.12)');
+    c.fillStyle = vg; c.fillRect(0, 0, board.W, board.H);
     c.strokeStyle = '#e8c9da'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(22, 178); c.lineTo(22, board.H); c.stroke();
     board.segs.forEach(function (s, idx) {
@@ -465,6 +556,29 @@ footer.bottom a { color: var(--pink-d); }
       c.strokeStyle = s[4] ? '#f2a7c7' : '#cfa9bf'; c.lineWidth = 2.2; c.lineCap = 'round';
       c.beginPath(); c.moveTo(s[0], s[1]); c.lineTo(s[2], s[3]); c.stroke();
     });
+    // 外周の枠：左下からアーチを通って右下まで1本の線で描く（暗色帯・銀の中心線・内側のピンク線）
+    c.lineCap = 'butt';
+    [['#241631', 8, FRAME_R], ['#9aa1ad', 2.4, FRAME_R], ['#e8ecf2', 1, FRAME_R], ['#ff9ec7', 1, FRAME_R - 4.5]].forEach(function (m) {
+      c.strokeStyle = m[0]; c.lineWidth = m[1];
+      c.beginPath(); c.moveTo(180 - m[2], board.H); c.lineTo(180 - m[2], 200); c.arc(180, 200, m[2], Math.PI, Math.PI * 2); c.lineTo(180 + m[2], board.H); c.stroke();
+    });
+    c.fillStyle = '#1a0f28'; // LED の台座（銀線の上でも光が見えるように暗くする）
+    lamps.slice(0, FRAME_LAMPS).forEach(function (l) { c.beginPath(); c.arc(l[0], l[1], 3, 0, Math.PI * 2); c.fill(); });
+    // 風車（装飾）
+    [112, 248].forEach(function (wx) {
+      for (var b = 0; b < 6; b++) {
+        c.save(); c.translate(wx, 326); c.rotate(b * Math.PI / 3 + 0.2);
+        c.fillStyle = b % 2 ? '#c3c8d1' : '#ff7fb0';
+        c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(5, -6, 10, -2); c.lineTo(9, 2); c.closePath(); c.fill();
+        c.restore();
+      }
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(wx, 326, 2.4, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#9aa1ad'; c.lineWidth = 0.8; c.stroke();
+    });
+    // START の発光リング
+    glow(c, board.HX, board.HY + 6, 28, '#ff7fb0', 0.6);
+    c.strokeStyle = '#ff7fb0'; c.lineWidth = 1.8; c.beginPath(); c.arc(board.HX, board.HY + 6, 18, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.beginPath(); c.arc(board.HX, board.HY + 6, 15, 0, Math.PI * 2); c.stroke();
     // 釘
     function nail(x, y) {
       var gg = c.createRadialGradient(x - 0.7, y - 0.7, 0.2, x, y, 2.4);
@@ -480,8 +594,12 @@ footer.bottom a { color: var(--pink-d); }
     c.fillText('START', board.HX, board.HY + 6.5);
     // 液晶の枠
     var r = board.LCD;
-    c.fillStyle = '#f6d1e3';
+    var bz = c.createLinearGradient(0, r.y - 8, 0, r.y + r.h + 14);
+    bz.addColorStop(0, '#3a2350'); bz.addColorStop(0.5, '#241631'); bz.addColorStop(1, '#1a0f28');
+    c.fillStyle = bz;
     rr(c, r.x - 6, r.y - 8, r.w + 12, r.h + 22, 14); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1;
+    rr(c, r.x - 0.8, r.y - 0.8, r.w + 1.6, r.h + 1.6, 10.5); c.stroke();
   }
 
   // ================================================================ 図柄・モチーフ（プログラム描画の抽象アイコンのみ）
@@ -586,17 +704,31 @@ footer.bottom a { color: var(--pink-d); }
     c.closePath(); c.fill();
   }
   function drawSymbol(c, n, x, y, s, dim) {
-    var sym = L.SYMBOLS[n];
+    var sym = L.SYMBOLS[n], col = SYM_COLORS[n], dark = mix(col, '#2a1030', 0.45), x0 = x - s / 2, y0 = y - s / 2, now = performance.now();
     c.save();
     c.globalAlpha = dim ? 0.55 : 1;
-    c.fillStyle = 'rgba(255,255,255,.92)';
-    rr(c, x - s / 2, y - s / 2, s, s, s * 0.18); c.fill();
-    c.strokeStyle = SYM_COLORS[n]; c.lineWidth = Math.max(2, s * 0.06);
-    rr(c, x - s / 2, y - s / 2, s, s, s * 0.18); c.stroke();
-    drawMotif(c, sym.motif, x, y - s * 0.06, s * 0.62, performance.now());
-    c.fillStyle = SYM_COLORS[n]; c.font = 'bold ' + Math.round(s * 0.3) + 'px sans-serif';
-    c.textAlign = 'left'; c.textBaseline = 'top';
-    c.fillText(String(n), x - s / 2 + s * 0.06, y - s / 2 + s * 0.02);
+    if (n === 7) glow(c, x, y, s * (0.8 + (calm ? 0 : Math.sin(now / 260) * 0.05)), '#ffd84a', 0.9);
+    c.fillStyle = 'rgba(60,20,50,.25)'; // 落影
+    rr(c, x0, y0 + s * 0.07, s, s, s * 0.18); c.fill();
+    var g = c.createLinearGradient(0, y0, 0, y0 + s);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(1, mix(col, '#ffffff', 0.5));
+    c.fillStyle = g;
+    rr(c, x0, y0, s, s, s * 0.18); c.fill();
+    c.save(); c.clip(); // 斜めハイライト
+    c.fillStyle = 'rgba(255,255,255,.55)';
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + s, y0); c.lineTo(x0 + s, y0 + s * 0.3); c.lineTo(x0, y0 + s * 0.62); c.closePath(); c.fill();
+    c.restore();
+    c.strokeStyle = dark; c.lineWidth = Math.max(2, s * 0.07);
+    rr(c, x0, y0, s, s, s * 0.18); c.stroke();
+    var inset = s * 0.035 + 0.8;
+    c.strokeStyle = '#ffffff'; c.lineWidth = 1.2;
+    rr(c, x0 + inset, y0 + inset, s - inset * 2, s - inset * 2, s * 0.14); c.stroke();
+    drawMotif(c, sym.motif, x + s * 0.05, y + s * 0.05, s * 0.62, now);
+    c.font = 'bold ' + Math.round(s * 0.34) + 'px sans-serif';
+    c.textAlign = 'left'; c.textBaseline = 'top'; c.lineJoin = 'round';
+    c.strokeStyle = '#ffffff'; c.lineWidth = s * 0.09;
+    c.strokeText(String(n), x0 + s * 0.09, y0 + s * 0.07);
+    c.fillStyle = dark; c.fillText(String(n), x0 + s * 0.09, y0 + s * 0.07);
     c.restore();
   }
 
@@ -664,6 +796,7 @@ footer.bottom a { color: var(--pink-d); }
       if (ev.telop) showTelop(ev.telop.text, ev.telop.pct, ev.telop.ms);
       ev.sfx.forEach(function (k) { SFX[k](); });
     }
+    if (p.reach && !spin.riserPlayed && t >= spin.tl.reachStart) { spin.riserPlayed = true; SFX.riser(); }
     if (t >= p.duration) {
       var res = machine.endSpin();
       spin = null;
@@ -678,6 +811,8 @@ footer.bottom a { color: var(--pink-d); }
   function roundMs() { return machine.spec.id === 'vchallenge' ? 700 : 1500; }
   function startBonus(now, plan) {
     bonus = { phase: 'intro', phaseStart: now, rounds: plan.rounds, round: 0, symbol: plan.symbols[0], next: plan.next, premium: plan.premium, fromST: plan.stateAtStart === 'st', count: 0 };
+    parts = []; partsAt = now; burst(60);
+    SFX.fanfare(plan.premium);
     say((plan.premium ? '7揃い！ プレミアム大当たり（10R＋RUSH確定）' : '大当たり！ ' + plan.rounds + 'R') + (auto ? '｜大当たり中はAUTO発射を止めます' : ''));
   }
   function updateBonus(now) {
@@ -692,6 +827,7 @@ footer.bottom a { color: var(--pink-d); }
       if (dt >= ms) {
         var r = machine.completeRound();
         bonus.round = r.round; bonus.count = 0; bonus.phaseStart = now;
+        burst(8);
         if (r.done) { bonus.phase = 'ending'; board.attackerOpen = false; SFX.win(); }
         else SFX.round();
       }
@@ -724,6 +860,13 @@ footer.bottom a { color: var(--pink-d); }
   function drawReels(now, t, plan, tl, small) {
     var r = board.LCD, cx = r.x + r.w / 2;
     var size = small ? 34 : 58, y = small ? r.y + 26 : r.y + r.h / 2 - 6, gap = small ? 40 : 66;
+    var lv = reelValue(0, t, plan, tl), rv = reelValue(2, t, plan, tl);
+    if (!lv.moving && !rv.moving && lv.n === rv.n && reelValue(1, t, plan, tl).moving) {
+      // テンパイ。金色は「確定」を表示したあとだけ（先に当否を見せない）
+      var beat = calm ? 0.5 : 0.5 + Math.sin(now / 120) * 0.5, gc = relNow != null && relNow >= 100 ? '#ffc93c' : '#ff5f9f';
+      glow(ctx, cx - gap, y, size * (0.85 + beat * 0.15), gc, 0.65 + beat * 0.35);
+      glow(ctx, cx + gap, y, size * (0.85 + beat * 0.15), gc, 0.65 + beat * 0.35);
+    }
     for (var i = 0; i < 3; i++) {
       var v = reelValue(i, t, plan, tl);
       var x = cx + (i - 1) * gap;
@@ -745,28 +888,47 @@ footer.bottom a { color: var(--pink-d); }
     g.addColorStop(0, rc.palette[0]); g.addColorStop(1, shade(rc.palette[0], 30));
     c.fillStyle = g; c.fillRect(r.x, r.y, r.w, r.h);
     // 背景の粒（モチーフの色で流れる）
-    for (var i = 0; i < 18; i++) {
-      var px = r.x + ((i * 47 + now / (rc.motif === 'rain' ? 8 : 30)) % r.w);
-      var py = r.y + ((i * 31 + (rc.motif === 'rain' ? now / 4 : now / 40)) % r.h);
-      c.fillStyle = rc.palette[1]; c.globalAlpha = 0.35;
-      if (rc.motif === 'rain') c.fillRect(px, py, 1.5, 7);
-      else { c.beginPath(); c.arc(px, py, 1.5 + (i % 3), 0, Math.PI * 2); c.fill(); }
+    for (var i = 0; i < 30; i++) {
+      var near = (i % 5) / 4; // 0=奥、1=手前
+      var px = r.x + ((i * 47 + now / (rc.motif === 'rain' ? 8 : 30) * (0.5 + near)) % r.w);
+      var py = r.y + ((i * 31 + (rc.motif === 'rain' ? now / 4 : now / 40) * (0.5 + near)) % r.h);
+      c.fillStyle = rc.palette[1]; c.globalAlpha = 0.2 + near * 0.25;
+      if (rc.motif === 'rain') c.fillRect(px, py, 1 + near, 4 + near * 6);
+      else { c.beginPath(); c.arc(px, py, 1 + near * 3, 0, Math.PI * 2); c.fill(); }
       c.globalAlpha = 1;
     }
+    glow(c, r.x + r.w / 2, r.y + 122, 84, rc.palette[1], 0.35);
+    // 地平と地面のシルエット
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.moveTo(r.x, r.y + 140);
+    c.bezierCurveTo(r.x + 60, r.y + 112, r.x + 110, r.y + 158, r.x + r.w, r.y + 126);
+    c.lineTo(r.x + r.w, r.y + r.h); c.lineTo(r.x, r.y + r.h); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.moveTo(r.x, r.y + 156);
+    c.quadraticCurveTo(r.x + r.w / 2, r.y + 138, r.x + r.w, r.y + 160);
+    c.lineTo(r.x + r.w, r.y + r.h); c.lineTo(r.x, r.y + r.h); c.closePath(); c.fill();
     var span = (tl.resultAt - tl.reachStart) / rc.steps.length;
     var idx = Math.min(rc.steps.length - 1, Math.floor((t - tl.reachStart) / span));
-    var tier = rc.tier.indexOf('プレミアム') >= 0 ? '#ffd84a' : rc.tier.indexOf('スーパー') >= 0 ? '#ff9ec7' : '#ffffff';
-    text(c, rc.tier, r.x + r.w / 2, r.y + 58, 11, tier, 'center', 200);
-    text(c, rc.name, r.x + r.w / 2, r.y + 76, 17, '#ffffff', 'center', 200);
+    var tier = tierColor(rc);
+    if (!cutinOn(t, rc, tl)) { // タイトルの帯。カットイン中は同じ名前が重なるので出さない
+      c.save();
+      c.globalAlpha = 0.72; c.fillStyle = mix(tier, '#1a0f28', 0.8); c.fillRect(r.x, r.y + 49, r.w, 39);
+      c.globalAlpha = 1; c.fillStyle = tier; c.fillRect(r.x, r.y + 49, r.w, 1); c.fillRect(r.x, r.y + 87, r.w, 1);
+      c.restore();
+      text(c, rc.tier, r.x + r.w / 2, r.y + 58, 11, tier, 'center', 200);
+      text(c, rc.name, r.x + r.w / 2, r.y + 76, 17, '#ffffff', 'center', 200);
+    }
     var bob = Math.sin(now / 300) * 3;
-    drawMotif(c, rc.motif, r.x + r.w / 2, r.y + 120 + bob, 44 + idx * 6, now);
+    drawMotif(c, rc.motif, r.x + r.w / 2, r.y + 122 + bob, Math.min(76, 56 + idx * 5), now);
     var line;
     if (t < tl.resultAt) line = rc.steps[idx];
     else if (plan.revival && t < tl.c) {
       var rv = L.findById(L.REVIVAL, plan.revival);
       line = t < tl.resultAt + 900 ? rc.lose : rv.text;
     } else line = plan.hit ? rc.win : rc.lose;
-    text(c, line, r.x + r.w / 2, r.y + 172, 13, '#ffffff', 'center', 196);
+    var lg = c.createLinearGradient(0, r.y + r.h - 54, 0, r.y + r.h - 10);
+    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.45)');
+    c.fillStyle = lg; c.fillRect(r.x, r.y + r.h - 54, r.w, 44);
+    if (pushOn(t, rc, tl)) drawPush(now); // PUSH と重なる間はセリフを出さない
+    else text(c, line, r.x + r.w / 2, r.y + 172, 13, '#ffffff', 'center', 212);
     // 進行バー
     var prog = Math.min(1, (t - tl.reachStart) / (tl.c - tl.reachStart));
     c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(r.x + 20, r.y + r.h - 8, r.w - 40, 3);
@@ -775,6 +937,42 @@ footer.bottom a { color: var(--pink-d); }
   function shade(hex, amt) {
     var n = parseInt(hex.slice(1), 16), rr2 = Math.min(255, (n >> 16) + amt), gg = Math.min(255, ((n >> 8) & 255) + amt), bb = Math.min(255, (n & 255) + amt);
     return 'rgb(' + rr2 + ',' + gg + ',' + bb + ')';
+  }
+  function tierColor(rc) { return rc.tier.indexOf('プレミアム') >= 0 ? '#ffd84a' : rc.tier.indexOf('スーパー') >= 0 ? '#ff9ec7' : '#ffffff'; }
+  function isSuper(rc) { return /スーパー|プレミアム/.test(rc.tier); }
+  var CUTIN_MS = 750; // リーチ開始のカットインの長さ
+  function cutinOn(t, rc, tl) { return isSuper(rc) && t - tl.reachStart < CUTIN_MS; }
+
+  // 液晶を斜めに横切る帯カットイン。t は開始からの経過ms
+  function drawCutin(t, dur, label, col) {
+    if (t < 0 || t >= dur) return;
+    var r = board.LCD, c = ctx, e = calm ? 1 : 1 - Math.pow(1 - Math.min(1, t / 220), 3);
+    var shake = !calm && t > 200 && t < 400 ? Math.sin(t / 14) * 3 * (400 - t) / 200 : 0; // 着地の微振動
+    c.save();
+    c.globalAlpha = Math.min(1, (dur - t) / 150);
+    c.translate(r.x + r.w / 2 - (1 - e) * 290, r.y + r.h / 2 + shake); c.rotate(-0.16);
+    var g = c.createLinearGradient(0, -32, 0, 32);
+    g.addColorStop(0, mix(col, '#2a0a30', 0.6)); g.addColorStop(0.5, mix(col, '#2a0a30', 0.85)); g.addColorStop(1, mix(col, '#2a0a30', 0.6));
+    c.fillStyle = g; c.beginPath(); c.moveTo(-130, -32); c.lineTo(160, -32); c.lineTo(130, 32); c.lineTo(-160, 32); c.closePath(); c.fill();
+    c.strokeStyle = '#ffd84a'; c.lineWidth = 3; c.stroke();
+    c.font = 'bold 26px system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.strokeStyle = '#ffffff'; c.lineWidth = 6; c.strokeText(label, 0, 1, 190);
+    c.fillStyle = mix(col, '#a0104f', 0.75); c.fillText(label, 0, 1, 190);
+    c.restore();
+  }
+  // PUSH は結果が出る直前に、スーパー以上の全リーチで同じように出す（当否で出し分けない）
+  function pushOn(t, rc, tl) { return isSuper(rc) && t >= tl.resultAt - 1200 && t < tl.resultAt; }
+  function drawPush(now) { // 装飾のみ。入力は受け付けない
+    var r = board.LCD, c = ctx, k = calm ? 1 : 1 + Math.sin(now / 90) * 0.05;
+    c.save(); c.translate(r.x + r.w / 2, r.y + r.h - 40); c.scale(k, k);
+    glow(c, 0, 0, 42, '#ffd84a', 0.7);
+    var g = c.createRadialGradient(-6, -9, 2, 0, 0, 27);
+    g.addColorStop(0, '#ff6fa8'); g.addColorStop(1, '#7a0f45');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, 25, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#ffd84a'; c.lineWidth = 4; c.stroke();
+    text(c, 'PUSH', 0, 1, 14, '#ffffff');
+    c.restore();
   }
 
   function drawKakutei(now, t, plan) {
@@ -794,6 +992,7 @@ footer.bottom a { color: var(--pink-d); }
     drawMotif(c, k.motif, r.x + r.w / 2, r.y + 95, 60, now);
     text(c, k.text, r.x + r.w / 2, r.y + 150, 14, '#ffffff', 'center', 190);
     text(c, '大当たり確定', r.x + r.w / 2, r.y + 176, 18, '#ffd84a', 'center', 200);
+    drawCutin(t, 600, '大当たり確定', '#ffd84a');
   }
 
   function drawGroup(t) { // 群予告：点と星が横切る（シルエットのみ）
@@ -807,23 +1006,72 @@ footer.bottom a { color: var(--pink-d); }
     text(c, '群予告', r.x + r.w / 2, r.y + r.h - 62, 12, '#ffd84a');
   }
 
+  function burst(n) { // 液晶の中心から紙吹雪（四角）と光の粒（丸）を出す
+    if (calm) return;
+    var r = board.LCD, cols = ['#ffd84a', '#ff7fb0', '#ffffff', '#7fe0d0', '#a78be8'];
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, v = 50 + Math.random() * 150;
+      parts.push({ x: r.x + r.w / 2, y: r.y + r.h / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50, life: 1, color: cols[i % 5], size: 2 + Math.random() * 3, shape: i % 2 ? 'dot' : 'paper' });
+    }
+  }
+  function drawParts(now) {
+    var c = ctx, dt = Math.min(0.1, Math.max(0, (now - partsAt) / 1000));
+    partsAt = now;
+    parts = parts.filter(function (p) { p.life -= dt / 1.8; return p.life > 0; });
+    parts.forEach(function (p) {
+      p.vy += 130 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      c.save();
+      if (p.shape === 'dot') { c.globalCompositeOperation = 'lighter'; glow(c, p.x, p.y, p.size * 2, p.color, p.life); }
+      else {
+        c.globalAlpha = Math.min(1, p.life * 2); c.translate(p.x, p.y); c.rotate(p.life * 9 + p.size);
+        c.fillStyle = p.color; c.fillRect(-p.size, -p.size / 2, p.size * 2, p.size);
+      }
+      c.restore();
+    });
+  }
+
+  function drawBonusTitle(c, str, size) { // 大当たりのタイトル専用。原点を中心に、濃色フチ→白フチ→金グラデーションの順で描く
+    var g = c.createLinearGradient(0, -size / 2, 0, size / 2), maxW = 194;
+    g.addColorStop(0, '#fff3b0'); g.addColorStop(1, '#ffb52e');
+    c.font = '900 ' + size + 'px system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(90,10,50,.9)'; c.lineWidth = size * 0.32; c.strokeText(str, 0, 0, maxW);
+    c.strokeStyle = '#ffffff'; c.lineWidth = size * 0.14; c.strokeText(str, 0, 0, maxW);
+    c.fillStyle = g; c.fillText(str, 0, 0, maxW);
+  }
   function drawBonus(now) {
-    var r = board.LCD, c = ctx, cx = r.x + r.w / 2;
-    if (bonus.phase === 'intro') {
-      var s = bonus.symbol;
+    var r = board.LCD, c = ctx, cx = r.x + r.w / 2, intro = bonus.phase === 'intro';
+    if (intro) {
+      drawParts(now); // 紙吹雪は図柄と文字の後ろに描く
+      var s = bonus.symbol, dt = now - bonus.phaseStart;
       for (var i = 0; i < 3; i++) drawSymbol(c, s, cx + (i - 1) * 66, r.y + 80 + Math.sin(now / 150 + i) * 4, 56, false);
-      text(c, bonus.premium ? 'プレミアム大当たり' : '大当たり', cx, r.y + 140, 22, '#ffd84a');
+      var zoom = calm ? 1 : dt < 220 ? 0.6 + 0.45 * dt / 220 : dt < 360 ? 1.05 - 0.05 * (dt - 220) / 140 : 1;
+      c.save(); c.translate(cx, r.y + 140); c.scale(zoom, zoom);
+      glow(c, 0, 0, 70, '#ffc93c', 0.55);
+      if (bonus.premium) drawBonusTitle(c, 'プレミアム大当たり', 21);
+      else drawBonusTitle(c, '大当たり', 30);
+      c.restore();
       text(c, bonus.rounds + 'R' + (bonus.next === 'st' ? '＋RUSH' : '＋時短'), cx, r.y + 170, 15, '#ffffff');
+      if (bonus.premium && !calm) { // 虹の帯が横断する
+        var bx = r.x - 90 + (dt % 1100) / 1100 * (r.w + 90), rg = c.createLinearGradient(bx, 0, bx + 90, 0);
+        for (var h = 0; h <= 6; h++) rg.addColorStop(h / 6, rgba(h * 50, h === 0 || h === 6 ? 0 : 0.45));
+        c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = rg; c.fillRect(bx, r.y, 90, r.h); c.restore();
+      }
+      if (!calm && dt < 350) { c.fillStyle = rgba('#ffe9a0', 0.8 * (1 - dt / 350)); c.fillRect(r.x, r.y, r.w, r.h); }
     } else if (bonus.phase === 'round') {
       text(c, 'ROUND ' + (bonus.round + 1) + ' / ' + bonus.rounds, cx, r.y + 40, 18, '#ffffff');
       var stage = machine.chain > 1 ? L.CHAIN_STAGES[(machine.chain - 2) % L.CHAIN_STAGES.length] : 'むちゃフェスのステージで大当たりライブ';
       text(c, stage, cx, r.y + 70, 12, '#ffd84a', 'center', 196);
       drawMotif(c, L.SYMBOLS[bonus.symbol].motif, cx, r.y + 112, 52, now);
       for (var k = 0; k < 10; k++) {
-        c.fillStyle = k < bonus.count ? '#ffd84a' : 'rgba(255,255,255,.3)';
-        c.beginPath(); c.arc(cx - 72 + k * 16, r.y + 160, 5, 0, Math.PI * 2); c.fill();
+        var ox = cx - 72 + k * 16, og = c.createRadialGradient(ox - 1.5, r.y + 158, 0.5, ox, r.y + 160, 6), lit = k < bonus.count;
+        og.addColorStop(0, lit ? '#ffffff' : 'rgba(255,255,255,.5)'); og.addColorStop(0.45, lit ? '#ffd84a' : 'rgba(255,255,255,.2)'); og.addColorStop(1, lit ? '#c47f0a' : 'rgba(40,10,40,.35)');
+        c.fillStyle = og;
+        c.beginPath(); c.arc(ox, r.y + 160, 6, 0, Math.PI * 2); c.fill();
       }
-      text(c, '出玉 ' + fmt(machine.chainOut + bonus.count * 10) + '個', cx, r.y + 184, 13, '#ffffff');
+      c.save(); c.shadowColor = '#ffc93c'; c.shadowBlur = 10;
+      text(c, '出玉 ' + fmt(machine.chainOut + bonus.count * 10) + '個', cx, r.y + 184, 15, '#ffe9a0');
+      c.restore();
     } else {
       var head = bonus.next === 'st' ? 'RUSH突入' : '時短' + machine.spec.jitanSpins + '回';
       if (bonus.fromST) head = 'RUSH継続';
@@ -832,6 +1080,7 @@ footer.bottom a { color: var(--pink-d); }
       text(c, '連チャン ' + machine.chain + '回', cx, r.y + 140, 18, '#ffffff');
       text(c, 'この連チャンの出玉 ' + fmt(machine.chainOut) + '個', cx, r.y + 168, 12, '#ffffff');
     }
+    if (!intro) drawParts(now);
   }
 
   function drawIdle(now) {
@@ -868,6 +1117,15 @@ footer.bottom a { color: var(--pink-d); }
         if (!p.kakutei && p.holdColor === 'red' && t < 1400) drawMotif(ctx, 'question', r.x + r.w - 30, r.y + 34, 36, now);
         if (!p.kakutei && p.group && t < 1600) drawGroup(t);
         if (!inReach) drawLCDInfo(now);
+        else {
+          var rc = L.findById(L.REACHES, p.reach);
+          if (cutinOn(t, rc, tl)) drawCutin(t - tl.reachStart, CUTIN_MS, rc.name, tierColor(rc));
+          if (p.revival) { // 復活のテロップと効果音（resultAt の900ms後）に合わせる
+            var rt = t - tl.resultAt - 900;
+            drawCutin(rt, 700, '復活', '#ffd84a');
+            if (!calm && rt >= 0 && rt < 250) { ctx.fillStyle = rgba('#ffffff', 1 - rt / 250); ctx.fillRect(r.x, r.y, r.w, r.h); }
+          }
+        }
       }
     } else { drawIdle(now); drawLCDInfo(now); }
     ctx.restore();
@@ -877,14 +1135,22 @@ footer.bottom a { color: var(--pink-d); }
     var c = ctx;
     // 電チュー（電サポ中だけ開閉）
     var d = board.DENCHU, open = board.densapo && board.densapoOpen;
-    c.fillStyle = board.densapo ? '#4fcfa8' : '#cbb8c6';
+    var dg = c.createLinearGradient(0, -2, 0, 2); // 羽根の座標系で塗る
+    dg.addColorStop(0, board.densapo ? '#a5f0d8' : '#f1f3f6'); dg.addColorStop(1, board.densapo ? '#2f9f7f' : '#b9a6b4');
+    c.fillStyle = dg;
     c.save(); c.translate(d.x - 8, d.y); c.rotate(open ? -0.9 : 0); c.fillRect(-12, -2, 12, 4); c.restore();
     c.save(); c.translate(d.x + 8, d.y); c.rotate(open ? 0.9 : 0); c.fillRect(0, -2, 12, 4); c.restore();
     c.fillStyle = board.densapo ? '#2f9f7f' : '#b9a6b4'; c.fillRect(d.x - 8, d.y, 16, 6);
     // アタッカー
-    var a = board.ATTACKER;
-    c.fillStyle = board.attackerOpen ? '#ffd84a' : '#d9c3d1';
-    rr(c, a.x - a.w / 2, a.y - 3 - (board.attackerOpen ? 4 : 0), a.w, 8, 3); c.fill();
+    var a = board.ATTACKER, ay = a.y - 3 - (board.attackerOpen ? 4 : 0);
+    c.fillStyle = 'rgba(60,20,50,.28)'; c.beginPath(); c.ellipse(a.x, ay + 10, a.w / 2, 4, 0, 0, Math.PI * 2); c.fill(); // 下に落ちる影
+    var ag = c.createLinearGradient(0, ay, 0, ay + 8);
+    if (board.attackerOpen) { ag.addColorStop(0, '#fff0a8'); ag.addColorStop(0.45, '#ffd84a'); ag.addColorStop(1, '#d08f14'); }
+    else { ag.addColorStop(0, '#f1f3f6'); ag.addColorStop(0.45, '#c9cdd6'); ag.addColorStop(1, '#d9c3d1'); }
+    c.fillStyle = ag; rr(c, a.x - a.w / 2, ay, a.w, 8, 3); c.fill();
+    c.strokeStyle = '#9aa1ad'; c.lineWidth = 2; c.stroke(); // 銀の縁取り
+    c.strokeStyle = '#e8ecf2'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(a.x - a.w / 2 + 3, ay + 1, a.w - 6, 1); // 上端のハイライト
     if (board.attackerOpen) { c.fillStyle = 'rgba(255,216,74,.35)'; c.fillRect(a.x - a.w / 2, a.y + 5, a.w, 10); }
     // 玉
     board.balls.forEach(function (b) {
@@ -894,12 +1160,66 @@ footer.bottom a { color: var(--pink-d); }
     });
   }
 
+  // ================================================================ 枠ランプ
+  var FRAME_R = 172, RAIL_LAMPS = 10, FRAME_LAMPS = 26 + RAIL_LAMPS * 2; // 枠の中心線の半径と、枠の LED の数
+  var lamps = (function () {
+    var out = [], i, k;
+    // 左レール（下から上）→アーチ→右レール（上から下）の順に並べ、光が枠に沿って流れるようにする
+    for (i = RAIL_LAMPS; i > 0; i--) out.push([180 - FRAME_R, 200 + i * 32]);
+    for (i = 0; i < 26; i++) { var a = Math.PI + Math.PI * i / 25; out.push([180 + FRAME_R * Math.cos(a), 200 + FRAME_R * Math.sin(a)]); }
+    for (i = 1; i <= RAIL_LAMPS; i++) out.push([180 + FRAME_R, 200 + i * 32]);
+    // 液晶ベゼルの角丸矩形を時計回りに等間隔でたどる
+    var x = board.LCD.x - 3, y = board.LCD.y - 4, w = board.LCD.w + 6, h = board.LCD.h + 10, R = 11, q = Math.PI * R / 2;
+    var from = [[x + R, y], [x + w, y + R], [x + w - R, y + h], [x, y + h - R]], len = [w - 2 * R, h - 2 * R, w - 2 * R, h - 2 * R];
+    var total = 2 * (len[0] + len[1]) + 4 * q;
+    for (i = 0; i < 30; i++) {
+      var d = (i + 0.5) * total / 30;
+      for (k = 0; k < 3 && d > len[k] + q; k++) d -= len[k] + q;
+      var dir = k * Math.PI / 2, s = Math.min(d, len[k]), turn = dir + (d - s) / R;
+      out.push([
+        from[k][0] + Math.cos(dir) * s + R * (Math.sin(turn) - Math.sin(dir)),
+        from[k][1] + Math.sin(dir) * s + R * (Math.cos(dir) - Math.cos(turn))
+      ]);
+    }
+    return out;
+  })();
+  function drawLamps(now) {
+    var c = ctx, p = spin && !bonus ? spin.plan : null, mode, tier = null;
+    if (bonus ? bonus.premium : p && p.premium) mode = 'premium';
+    else if (bonus) mode = 'bonus';
+    else if (p && p.reach && now - spin.start >= spin.tl.reachStart) { mode = 'reach'; tier = tierColor(L.findById(L.REACHES, p.reach)); }
+    else if (machine.state === 'st') mode = 'rush';
+    else if (now < lampFlashUntil) mode = 'flash';
+    else mode = p ? 'spin' : 'idle';
+    function wave(i, ms) { return Math.pow(0.5 + 0.5 * Math.cos(i * 0.7 - now / ms), 3); }
+    function chase(i, ms) { return calm ? 0.55 : 0.15 + 0.85 * wave(i, ms); }
+    c.save();
+    lamps.forEach(function (l, i) {
+      var col = '#ff7fb0', a;
+      if (mode === 'premium') { col = calm ? i * 13 : now / 4; a = 0.95; }
+      else if (mode === 'bonus') { col = '#ffd84a'; a = calm ? 0.7 : Math.floor(now / 83) % 2 ? 1 : 0.2; } // 約6Hz
+      else if (mode === 'reach') { col = tier; a = calm ? 0.75 : 0.55 + 0.45 * wave(i, 70); }
+      else if (mode === 'rush') { col = i * 13 + (calm ? 0 : now / 8); a = chase(i, 130); }
+      else if (mode === 'flash') { // 700msで2回点滅
+        col = lampFlashColor === 'rainbow' ? i * 13 : lampFlashColor;
+        a = calm ? 0.8 : Math.abs(Math.sin((lampFlashUntil - now) / 700 * Math.PI * 2));
+      } else if (mode === 'spin') a = chase(i, 260) * 0.75;
+      else a = calm ? 0.175 : 0.175 + Math.sin(now / 900) * 0.075;
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = rgba(col, 0.25 + a * 0.75); c.beginPath(); c.arc(l[0], l[1], 1.8, 0, Math.PI * 2); c.fill();
+      c.globalCompositeOperation = 'lighter';
+      glow(c, l[0], l[1], 7, col, a);
+    });
+    c.restore();
+  }
+
   function render(now) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (staticLayer) ctx.drawImage(staticLayer, 0, 0);
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
     drawLCD(now);
     drawDynamic(now);
+    drawLamps(now);
   }
 
   // ================================================================ 表示の更新
@@ -910,6 +1230,7 @@ footer.bottom a { color: var(--pink-d); }
   var holdEls = [0, 1, 2, 3].map(function (i) { return document.getElementById('h' + i); });
   var lastStats = {};
   function setStat(k, v) { if (lastStats[k] !== v) { lastStats[k] = v; statEls[k].textContent = v; } }
+  function setColor(k, col) { if (lastStats[k + 'Col'] !== col) { lastStats[k + 'Col'] = col; statEls[k].style.color = col; } }
   function updateStats(now) {
     setStat('balls', fmt(machine.balls));
     setStat('out', fmt(machine.totalOut));
@@ -921,18 +1242,37 @@ footer.bottom a { color: var(--pink-d); }
     else if (machine.state === 'jitan') st = '時短 残り' + machine.jitanLeft + '回';
     else st = '通常（1/' + (1 / machine.spec.pNormal).toFixed(1) + '）';
     setStat('state', st);
+    var stCol = bonus ? '#ff9ec7' : machine.state === 'st' ? '#ffd84a' : machine.state === 'jitan' ? '#4fcfa8' : '#fff';
+    setColor('state', stCol);
+    statEls.state.classList.toggle('lit', !!bonus);
     setStat('chain', (machine.chain || 0) + '回');
     setStat('rel', relNow == null ? '—' : relNow >= 100 ? '確定' : '約' + relNow + '%');
+    // 値に意味があるときだけ光らせる（空文字は CSS の白に戻す）
+    setColor('out', machine.totalOut > 0 ? '#ffd84a' : '');
+    setColor('chain', machine.chain >= 1 ? '#ffd84a' : '');
+    setColor('rel', relNow >= 75 ? '#ff5f6d' : relNow >= 40 ? '#ffd84a' : '');
     var hk = machine.holds.map(function (h) { return h.color; }).join(',');
     if (lastStats.hk !== hk) {
       lastStats.hk = hk;
+      var before = lastStats.holdRefs || [], HOT = ['red', 'gold', 'rainbow'], top = -1;
+      lastStats.holdRefs = machine.holds.slice();
       holdEls.forEach(function (el, i) {
-        var h = machine.holds[i];
-        el.className = 'hold' + (h ? ' on' + (h.color === 'rainbow' ? ' rainbow' : '') : '');
+        var h = machine.holds[i], rank = h ? HOT.indexOf(h.color) : -1;
+        el.className = 'hold' + (h ? ' on' + (rank >= 0 ? ' hot ' + h.color : '') : '');
         var hc = h ? L.findById(L.HOLD_COLORS, h.color) : null;
-        el.style.background = hc && hc.color !== 'rainbow' ? hc.color : '';
+        el.style.background = el.style.color = hc && hc.color !== 'rainbow' ? hc.color : '';
         el.title = hc ? hc.name + '保留' : '';
+        if (h && before.indexOf(h) < 0) { // 新しく入った保留
+          void el.offsetWidth; // アニメーションを最初から再生する
+          el.classList.add('pop');
+          top = Math.max(top, rank);
+        }
       });
+      if (top >= 0) {
+        lampFlashUntil = now + 700;
+        lampFlashColor = ['#ff4d5e', '#ffc93c', 'rainbow'][top];
+        SFX.holdUp(HOT[top]);
+      }
     }
     var tel = document.getElementById('telop');
     if (!tel.hidden && now > telopUntil) tel.hidden = true;
