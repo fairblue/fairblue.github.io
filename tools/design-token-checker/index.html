@@ -1,0 +1,1193 @@
+<!-- 公開用コピー（2026-12-03 夜間開発で作成）。原本：~/workspace/goals/ai/design-token-checker/index.html。
+ 原本との差分は Fake Door セクション（¥1,000買い切り・申込メール導線）、OGメタ、GoatCounter 計測タグのみ。 -->
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>デザイントークン整合チェッカー</title>
+ <meta name="description" content="CSSカスタムプロパティを貼るだけで、命名・コントラスト比・間隔スケール・重複値・参照の5つの監査でトークンの崩れを数える無料ツール。ブラウザの中だけで動くので、入力内容が外に出ることはありません。">
+ <meta property="og:type" content="website">
+ <meta property="og:title" content="デザイントークン整合チェッカー">
+ <meta property="og:description" content="CSS変数を貼るだけで、5つの監査でトークンの崩れを数えます。指摘の一覧とレポートつき。">
+ <meta property="og:url" content="https://fairblue.github.io/tools/design-token-checker/">
+ <meta property="og:image" content="https://fairblue.github.io/tools/design-token-checker/og.png">
+ <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --paper: #FFFFFF;
+      --ink: #1C2B45;
+      --pencil: #5B6B82;
+      --blue: #2563EB;
+      --red-text: #B83224;
+      --bg: #E9EDF2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: auto;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+      line-height: 1.75;
+    }
+
+    button,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      min-height: 2.8rem;
+      padding: 0.55rem 1rem;
+      border: 1px solid var(--ink);
+      border-radius: 0;
+      color: var(--paper);
+      background: var(--ink);
+      cursor: pointer;
+    }
+
+    button:hover {
+      color: var(--paper);
+      background: var(--pencil);
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .page {
+      width: min(100% - 2rem, 58rem);
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 3.5rem 0 2.5rem;
+    }
+
+    h1,
+    h2,
+    h3,
+    summary {
+      margin-top: 0;
+      letter-spacing: 0.05em;
+    }
+
+    h1 {
+      max-width: 15em;
+      margin-bottom: 1.5rem;
+      font-size: clamp(2rem, 7vw, 3.5rem);
+      line-height: 1.35;
+    }
+
+    h2 {
+      margin-bottom: 1rem;
+      font-size: 1.45rem;
+    }
+
+    h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .hero-actions,
+    .form-actions,
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .hero-note {
+      margin-top: 0.75rem;
+      color: var(--pencil);
+      font-size: 0.9rem;
+    }
+
+    .secondary-button {
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    .secondary-button:hover {
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    main > section {
+      padding: 2rem 0;
+      border-top: 1px solid var(--pencil);
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--pencil);
+      border-radius: 0;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    textarea {
+      min-height: 19rem;
+      padding: 0.85rem;
+      resize: vertical;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      line-height: 1.6;
+      tab-size: 2;
+    }
+
+    select {
+      min-height: 2.8rem;
+      padding: 0.45rem 0.6rem;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: end;
+      margin: 1rem 0;
+    }
+
+    .error-message,
+    .fallback-note {
+      margin: 0.65rem 0 0;
+      color: var(--red-text);
+    }
+
+    .muted {
+      color: var(--pencil);
+    }
+
+    .summary-panel {
+      padding: 1.25rem;
+      border: 1px solid var(--pencil);
+      border-top: 3px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .summary-panel h3 {
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-count {
+      margin: 0.25rem 0 1rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .category-counts {
+      margin: 0;
+      padding-left: 1.4rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-state {
+      margin: 0;
+    }
+
+    .empty-state button {
+      margin-top: 1rem;
+    }
+
+    .issue-group {
+      border-top: 1px solid var(--pencil);
+    }
+
+    .issue-group:last-child {
+      border-bottom: 1px solid var(--pencil);
+    }
+
+    .issue-group summary {
+      padding: 0.8rem 0;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .issue-item {
+      padding: 0.9rem 1rem;
+      margin: 0.5rem 0;
+      border-top: 1px solid var(--pencil);
+      background: var(--paper);
+    }
+
+    .issue-item p {
+      margin: 0.2rem 0;
+    }
+
+    .severity-error {
+      color: var(--red-text);
+      font-weight: 700;
+    }
+
+    .severity-warning {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .token,
+    .token-value {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .report-actions {
+      margin-top: 1rem;
+    }
+
+    .report-fallback {
+      margin-top: 1rem;
+    }
+
+    .report-fallback textarea {
+      min-height: 12rem;
+    }
+
+    .number {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slide-in {
+      animation: result-enter 0.25s ease-out;
+    }
+
+    @keyframes result-enter {
+      from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 38rem) {
+      .page {
+        width: min(100% - 1.25rem, 58rem);
+      }
+
+      header {
+        padding-top: 2.25rem;
+      }
+
+      .control-row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions,
+      .form-actions,
+      .report-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .hero-actions button,
+      .form-actions button,
+      .report-actions button {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+.fake-door { border-top: 2px solid var(--blue); margin-top: 36px; padding-top: 28px;}
+.fake-door .price { font-size: 1.5rem; font-weight: 700; margin: 0 0 14px;}
+.fake-door .hint { color: var(--pencil); font-size: 0.95rem;}
+.fake-door a.button {
+ display: inline-block;
+ border: 1px solid var(--blue);
+ border-radius: 4px;
+ padding: 9px 15px;
+ background: var(--paper);
+ color: var(--blue);
+ text-decoration: none;
+ cursor: pointer;
+}
+.fake-door a.button.primary { color: var(--paper); background: var(--blue);}
+.fake-door a.button:hover,.fake-door a.button:focus-visible { background: var(--blue); color: var(--paper);}
+.fake-door a.button.primary:hover,.fake-door a.button.primary:focus-visible { color: var(--blue); background: var(--paper);}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>トークンの崩れを、貼るだけで数える</h1>
+      <div class="hero-actions">
+        <button id="audit-btn" type="button">トークンを監査する</button>
+        <button id="sample-btn" class="secondary-button" type="button">サンプルで試す</button>
+      </div>
+      <p class="hero-note">登録不要・端末内だけ・サンプル付き</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="input-heading">
+        <h2 id="input-heading">トークンを貼る</h2>
+        <label class="field-label" for="token-input">CSSカスタムプロパティ</label>
+        <textarea id="token-input" spellcheck="false" aria-describedby="input-error" placeholder=":root {&#10;  --color-text: #1C2B45;&#10;}"></textarea>
+        <p id="input-error" class="error-message" role="alert" hidden></p>
+
+        <div class="control-row">
+          <div>
+            <label class="field-label" for="bg-select">コントラストの背景トークン</label>
+            <select id="bg-select"></select>
+          </div>
+          <div class="form-actions">
+            <button id="reset-btn" class="secondary-button" type="button">入力をリセットする</button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading">監査結果の要約</h2>
+        <div id="summary-panel" class="summary-panel" aria-live="polite">
+          <p class="empty-state">まだ監査していません。トークンを貼って「トークンを監査する」を押すと、ここに要約が表示されます。</p>
+          <button id="empty-audit-btn" class="secondary-button" type="button">トークンを監査する</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="issues-heading">
+        <h2 id="issues-heading">指摘の一覧</h2>
+        <div id="issues-list"></div>
+      </section>
+
+      <section aria-labelledby="copy-heading">
+        <h2 id="copy-heading">レポートをコピーする</h2>
+        <div class="report-actions">
+          <button id="copy-btn" class="secondary-button" type="button">レポートをコピーする</button>
+        </div>
+        <div id="report-fallback" class="report-fallback" hidden></div>
+      </section>
+ <section class="section fake-door" aria-labelledby="fake-door-heading">
+ <h2 id="fake-door-heading">このツールを仕事で使う方へ</h2>
+ <p>このページのツールは無料でお試しいただけます。デザイントークンの監査を現場でくり返し使う方向けに、買い切りの利用権をご用意しています。</p>
+ <p class="price">¥1,000（買い切り・税込）</p>
+ <ul>
+ <li>ツールの利用権（1ライセンス）</li>
+ <li>トークン監査の持ち込み相談（メール）</li>
+ <li>監査結果の見直し相談（メール）</li>
+ </ul>
+ <p class="hint">申し込み後は利用案内をメールでお送りします。課金は申し込みの確定後に発生します。</p>
+ <p><a class="button primary" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E7%94%B3%E8%BE%BC%E3%80%91%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E6%95%B4%E5%90%88%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC%EF%BC%88%C2%A51%2C000%EF%BC%89&body=%E3%81%8A%E5%90%8D%E5%89%8D%EF%BC%9A%0D%0A%E3%81%94%E9%80%A3%E7%B5%A1%E5%85%88%E3%83%A1%E3%83%BC%E3%83%AB%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%EF%BC%9A%0D%0A%E3%81%A9%E3%82%93%E3%81%AA%E5%A0%B4%E9%9D%A2%E3%81%A7%E4%BD%BF%E3%81%84%E3%81%9F%E3%81%84%E3%81%A7%E3%81%99%E3%81%8B%EF%BC%9A%0D%0A%E2%80%95%E2%80%95%0D%0A%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E6%95%B4%E5%90%88%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC%EF%BC%88%C2%A51%2C000%E3%83%BB%E8%B2%B7%E3%81%84%E5%88%87%E3%82%8A%EF%BC%89%E3%81%AE%E5%88%A9%E7%94%A8%E7%94%B3%E8%BE%BC%E3%81%A7%E3%81%99%E3%80%82">¥1,000で利用を申し込む</a></p>
+ <p class="hint">申し込みメールには「どんな場面で使いたいですか」を1行でお書き添えください。</p>
+ <p class="hint"><a href="../index.html">無料ツール一覧へ戻る</a> ／ <a href="https://fairblue.github.io/">ポートフォリオトップへ</a></p>
+ </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "design-token-checker-state";
+      const SAMPLE = `:root {
+  --paper: #FFFFFF;
+  --ink: #1C2B45;
+  --pencil: #5B6B82;
+  --blue: #2563EB;
+  --red-text: #B83224;
+  --bg: #E9EDF2;
+  --color-text: #1C2B45;
+  --color-muted: #5B6B82;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 20px;
+  --spacing-xl: 28px;
+  --radius-sm: 4px;
+  --action: var(--blue);
+  --action-hover: var(--action);
+  --danger: #B83224;
+  --missing-ref: var(--no-such-token);
+  --loop-a: var(--loop-b);
+  --loop-b: var(--loop-a);
+}`;
+      const CATEGORIES = ["命名", "コントラスト", "間隔", "重複", "参照"];
+      const ROLE_WORDS = [
+        "color", "text", "surface", "border", "spacing", "gap", "padding",
+        "margin", "radius", "font", "shadow", "action", "danger", "success",
+        "warning", "muted", "primary", "secondary", "background", "hover",
+        "focus", "disabled", "line-height"
+      ];
+      const COLOR_NAMES = [
+        "red", "blue", "green", "gray", "grey", "black", "white", "yellow",
+        "orange", "purple", "pink", "teal", "cyan", "indigo", "violet", "brown"
+      ];
+      const SIZE_NAMES = ["sm", "md", "lg", "xl", "xs", "xxl"];
+      const ALLOWED_SPACING = [0, 2, 4, 8, 12, 16, 24, 32, 40, 48, 64];
+
+      const input = document.getElementById("token-input");
+      const inputError = document.getElementById("input-error");
+      const bgSelect = document.getElementById("bg-select");
+      const summaryPanel = document.getElementById("summary-panel");
+      const issuesList = document.getElementById("issues-list");
+      const copyButton = document.getElementById("copy-btn");
+      const fallbackContainer = document.getElementById("report-fallback");
+
+      let lastAudit = null;
+      let hasAnimated = false;
+
+      function normalizeColor(value) {
+        if (typeof value !== "string") return null;
+        const text = value.trim();
+        let match = text.match(/^#([0-9a-f]{3})$/i);
+        if (match) {
+          return "#" + match[1].split("").map((char) => char + char).join("").toLowerCase();
+        }
+        match = text.match(/^#([0-9a-f]{6})$/i);
+        if (match) return "#" + match[1].toLowerCase();
+
+        match = text.match(/^rgba?\(\s*([+-]?[\d.]+%?)\s*,\s*([+-]?[\d.]+%?)\s*,\s*([+-]?[\d.]+%?)(?:\s*,\s*[+-]?[\d.]+%?)?\s*\)$/i);
+        if (!match) return null;
+
+        const channels = match.slice(1, 4).map((part) => {
+          const number = Number.parseFloat(part);
+          return part.endsWith("%")
+            ? Math.max(0, Math.min(255, Math.round(number * 2.55)))
+            : Math.max(0, Math.min(255, Math.round(number)));
+        });
+
+        return "#" + channels.map((channel) => channel.toString(16).padStart(2, "0")).join("");
+      }
+
+      function parseDimension(value) {
+        if (typeof value !== "string") return null;
+        const match = value.trim().match(/^([+-]?(?:\d+\.?\d*|\.\d+))\s*(px|rem|em|%)?$/i);
+        if (!match) return null;
+
+        const numeric = Number(match[1]);
+        // 単位なしで許されるのは 0 だけ（CSSの仕様通り）。
+        if (!match[2] && numeric !== 0) return null;
+        const unit = (match[2] || "px").toLowerCase();
+        let normalized = numeric;
+
+        if (unit === "rem" || unit === "em") normalized = numeric * 16;
+
+        return { number: normalized, unit, rawNumber: numeric };
+      }
+
+      function normalizeDimension(value) {
+        const dimension = parseDimension(value);
+        return dimension ? dimension.number : null;
+      }
+
+      function classifyValue(raw) {
+        if (/var\(\s*[^)]+\)|\{\s*[\w-]+(?:\.[\w-]+)+\s*\}/i.test(raw)) {
+          return { kind: "alias", value: raw.trim() };
+        }
+
+        const color = normalizeColor(raw);
+        if (color && /^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\s\S]*\))$/i.test(raw.trim())) {
+          return { kind: "color", value: color };
+        }
+
+        const dimension = parseDimension(raw);
+        if (dimension) return { kind: "dimension", value: dimension.number };
+
+        return { kind: "other", value: raw.trim() };
+      }
+
+      function parseTokens(cssText) {
+        if (typeof cssText !== "string") return [];
+        const cleaned = cssText.replace(/\/\*[\s\S]*?\*\//g, " ");
+        const declarationPattern = /(--[^\s:;{}]+)\s*:\s*((?:[^{};\n]|\{[^{}]*\})+)\s*;?/g;
+        const tokens = [];
+        let match;
+
+        while ((match = declarationPattern.exec(cleaned)) !== null) {
+          const name = match[1].slice(2).trim();
+          const raw = match[2].trim();
+          if (!name || !raw) continue;
+          const classified = classifyValue(raw);
+          tokens.push({
+            name,
+            raw,
+            kind: classified.kind,
+            value: classified.value
+          });
+        }
+
+        // 同名トークンは後の定義で上書きする（1つのテーマ分だけ貼ることを前提とする）。
+        const deduped = new Map();
+        tokens.forEach((token) => deduped.set(token.name, token));
+        return [...deduped.values()];
+      }
+
+      function luminance(hex) {
+        const normalized = normalizeColor(hex);
+        if (!normalized) return null;
+        const channels = [1, 3, 5].map((index) => {
+          const value = Number.parseInt(normalized.slice(index, index + 2), 16) / 255;
+          return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+      }
+
+      function contrastRatio(fgHex, bgHex) {
+        const fg = luminance(fgHex);
+        const bg = luminance(bgHex);
+        if (fg === null || bg === null) return null;
+        const lighter = Math.max(fg, bg);
+        const darker = Math.min(fg, bg);
+        return (lighter + 0.05) / (darker + 0.05);
+      }
+
+      function extractReferences(raw) {
+        const references = [];
+        const varPattern = /var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,[^)]*)?\)/g;
+        const bracePattern = /\{\s*([\w-]+(?:\.[\w-]+)+)\s*\}/g;
+        let match;
+
+        while ((match = varPattern.exec(raw)) !== null) {
+          references.push(match[1].slice(2));
+        }
+        while ((match = bracePattern.exec(raw)) !== null) {
+          references.push(match[1].replace(/\./g, "-"));
+        }
+        return references;
+      }
+
+      function detectCycles(tokens) {
+        const byName = new Map();
+        tokens.forEach((token) => {
+          if (!byName.has(token.name)) byName.set(token.name, token);
+        });
+
+        const graph = new Map();
+        tokens.forEach((token) => {
+          graph.set(
+            token.name,
+            extractReferences(token.raw).filter((name) => byName.has(name))
+          );
+        });
+
+        const state = new Map();
+        const stack = [];
+        const cycles = [];
+        const cycleKeys = new Set();
+
+        function canonicalKey(nodes) {
+          const rotations = [];
+          for (let index = 0; index < nodes.length; index += 1) {
+            rotations.push(nodes.slice(index).concat(nodes.slice(0, index)).join("\u0000"));
+          }
+          rotations.sort();
+          return rotations[0];
+        }
+
+        function visit(name) {
+          state.set(name, 1);
+          stack.push(name);
+
+          (graph.get(name) || []).forEach((next) => {
+            if (state.get(next) === 1) {
+              const start = stack.lastIndexOf(next);
+              const loop = stack.slice(start);
+              const key = canonicalKey(loop);
+              if (!cycleKeys.has(key)) {
+                cycleKeys.add(key);
+                cycles.push(loop.concat(loop[0]));
+              }
+            } else if (!state.has(next)) {
+              visit(next);
+            }
+          });
+
+          stack.pop();
+          state.set(name, 2);
+        }
+
+        tokens.forEach((token) => {
+          if (!state.has(token.name)) visit(token.name);
+        });
+
+        return cycles;
+      }
+
+      function isSemantic(name) {
+        return ROLE_WORDS.some((word) => name.toLowerCase().includes(word));
+      }
+
+      function isForcedPrimitive(name) {
+        return /^(?:primitive|palette|scale)-/i.test(name);
+      }
+
+      function addIssue(issues, category, severity, token, message, fix, what, where, why) {
+        issues.push({
+          category,
+          severity,
+          token: token ? "--" + token : "",
+          message,
+          fix,
+          what: what || message,
+          where: where || (token ? "--" + token : "該当するトークン"),
+          why: why || message
+        });
+      }
+
+      function auditTokens(tokens, bgName) {
+        const issues = [];
+        const byName = new Map();
+        tokens.forEach((token) => {
+          if (!byName.has(token.name)) byName.set(token.name, token);
+        });
+
+        tokens.forEach((token) => {
+          const name = token.name;
+          const validName = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name);
+          const semantic = !isForcedPrimitive(name) && isSemantic(name);
+
+          if (!validName) {
+            addIssue(
+              issues, "命名", "error", name,
+              "トークン名は小文字のケバブケースにしてください",
+              "名前を小文字のケバブケースに変更してください。",
+              "トークン名の形式が規則に合っていません。",
+              "--" + name,
+              "名前は小文字で始まり、小文字・数字をハイフンで区切る形式にします。"
+            );
+          }
+
+          if (!semantic && !isForcedPrimitive(name)) {
+            const lower = name.toLowerCase();
+            if (COLOR_NAMES.includes(lower) || SIZE_NAMES.includes(lower)) {
+              addIssue(
+                issues, "命名", "warning", name,
+                "見た目だけの名前です。パレット名（例：--blue-500）か役割名にしてください",
+                "色の段階を付けたパレット名か、用途を示す役割名にしてください。",
+                "名前が色名または大小語だけです。",
+                "--" + name,
+                "見た目だけの名前は、用途や段階が分かりにくくなります。"
+              );
+            }
+          }
+
+          if (semantic && token.kind === "color") {
+            addIssue(
+              issues, "命名", "warning", name,
+              "セマンティックトークンが直値を持っています。プリミティブへの参照（var(--...)）にしてください",
+              "色のプリミティブを定義し、var(--...) で参照してください。",
+              "セマンティックな色トークンが色の直値を持っています。",
+              "--" + name + ": " + token.raw,
+              "直値を参照に置き換えると、色の変更を一元管理できます。"
+            );
+          }
+        });
+
+        const background = byName.get(bgName);
+        const colorTokens = tokens.filter((token) => token.kind === "color");
+
+        if (colorTokens.length > 0 && background && background.kind === "color") {
+          colorTokens.forEach((token) => {
+            if (token.name === background.name) return;
+            // 面の色（背景・サーフェス・紙）は文字色ではないため、コントラスト監査の対象外とする。
+            // 名前が bg／background／surface／paper で始まるものと、-bg／-background／-surface／-paper で終わるものが面の色。
+            // ただし先頭か - の直後に on- がある --on-surface や --text-on-bg、--surface-on-accent のような文字色は外さない。
+            const isSurfaceName = !/(^|-)on-/i.test(token.name) &&
+              (/^(bg|background|surface|paper)(-|$)/i.test(token.name) ||
+               /-((bg|background|surface|paper))$/i.test(token.name));
+            if (isSurfaceName) return;
+            const ratio = contrastRatio(token.value, background.value);
+            if (ratio === null || ratio >= 4.5) return;
+
+            const formatted = ratio.toFixed(2) + ":1";
+            if (ratio < 3) {
+              addIssue(
+                issues, "コントラスト", "error", token.name,
+                "通常の文字には4.5:1以上が必要です",
+                "文字色または選択した背景色を調整し、コントラスト比を4.5:1以上にしてください。",
+                "選択した背景に対するコントラスト比が " + formatted + " です。",
+                "--" + token.name + " と --" + background.name,
+                "通常の文字に必要な4.5:1を下回っています。"
+              );
+            } else {
+              addIssue(
+                issues, "コントラスト", "warning", token.name,
+                "大きい文字・UI部品の基準（3:1）は満たしますが、通常の文字には4.5:1以上が必要です",
+                "通常の文字にも使う場合は、色または背景色を調整して4.5:1以上にしてください。",
+                "選択した背景に対するコントラスト比が " + formatted + " です。",
+                "--" + token.name + " と --" + background.name,
+                "3:1以上ですが、通常の文字に必要な4.5:1には届いていません。"
+              );
+            }
+          });
+        }
+
+        tokens.forEach((token) => {
+          if (token.kind !== "dimension") return;
+          // font-size など文字サイズは間隔ではないため対象外とする。
+          if (/font/i.test(token.name)) return;
+          if (!/(?:space|spacing|gap|padding|margin|radius|size)/i.test(token.name)) return;
+
+          const dimension = parseDimension(token.raw);
+          if (!dimension || dimension.unit === "%") return;
+          const value = dimension.number;
+
+          // 許可集合に入っている値は、4の倍数でなくても（例：2px）指摘しない。
+          // 許可集合の外の値は、4の倍数でなければ倍数の警告、倍数なら集合の警告のどちらか1件だけ出す。
+          if (!ALLOWED_SPACING.includes(value)) {
+            if (value % 4 !== 0) {
+              addIssue(
+                issues, "間隔", "warning", token.name,
+                "間隔は4pxの倍数にしてください",
+                "値を4pxの倍数に調整してください。",
+                "間隔スケールの値が4pxの倍数ではありません。",
+                "--" + token.name + ": " + token.raw,
+                "4px単位にそろえると、間隔の一貫性を保ちやすくなります。"
+              );
+            } else {
+              addIssue(
+                issues, "間隔", "warning", token.name,
+                "間隔スケールの外の値です。許可集合は 0, 2, 4, 8, 12, 16, 24, 32, 40, 48, 64 です",
+                "許可集合の値から選んでください。",
+                "値が許可された間隔スケールに含まれていません。",
+                "--" + token.name + ": " + token.raw,
+                "許可集合を使うと、画面全体の間隔を一貫して管理できます。"
+              );
+            }
+          }
+        });
+
+        const duplicateGroups = new Map();
+        tokens.forEach((token) => {
+          if (token.kind !== "color" && token.kind !== "dimension") return;
+          // 単位が違う値は別物として扱う（50% と 50px を同じにしない）。
+          // rem・em・px はpx換算値で比べる（1rem と 16px は同じ値）。
+          const dim = token.kind === "dimension" ? parseDimension(token.raw) : null;
+          const key = token.kind + ":" + String(token.value) + ":" + (dim ? (dim.unit === "%" ? "%" : "len") : "");
+          if (!duplicateGroups.has(key)) duplicateGroups.set(key, []);
+          duplicateGroups.get(key).push(token);
+        });
+
+        duplicateGroups.forEach((group) => {
+          if (group.length < 2) return;
+          const first = group[0];
+          const second = group[1];
+          const firstDim = first.kind === "dimension" ? parseDimension(first.raw) : null;
+          const displayValue = first.kind === "color"
+            ? first.value
+            : (firstDim && firstDim.unit === "%" ? formatNumber(firstDim.rawNumber) + "%" : formatNumber(first.value) + "px");
+          const message = "`--" + first.name + "` と `--" + second.name +
+            "` が同じ値（" + displayValue + "）です。片方をもう片方の参照にしてください。";
+          addIssue(
+            issues, "重複", "warning", first.name, message,
+            "どちらか一方を残し、もう一方から参照してください。",
+            "異なるトークンが同じ正規化値を持っています。",
+            "--" + first.name + ": " + first.raw + " と --" + second.name + ": " + second.raw,
+            "重複した値を参照にまとめると、変更箇所を減らせます。"
+          );
+        });
+
+        const missingReferences = new Set();
+        tokens.forEach((token) => {
+          extractReferences(token.raw).forEach((reference) => {
+            if (byName.has(reference)) return;
+            const key = token.name + "\u0000" + reference;
+            if (missingReferences.has(key)) return;
+            missingReferences.add(key);
+            addIssue(
+              issues, "参照", "error", token.name,
+              "`--" + reference + "` は定義されていません。定義するか、参照を直してください",
+              "参照先を定義するか、参照名を既存のトークン名に直してください。",
+              "参照先のトークンが見つかりません。",
+              "--" + token.name + " → --" + reference,
+              "未定義の参照は意図した値を解決できません。"
+            );
+          });
+        });
+
+        detectCycles(tokens).forEach((cycle) => {
+          const path = cycle.map((name) => "--" + name).join(" → ");
+          addIssue(
+            issues, "参照", "error", cycle[0],
+            "`" + path + "` が循環参照しています。循環している参照のどれかを直値にしてください。",
+            "循環を構成するトークンのうち、少なくとも1つを直値にしてください。",
+            "参照先をたどると同じトークンに戻ります。",
+            path,
+            "循環参照では値を解決できません。"
+          );
+        });
+
+        const byCategory = {};
+        CATEGORIES.forEach((category) => {
+          byCategory[category] = issues.filter((issue) => issue.category === category).length;
+        });
+
+        const error = issues.filter((issue) => issue.severity === "error").length;
+        const warning = issues.filter((issue) => issue.severity === "warning").length;
+
+        return {
+          issues,
+          summary: {
+            total: issues.length,
+            error,
+            warning,
+            byCategory
+          }
+        };
+      }
+
+      function formatNumber(value) {
+        if (Number.isInteger(value)) return String(value);
+        return String(Number(value.toFixed(4)));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            input: input.value,
+            bgName: bgSelect.value || ""
+          }));
+        } catch (_) {
+          // 保存できない環境でも監査は続行します。
+        }
+      }
+
+      function createOption(label, value) {
+        const option = document.createElement("option");
+        option.textContent = label;
+        option.value = value;
+        return option;
+      }
+
+      function refreshBackgroundOptions(preferredName) {
+        const tokens = parseTokens(input.value);
+        const colors = tokens.filter((token) => token.kind === "color");
+        const preferredCandidates = colors.filter((token) =>
+          /bg|background|surface|paper|base/i.test(token.name)
+        );
+        const candidates = preferredCandidates.length > 0 ? preferredCandidates : colors;
+        const oldValue = preferredName !== undefined ? preferredName : bgSelect.value;
+        const fragment = document.createDocumentFragment();
+
+        if (candidates.length === 0) {
+          fragment.appendChild(createOption("色トークンがありません", ""));
+        } else {
+          candidates.forEach((token) => {
+            fragment.appendChild(createOption("--" + token.name, token.name));
+          });
+        }
+
+        bgSelect.replaceChildren(fragment);
+        bgSelect.disabled = candidates.length === 0;
+
+        if (candidates.some((token) => token.name === oldValue)) {
+          bgSelect.value = oldValue;
+        } else if (candidates.length > 0) {
+          // 名前がちょうど bg の候補があればそれを初期値にし、なければ先頭を使う。
+          const exactBg = candidates.find((token) => token.name === "bg");
+          bgSelect.value = exactBg ? exactBg.name : candidates[0].name;
+        }
+      }
+
+      function showInputError(message) {
+        inputError.textContent = message;
+        inputError.hidden = false;
+      }
+
+      function clearInputError() {
+        inputError.textContent = "";
+        inputError.hidden = true;
+      }
+
+      function addLabeledLine(parent, label, value, tokenValue) {
+        const line = document.createElement("p");
+        const labelNode = document.createElement("strong");
+        labelNode.textContent = label + "：";
+        line.appendChild(labelNode);
+
+        if (tokenValue) {
+          const valueNode = document.createElement("span");
+          valueNode.className = "token-value";
+          valueNode.textContent = value;
+          line.appendChild(valueNode);
+        } else {
+          const valueNode = document.createElement("span");
+          valueNode.textContent = value;
+          line.appendChild(valueNode);
+        }
+
+        parent.appendChild(line);
+      }
+
+      function renderSummary(result, contrastNotApplicable) {
+        const fragment = document.createDocumentFragment();
+        const heading = document.createElement("h3");
+        heading.textContent = "監査結果";
+        fragment.appendChild(heading);
+
+        const count = document.createElement("p");
+        count.className = "summary-count number";
+        count.textContent = "指摘 " + result.summary.total + "件のうち 重大 " +
+          result.summary.error + "件・警告 " + result.summary.warning + "件・注意 0件";
+        fragment.appendChild(count);
+
+        if (result.summary.total === 0) {
+          const clear = document.createElement("p");
+          clear.textContent = "指摘はありませんでした。5分野すべて問題ありません。";
+          fragment.appendChild(clear);
+        }
+
+        if (contrastNotApplicable) {
+          const notApplicable = document.createElement("p");
+          notApplicable.className = "muted";
+          notApplicable.textContent = "コントラスト監査：対象なし";
+          fragment.appendChild(notApplicable);
+        }
+
+        const list = document.createElement("ol");
+        list.className = "category-counts";
+        CATEGORIES.forEach((category) => {
+          const item = document.createElement("li");
+          item.textContent = category + " " + result.summary.byCategory[category] + "件";
+          list.appendChild(item);
+        });
+        fragment.appendChild(list);
+        summaryPanel.replaceChildren(fragment);
+      }
+
+      function renderIssues(issues) {
+        const fragment = document.createDocumentFragment();
+
+        CATEGORIES.forEach((category) => {
+          const categoryIssues = issues.filter((issue) => issue.category === category);
+          const details = document.createElement("details");
+          details.className = "issue-group";
+
+          const summary = document.createElement("summary");
+          summary.textContent = category + " " + categoryIssues.length + "件";
+          details.appendChild(summary);
+
+          if (categoryIssues.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "muted";
+            empty.textContent = "指摘はありません。";
+            details.appendChild(empty);
+          } else {
+            categoryIssues.forEach((issue) => {
+              const item = document.createElement("article");
+              item.className = "issue-item";
+
+              const severity = document.createElement("p");
+              severity.className = issue.severity === "error" ? "severity-error" : "severity-warning";
+              severity.textContent = issue.severity === "error" ? "重大" : "警告";
+              item.appendChild(severity);
+
+              addLabeledLine(item, "何が", issue.what, false);
+              addLabeledLine(item, "どこで", issue.where, true);
+              addLabeledLine(item, "なぜ", issue.why, false);
+              addLabeledLine(item, "どう直すか", issue.fix, false);
+              details.appendChild(item);
+            });
+          }
+
+          fragment.appendChild(details);
+        });
+
+        issuesList.replaceChildren(fragment);
+      }
+
+      function buildReport(result, contrastNotApplicable) {
+        const lines = [];
+        lines.push("監査結果");
+        lines.push("指摘 " + result.summary.total + "件のうち 重大 " + result.summary.error +
+          "件・警告 " + result.summary.warning + "件・注意 0件");
+
+        if (result.summary.total === 0) {
+          lines.push("指摘はありませんでした。5分野すべて問題ありません。");
+        }
+        if (contrastNotApplicable) lines.push("コントラスト監査：対象なし");
+
+        CATEGORIES.forEach((category) => {
+          lines.push(category + " " + result.summary.byCategory[category] + "件");
+        });
+
+        lines.push("");
+        CATEGORIES.forEach((category) => {
+          lines.push("【" + category + " " + result.summary.byCategory[category] + "件】");
+          result.issues.filter((issue) => issue.category === category).forEach((issue) => {
+            lines.push(issue.severity === "error" ? "重大" : "警告");
+            lines.push("何が：" + issue.what);
+            lines.push("どこで：" + issue.where);
+            lines.push("なぜ：" + issue.why);
+            lines.push("どう直すか：" + issue.fix);
+            lines.push("");
+          });
+        });
+
+        return lines.join("\n").trim();
+      }
+
+      function audit() {
+        clearInputError();
+        const tokens = parseTokens(input.value);
+
+        if (tokens.length === 0) {
+          showInputError("トークンが見つかりませんでした。:root { --color-text: #1C2B45; } の形で貼り付けてください。");
+          input.focus();
+          return;
+        }
+
+        refreshBackgroundOptions(bgSelect.value);
+        const bgName = bgSelect.value;
+        const background = tokens.find((token) => token.name === bgName);
+        const colorTokens = tokens.filter((token) => token.kind === "color");
+        const contrastNotApplicable = colorTokens.length === 0 || !background || background.kind !== "color";
+        const result = auditTokens(tokens, bgName);
+
+        lastAudit = { result, contrastNotApplicable };
+        renderSummary(result, contrastNotApplicable);
+        renderIssues(result.issues);
+        fallbackContainer.replaceChildren();
+        fallbackContainer.hidden = true;
+
+        if (!hasAnimated) {
+          summaryPanel.classList.add("slide-in");
+          hasAnimated = true;
+        }
+
+        saveState();
+        summaryPanel.scrollIntoView({ behavior: "auto", block: "start" });
+      }
+
+      function resetToEmpty() {
+        input.value = "";
+        refreshBackgroundOptions("");
+        clearInputError();
+        lastAudit = null;
+        summaryPanel.classList.remove("slide-in");
+
+        const emptyText = document.createElement("p");
+        emptyText.className = "empty-state";
+        emptyText.textContent = "まだ監査していません。トークンを貼って「トークンを監査する」を押すと、ここに要約が表示されます。";
+        const emptyButton = document.createElement("button");
+        emptyButton.type = "button";
+        emptyButton.className = "secondary-button";
+        emptyButton.textContent = "トークンを監査する";
+        emptyButton.addEventListener("click", audit);
+        summaryPanel.replaceChildren(emptyText, emptyButton);
+        issuesList.replaceChildren();
+        fallbackContainer.replaceChildren();
+        fallbackContainer.hidden = true;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {
+          // 保存領域が使えない場合も入力と表示はリセットします。
+        }
+      }
+
+      function restoreState() {
+        let stored = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw !== null) stored = JSON.parse(raw);
+          if (
+            stored &&
+            typeof stored === "object" &&
+            !Array.isArray(stored) &&
+            typeof stored.input === "string" &&
+            (typeof stored.bgName === "string" || stored.bgName === undefined)
+          ) {
+            input.value = stored.input;
+            refreshBackgroundOptions(stored.bgName || "");
+            return;
+          }
+        } catch (_) {
+          // 壊れた保存データは読み捨てて空の状態から始めます。
+        }
+        input.value = "";
+        refreshBackgroundOptions("");
+      }
+
+      async function copyReport() {
+        const report = lastAudit
+          ? buildReport(lastAudit.result, lastAudit.contrastNotApplicable)
+          : "まだ監査していません。トークンを貼って「トークンを監査する」を押してください。";
+
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+            throw new Error("clipboard unavailable");
+          }
+          await navigator.clipboard.writeText(report);
+          copyButton.textContent = "コピーしました";
+          window.setTimeout(() => {
+            copyButton.textContent = "レポートをコピーする";
+          }, 1600);
+        } catch (_) {
+          const fallback = document.createElement("textarea");
+          fallback.setAttribute("aria-label", "手動コピー用レポート");
+          fallback.readOnly = true;
+          fallback.value = report;
+          fallbackContainer.replaceChildren(fallback);
+
+          const note = document.createElement("p");
+          note.className = "fallback-note";
+          note.textContent = "クリップボードを利用できません。レポートを選択して手動でコピーしてください。";
+          fallbackContainer.appendChild(note);
+          fallbackContainer.hidden = false;
+          fallback.focus();
+          fallback.select();
+        }
+      }
+
+      document.getElementById("audit-btn").addEventListener("click", audit);
+      document.getElementById("empty-audit-btn").addEventListener("click", audit);
+      document.getElementById("sample-btn").addEventListener("click", () => {
+        input.value = SAMPLE;
+        clearInputError();
+        refreshBackgroundOptions();
+        saveState();
+      });
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        if (window.confirm("入力内容と保存済みの選択をリセットしますか？")) resetToEmpty();
+      });
+      copyButton.addEventListener("click", copyReport);
+
+      input.addEventListener("input", () => {
+        clearInputError();
+        refreshBackgroundOptions();
+        saveState();
+      });
+      bgSelect.addEventListener("change", saveState);
+
+      restoreState();
+
+      window.DesignTokenChecker = {
+        parseTokens,
+        auditTokens,
+        contrastRatio,
+        normalizeColor,
+        normalizeDimension,
+        detectCycles
+      };
+    })();
+  </script>
+ <script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
