@@ -1,0 +1,1020 @@
+<!-- 公開用コピー（2026-12-03 事業計画の代替案実行で作成）。原本：~/workspace/goals/ai/tiktok-link-board/index.html。
+ 原本との差分は OGメタ、GoatCounter 計測タグ、先頭コメントのみ。 -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTokリンクボード｜アプリの保存機能ガイド＆リンクだけランキング</title>
+<meta name="description" content="TikTokアプリの保存機能の使い方と、動画を再生せずにリンクとテキストだけを並べたランキングです。TikTok公式とは関係のない個人運営の案内です。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TikTokリンクボード">
+<meta property="og:description" content="TikTokアプリの保存機能の使い方と、動画を再生せずリンクとテキストだけを並べたランキング。ダウンロード代行はしません。">
+<meta property="og:url" content="https://fairblue.github.io/tools/tiktok-link-board/">
+<meta property="og:image" content="https://fairblue.github.io/tools/tiktok-link-board/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --ink:#1C2B45;
+  --pencil:#5B6B82;
+  --blue:#2563EB;
+  --bg:#E9EDF2;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  font-size:1rem;
+  line-height:1.75;
+}
+a{color:var(--blue);text-underline-offset:.2em}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3{margin:0;letter-spacing:.05em;line-height:1.4}
+h1{font-size:clamp(1.6rem,4.2vw,2.25rem)}
+h2{font-size:1.35rem;margin-bottom:.75rem}
+h3{font-size:1.05rem}
+p{margin:0}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.page{width:min(100% - 2rem,58rem);margin:0 auto;padding:1.5rem 0 3rem}
+main{display:block;margin:0;padding:0}
+.sheet{background:var(--paper);border-top:1px solid var(--ink);padding:1.75rem clamp(1rem,4vw,2.5rem) 2rem}
+.sheet+.sheet,.sheet+main,main+.sheet{margin-top:1rem}
+.sec-mark{color:var(--pencil);font-weight:400;font-variant-numeric:tabular-nums;margin-right:.35em}
+
+/* header */
+.back a{display:inline-flex;align-items:center;min-height:44px}
+.subtitle{margin-top:.2rem;color:var(--pencil);letter-spacing:.05em}
+.notice{border:1px solid var(--ink);padding:.9rem 1.1rem;margin:1.25rem 0 .75rem}
+.notice p+p{margin-top:.3rem}
+.toc{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap}
+.toc li{display:flex;align-items:center}
+.toc li+li::before{content:"／";color:var(--pencil);padding:0 .6rem}
+.toc a{display:inline-flex;align-items:center;min-height:44px}
+
+/* guide */
+.guide-item{display:grid;grid-template-columns:11rem 1fr;gap:.4rem 1.5rem;border-top:1px solid var(--ink);padding:1.1rem 0}
+.guide-item ol{margin:.5rem 0 0;padding-left:1.4em}
+.guide-item li+li{margin-top:.25rem}
+.guide-item .aside{margin-top:.6rem}
+.checked{border-top:1px solid var(--ink);padding-top:1rem}
+
+/* ranking */
+.lead+.lead{margin-top:.3rem}
+.definition{margin-top:1rem;font-weight:700}
+.status{margin-top:.75rem;font-weight:700}
+.status:empty{display:none}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:1rem}
+.tab{
+  -webkit-appearance:none;appearance:none;margin:0;
+  font:inherit;font-weight:700;letter-spacing:.05em;color:var(--ink);
+  background:var(--bg);
+  border:1px solid var(--ink);border-left-width:0;border-radius:0;
+  padding:calc(.6rem + 2px) .5rem .6rem;min-height:44px;cursor:pointer;
+}
+.tab:first-child{border-left-width:1px}
+.tab.is-active{background:var(--paper);border-top:3px solid var(--blue);padding-top:.6rem;border-bottom-color:var(--paper)}
+.panel{border:1px solid var(--ink);border-top:0;background:var(--paper)}
+.genres{display:flex;flex-wrap:nowrap;gap:0 1.1rem;overflow-x:auto;white-space:nowrap;padding:0 1rem;border-bottom:1px solid var(--ink)}
+.genre-btn{
+  -webkit-appearance:none;appearance:none;flex:none;
+  background:none;border:0;border-bottom:2px solid transparent;border-radius:0;
+  font:inherit;color:var(--pencil);padding:.5rem 0;min-height:44px;cursor:pointer;
+}
+.genre-btn:focus-visible{outline-offset:-2px}
+.genre-btn.is-active{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.list-head{display:grid;grid-template-columns:4.5rem 1fr 7rem 6rem;color:var(--pencil);font-size:.8125rem;border-bottom:1px solid var(--ink)}
+.list-head span{padding:.3rem 1rem}
+.list-head span:first-child{text-align:center;border-right:1px solid var(--ink);padding:.3rem 0}
+.list-head span:nth-child(3){padding:.3rem .5rem}
+.list-head span:last-child{text-align:right}
+.rank-list{list-style:none;margin:0;padding:0}
+.row{position:relative;display:grid;grid-template-columns:4.5rem 1fr 7rem 6rem;border-bottom:1px solid var(--ink)}
+.row:last-child{border-bottom:0}
+.row.is-own::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+.rank{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--ink);padding:.75rem 0}
+.rank-num{font-size:1.5rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.row.is-top .rank-num{font-size:3rem}
+.body{padding:.8rem 1rem;min-width:0}
+.title{font-weight:700;line-height:1.55;overflow-wrap:anywhere}
+.meta{margin-top:.15rem;color:var(--pencil);font-size:.875rem;display:flex;flex-wrap:wrap;gap:0 .9rem;overflow-wrap:anywhere}
+.meta:empty{display:none}
+.actions{margin-top:.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .9rem}
+.open{display:inline-flex;align-items:center;min-height:2.25rem;padding:0 .8rem;border:1px solid var(--blue);color:var(--blue);font-weight:700;text-decoration:none}
+.open:hover{background:var(--blue);color:var(--paper)}
+.own-label{color:var(--pencil);font-size:.875rem}
+.genre{align-self:center;padding:.8rem .5rem;color:var(--pencil)}
+.count{align-self:center;text-align:right;padding:.8rem 1rem .8rem .5rem;white-space:nowrap}
+.count-num{font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.unit{color:var(--pencil);font-size:.8125rem;margin-left:.15em}
+.mobile-meta{display:none;margin-top:.15rem;color:var(--pencil);font-size:.875rem}
+.mobile-meta .count-num{font-size:1rem;color:var(--ink)}
+.row-empty{padding:1.25rem 1rem;display:flex;flex-wrap:wrap;gap:.25rem .5rem}
+.is-flash{animation:flash .6s ease-in-out 1}
+@keyframes flash{0%,100%{background:transparent}50%{background:var(--bg)}}
+@media (prefers-reduced-motion: reduce){.is-flash{animation:none}}
+
+/* register */
+.form{display:grid;gap:1.1rem;margin-top:1.25rem;max-width:38rem}
+.field label{display:block;font-weight:700;margin-bottom:.3rem}
+.req{font-weight:400;color:var(--pencil);font-size:.8125rem;margin-left:.4em}
+.field input,.field select{
+  display:block;width:100%;font:inherit;color:var(--ink);background:var(--paper);
+  border:1px solid var(--ink);border-radius:0;padding:.55rem .7rem;min-height:44px;
+}
+.field .has-error{border-width:2px;padding:calc(.55rem - 1px) calc(.7rem - 1px)}
+.help{margin-top:.3rem;color:var(--pencil);font-size:.875rem}
+.error{margin-top:.35rem;font-weight:700;color:var(--ink)}
+.error[hidden]{display:none}
+.submit{
+  justify-self:start;font:inherit;font-weight:700;letter-spacing:.05em;
+  color:var(--paper);background:var(--blue);border:1px solid var(--blue);border-radius:0;
+  padding:.6rem 1.4rem;min-height:44px;cursor:pointer;
+}
+.danger{border-top:1px solid var(--ink);margin-top:1.5rem;padding-top:1rem}
+.danger-buttons{display:flex;flex-wrap:wrap;gap:.75rem}
+.plain-btn{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:0;padding:.5rem 1rem;min-height:44px;cursor:pointer}
+
+/* pro */
+.price{font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:.25rem 0 .75rem}
+.price small{font-size:.9rem;font-weight:400;color:var(--pencil);margin:0 .3em}
+.pro-heading{margin-top:1.25rem}
+.pro-list{margin:.5rem 0 1rem;padding-left:1.4em}
+.mail{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+
+/* footer */
+.foot p{color:var(--pencil);font-size:.875rem}
+.foot p+p{margin-top:.25rem}
+
+@media (max-width: 39.99rem){
+  .toc{gap:.35rem 1.1rem}
+  .toc li+li::before{content:none}
+  .meta .url{min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .guide-item{grid-template-columns:1fr}
+  .tab{padding-inline:.25rem;white-space:nowrap;font-size:.9375rem}
+  .list-head{display:none}
+  .row{grid-template-columns:3.5rem 1fr}
+  .row .genre,.row .count{display:none}
+  .mobile-meta{display:block}
+  .rank-num{font-size:1.25rem}
+  .row.is-top .rank-num{font-size:2.25rem}
+  .open{min-height:44px;min-width:44px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="sheet masthead">
+  <p class="back"><a href="../">← ツール集に戻る</a></p>
+  <h1>TikTokリンクボード</h1>
+  <p class="subtitle">アプリの保存機能ガイド＆リンクだけランキング</p>
+  <div class="notice" role="note">
+    <p>このサイトはTikTok公式とは関係のない個人運営の案内です。</p>
+    <p>動画のダウンロード代行はしません。</p>
+    <p>動画の再生・サムネイル表示・再生数の取得はしません。扱うのはURLとテキストだけです。</p>
+    <p>ランキングの数字は、見本の初期値に、このブラウザで開いた回数を足したものです。</p>
+  </div>
+  <nav aria-label="ページ内の目次">
+    <ol class="toc">
+      <li><a href="#guide">保存ガイド</a></li>
+      <li><a href="#ranking">ランキング</a></li>
+      <li><a href="#register">リンクを登録</a></li>
+      <li><a href="#pro">Pro</a></li>
+    </ol>
+  </nav>
+</header>
+
+<main>
+<section class="sheet" id="guide" aria-labelledby="guide-title">
+  <h2 id="guide-title"><span class="sec-mark">(a)</span>アプリの保存機能ガイド</h2>
+  <p>TikTokアプリにある3つの保存機能の使い方です。操作はすべてアプリの中で行い、このサイトは何も代行しません。</p>
+
+  <div class="guide-item">
+    <h3>保存（ダウンロード）</h3>
+    <div>
+      <p>動画を端末の写真アプリに保存できます。投稿者が保存を許可している動画だけが対象です。</p>
+      <ol>
+        <li>保存したい動画を開き、画面右側の「シェア」をタップします。</li>
+        <li>出てきたメニューから「動画を保存」をタップします。</li>
+        <li>保存が終わると、端末の写真アプリ（Androidではギャラリーやフォト）に入ります。</li>
+      </ol>
+      <p class="aside">「動画を保存」が出ない時は、投稿者の設定でその動画の保存が許可されていません。その場合は、下のお気に入りで残しておけます。</p>
+    </div>
+  </div>
+
+  <div class="guide-item">
+    <h3>お気に入り</h3>
+    <div>
+      <p>動画をアプリ内のお気に入りに入れて、あとで見返せます。端末には保存されません。</p>
+      <ol>
+        <li>動画を開き、画面右側のしおりの形のボタンをタップします。</li>
+        <li>見返す時は、プロフィール画面のしおりタブ（お気に入り）を開きます。</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="guide-item">
+    <h3>コレクション</h3>
+    <div>
+      <p>お気に入りに入れた動画を、テーマごとに分けてまとめられます。</p>
+      <ol>
+        <li>プロフィール画面のしおりタブ（お気に入り）を開きます。</li>
+        <li>お気に入り内の「コレクション」から「コレクションを作成」をタップして、名前を付けます。</li>
+        <li>まとめたい動画を選んで追加します。</li>
+      </ol>
+    </div>
+  </div>
+
+  <p class="checked">投稿者の設定によって、保存できない動画があります。ボタンの表記や手順はアプリの更新で変わることがあります（確認日：2026年12月3日）。</p>
+</section>
+
+<section class="sheet" id="ranking" aria-labelledby="ranking-title">
+  <h2 id="ranking-title"><span class="sec-mark">(b)</span>リンクだけランキング</h2>
+  <p class="lead">動画は再生しません。順位とひとことを見て、気になったものだけ「開く」からTikTokで見てください。</p>
+  <p class="lead">初期値は並びの見本として置いた数字です。実際の再生数や人気を表すものではありません。</p>
+
+  <p id="rank-status" class="status" role="status"></p>
+  <p id="rank-definition" class="definition">最新：登録が新しい順です。クリック数の順ではありません。回数は、見本の初期値に、このブラウザで開いた回数を足したものです。他の人のクリックは反映されません。初期リンクの登録日も見本です。</p>
+
+  <div class="tabs" role="tablist" aria-label="集計期間" id="period-tabs">
+    <button type="button" class="tab is-active" role="tab" id="tab-latest" aria-selected="true" aria-controls="rank-panel" tabindex="0">最新</button>
+    <button type="button" class="tab" role="tab" id="tab-day" aria-selected="false" aria-controls="rank-panel" tabindex="-1">1日</button>
+    <button type="button" class="tab" role="tab" id="tab-week" aria-selected="false" aria-controls="rank-panel" tabindex="-1">1週間</button>
+    <button type="button" class="tab" role="tab" id="tab-month" aria-selected="false" aria-controls="rank-panel" tabindex="-1">1ヶ月</button>
+  </div>
+  <div class="panel" id="rank-panel" role="tabpanel" aria-labelledby="tab-latest">
+    <div class="genres" id="genre-filter" role="group" aria-label="ジャンルで絞り込む"></div>
+    <div class="list-head" aria-hidden="true"><span>順位</span><span>ひとこと</span><span>ジャンル</span><span>回数</span></div>
+    <ol class="rank-list" id="rank-list"></ol>
+    <noscript><p class="row-empty">ランキングの表示にはJavaScriptが必要です。</p></noscript>
+  </div>
+</section>
+
+<section class="sheet" id="register" aria-labelledby="register-title">
+  <h2 id="register-title">リンクを登録</h2>
+  <p>登録したリンクはこのブラウザ（localStorage）にだけ保存され、あなたの画面のランキングに混ざります。他の人には表示されません。</p>
+
+  <form id="register-form" class="form" novalidate>
+    <div class="field">
+      <label for="reg-url">TikTok動画のURL<span class="req">必須</span></label>
+      <input id="reg-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.tiktok.com/@ユーザー名/video/1234567890" aria-describedby="reg-url-help reg-url-error" required>
+      <p id="reg-url-help" class="help">アプリの「シェア」→「リンクをコピー」で取ったURLを貼ってください。vm.tiktok.com などの短いURLも使えます。</p>
+      <p id="reg-url-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="reg-genre">ジャンル<span class="req">必須</span></label>
+      <select id="reg-genre" name="genre" aria-describedby="reg-genre-error" required>
+        <option value="">選んでください</option>
+        <option value="料理">料理</option>
+        <option value="音楽">音楽</option>
+        <option value="ダンス">ダンス</option>
+        <option value="動物">動物</option>
+        <option value="ライフハック">ライフハック</option>
+        <option value="コメディ">コメディ</option>
+        <option value="美容">美容</option>
+        <option value="旅行">旅行</option>
+        <option value="勉強">勉強</option>
+        <option value="その他">その他</option>
+      </select>
+      <p id="reg-genre-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="reg-note">ひとこと<span class="req">任意</span></label>
+      <input id="reg-note" name="note" type="text" autocomplete="off" aria-describedby="reg-note-help reg-note-error">
+      <p id="reg-note-help" class="help">40字まで。ランキングの見出しになります。空欄ならURLを表示します。</p>
+      <p id="reg-note-error" class="error" hidden></p>
+    </div>
+    <button type="submit" class="submit">ランキングに追加</button>
+  </form>
+  <p id="register-status" class="status" role="status"></p>
+
+  <div class="danger">
+    <div class="danger-buttons">
+      <button type="button" class="plain-btn" id="clear-mine">自分の登録をすべて消す</button>
+      <button type="button" class="plain-btn" id="clear-clicks">自分のクリック記録を消す</button>
+    </div>
+    <p class="help">どちらも、このブラウザに保存した分だけを消します。初期リンクは消えません。</p>
+  </div>
+</section>
+
+<section class="sheet" id="pro" aria-labelledby="pro-title">
+  <h2 id="pro-title"><span class="sec-mark">(c)</span>Pro（準備中）</h2>
+  <p class="price"><small>月額</small>¥500<small>（予定）</small></p>
+  <p>まだ提供していません。関心がある方はメールで知らせてください。準備ができたら連絡します。</p>
+  <h3 class="pro-heading">予定している機能</h3>
+  <ul class="pro-list">
+    <li>ジャンル別ランキングの新着お知らせ</li>
+    <li>登録リンクの並び替え・固定表示</li>
+    <li>月次ジャンルレポート</li>
+  </ul>
+  <p><a class="mail" href="mailto:velvet-orbit-317@muse.ai?subject=TikTok%E3%83%AA%E3%83%B3%E3%82%AF%E3%83%9C%E3%83%BC%E3%83%89%20Pro%E6%A1%88%E5%86%85%E5%B8%8C%E6%9C%9B">Proの案内を受け取る（メール）</a></p>
+  <p class="help">メールを送っても、申し込みや支払いにはなりません。</p>
+</section>
+</main>
+
+<footer class="sheet foot">
+  <p>運営：個人運営のツール集</p>
+  <p>TikTok公式とは関係のない個人運営の案内です。動画のダウンロード代行はしません。</p>
+  <p>初期リンクは2026年12月3日時点のものです。投稿者の削除や非公開で開けなくなることがあります。</p>
+</footer>
+
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var GENRES = ['料理', '音楽', 'ダンス', '動物', 'ライフハック', 'コメディ', '美容', '旅行', '勉強', 'その他'];
+  var PERIODS = ['latest', 'day', 'week', 'month'];
+  var PERIOD_LABELS = { latest: '最新', day: '1日', week: '1週間', month: '1ヶ月' };
+  var DAY_MS = 86400000;
+  var PERIOD_MS = { day: DAY_MS, week: 7 * DAY_MS, month: 30 * DAY_MS };
+  var NOTE_MAX = 40;
+  var STORAGE_KEYS = { entries: 'tiktokLinkBoard.myEntries.v1', clicks: 'tiktokLinkBoard.myClicks.v1' };
+  var ALLOWED_HOSTS = ['www.tiktok.com', 'tiktok.com', 'vt.tiktok.com', 'vm.tiktok.com'];
+  var SEED_CHECKED_AT = '2026-12-03';
+  var EMPTY_MESSAGE = 'このジャンルにはまだリンクがありません。';
+  var EMPTY_LINK_TEXT = '下のフォームから登録できます';
+
+  var SEED_ENTRIES = [
+    { id: 's02', url: 'https://www.tiktok.com/@bayashi.tiktok/video/6920502857028455681', title: '#TikTokレシピ アボカドチャレンジ料理', author: 'バヤシ', genre: '料理', addedAt: '2026-11-06', checkedAt: SEED_CHECKED_AT, clicks: { day: 2, week: 18, month: 412, total: 412 } },
+    { id: 's03', url: 'https://www.tiktok.com/@rimo.mama_kids/video/7005007815827836162', title: '料理中に子どものリクエストに応えて歌う美声動画', author: 'Rimoママ', genre: '音楽', addedAt: '2026-11-19', checkedAt: SEED_CHECKED_AT, clicks: { day: 5, week: 22, month: 141, total: 141 } },
+    { id: 's04', url: 'https://www.tiktok.com/@ujitama0/video/7097545602636074242', title: '日髙のり子×うじたまいの『タッチ』コラボダンス', author: 'うじたまい', genre: 'ダンス', addedAt: '2026-11-09', checkedAt: SEED_CHECKED_AT, clicks: { day: 1, week: 12, month: 263, total: 263 } },
+    { id: 's05', url: 'https://www.tiktok.com/@kinakonikki1206/video/7002180571820526850', title: '床を想像以上に滑る猫', author: 'きなこ日記', genre: '動物', addedAt: '2026-12-01', checkedAt: SEED_CHECKED_AT, clicks: { day: 14, week: 37, month: 37, total: 37 } },
+    { id: 's06', url: 'https://www.tiktok.com/@tototonton/video/7003906684489895170', title: '猫のととくんと溺愛する飼い主', author: 'とぅん', genre: '動物', addedAt: '2026-11-14', checkedAt: SEED_CHECKED_AT, clicks: { day: 3, week: 27, month: 158, total: 158 } },
+    { id: 's07', url: 'https://www.tiktok.com/@takumimomose/video/7004078475996941569', title: '日常で役立つライフハック紹介（コンテストグランプリ）', author: 'ももたく', genre: 'ライフハック', addedAt: '2026-11-22', checkedAt: SEED_CHECKED_AT, clicks: { day: 7, week: 49, month: 302, total: 302 } },
+    { id: 's09', url: 'https://www.tiktok.com/@uespiiiii.1115/video/7004017750280637698', title: 'ウエスPの爆笑特技動画', author: 'ウエスP', genre: 'コメディ', addedAt: '2026-11-25', checkedAt: SEED_CHECKED_AT, clicks: { day: 11, week: 36, month: 117, total: 117 } },
+    { id: 's10', url: 'https://www.tiktok.com/@ayami_yamichan/video/7006991380241272065', title: '正直レビューの #購入品紹介', author: 'やみちゃん', genre: '美容', addedAt: '2026-11-16', checkedAt: SEED_CHECKED_AT, clicks: { day: 4, week: 15, month: 276, total: 276 } },
+    { id: 's11', url: 'https://www.tiktok.com/@kubo_tabi/video/7176170410709486849', title: '茨城のお出かけスポット紹介', author: 'くぼたび', genre: '旅行', addedAt: '2026-11-30', checkedAt: SEED_CHECKED_AT, clicks: { day: 6, week: 44, month: 44, total: 44 } },
+    { id: 's12', url: 'https://www.tiktok.com/@shuwa28948/video/7520261164283071762', title: '手話通訳者が伝える手話・学びスキル', author: 'いっぽ', genre: '勉強', addedAt: '2026-11-05', checkedAt: SEED_CHECKED_AT, clicks: { day: 8, week: 19, month: 509, total: 509 } },
+    { id: 's13', url: 'https://www.tiktok.com/@ztd_moroetsu/video/7518340246682160402', title: '雑学・学びスキルを伝えるショート動画', author: '諸説 有', genre: '勉強', addedAt: '2026-11-20', checkedAt: SEED_CHECKED_AT, clicks: { day: 2, week: 25, month: 233, total: 233 } },
+    { id: 's14', url: 'https://www.tiktok.com/@momo_nox/video/7539761319432424705', title: '絵を描いて自信を持てた体験を伝える作品（不登校生動画甲子園2025最優秀作品賞）', author: 'ひな', genre: 'その他', addedAt: '2026-12-02', checkedAt: SEED_CHECKED_AT, clicks: { day: 10, week: 31, month: 31, total: 31 } }
+  ];
+
+  var DEFINITIONS = {
+    latest: '最新：登録が新しい順です。クリック数の順ではありません。回数は、見本の初期値に、このブラウザで開いた回数を足したものです。他の人のクリックは反映されません。初期リンクの登録日も見本です。',
+    day: '1日：見本の初期値（固定）に、このブラウザで直近24時間に開いた回数を足した数の多い順です。他の人のクリックは反映されません。',
+    week: '1週間：見本の初期値（固定）に、このブラウザで直近7日間に開いた回数を足した数の多い順です。他の人のクリックは反映されません。',
+    month: '1ヶ月：見本の初期値（固定）に、このブラウザで直近30日間に開いた回数を足した数の多い順です。他の人のクリックは反映されません。'
+  };
+
+  var MSG = {
+    urlEmpty: 'TikTok動画のURLを入力してください。アプリの「シェア」→「リンクをコピー」で取ったURLを貼れます',
+    urlScheme: 'URLが https:// で始まっていません。アプリの「シェア」→「リンクをコピー」で取ったURLをそのまま貼ってください',
+    urlInvalid: 'TikTokの動画URLではないようです。アプリの「シェア」→「リンクをコピー」で取ったURLを貼ってください',
+    genre: 'ジャンルを選んでください'
+  };
+  function noteTooLongMessage(n) { return 'ひとことは40字までです（いま' + n + '字）'; }
+  function duplicateMessage(rank) {
+    return rank ? 'このリンクはすでに登録されています（ランキング' + rank + '位）' : 'このリンクはすでに登録されています';
+  }
+
+  function hasOwn(obj, key) { return !!obj && Object.prototype.hasOwnProperty.call(obj, key); }
+  function charLength(s) { return Array.from(String(s == null ? '' : s)).length; }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function formatCount(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function timeOf(entry) { var t = Date.parse(entry && entry.addedAt); return isNaN(t) ? 0 : t; }
+
+  function parseTikTokUrl(input) {
+    var s = String(input == null ? '' : input).trim();
+    if (!s) return { ok: false, reason: 'empty' };
+    if (!/^https:\/\//i.test(s)) return { ok: false, reason: 'scheme' };
+    var m = /^https:\/\/([^\/?#]+)([^?#]*)(\?[^#]*)?(#.*)?$/i.exec(s);
+    if (!m) return { ok: false, reason: 'invalid' };
+    var host = m[1].toLowerCase();
+    if (ALLOWED_HOSTS.indexOf(host) === -1) return { ok: false, reason: 'host' };
+    var path = (m[2] || '').replace(/\/+$/, '');
+    if (host === 'www.tiktok.com' || host === 'tiktok.com') {
+      var v = /^\/@([A-Za-z0-9._-]+)\/video\/(\d+)$/.exec(path);
+      if (!v) return { ok: false, reason: 'path' };
+      return { ok: true, url: 'https://www.tiktok.com' + path, kind: 'video', user: v[1], videoId: v[2] };
+    }
+    if (!/^\/[A-Za-z0-9_-]+$/.test(path)) return { ok: false, reason: 'path' };
+    return { ok: true, url: 'https://' + host + path + '/', kind: 'short' };
+  }
+
+  function normalizedUrl(url) {
+    var p = parseTikTokUrl(url);
+    return p.ok ? p.url : String(url || '');
+  }
+
+  function seedCount(entry, key) {
+    var c = entry && entry.clicks;
+    var v = c && typeof c[key] === 'number' && isFinite(c[key]) ? c[key] : 0;
+    return Math.max(0, Math.floor(v));
+  }
+
+  function ownClickCount(clicks, id, key, now) {
+    if (!hasOwn(clicks, id) || !Array.isArray(clicks[id])) return 0;
+    var list = clicks[id];
+    var n = 0;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (typeof t !== 'number' || !isFinite(t)) continue;
+      if (key === 'total' || now - t < PERIOD_MS[key]) n++;
+    }
+    return n;
+  }
+
+  function countFor(entry, period, clicks, now) {
+    var key = (period === 'latest' || period === 'total' || !PERIOD_MS[period]) ? 'total' : period;
+    var t = typeof now === 'number' ? now : Date.now();
+    return seedCount(entry, key) + ownClickCount(clicks || {}, entry.id, key, t);
+  }
+
+  function sortEntries(entries, period, clicks, now) {
+    var p = PERIODS.indexOf(period) === -1 ? 'latest' : period;
+    var t = typeof now === 'number' ? now : Date.now();
+    var rows = (entries || []).map(function (e) {
+      return { e: e, c: p === 'latest' ? 0 : countFor(e, p, clicks, t), t: timeOf(e) };
+    });
+    rows.sort(function (a, b) {
+      if (p !== 'latest' && b.c !== a.c) return b.c - a.c;
+      if (b.t !== a.t) return b.t - a.t;
+      return a.e.id < b.e.id ? -1 : (a.e.id > b.e.id ? 1 : 0);
+    });
+    return rows.map(function (r) { return r.e; });
+  }
+
+  function filterEntries(entries, genre) {
+    var list = (entries || []).slice();
+    if (!genre || genre === 'all') return list;
+    return list.filter(function (e) { return e.genre === genre; });
+  }
+
+  function addClick(clicks, id, now) {
+    var out = {};
+    var src = clicks || {};
+    Object.keys(src).forEach(function (k) {
+      if (k !== '__proto__' && Array.isArray(src[k])) out[k] = src[k].slice();
+    });
+    if (typeof id !== 'string' || !id || id === '__proto__') return out;
+    var t = typeof now === 'number' && isFinite(now) ? now : Date.now();
+    if (!hasOwn(out, id)) out[id] = [];
+    out[id].push(t);
+    return out;
+  }
+
+  function removeClicksFor(clicks, ids) {
+    var out = {};
+    var drop = {};
+    (ids || []).forEach(function (id) { drop[id] = true; });
+    Object.keys(clicks || {}).forEach(function (k) {
+      if (k !== '__proto__' && !hasOwn(drop, k) && Array.isArray(clicks[k])) out[k] = clicks[k].slice();
+    });
+    return out;
+  }
+
+  function validateSubmission(input, existing, rankOf) {
+    input = input || {};
+    var errors = {};
+    var parsed = parseTikTokUrl(input.url);
+    if (!parsed.ok) {
+      errors.url = parsed.reason === 'empty' ? MSG.urlEmpty : (parsed.reason === 'scheme' ? MSG.urlScheme : MSG.urlInvalid);
+    } else {
+      var dup = null;
+      (existing || []).forEach(function (e) {
+        if (!dup && normalizedUrl(e.url) === parsed.url) dup = e;
+      });
+      if (dup) errors.url = duplicateMessage(typeof rankOf === 'function' ? rankOf(dup.id) : null);
+    }
+    var genre = String(input.genre == null ? '' : input.genre);
+    if (GENRES.indexOf(genre) === -1) errors.genre = MSG.genre;
+    var note = String(input.note == null ? '' : input.note).trim();
+    var len = charLength(note);
+    if (len > NOTE_MAX) errors.note = noteTooLongMessage(len);
+    return {
+      ok: Object.keys(errors).length === 0,
+      errors: errors,
+      url: parsed.ok ? parsed.url : null,
+      genre: genre,
+      note: note
+    };
+  }
+
+  function createEntry(valid, now) {
+    var t = typeof now === 'number' ? now : Date.now();
+    return {
+      id: 'me-' + t.toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+      url: valid.url,
+      title: valid.note || '',
+      author: '',
+      genre: valid.genre,
+      addedAt: new Date(t).toISOString(),
+      clicks: { day: 0, week: 0, month: 0, total: 0 },
+      own: true
+    };
+  }
+
+  function serializeEntry(e) {
+    return { id: e.id, url: e.url, title: e.title, genre: e.genre, addedAt: e.addedAt };
+  }
+
+  function sanitizeOwnEntries(raw) {
+    if (!Array.isArray(raw)) return [];
+    var seenUrl = {};
+    var seenId = {};
+    SEED_ENTRIES.forEach(function (s) { seenUrl[s.url] = true; seenId[s.id] = true; });
+    var out = [];
+    raw.forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      var p = parseTikTokUrl(e.url);
+      if (!p.ok || hasOwn(seenUrl, p.url)) return;
+      if (GENRES.indexOf(e.genre) === -1) return;
+      if (typeof e.id !== 'string' || !/^me-/.test(e.id) || hasOwn(seenId, e.id)) return;
+      var title = typeof e.title === 'string' ? e.title : '';
+      if (charLength(title) > NOTE_MAX) title = Array.from(title).slice(0, NOTE_MAX).join('');
+      var addedAt = typeof e.addedAt === 'string' && !isNaN(Date.parse(e.addedAt)) ? e.addedAt : '1970-01-01T00:00:00.000Z';
+      seenUrl[p.url] = true;
+      seenId[e.id] = true;
+      out.push({ id: e.id, url: p.url, title: title, author: '', genre: e.genre, addedAt: addedAt, clicks: { day: 0, week: 0, month: 0, total: 0 }, own: true });
+    });
+    return out;
+  }
+
+  function sanitizeClicks(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (k) {
+      if (k === '__proto__' || !Array.isArray(raw[k])) return;
+      var list = raw[k].filter(function (t) { return typeof t === 'number' && isFinite(t); });
+      if (list.length) out[k] = list;
+    });
+    return out;
+  }
+
+  function readJSON(storage, key) {
+    if (!storage) return null;
+    try {
+      var raw = storage.getItem(key);
+      return raw == null ? null : JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeJSON(storage, key, value) {
+    if (!storage) return false;
+    try {
+      storage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getStorage(win) {
+    try {
+      var s = win && win.localStorage;
+      if (!s) return null;
+      var probe = '__tiktokLinkBoard_probe__';
+      s.setItem(probe, '1');
+      s.removeItem(probe);
+      return s;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function parseHash(hash) {
+    var h = String(hash == null ? '' : hash).replace(/^#/, '');
+    var m = /^rank-(latest|day|week|month)(?:&genre=(.*))?$/.exec(h);
+    if (!m) return null;
+    var genre = 'all';
+    if (m[2]) {
+      try {
+        var g = decodeURIComponent(m[2]);
+        if (GENRES.indexOf(g) !== -1) genre = g;
+      } catch (e) { genre = 'all'; }
+    }
+    return { period: m[1], genre: genre };
+  }
+
+  function buildHash(state) {
+    var p = PERIODS.indexOf(state && state.period) === -1 ? 'latest' : state.period;
+    var g = state && state.genre && state.genre !== 'all' ? '&genre=' + encodeURIComponent(state.genre) : '';
+    return '#rank-' + p + g;
+  }
+
+  function shortUrl(url) {
+    var s = String(url || '').replace(/^https:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+    return s.length > 40 ? s.slice(0, 39) + '…' : s;
+  }
+
+  function setClass(node, cls, on) {
+    var list = String(node.className || '').split(/\s+/).filter(function (c) { return c && c !== cls; });
+    if (on) list.push(cls);
+    node.className = list.join(' ');
+  }
+
+  function make(doc, tag, cls, text) {
+    var n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function renderRows(listEl, entries, opts) {
+    opts = opts || {};
+    var doc = listEl.ownerDocument || (typeof document !== 'undefined' ? document : null);
+    var period = PERIODS.indexOf(opts.period) === -1 ? 'latest' : opts.period;
+    var clicks = opts.clicks || {};
+    var now = typeof opts.now === 'number' ? opts.now : Date.now();
+    listEl.textContent = '';
+
+    if (!entries || !entries.length) {
+      var empty = make(doc, 'li', 'row-empty');
+      empty.appendChild(make(doc, 'span', null, EMPTY_MESSAGE));
+      var link = make(doc, 'a', null, EMPTY_LINK_TEXT);
+      link.setAttribute('href', '#register');
+      empty.appendChild(link);
+      listEl.appendChild(empty);
+      return 0;
+    }
+
+    entries.forEach(function (entry, i) {
+      var rank = i + 1;
+      var count = formatCount(countFor(entry, period, clicks, now));
+      var label = entry.title ? entry.title : shortUrl(entry.url);
+
+      var li = make(doc, 'li', 'row' + (rank <= 3 ? ' is-top' : '') + (entry.own ? ' is-own' : ''));
+      li.setAttribute('data-id', entry.id);
+
+      var rankEl = make(doc, 'div', 'rank');
+      var rankNum = make(doc, 'span', 'rank-num', pad2(rank));
+      rankNum.setAttribute('aria-hidden', 'true');
+      rankEl.appendChild(rankNum);
+      rankEl.appendChild(make(doc, 'span', 'sr', rank + '位'));
+
+      var body = make(doc, 'div', 'body');
+      body.appendChild(make(doc, 'p', 'title', label));
+      var meta = make(doc, 'p', 'meta');
+      if (entry.author) meta.appendChild(make(doc, 'span', 'author', entry.author));
+      if (entry.title) meta.appendChild(make(doc, 'span', 'url', shortUrl(entry.url)));
+      body.appendChild(meta);
+
+      var mobile = make(doc, 'p', 'mobile-meta');
+      mobile.appendChild(make(doc, 'span', null, entry.genre + ' ・ '));
+      var mobileNum = make(doc, 'span', 'count-num', count);
+      mobile.appendChild(mobileNum);
+      mobile.appendChild(make(doc, 'span', 'unit', '回'));
+      body.appendChild(mobile);
+
+      var actions = make(doc, 'p', 'actions');
+      var open = make(doc, 'a', 'open', '開く ↗');
+      open.setAttribute('href', entry.url);
+      open.setAttribute('target', '_blank');
+      open.setAttribute('rel', 'noopener noreferrer');
+      open.setAttribute('aria-label', '開く：' + label + '（TikTok・新しいタブ）');
+      actions.appendChild(open);
+      if (entry.own) actions.appendChild(make(doc, 'span', 'own-label', 'あなたの登録'));
+      body.appendChild(actions);
+
+      var genreEl = make(doc, 'div', 'genre', entry.genre);
+      var countEl = make(doc, 'div', 'count');
+      var deskNum = make(doc, 'span', 'count-num', count);
+      countEl.appendChild(deskNum);
+      countEl.appendChild(make(doc, 'span', 'unit', '回'));
+
+      li.appendChild(rankEl);
+      li.appendChild(body);
+      li.appendChild(genreEl);
+      li.appendChild(countEl);
+
+      if (typeof opts.onOpen === 'function') {
+        open.addEventListener('click', function () { opts.onOpen(entry, [deskNum, mobileNum]); });
+      }
+      listEl.appendChild(li);
+    });
+    return entries.length;
+  }
+
+  function init(win, doc) {
+    function $(id) { return doc.getElementById(id); }
+    var els = {
+      list: $('rank-list'),
+      def: $('rank-definition'),
+      panel: $('rank-panel'),
+      genres: $('genre-filter'),
+      rankStatus: $('rank-status'),
+      form: $('register-form'),
+      url: $('reg-url'),
+      genre: $('reg-genre'),
+      note: $('reg-note'),
+      urlErr: $('reg-url-error'),
+      genreErr: $('reg-genre-error'),
+      noteErr: $('reg-note-error'),
+      formStatus: $('register-status'),
+      clearMine: $('clear-mine'),
+      clearClicks: $('clear-clicks')
+    };
+    if (!els.list) return null;
+
+    var storage = getStorage(win);
+    var state = {
+      period: 'latest',
+      genre: 'all',
+      own: sanitizeOwnEntries(readJSON(storage, STORAGE_KEYS.entries)),
+      clicks: sanitizeClicks(readJSON(storage, STORAGE_KEYS.clicks))
+    };
+    var fromHash = parseHash(win.location ? win.location.hash : '');
+    if (fromHash) { state.period = fromHash.period; state.genre = fromHash.genre; }
+
+    var tabs = PERIODS.map(function (p) { return $('tab-' + p); });
+    var genreButtons = [];
+
+    function allEntries() { return SEED_ENTRIES.concat(state.own); }
+    function saveClicks() { return writeJSON(storage, STORAGE_KEYS.clicks, state.clicks); }
+    function saveOwn() { return writeJSON(storage, STORAGE_KEYS.entries, state.own.map(serializeEntry)); }
+    function clearRankStatus() { if (els.rankStatus) els.rankStatus.textContent = ''; }
+
+    function writeHash() {
+      var h = buildHash(state);
+      try {
+        if (win.history && typeof win.history.replaceState === 'function') win.history.replaceState(null, '', h);
+        else if (win.location) win.location.hash = h;
+      } catch (e) { /* 履歴に残せなくても表示は続ける */ }
+    }
+
+    function updateControls() {
+      tabs.forEach(function (t, i) {
+        if (!t) return;
+        var on = PERIODS[i] === state.period;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1');
+        setClass(t, 'is-active', on);
+      });
+      if (els.panel) els.panel.setAttribute('aria-labelledby', 'tab-' + state.period);
+      genreButtons.forEach(function (b) {
+        var on = b.getAttribute('data-genre') === state.genre;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        setClass(b, 'is-active', on);
+      });
+      if (els.def) els.def.textContent = DEFINITIONS[state.period];
+    }
+
+    function flash(node) {
+      setClass(node, 'is-flash', false);
+      void node.offsetWidth;
+      setClass(node, 'is-flash', true);
+      if (typeof win.setTimeout === 'function') {
+        win.setTimeout(function () { setClass(node, 'is-flash', false); }, 700);
+      }
+    }
+
+    function handleOpen(entry, countEls) {
+      var now = Date.now();
+      state.clicks = addClick(state.clicks, entry.id, now);
+      saveClicks();
+      var n = formatCount(countFor(entry, state.period, state.clicks, now));
+      countEls.forEach(function (c) { c.textContent = n; flash(c); });
+    }
+
+    function render() {
+      updateControls();
+      var now = Date.now();
+      var rows = sortEntries(filterEntries(allEntries(), state.genre), state.period, state.clicks, now);
+      renderRows(els.list, rows, { period: state.period, clicks: state.clicks, now: now, onOpen: handleOpen });
+    }
+
+    function selectPeriod(p) {
+      if (PERIODS.indexOf(p) === -1) return;
+      state.period = p;
+      clearRankStatus();
+      writeHash();
+      render();
+    }
+
+    function selectGenre(g) {
+      if (g !== 'all' && GENRES.indexOf(g) === -1) return;
+      state.genre = g;
+      writeHash();
+      render();
+    }
+
+    if (els.genres) {
+      els.genres.textContent = '';
+      ['all'].concat(GENRES).forEach(function (g) {
+        var b = doc.createElement('button');
+        b.setAttribute('type', 'button');
+        b.className = 'genre-btn';
+        b.setAttribute('data-genre', g);
+        b.textContent = g === 'all' ? 'すべて' : g;
+        b.addEventListener('click', function () { selectGenre(g); });
+        els.genres.appendChild(b);
+        genreButtons.push(b);
+      });
+    }
+
+    tabs.forEach(function (t, i) {
+      if (!t) return;
+      t.addEventListener('click', function () { selectPeriod(PERIODS[i]); });
+      t.addEventListener('keydown', function (ev) {
+        var next = null;
+        if (ev.key === 'ArrowRight') next = (i + 1) % PERIODS.length;
+        else if (ev.key === 'ArrowLeft') next = (i - 1 + PERIODS.length) % PERIODS.length;
+        else if (ev.key === 'Home') next = 0;
+        else if (ev.key === 'End') next = PERIODS.length - 1;
+        else if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+          if (typeof ev.preventDefault === 'function') ev.preventDefault();
+          selectPeriod(PERIODS[i]);
+          return;
+        }
+        if (next === null) return;
+        if (typeof ev.preventDefault === 'function') ev.preventDefault();
+        selectPeriod(PERIODS[next]);
+        if (tabs[next] && typeof tabs[next].focus === 'function') tabs[next].focus();
+      });
+    });
+
+    if (typeof win.addEventListener === 'function') {
+      win.addEventListener('hashchange', function () {
+        var s = parseHash(win.location ? win.location.hash : '');
+        if (!s) return;
+        if (s.period !== state.period || s.genre !== state.genre) {
+          state.period = s.period;
+          state.genre = s.genre;
+          render();
+        }
+      });
+    }
+
+    var fields = {
+      url: { input: els.url, error: els.urlErr },
+      genre: { input: els.genre, error: els.genreErr },
+      note: { input: els.note, error: els.noteErr }
+    };
+
+    function showError(name, msg) {
+      var f = fields[name];
+      if (!f || !f.input || !f.error) return;
+      if (msg) {
+        f.error.textContent = 'エラー：' + msg;
+        f.error.hidden = false;
+        f.input.setAttribute('aria-invalid', 'true');
+        setClass(f.input, 'has-error', true);
+      } else {
+        f.error.textContent = '';
+        f.error.hidden = true;
+        f.input.removeAttribute('aria-invalid');
+        setClass(f.input, 'has-error', false);
+      }
+    }
+
+    function readForm() {
+      return { url: els.url.value, genre: els.genre.value, note: els.note.value };
+    }
+
+    function rankOf(id) {
+      var rows = sortEntries(allEntries(), state.period, state.clicks, Date.now());
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].id === id) return i + 1;
+      }
+      return null;
+    }
+
+    function validateField(name) {
+      var v = validateSubmission(readForm(), allEntries(), rankOf);
+      showError(name, v.errors[name] || null);
+    }
+
+    if (els.form && els.url && els.genre && els.note) {
+      var genreChosen = false;
+      els.url.addEventListener('blur', function () {
+        if (String(els.url.value || '').trim()) validateField('url');
+        else showError('url', null);
+      });
+      els.genre.addEventListener('change', function () {
+        if (els.genre.value) genreChosen = true;
+        validateField('genre');
+      });
+      els.genre.addEventListener('blur', function () {
+        var showing = els.genre.getAttribute('aria-invalid') === 'true';
+        if (els.genre.value || showing || genreChosen) validateField('genre');
+      });
+      els.note.addEventListener('blur', function () { validateField('note'); });
+
+      els.form.addEventListener('submit', function (ev) {
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        var v = validateSubmission(readForm(), allEntries(), rankOf);
+        ['url', 'genre', 'note'].forEach(function (k) { showError(k, v.errors[k] || null); });
+        if (!v.ok) {
+          if (els.formStatus) els.formStatus.textContent = '';
+          var first = v.errors.url ? 'url' : (v.errors.genre ? 'genre' : 'note');
+          if (typeof fields[first].input.focus === 'function') fields[first].input.focus();
+          return;
+        }
+        var entry = createEntry(v, Date.now());
+        state.own = state.own.concat([entry]);
+        var saved = saveOwn();
+        els.url.value = '';
+        els.genre.value = '';
+        els.note.value = '';
+        genreChosen = false;
+        var done = saved
+          ? 'ランキングに追加しました（最新タブで確認できます）'
+          : 'ランキングに追加しました（最新タブで確認できます）。このブラウザでは保存できないため、再読み込みすると消えます';
+        if (els.formStatus) els.formStatus.textContent = done;
+        if (els.rankStatus) els.rankStatus.textContent = done;
+        render();
+      });
+    }
+
+    if (els.clearMine) {
+      els.clearMine.addEventListener('click', function () {
+        var n = state.own.length;
+        if (!n) {
+          if (els.formStatus) els.formStatus.textContent = '消す登録はありません。';
+          return;
+        }
+        var ok = typeof win.confirm === 'function' ? win.confirm('登録した' + n + '件と、そのクリック記録を消します。よろしいですか？') : false;
+        if (!ok) return;
+        var ids = state.own.map(function (e) { return e.id; });
+        state.clicks = removeClicksFor(state.clicks, ids);
+        state.own = [];
+        saveOwn();
+        saveClicks();
+        clearRankStatus();
+        if (els.formStatus) els.formStatus.textContent = '自分の登録' + n + '件と、そのクリック記録を消しました。';
+        render();
+      });
+    }
+
+    if (els.clearClicks) {
+      els.clearClicks.addEventListener('click', function () {
+        var n = 0;
+        Object.keys(state.clicks).forEach(function (k) { n += state.clicks[k].length; });
+        if (!n) {
+          if (els.formStatus) els.formStatus.textContent = '消すクリック記録はありません。';
+          return;
+        }
+        var ok = typeof win.confirm === 'function' ? win.confirm('このブラウザで記録したクリック' + n + '回をすべて消します。登録したリンクは残ります。よろしいですか？') : false;
+        if (!ok) return;
+        state.clicks = {};
+        saveClicks();
+        if (els.formStatus) els.formStatus.textContent = '自分のクリック記録' + n + '回を消しました。';
+        render();
+      });
+    }
+
+    render();
+
+    return {
+      render: render,
+      storageAvailable: !!storage,
+      getState: function () {
+        return {
+          period: state.period,
+          genre: state.genre,
+          own: state.own.map(serializeEntry),
+          clicks: JSON.parse(JSON.stringify(state.clicks))
+        };
+      }
+    };
+  }
+
+  var api = {
+    GENRES: GENRES,
+    PERIODS: PERIODS,
+    PERIOD_LABELS: PERIOD_LABELS,
+    SEED_ENTRIES: SEED_ENTRIES,
+    STORAGE_KEYS: STORAGE_KEYS,
+    NOTE_MAX: NOTE_MAX,
+    EMPTY_MESSAGE: EMPTY_MESSAGE,
+    DEFINITIONS: DEFINITIONS,
+    parseTikTokUrl: parseTikTokUrl,
+    countFor: countFor,
+    sortEntries: sortEntries,
+    filterEntries: filterEntries,
+    addClick: addClick,
+    removeClicksFor: removeClicksFor,
+    validateSubmission: validateSubmission,
+    createEntry: createEntry,
+    sanitizeOwnEntries: sanitizeOwnEntries,
+    sanitizeClicks: sanitizeClicks,
+    parseHash: parseHash,
+    buildHash: buildHash,
+    shortUrl: shortUrl,
+    formatCount: formatCount,
+    renderRows: renderRows
+  };
+
+  var root = typeof window !== 'undefined' ? window : {};
+  root.LinkBoard = api;
+
+  if (typeof document !== 'undefined' && document && typeof document.getElementById === 'function' && document.getElementById('rank-list')) {
+    try {
+      api.app = init(root, document);
+    } catch (e) {
+      if (typeof console !== 'undefined' && console && typeof console.error === 'function') console.error(e);
+    }
+  }
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
