@@ -1,4 +1,4 @@
-<!-- 公開用コピー（2026-12-03 事業計画の代替案実行で作成）。原本：~/workspace/goals/ai/tiktok-link-board/index.html。
+<!-- 公開用コピー（2026-12-03 事業計画の代替案実行で作成、デザインv3で再構築）。原本：~/workspace/goals/ai/tiktok-link-board/index.html。
  原本との差分は OGメタ、GoatCounter 計測タグ、先頭コメントのみ。 -->
 <!DOCTYPE html>
 <html lang="ja">
@@ -16,204 +16,793 @@
 <style>
 :root{
   color-scheme:light;
+  /* 共有土台：既存テスト固定6トークン */
   --bg:#F5F5F7;
   --paper:#FFFFFF;
   --ink:#1D1D1F;
   --sub:#6E6E73;
   --line:#D2D2D7;
   --accent:#0066CC;
+
+  /* Airbnb プロファイル固有トークン */
+  --p-canvas:var(--paper);
+  --p-surface-soft:var(--bg);
+  --p-surface-strong:#F2F2F2;
+  --p-ink:#222222;
+  --p-body:#3F3F3F;
+  --p-muted:var(--sub);
+  --p-hairline:#DDDDDD;
+  --p-hairline-soft:#EBEBEB;
+  --p-input-border:var(--sub);
+  --p-error:#C13515;
+  --p-disabled-bg:#EBEBEB;
+  --p-disabled-text:#767676;
+
+  /* 媒体差し色例外（DESIGN-v2 第2.6項：TikTokリンクボード限定） */
+  --p-tt-black:#000000;
+  --p-tt-cyan:#25F4EE;
+  --p-tt-red:#FE2C55;
+
+  /* タイポ・角丸・余白（Airbnb 4px基盤＋section 64px） */
+  --font-sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  --r-sm:8px;
+  --r-md:14px;
+  --r-full:9999px;
+  --sp-xs:4px;
+  --sp-sm:8px;
+  --sp-md:12px;
+  --sp-base:16px;
+  --sp-lg:24px;
+  --sp-xl:32px;
+  --sp-xxl:48px;
+  --sp-section:64px;
+  --container-max:1040px;
+  --prose-max:680px;
 }
-*{box-sizing:border-box}
+
+*,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
-  font-size:17px;
-  line-height:1.7;
-  letter-spacing:-0.37px;
+  background:var(--p-canvas);
+  color:var(--p-ink);
+  font-family:var(--font-sans);
+  font-size:16px;
+  font-weight:400;
+  line-height:1.5;
+  letter-spacing:0;
   font-variant-numeric:tabular-nums;
 }
 button,input,select,textarea{font:inherit;letter-spacing:inherit}
 a{color:var(--accent);text-underline-offset:.2em}
+a:active{color:var(--p-ink)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 h1,h2,h3,p{margin:0}
 h1,h2,.subtitle{text-wrap:balance}
-h1{font-size:48px;font-weight:700;line-height:1.2;letter-spacing:-0.02em}
-h2{font-size:32px;font-weight:600;line-height:1.3;letter-spacing:-0.02em;margin-bottom:24px}
-h3{font-size:21px;font-weight:600;line-height:1.4;letter-spacing:-0.01em}
-.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-/* 補助文字 */
-.notice,.aside,.checked,.definition,.list-head,.meta,.mobile-meta,.own-label,.genre,.unit,
-.field label,.help,.error,.price small,.foot{
-  font-size:14px;line-height:1.6;letter-spacing:-0.2px;
+/* Airbnb タイポ階層 */
+h1{font-size:28px;font-weight:700;line-height:1.43;letter-spacing:0;color:var(--p-ink)}
+h2{font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-0.18px;color:var(--p-ink)}
+h3{font-size:16px;font-weight:600;line-height:1.25;letter-spacing:0;color:var(--p-ink)}
+
+.sr{
+  position:absolute;
+  width:1px;
+  height:1px;
+  margin:-1px;
+  padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+  border:0;
 }
-.subtitle,.sec-mark,.aside,.checked,.definition,.list-head,.meta,.mobile-meta,.genre,.unit,
-.req,.help,.price small,.foot{color:var(--sub)}
-
-/* 単独リンク */
-.back a,.toc a,.open,.mail{
-  display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 8px;text-decoration:none;
-}
-.back a:hover,.toc a:hover,.open:hover,.mail:hover{text-decoration:underline}
-
-/* layout */
-.page{padding:16px 0 80px}
-.masthead,main,.foot{width:min(100% - 64px,720px);margin-inline:auto}
-main{display:block;margin-top:48px}
-main>.sheet{background:var(--paper);border-radius:18px;padding:32px;scroll-margin-top:24px}
-main>.sheet+.sheet{margin-top:80px}
 .sec-mark{display:none}
 
-/* header */
-.back{margin-bottom:80px}
-.subtitle{margin-top:16px}
-.notice{margin-top:48px;padding:16px;background:var(--paper);border-radius:12px}
-.notice::before{content:"ご案内";display:block;font-weight:600;margin-bottom:4px}
-.notice p+p{margin-top:4px}
-.toc{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 24px}
-.tt-line{display:flex;height:4px;margin-top:48px}
+/* 全面帯レイアウト（--paper / --bg 交互） */
+.page{min-height:100vh}
+.band-inner{width:min(100% - 48px,var(--container-max));margin-inline:auto}
+.band-canvas{background:var(--p-canvas)}
+.band-soft{background:var(--p-surface-soft)}
+main{display:block}
+.section-band{padding:var(--sp-section) 0;scroll-margin-top:var(--sp-lg)}
+
+/* ヘッダー（Airbnb top-nav 80px・下線 --p-hairline ＋ 控えめマストヘッド） */
+.masthead{background:var(--p-canvas)}
+.top-bar{
+  display:flex;
+  align-items:center;
+  min-height:80px;
+  border-bottom:1px solid var(--p-hairline);
+}
+.top-bar-inner{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--sp-xs) var(--sp-lg);
+  padding:var(--sp-sm) 0;
+}
+.back a,.toc a{
+  display:inline-flex;
+  align-items:center;
+  min-inline-size:44px;
+  min-block-size:44px;
+  padding:0 var(--sp-sm);
+  font-size:14px;
+  font-weight:500;
+  line-height:1.29;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.back a{padding-inline-start:0;color:var(--accent)}
+.toc{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--sp-xs) var(--sp-base);
+}
+.toc a{color:var(--p-ink);font-weight:600}
+.back a:hover,.toc a:hover{text-decoration:underline}
+.back a:active{color:var(--p-ink);text-decoration:underline}
+.toc a:active{color:var(--p-body);background:var(--p-surface-strong);text-decoration:underline}
+
+.hero-block{padding:var(--sp-xl) 0 var(--sp-xxl)}
+.subtitle{
+  margin-top:var(--sp-sm);
+  max-width:var(--prose-max);
+  font-size:16px;
+  font-weight:500;
+  line-height:1.25;
+  color:var(--p-muted);
+}
+.notice{
+  margin-top:var(--sp-lg);
+  max-width:var(--prose-max);
+  padding:var(--sp-base) 20px;
+  background:var(--p-surface-soft);
+  border:1px solid var(--p-hairline-soft);
+  border-radius:var(--r-md);
+  font-size:14px;
+  line-height:1.43;
+  color:var(--p-body);
+}
+.notice::before{
+  content:"ご案内";
+  display:block;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.29;
+  color:var(--p-ink);
+  margin-bottom:var(--sp-xs);
+}
+.notice p+p{margin-top:var(--sp-xs)}
+
+/* 媒体差し色例外：最大4px 単色2分割ライン */
+.tt-line{display:flex;height:4px;width:100%}
 .tt-c,.tt-r{flex:1}
-.tt-c{background:#25F4EE}
-.tt-r{background:#FE2C55}
+.tt-c{background:var(--p-tt-cyan)}
+.tt-r{background:var(--p-tt-red)}
 
-/* guide */
-.guide-item{padding:24px 0}
-.guide-item+.guide-item{border-top:1px solid var(--line)}
-.guide-item h3{margin-bottom:8px}
-.guide-item ol{margin:16px 0 0;padding-left:24px}
-.guide-item li+li{margin-top:8px}
-.guide-item .aside{margin-top:16px}
+/* 節リード共通 */
+.section-intro{
+  margin-top:var(--sp-md);
+  max-width:var(--prose-max);
+  color:var(--p-body);
+}
 
-/* ranking */
-.lead+.lead{margin-top:8px}
-.definition{margin-top:16px}
-.status{margin-top:16px;font-weight:600}
+/* 1. 保存ガイド（--bg 帯・編集2カラム＋ヘアライン区切り） */
+.guide-list{
+  margin-top:var(--sp-xl);
+  border-top:1px solid var(--p-hairline);
+  border-bottom:1px solid var(--p-hairline);
+}
+.guide-item{
+  display:grid;
+  grid-template-columns:220px minmax(0,var(--prose-max));
+  column-gap:var(--sp-xl);
+  padding:var(--sp-lg) 0;
+}
+.guide-item+.guide-item{border-top:1px solid var(--p-hairline)}
+.guide-item p{color:var(--p-body)}
+.guide-item ol{margin:var(--sp-md) 0 0;padding-left:20px;color:var(--p-body)}
+.guide-item li+li{margin-top:var(--sp-sm)}
+.guide-item .aside{
+  margin-top:var(--sp-md);
+  font-size:14px;
+  line-height:1.43;
+  color:var(--p-muted);
+}
+.checked{
+  margin-top:var(--sp-lg);
+  max-width:var(--prose-max);
+  font-size:14px;
+  line-height:1.43;
+  color:var(--p-muted);
+}
+
+/* 2. リンクだけランキング（--paper 帯・ページの主役） */
+.lead{margin-top:var(--sp-md);max-width:var(--prose-max);color:var(--p-body)}
+.lead+.lead{margin-top:var(--sp-xs)}
+.status{
+  margin-top:var(--sp-base);
+  max-width:var(--prose-max);
+  padding:var(--sp-md) var(--sp-base);
+  background:var(--p-surface-soft);
+  border:1px solid var(--p-hairline);
+  border-radius:var(--r-sm);
+  font-size:14px;
+  font-weight:500;
+  line-height:1.43;
+  color:var(--p-ink);
+}
 .status:empty{display:none}
+.definition{
+  margin-top:var(--sp-base);
+  max-width:var(--prose-max);
+  font-size:14px;
+  line-height:1.43;
+  color:var(--p-muted);
+}
+
+/* 期間タブ：Airbnb category-tab 文法（透明地・2px下線・角丸なし） */
 .tabs{
-  display:flex;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;margin-top:24px;padding:4px;
-  background:var(--bg);border:1px solid var(--line);border-radius:9999px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:0 var(--sp-lg);
+  margin-top:var(--sp-lg);
+  border-bottom:1px solid var(--p-hairline);
 }
 .tab{
-  -webkit-appearance:none;appearance:none;flex:none;margin:0;
-  min-height:44px;padding:0 16px;white-space:nowrap;cursor:pointer;
-  color:var(--sub);font-weight:400;
-  background:transparent;border:1px solid transparent;border-radius:9999px;
+  -webkit-appearance:none;
+  appearance:none;
+  flex:none;
+  margin:0 0 -1px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-inline-size:44px;
+  min-block-size:44px;
+  padding:0 var(--sp-sm);
+  white-space:nowrap;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:500;
+  line-height:1.29;
+  color:var(--p-muted);
+  background:transparent;
+  border:0;
+  border-bottom:2px solid transparent;
+  border-radius:0;
 }
-.tab.is-active{background:var(--paper);border-color:var(--ink);color:var(--ink);font-weight:600}
+.tab:hover:not(:disabled){color:var(--p-ink)}
+.tab:active:not(:disabled){background:var(--p-surface-strong);color:var(--p-ink)}
+.tab.is-active{
+  color:var(--p-ink);
+  font-weight:600;
+  border-bottom-color:var(--p-ink);
+}
+.tab.is-active:active:not(:disabled){
+  background:var(--p-surface-strong);
+  border-bottom-color:var(--p-ink);
+  color:var(--p-ink);
+}
+.tab[disabled],.tab:disabled{
+  color:var(--p-disabled-text);
+  background:transparent;
+  border-bottom-color:transparent;
+  opacity:.55;
+  cursor:not-allowed;
+}
+.tab.is-active[disabled],.tab.is-active:disabled{
+  border-bottom-color:var(--p-hairline);
+}
+
+/* ジャンル絞り込み：9999px ピル（期間タブと階層分離・デスクトップ1行収容） */
 .genres{
-  display:flex;flex-wrap:nowrap;gap:0;width:fit-content;max-width:100%;overflow-x:auto;
-  margin:16px 0;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:9999px;
-  scrollbar-width:none;
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--sp-sm);
+  margin:var(--sp-base) 0 var(--sp-lg);
 }
-.genres::-webkit-scrollbar{display:none}
 .genre-btn{
-  -webkit-appearance:none;appearance:none;flex:none;margin:0;
-  min-height:44px;padding:0 16px;white-space:nowrap;cursor:pointer;
-  color:var(--sub);background:transparent;border:1px solid transparent;border-radius:9999px;
+  -webkit-appearance:none;
+  appearance:none;
+  flex:none;
+  margin:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-inline-size:44px;
+  min-block-size:44px;
+  padding:0 var(--sp-md);
+  white-space:nowrap;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:500;
+  line-height:1.29;
+  color:var(--p-ink);
+  background:var(--p-canvas);
+  border:1px solid var(--p-hairline);
+  border-radius:var(--r-full);
 }
-.genre-btn:hover{color:var(--ink)}
-.genre-btn.is-active{background:var(--paper);border-color:var(--ink);color:var(--ink);font-weight:600}
-.tab:focus-visible,.genre-btn:focus-visible{outline-offset:0}
-.list-head,.row{display:grid;grid-template-columns:64px minmax(0,1fr) 104px 88px}
-.list-head{align-items:center;min-height:48px;font-weight:600;border-bottom:1px solid var(--line)}
-.list-head span{padding:12px 8px}
+.genre-btn:not([data-genre="all"])::before{
+  content:"";
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:var(--r-full);
+  flex:none;
+  background:var(--p-tt-cyan);
+}
+.genre-btn:not([data-genre="all"]):nth-of-type(odd)::before{
+  background:var(--p-tt-red);
+}
+.genre-btn:active:not(:disabled){background:var(--p-surface-strong)}
+.genre-btn.is-active{
+  background:var(--p-ink);
+  border-color:var(--p-ink);
+  color:var(--paper);
+  font-weight:600;
+}
+.genre-btn.is-active:active:not(:disabled){background:var(--p-body);border-color:var(--p-body)}
+.genre-btn.is-active:focus-visible{
+  outline-color:var(--paper);
+  outline-offset:-5px;
+}
+.genre-btn[disabled],.genre-btn:disabled,
+.genre-btn.is-active[disabled],.genre-btn.is-active:disabled{
+  background:var(--p-disabled-bg);
+  border-color:var(--p-hairline);
+  color:var(--p-disabled-text);
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+/* ランキング表：Airbnb amenity-row（上下12px）＋ 1位のみ rating-display 64px */
+.list-head,.row{
+  display:grid;
+  grid-template-columns:96px minmax(0,1fr) 128px 104px;
+  column-gap:var(--sp-base);
+}
+.list-head{
+  align-items:center;
+  min-height:44px;
+  padding:var(--sp-md) 0;
+  border-top:1px solid var(--p-hairline);
+  border-bottom:1px solid var(--p-hairline);
+  font-size:14px;
+  font-weight:500;
+  line-height:1.29;
+  color:var(--p-muted);
+}
 .list-head span:first-child,.list-head span:last-child{text-align:right}
-.rank-list{list-style:none;margin:0;padding:0}
-.row{position:relative;align-items:baseline;min-height:48px}
-.row+.row{border-top:1px solid var(--line)}
-.rank,.body,.genre,.count{padding:12px 8px}
+.rank-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  border-bottom:1px solid var(--p-hairline);
+}
+.row{
+  position:relative;
+  align-items:baseline;
+  padding:var(--sp-md) 0;
+}
+.row+.row{border-top:1px solid var(--p-hairline-soft)}
+.row:first-child{
+  padding:var(--sp-lg) 0;
+  align-items:start;
+}
 .rank{text-align:right}
-.rank-num{font-size:21px;font-weight:600;line-height:1.4;letter-spacing:-0.01em}
-.row.is-top .rank-num{font-size:32px;line-height:1.3;letter-spacing:-0.02em}
+.rank-num{
+  display:inline-block;
+  font-size:16px;
+  font-weight:600;
+  line-height:1.25;
+  color:var(--p-muted);
+  font-variant-numeric:tabular-nums;
+}
+.row.is-top:not(:first-child) .rank-num{
+  font-size:22px;
+  font-weight:500;
+  line-height:1.18;
+  letter-spacing:-0.44px;
+  color:var(--p-ink);
+}
+.rank-list>.row:first-child .rank-num{
+  font-size:64px;
+  font-weight:700;
+  line-height:1.1;
+  letter-spacing:-1px;
+  color:var(--p-ink);
+}
 .body{min-width:0}
-.title{font-weight:600;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:0 16px;overflow-wrap:anywhere}
+.title{
+  font-size:16px;
+  font-weight:600;
+  line-height:1.35;
+  color:var(--p-ink);
+  overflow-wrap:anywhere;
+}
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--sp-xs) var(--sp-base);
+  margin-top:var(--sp-xs);
+  font-size:14px;
+  line-height:1.43;
+  color:var(--p-muted);
+  overflow-wrap:anywhere;
+}
 .meta:empty{display:none}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
-.own-label{font-weight:600}
-.count{text-align:right;white-space:nowrap}
-.count-num{color:var(--ink);font-weight:600}
-.unit{margin-left:4px}
-.mobile-meta{display:none}
-.row-empty{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:48px;padding:12px 8px}
-.row-empty a{display:inline-flex;align-items:center;min-height:44px}
+.mobile-meta{
+  display:none;
+  margin-top:var(--sp-xs);
+  font-size:14px;
+  line-height:1.43;
+  color:var(--p-muted);
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--sp-sm) var(--sp-base);
+  margin-top:var(--sp-xs);
+}
+.open{
+  display:inline-flex;
+  align-items:center;
+  min-inline-size:44px;
+  min-block-size:44px;
+  padding:0;
+  font-size:14px;
+  font-weight:500;
+  line-height:1.29;
+  color:var(--accent);
+  text-decoration:none;
+}
+.open:hover{text-decoration:underline}
+.open:active{color:var(--p-ink);text-decoration:underline}
+.own-label{
+  display:inline-flex;
+  align-items:center;
+  padding:var(--sp-xs) 10px;
+  border-radius:var(--r-full);
+  border:1px solid var(--p-hairline);
+  background:var(--p-surface-soft);
+  color:var(--p-ink);
+  font-size:11px;
+  font-weight:600;
+  line-height:1.18;
+}
+.genre{
+  font-size:14px;
+  line-height:1.43;
+  color:var(--p-muted);
+}
+.count{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.count-num{font-size:16px;font-weight:600;line-height:1.25;color:var(--p-ink)}
+.unit{margin-left:var(--sp-xs);font-size:14px;color:var(--p-muted)}
+.row-empty{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--sp-xs) var(--sp-sm);
+  min-height:56px;
+  padding:var(--sp-base) 0;
+  font-size:14px;
+  color:var(--p-body);
+}
+.row-empty a{
+  display:inline-flex;
+  align-items:center;
+  min-inline-size:44px;
+  min-block-size:44px;
+  font-weight:500;
+}
+.row-empty a:active{color:var(--p-ink);text-decoration:underline}
 .is-flash{animation:flash 150ms ease-out 1}
 @keyframes flash{from{opacity:.4}to{opacity:1}}
 
-/* register */
-.form{display:grid;gap:24px;margin-top:24px}
-.field{display:flex;flex-direction:column;min-width:0}
-.field label{margin-bottom:8px;font-weight:600}
-.req{margin-left:8px;font-weight:400}
-.field input,.field select{
-  display:block;width:100%;min-height:48px;margin:0;padding:8px 16px;
-  color:var(--ink);background:var(--paper);border:1px solid var(--sub);border-radius:12px;
+/* 3. リンク登録（--bg 帯・Airbnb text-input 56px ＋ 8px ボタン文法） */
+.form{
+  display:grid;
+  gap:var(--sp-lg);
+  margin-top:var(--sp-lg);
+  max-width:600px;
 }
-.field input::placeholder{color:var(--sub);opacity:1}
-.field select{padding-right:40px}
-.field select.has-error{padding-right:39px}
-.field .has-error{border:2px solid var(--ink);padding:7px 15px}
-.help{margin-top:8px}
+.field{display:flex;flex-direction:column;min-width:0}
+.field label{
+  margin-bottom:var(--sp-sm);
+  font-size:14px;
+  font-weight:500;
+  line-height:1.29;
+  color:var(--p-ink);
+}
+.req{margin-left:var(--sp-sm);font-weight:400;color:var(--p-muted)}
+.select-wrap{
+  position:relative;
+  display:block;
+}
+.select-wrap::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  right:14px;
+  width:8px;
+  height:8px;
+  border-right:2px solid var(--p-ink);
+  border-bottom:2px solid var(--p-ink);
+  transform:translateY(-65%) rotate(45deg);
+  pointer-events:none;
+}
+.select-wrap:has(select:disabled)::after{
+  border-color:var(--p-disabled-text);
+}
+.field input,.field select{
+  display:block;
+  width:100%;
+  min-height:56px;
+  margin:0;
+  padding:14px 12px;
+  font-size:max(1rem,1em);
+  line-height:1.5;
+  color:var(--p-ink);
+  background:var(--p-canvas);
+  border:1px solid var(--p-input-border);
+  border-radius:var(--r-sm);
+}
+.field select{
+  -webkit-appearance:none;
+  appearance:none;
+  padding-right:40px;
+  cursor:pointer;
+}
+.field input::placeholder{color:var(--p-muted);opacity:1}
+.field input:focus,.field select:focus{
+  border:2px solid var(--p-ink);
+  padding:13px 11px;
+  outline:2px solid transparent;
+  outline-offset:2px;
+}
+.field .has-error{
+  border:2px solid var(--p-error);
+  padding:13px 11px;
+}
+.field .has-error:focus{
+  border:2px solid var(--p-ink);
+  padding:13px 11px;
+}
+.field select:focus,
+.field select.has-error,
+.field select.has-error:focus{
+  padding-right:39px;
+}
+.field input:disabled,.field select:disabled{
+  background:var(--p-disabled-bg);
+  color:var(--p-disabled-text);
+  border-color:var(--p-hairline);
+  cursor:not-allowed;
+}
+.help{
+  margin-top:var(--sp-sm);
+  font-size:14px;
+  line-height:1.43;
+  color:var(--p-muted);
+}
 .field .help{order:1}
-.error{margin-top:8px;font-weight:600;overflow-wrap:anywhere}
+.error{
+  margin-top:var(--sp-sm);
+  font-size:14px;
+  font-weight:600;
+  line-height:1.43;
+  color:var(--p-error);
+  overflow-wrap:anywhere;
+}
 .error::before{content:"！ "}
 .error[hidden]{display:none}
+
+/* Airbnb ボタン文法（高さ48px・半径8px・太さ500・押下は色変化のみ） */
 .submit,.plain-btn{
-  -webkit-appearance:none;appearance:none;margin:0;
-  min-height:44px;padding:0 24px;border-radius:9999px;cursor:pointer;
-  transition:opacity 150ms,border-color 150ms;
+  -webkit-appearance:none;
+  appearance:none;
+  margin:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-inline-size:44px;
+  min-block-size:48px;
+  border-radius:var(--r-sm);
+  font-size:16px;
+  font-weight:500;
+  line-height:1.25;
+  cursor:pointer;
 }
-.submit{justify-self:start;color:var(--paper);background:#000000;border:0}
-.submit:hover{opacity:.9}
-.plain-btn{color:var(--ink);background:transparent;border:1px solid var(--line)}
-.plain-btn:hover{border-color:var(--ink)}
-.submit:active,.plain-btn:active{transform:scale(0.97)}
-.submit:disabled,.plain-btn:disabled{opacity:.4}
-.danger{margin-top:32px;padding-top:32px;border-top:1px solid var(--line)}
-.danger-buttons{display:flex;flex-wrap:wrap;gap:16px}
-.danger .help{margin-top:16px}
+.submit{
+  justify-self:start;
+  padding:14px 24px;
+  color:var(--paper);
+  background:var(--p-tt-black);
+  border:0;
+}
+.submit:active{background:var(--p-body)}
+.plain-btn{
+  padding:13px 23px;
+  color:var(--p-ink);
+  background:var(--p-canvas);
+  border:1px solid var(--p-ink);
+}
+.plain-btn:active{background:var(--p-surface-strong)}
+.submit:disabled,.plain-btn:disabled{
+  background:var(--p-disabled-bg);
+  color:var(--p-disabled-text);
+  border:1px solid var(--p-hairline);
+  padding:13px 23px;
+  cursor:not-allowed;
+}
 
-/* pro */
-.price{margin-bottom:16px;font-size:32px;font-weight:600;line-height:1.3;letter-spacing:-0.02em}
-.price small{margin:0 4px;font-weight:400}
-.pro-heading{margin-top:32px}
-.pro-list{margin:8px 0 16px;padding-left:24px}
+.danger{
+  margin-top:var(--sp-xxl);
+  padding-top:var(--sp-xl);
+  border-top:1px solid var(--p-hairline);
+  max-width:600px;
+}
+.danger-buttons{display:flex;flex-wrap:wrap;gap:var(--sp-base)}
+.danger .help{margin-top:var(--sp-base)}
 
-/* footer */
-.foot{margin-top:48px}
-.foot p+p{margin-top:4px}
+/* 4. Pro（--paper 帯・Airbnb reservation-card ＋ button-secondary 文法） */
+.pro-card{
+  max-width:var(--prose-max);
+  padding:var(--sp-xl);
+  background:var(--p-canvas);
+  border:1px solid var(--p-hairline);
+  border-radius:var(--r-md);
+}
+.price{
+  margin:var(--sp-base) 0;
+  font-size:21px;
+  font-weight:700;
+  line-height:1.43;
+  letter-spacing:0;
+  color:var(--p-ink);
+  font-variant-numeric:tabular-nums;
+}
+.price small{
+  margin:0 var(--sp-xs);
+  font-size:14px;
+  font-weight:400;
+  color:var(--p-muted);
+}
+.pro-card>p{color:var(--p-body)}
+.pro-heading{margin-top:var(--sp-lg)}
+.pro-list{margin:var(--sp-md) 0 var(--sp-lg);padding-left:20px;color:var(--p-body)}
+.pro-list li+li{margin-top:var(--sp-xs)}
+.mail{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-inline-size:44px;
+  min-block-size:48px;
+  max-width:100%;
+  padding:13px 23px;
+  border-radius:var(--r-sm);
+  border:1px solid var(--p-ink);
+  background:var(--p-canvas);
+  color:var(--p-ink);
+  font-size:16px;
+  font-weight:500;
+  line-height:1.25;
+  text-decoration:none;
+  text-align:center;
+}
+.mail:hover{text-decoration:underline}
+.mail:active{background:var(--p-surface-strong)}
 
-@media (max-width:734px){
-  h1{font-size:34px}
-  h2{font-size:26px;margin-bottom:16px}
-  .page{padding-bottom:48px}
-  .masthead,main,.foot{width:calc(100% - 32px)}
-  main{margin-top:32px}
-  main>.sheet{padding:24px}
-  main>.sheet+.sheet{margin-top:48px}
-  .back{margin-bottom:48px}
-  .notice,.tt-line{margin-top:32px}
+/* フッター（--bg 帯・Airbnb footer-light / legal-band） */
+.foot{
+  background:var(--p-surface-soft);
+  border-top:1px solid var(--p-hairline);
+  padding:var(--sp-xxl) 0;
+}
+.foot p{
+  max-width:var(--prose-max);
+  font-size:13px;
+  line-height:1.4;
+  color:var(--p-muted);
+}
+.foot p:first-child{
+  font-size:14px;
+  font-weight:500;
+  line-height:1.43;
+  color:var(--p-ink);
+  margin-bottom:var(--sp-sm);
+}
+.foot p+p{margin-top:var(--sp-xs)}
+.foot a:hover{text-decoration:underline}
+.foot a:active{color:var(--p-ink);text-decoration:underline}
 
-  .tabs{overflow-x:auto;scroll-padding-inline:4px;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab:focus-visible{outline-offset:0}
-  .genres{margin:16px 0}
+/* レスポンシブ（Airbnb Mobile < 744px） */
+@media (max-width:743px){
+  .band-inner{width:calc(100% - 32px)}
+  .section-band{padding:var(--sp-xxl) 0}
+  h1{font-size:24px;line-height:1.35}
+  .top-bar{min-height:56px}
+  .top-bar-inner{padding:var(--sp-xs) 0}
+  .toc{gap:0 var(--sp-sm)}
+  .toc a{padding:0 var(--sp-xs)}
+  .hero-block{padding:var(--sp-lg) 0 var(--sp-xl)}
+  .notice{padding:var(--sp-base)}
+
+  .guide-item{
+    grid-template-columns:minmax(0,1fr);
+    row-gap:var(--sp-sm);
+    padding:20px 0;
+  }
+
+  .tabs{
+    flex-wrap:wrap;
+    gap:0 var(--sp-md);
+  }
+  .tab{padding:0 var(--sp-sm)}
+  .genres{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:none;
+    padding:var(--sp-xs) 2px;
+  }
+  .genres::-webkit-scrollbar{display:none}
+  .genre-btn:focus-visible{outline-offset:-3px}
 
   .list-head{display:none}
-  .row{grid-template-columns:56px minmax(0,1fr)}
+  .rank-list{border-top:1px solid var(--p-hairline)}
+  .row{
+    grid-template-columns:64px minmax(0,1fr);
+    column-gap:var(--sp-md);
+  }
   .row .genre,.row .count{display:none}
-  .row.is-top .rank-num{font-size:26px}
+  .rank-list>.row:first-child .rank-num{font-size:48px}
+  .row.is-top:not(:first-child) .rank-num{font-size:20px}
   .mobile-meta{display:block}
-  .meta .url{min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .meta .url{
+    min-width:0;
+    max-width:100%;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+  }
 
-  .submit{justify-self:stretch}
-  .danger{padding-top:24px}
-  .danger-buttons{flex-direction:column;gap:8px}
-.plain-btn{width:100%;white-space:normal;padding:8px 16px}
-  .price{font-size:26px}
+  .submit{justify-self:stretch;width:100%}
+  .danger{margin-top:var(--sp-xl);padding-top:var(--sp-lg)}
+  .danger-buttons{flex-direction:column;gap:var(--sp-sm)}
+  .plain-btn{width:100%;white-space:normal;padding:12px 16px}
+
+  .pro-card{padding:var(--sp-lg) 20px}
+  .mail{
+    width:100%;
+    white-space:normal;
+    padding:12px 12px;
+    font-size:14px;
+    line-height:1.29;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+  }
+  .foot{padding:var(--sp-xl) 0}
+}
+
+/* 極小幅（320px〜389px）：上部ナビを1行収容 */
+@media (max-width:389px){
+  .top-bar-inner nav{width:100%}
+  .toc{
+    gap:0 var(--sp-xs);
+    justify-content:space-between;
+  }
+  .toc a{
+    padding:0;
+    font-size:14px;
+    letter-spacing:-0.02em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -229,159 +818,181 @@ main>.sheet+.sheet{margin-top:80px}
 <body>
 <div class="page">
 
-<header class="sheet masthead">
-  <p class="back"><a href="../">← ツール集に戻る</a></p>
-  <h1>TikTokリンクボード</h1>
-  <p class="subtitle">アプリの保存機能ガイド＆リンクだけランキング</p>
-  <div class="notice" role="note">
-    <p>このサイトはTikTok公式とは関係のない個人運営の案内です。</p>
-    <p>動画のダウンロード代行はしません。</p>
-    <p>動画の再生・サムネイル表示・再生数の取得はしません。扱うのはURLとテキストだけです。</p>
-    <p>ランキングの数字は、見本の初期値に、このブラウザで開いた回数を足したものです。</p>
+<header class="masthead">
+  <div class="top-bar">
+    <div class="band-inner top-bar-inner">
+      <p class="back"><a href="../">← ツール集に戻る</a></p>
+      <nav aria-label="ページ内の目次">
+        <ol class="toc">
+          <li><a href="#guide">保存ガイド</a></li>
+          <li><a href="#ranking">ランキング</a></li>
+          <li><a href="#register">リンクを登録</a></li>
+          <li><a href="#pro">Pro</a></li>
+        </ol>
+      </nav>
+    </div>
   </div>
-  <nav aria-label="ページ内の目次">
-    <ol class="toc">
-      <li><a href="#guide">保存ガイド</a></li>
-      <li><a href="#ranking">ランキング</a></li>
-      <li><a href="#register">リンクを登録</a></li>
-      <li><a href="#pro">Pro</a></li>
-    </ol>
-  </nav>
+  <div class="band-inner hero-block">
+    <h1>TikTokリンクボード</h1>
+    <p class="subtitle">アプリの保存機能ガイド＆リンクだけランキング</p>
+    <div class="notice" role="note">
+      <p>このサイトはTikTok公式とは関係のない個人運営の案内です。</p>
+      <p>動画のダウンロード代行はしません。</p>
+      <p>動画の再生・サムネイル表示・再生数の取得はしません。扱うのはURLとテキストだけです。</p>
+      <p>ランキングの数字は、見本の初期値に、このブラウザで開いた回数を足したものです。</p>
+    </div>
+  </div>
 </header>
 <div class="tt-line" aria-hidden="true"><span class="tt-c"></span><span class="tt-r"></span></div>
 
 <main>
-<section class="sheet" id="guide" aria-labelledby="guide-title">
-  <h2 id="guide-title"><span class="sec-mark">(a)</span>アプリの保存機能ガイド</h2>
-  <p>TikTokアプリにある3つの保存機能の使い方です。操作はすべてアプリの中で行い、このサイトは何も代行しません。</p>
+<section class="section-band band-soft" id="guide" aria-labelledby="guide-title">
+  <div class="band-inner">
+    <h2 id="guide-title"><span class="sec-mark">(a)</span>アプリの保存機能ガイド</h2>
+    <p class="section-intro">TikTokアプリにある3つの保存機能の使い方です。操作はすべてアプリの中で行い、このサイトは何も代行しません。</p>
 
-  <div class="guide-item">
-    <h3>保存（ダウンロード）</h3>
-    <div>
-      <p>動画を端末の写真アプリに保存できます。投稿者が保存を許可している動画だけが対象です。</p>
-      <ol>
-        <li>保存したい動画を開き、画面右側の「シェア」をタップします。</li>
-        <li>出てきたメニューから「動画を保存」をタップします。</li>
-        <li>保存が終わると、端末の写真アプリ（Androidではギャラリーやフォト）に入ります。</li>
-      </ol>
-      <p class="aside">「動画を保存」が出ない時は、投稿者の設定でその動画の保存が許可されていません。その場合は、下のお気に入りで残しておけます。</p>
+    <div class="guide-list">
+      <div class="guide-item">
+        <h3>保存（ダウンロード）</h3>
+        <div>
+          <p>動画を端末の写真アプリに保存できます。投稿者が保存を許可している動画だけが対象です。</p>
+          <ol>
+            <li>保存したい動画を開き、画面右側の「シェア」をタップします。</li>
+            <li>出てきたメニューから「動画を保存」をタップします。</li>
+            <li>保存が終わると、端末の写真アプリ（Androidではギャラリーやフォト）に入ります。</li>
+          </ol>
+          <p class="aside">「動画を保存」が出ない時は、投稿者の設定でその動画の保存が許可されていません。その場合は、下のお気に入りで残しておけます。</p>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <h3>お気に入り</h3>
+        <div>
+          <p>動画をアプリ内のお気に入りに入れて、あとで見返せます。端末には保存されません。</p>
+          <ol>
+            <li>動画を開き、画面右側のしおりの形のボタンをタップします。</li>
+            <li>見返す時は、プロフィール画面のしおりタブ（お気に入り）を開きます。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="guide-item">
+        <h3>コレクション</h3>
+        <div>
+          <p>お気に入りに入れた動画を、テーマごとに分けてまとめられます。</p>
+          <ol>
+            <li>プロフィール画面のしおりタブ（お気に入り）を開きます。</li>
+            <li>お気に入り内の「コレクション」から「コレクションを作成」をタップして、名前を付けます。</li>
+            <li>まとめたい動画を選んで追加します。</li>
+          </ol>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="guide-item">
-    <h3>お気に入り</h3>
-    <div>
-      <p>動画をアプリ内のお気に入りに入れて、あとで見返せます。端末には保存されません。</p>
-      <ol>
-        <li>動画を開き、画面右側のしおりの形のボタンをタップします。</li>
-        <li>見返す時は、プロフィール画面のしおりタブ（お気に入り）を開きます。</li>
-      </ol>
-    </div>
-  </div>
-
-  <div class="guide-item">
-    <h3>コレクション</h3>
-    <div>
-      <p>お気に入りに入れた動画を、テーマごとに分けてまとめられます。</p>
-      <ol>
-        <li>プロフィール画面のしおりタブ（お気に入り）を開きます。</li>
-        <li>お気に入り内の「コレクション」から「コレクションを作成」をタップして、名前を付けます。</li>
-        <li>まとめたい動画を選んで追加します。</li>
-      </ol>
-    </div>
-  </div>
-
-  <p class="checked">投稿者の設定によって、保存できない動画があります。ボタンの表記や手順はアプリの更新で変わることがあります（確認日：2026年12月3日）。</p>
-</section>
-
-<section class="sheet" id="ranking" aria-labelledby="ranking-title">
-  <h2 id="ranking-title"><span class="sec-mark">(b)</span>リンクだけランキング</h2>
-  <p class="lead">動画は再生しません。順位とひとことを見て、気になったものだけ「開く」からTikTokで見てください。</p>
-  <p class="lead">初期値は並びの見本として置いた数字です。実際の再生数や人気を表すものではありません。</p>
-
-  <p id="rank-status" class="status" role="status"></p>
-  <p id="rank-definition" class="definition">最新：登録が新しい順です。クリック数の順ではありません。回数は、見本の初期値に、このブラウザで開いた回数を足したものです。他の人のクリックは反映されません。初期リンクの登録日も見本です。</p>
-
-  <div class="tabs" role="tablist" aria-label="集計期間" id="period-tabs">
-    <button type="button" class="tab is-active" role="tab" id="tab-latest" aria-selected="true" aria-controls="rank-panel" tabindex="0">最新</button>
-    <button type="button" class="tab" role="tab" id="tab-day" aria-selected="false" aria-controls="rank-panel" tabindex="-1">1日</button>
-    <button type="button" class="tab" role="tab" id="tab-week" aria-selected="false" aria-controls="rank-panel" tabindex="-1">1週間</button>
-    <button type="button" class="tab" role="tab" id="tab-month" aria-selected="false" aria-controls="rank-panel" tabindex="-1">1ヶ月</button>
-  </div>
-  <div class="panel" id="rank-panel" role="tabpanel" aria-labelledby="tab-latest">
-    <div class="genres" id="genre-filter" role="group" aria-label="ジャンルで絞り込む"></div>
-    <div class="list-head" aria-hidden="true"><span>順位</span><span>ひとこと</span><span>ジャンル</span><span>回数</span></div>
-    <ol class="rank-list" id="rank-list"></ol>
-    <noscript><p class="row-empty">ランキングの表示にはJavaScriptが必要です。</p></noscript>
+    <p class="checked">投稿者の設定によって、保存できない動画があります。ボタンの表記や手順はアプリの更新で変わることがあります（確認日：2026年12月3日）。</p>
   </div>
 </section>
 
-<section class="sheet" id="register" aria-labelledby="register-title">
-  <h2 id="register-title">リンクを登録</h2>
-  <p>登録したリンクはこのブラウザ（localStorage）にだけ保存され、あなたの画面のランキングに混ざります。他の人には表示されません。</p>
+<section class="section-band band-canvas" id="ranking" aria-labelledby="ranking-title">
+  <div class="band-inner">
+    <h2 id="ranking-title"><span class="sec-mark">(b)</span>リンクだけランキング</h2>
+    <p class="lead">動画は再生しません。順位とひとことを見て、気になったものだけ「開く」からTikTokで見てください。</p>
+    <p class="lead">初期値は並びの見本として置いた数字です。実際の再生数や人気を表すものではありません。</p>
 
-  <form id="register-form" class="form" novalidate>
-    <div class="field">
-      <label for="reg-url">TikTok動画のURL<span class="req">必須</span></label>
-      <input id="reg-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.tiktok.com/@ユーザー名/video/1234567890" aria-describedby="reg-url-help reg-url-error" required>
-      <p id="reg-url-help" class="help">アプリの「シェア」→「リンクをコピー」で取ったURLを貼ってください。vm.tiktok.com などの短いURLも使えます。</p>
-      <p id="reg-url-error" class="error" role="alert" hidden></p>
-    </div>
-    <div class="field">
-      <label for="reg-genre">ジャンル<span class="req">必須</span></label>
-      <select id="reg-genre" name="genre" aria-describedby="reg-genre-error" required>
-        <option value="">選んでください</option>
-        <option value="料理">料理</option>
-        <option value="音楽">音楽</option>
-        <option value="ダンス">ダンス</option>
-        <option value="動物">動物</option>
-        <option value="ライフハック">ライフハック</option>
-        <option value="コメディ">コメディ</option>
-        <option value="美容">美容</option>
-        <option value="旅行">旅行</option>
-        <option value="勉強">勉強</option>
-        <option value="その他">その他</option>
-      </select>
-      <p id="reg-genre-error" class="error" role="alert" hidden></p>
-    </div>
-    <div class="field">
-      <label for="reg-note">ひとこと<span class="req">任意</span></label>
-      <input id="reg-note" name="note" type="text" autocomplete="off" aria-describedby="reg-note-help reg-note-error">
-      <p id="reg-note-help" class="help">40字まで。ランキングの見出しになります。空欄ならURLを表示します。</p>
-      <p id="reg-note-error" class="error" role="alert" hidden></p>
-    </div>
-    <button type="submit" class="submit">ランキングに追加</button>
-  </form>
-  <p id="register-status" class="status" role="status"></p>
+    <p id="rank-status" class="status" role="status"></p>
+    <p id="rank-definition" class="definition">最新：登録が新しい順です。クリック数の順ではありません。回数は、見本の初期値に、このブラウザで開いた回数を足したものです。他の人のクリックは反映されません。初期リンクの登録日も見本です。</p>
 
-  <div class="danger">
-    <div class="danger-buttons">
-      <button type="button" class="plain-btn" id="clear-mine">自分の登録をすべて消す</button>
-      <button type="button" class="plain-btn" id="clear-clicks">自分のクリック記録を消す</button>
+    <div class="tabs" role="tablist" aria-label="集計期間" id="period-tabs">
+      <button type="button" class="tab is-active" role="tab" id="tab-latest" aria-selected="true" aria-controls="rank-panel" tabindex="0">最新</button>
+      <button type="button" class="tab" role="tab" id="tab-day" aria-selected="false" aria-controls="rank-panel" tabindex="-1">1日</button>
+      <button type="button" class="tab" role="tab" id="tab-week" aria-selected="false" aria-controls="rank-panel" tabindex="-1">1週間</button>
+      <button type="button" class="tab" role="tab" id="tab-month" aria-selected="false" aria-controls="rank-panel" tabindex="-1">1ヶ月</button>
     </div>
-    <p class="help">どちらも、このブラウザに保存した分だけを消します。初期リンクは消えません。</p>
+    <div class="panel" id="rank-panel" role="tabpanel" aria-labelledby="tab-latest">
+      <div class="genres" id="genre-filter" role="group" aria-label="ジャンルで絞り込む"></div>
+      <div class="list-head" aria-hidden="true"><span>順位</span><span>ひとこと</span><span>ジャンル</span><span>回数</span></div>
+      <ol class="rank-list" id="rank-list"></ol>
+      <noscript><p class="row-empty">ランキングの表示にはJavaScriptが必要です。</p></noscript>
+    </div>
   </div>
 </section>
 
-<section class="sheet" id="pro" aria-labelledby="pro-title">
-  <h2 id="pro-title"><span class="sec-mark">(c)</span>Pro（準備中）</h2>
-  <p class="price"><small>月額</small>¥500<small>（予定）</small></p>
-  <p>まだ提供していません。関心がある方はメールで知らせてください。準備ができたら連絡します。</p>
-  <h3 class="pro-heading">予定している機能</h3>
-  <ul class="pro-list">
-    <li>ジャンル別ランキングの新着お知らせ</li>
-    <li>登録リンクの並び替え・固定表示</li>
-    <li>月次ジャンルレポート</li>
-  </ul>
-  <p><a class="mail" href="mailto:velvet-orbit-317@muse.ai?subject=TikTok%E3%83%AA%E3%83%B3%E3%82%AF%E3%83%9C%E3%83%BC%E3%83%89%20Pro%E6%A1%88%E5%86%85%E5%B8%8C%E6%9C%9B">Proの案内を受け取る（メール）</a></p>
-  <p class="help">メールを送っても、申し込みや支払いにはなりません。</p>
+<section class="section-band band-soft" id="register" aria-labelledby="register-title">
+  <div class="band-inner">
+    <h2 id="register-title">リンクを登録</h2>
+    <p class="section-intro">登録したリンクはこのブラウザ（localStorage）にだけ保存され、あなたの画面のランキングに混ざります。他の人には表示されません。</p>
+
+    <form id="register-form" class="form" novalidate>
+      <div class="field">
+        <label for="reg-url">TikTok動画のURL<span class="req">必須</span></label>
+        <input id="reg-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.tiktok.com/@ユーザー名/video/1234567890" aria-describedby="reg-url-help reg-url-error" required>
+        <p id="reg-url-help" class="help">アプリの「シェア」→「リンクをコピー」で取ったURLを貼ってください。vm.tiktok.com などの短いURLも使えます。</p>
+        <p id="reg-url-error" class="error" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="reg-genre">ジャンル<span class="req">必須</span></label>
+        <div class="select-wrap">
+          <select id="reg-genre" name="genre" aria-describedby="reg-genre-error" required>
+            <option value="">選んでください</option>
+            <option value="料理">料理</option>
+            <option value="音楽">音楽</option>
+            <option value="ダンス">ダンス</option>
+            <option value="動物">動物</option>
+            <option value="ライフハック">ライフハック</option>
+            <option value="コメディ">コメディ</option>
+            <option value="美容">美容</option>
+            <option value="旅行">旅行</option>
+            <option value="勉強">勉強</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+        <p id="reg-genre-error" class="error" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="reg-note">ひとこと<span class="req">任意</span></label>
+        <input id="reg-note" name="note" type="text" autocomplete="off" aria-describedby="reg-note-help reg-note-error">
+        <p id="reg-note-help" class="help">40字まで。ランキングの見出しになります。空欄ならURLを表示します。</p>
+        <p id="reg-note-error" class="error" role="alert" hidden></p>
+      </div>
+      <button type="submit" class="submit">ランキングに追加</button>
+    </form>
+    <p id="register-status" class="status" role="status"></p>
+
+    <div class="danger">
+      <div class="danger-buttons">
+        <button type="button" class="plain-btn" id="clear-mine">自分の登録をすべて消す</button>
+        <button type="button" class="plain-btn" id="clear-clicks">自分のクリック記録を消す</button>
+      </div>
+      <p class="help">どちらも、このブラウザに保存した分だけを消します。初期リンクは消えません。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-band band-canvas" id="pro" aria-labelledby="pro-title">
+  <div class="band-inner">
+    <div class="pro-card">
+      <h2 id="pro-title"><span class="sec-mark">(c)</span>Pro（準備中）</h2>
+      <p class="price"><small>月額</small>¥500<small>（予定）</small></p>
+      <p>まだ提供していません。関心がある方はメールで知らせてください。準備ができたら連絡します。</p>
+      <h3 class="pro-heading">予定している機能</h3>
+      <ul class="pro-list">
+        <li>ジャンル別ランキングの新着お知らせ</li>
+        <li>登録リンクの並び替え・固定表示</li>
+        <li>月次ジャンルレポート</li>
+      </ul>
+      <p><a class="mail" href="mailto:velvet-orbit-317@muse.ai?subject=TikTok%E3%83%AA%E3%83%B3%E3%82%AF%E3%83%9C%E3%83%BC%E3%83%89%20Pro%E6%A1%88%E5%86%85%E5%B8%8C%E6%9C%9B">Proの案内を受け取る（メール）</a></p>
+      <p class="help">メールを送っても、申し込みや支払いにはなりません。</p>
+    </div>
+  </div>
 </section>
 </main>
 
-<footer class="sheet foot">
-  <p>運営：個人運営のツール集</p>
-  <p>TikTok公式とは関係のない個人運営の案内です。動画のダウンロード代行はしません。</p>
-  <p>初期リンクは2026年12月3日時点のものです。投稿者の削除や非公開で開けなくなることがあります。</p>
+<footer class="foot">
+  <div class="band-inner">
+    <p>運営：個人運営のツール集</p>
+    <p>TikTok公式とは関係のない個人運営の案内です。動画のダウンロード代行はしません。</p>
+    <p>初期リンクは2026年12月3日時点のものです。投稿者の削除や非公開で開けなくなることがあります。</p>
+  </div>
 </footer>
 
 </div>
