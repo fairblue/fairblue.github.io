@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5YvaoWybF4jHUjYnXOQ13Gm3rYPklpRFv/srMlSiMF8=' https://gc.zgo.at; style-src 'sha256-cS+y2X2KUowsE+1lcyQ2lpu3HVaXJvYT6oSh/qGZmGY='; connect-src https://fairblue.goatcounter.com; img-src https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ylZ2q+JmO77PHMQR/kHeHV3d0XJgNM8QJyiaCmEKdes=' https://gc.zgo.at; style-src 'sha256-cS+y2X2KUowsE+1lcyQ2lpu3HVaXJvYT6oSh/qGZmGY='; connect-src https://fairblue.goatcounter.com; img-src https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#ffe3f0">
 <title>P ちいかわ なんか小さくてかわいいやつ 99ver.（妄想機種）｜架空のパチンコ台シリーズ</title>
 <meta property="og:type" content="website">
@@ -468,6 +468,10 @@ footer.bottom a { color: var(--pink-d); }
     if (!AC || muted || document.hidden) return;
     var rush = machine.state === 'st' || !!bonus;
     var interval = rush ? 150 : 260;
+    if (spin && maOn(spin.plan, spin.tl)) { // 決着前の「間」は BGM を止める（SFX はそのまま）
+      var maAt = spin.start + spin.tl.resultAt;
+      if (now >= maAt - MA_MS && now <= maAt + 60) return;
+    }
     if (now < bgmNext) return;
     bgmNext = now + interval;
     var seq = rush ? BGM_RUSH : BGM_NORMAL;
@@ -810,7 +814,7 @@ footer.bottom a { color: var(--pink-d); }
   // ================================================================ 大当たり
   function roundMs() { return machine.spec.id === 'vchallenge' ? 700 : 1500; }
   function startBonus(now, plan) {
-    bonus = { phase: 'intro', phaseStart: now, rounds: plan.rounds, round: 0, symbol: plan.symbols[0], next: plan.next, premium: plan.premium, fromST: plan.stateAtStart === 'st', count: 0 };
+    bonus = { phase: 'intro', phaseStart: now, rounds: plan.rounds, round: 0, symbol: plan.symbols[0], next: plan.next, premium: plan.premium, fromST: plan.stateAtStart === 'st', count: 0, slashed: false };
     parts = []; partsAt = now; burst(60);
     SFX.fanfare(plan.premium);
     say((plan.premium ? '7揃い！ プレミアム大当たり（10R＋RUSH確定）' : '大当たり！ ' + plan.rounds + 'R') + (auto ? '｜大当たり中はAUTO発射を止めます' : ''));
@@ -867,16 +871,22 @@ footer.bottom a { color: var(--pink-d); }
       glow(ctx, cx - gap, y, size * (0.85 + beat * 0.15), gc, 0.65 + beat * 0.35);
       glow(ctx, cx + gap, y, size * (0.85 + beat * 0.15), gc, 0.65 + beat * 0.35);
     }
+    var medal = machine.state === 'st', pad = medal ? 6 : 2; // RUSH中は図柄をメダル枠に載せる
     for (var i = 0; i < 3; i++) {
       var v = reelValue(i, t, plan, tl);
       var x = cx + (i - 1) * gap;
       if (v.moving) {
         var off = v.frac * size;
-        ctx.save(); ctx.beginPath(); ctx.rect(x - size / 2 - 2, y - size / 2 - 4, size + 4, size + 8); ctx.clip();
+        ctx.save(); ctx.beginPath(); ctx.rect(x - size / 2 - pad, y - size / 2 - 4 - (pad - 2), size + pad * 2, size + 8 + (pad - 2) * 2); ctx.clip();
+        if (medal) {
+          drawMedal(ctx, x, y - off, size);
+          drawMedal(ctx, x, y - off + size + 4, size);
+        }
         drawSymbol(ctx, v.n, x, y - off, size, true);
         drawSymbol(ctx, v.n % 7 + 1, x, y - off + size + 4, size, true);
         ctx.restore();
       } else {
+        if (medal) drawMedal(ctx, x, y, size);
         drawSymbol(ctx, v.n, x, y, size, false);
       }
     }
@@ -884,8 +894,10 @@ footer.bottom a { color: var(--pink-d); }
 
   function drawReachScene(now, t, plan, tl) {
     var r = board.LCD, rc = L.findById(L.REACHES, plan.reach), c = ctx;
+    var bg0 = rc.palette[0], bg1 = shade(bg0, 30);
+    if (machine.state === 'st') { bg0 = mix(bg0, '#2b0f3a', 0.35); bg1 = mix(bg1, '#2b0f3a', 0.35); }
     var g = c.createLinearGradient(0, r.y, 0, r.y + r.h);
-    g.addColorStop(0, rc.palette[0]); g.addColorStop(1, shade(rc.palette[0], 30));
+    g.addColorStop(0, bg0); g.addColorStop(1, bg1);
     c.fillStyle = g; c.fillRect(r.x, r.y, r.w, r.h);
     // 背景の粒（モチーフの色で流れる）
     for (var i = 0; i < 30; i++) {
@@ -907,8 +919,10 @@ footer.bottom a { color: var(--pink-d); }
     c.lineTo(r.x + r.w, r.y + r.h); c.lineTo(r.x, r.y + r.h); c.closePath(); c.fill();
     var span = (tl.resultAt - tl.reachStart) / rc.steps.length;
     var idx = Math.min(rc.steps.length - 1, Math.floor((t - tl.reachStart) / span));
-    var tier = tierColor(rc);
-    if (!cutinOn(t, rc, tl)) { // タイトルの帯。カットイン中は同じ名前が重なるので出さない
+    var tier = tierColor(rc), left = tl.resultAt - t, climax = left >= 0 && left < 1500, push = pushOn(t, rc, tl);
+    // クライマックス（残り1500ms）はモチーフの背後にティア色の放射集中線
+    if (climax) drawRays(r.x + r.w / 2, r.y + 122, tier, push ? 0.2 : 0.13, now);
+    if (!push && !(isSuper(rc) && t - tl.reachStart < CARD_MS) && !cutinOn(t, rc, tl)) { // タイトルの帯。カード・カットイン・PUSH中は出さない
       c.save();
       c.globalAlpha = 0.72; c.fillStyle = mix(tier, '#1a0f28', 0.8); c.fillRect(r.x, r.y + 49, r.w, 39);
       c.globalAlpha = 1; c.fillStyle = tier; c.fillRect(r.x, r.y + 49, r.w, 1); c.fillRect(r.x, r.y + 87, r.w, 1);
@@ -916,32 +930,160 @@ footer.bottom a { color: var(--pink-d); }
       text(c, rc.tier, r.x + r.w / 2, r.y + 58, 11, tier, 'center', 200);
       text(c, rc.name, r.x + r.w / 2, r.y + 76, 17, '#ffffff', 'center', 200);
     }
-    var bob = Math.sin(now / 300) * 3;
-    drawMotif(c, rc.motif, r.x + r.w / 2, r.y + 122 + bob, Math.min(76, 56 + idx * 5), now);
-    var line;
+    var bob = Math.sin(now / 300) * 3, bob2 = Math.sin((now + 400) / 300) * 3;
+    var msize = Math.min(88, 54 + idx * 7);
+    // ステップの偶奇で左右へ ±10px ドリフト（切り替わりは250msで寄せる。calm は即座）
+    var drift = idx % 2 === 0 ? -10 : 10, into = (t - tl.reachStart) - idx * span;
+    if (idx > 0 && !calm && into < 250) drift = -drift + 2 * drift * Math.max(0, into) / 250;
+    var my = push ? r.y + 94 : r.y + 122;
+    drawMotif(c, rc.motif, r.x + r.w / 2 - 58, my + 20 + bob2, msize * 0.45, now + 400); // 相方
+    drawMotif(c, rc.motif, r.x + r.w / 2 + drift, my + bob, push ? msize * 0.85 : msize, now);
+    if (rc.tier.indexOf('プレミアム') >= 0 && push) drawCaution(now);
+    var line, winSub = false;
     if (t < tl.resultAt) line = rc.steps[idx];
     else if (plan.revival && t < tl.c) {
       var rv = L.findById(L.REVIVAL, plan.revival);
-      line = t < tl.resultAt + 900 ? rc.lose : rv.text;
-    } else line = plan.hit ? rc.win : rc.lose;
-    var lg = c.createLinearGradient(0, r.y + r.h - 54, 0, r.y + r.h - 10);
-    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.45)');
-    c.fillStyle = lg; c.fillRect(r.x, r.y + r.h - 54, r.w, 44);
-    if (pushOn(t, rc, tl)) drawPush(now); // PUSH と重なる間はセリフを出さない
-    else text(c, line, r.x + r.w / 2, r.y + 172, 13, '#ffffff', 'center', 212);
-    // 進行バー
-    var prog = Math.min(1, (t - tl.reachStart) / (tl.c - tl.reachStart));
-    c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(r.x + 20, r.y + r.h - 8, r.w - 40, 3);
-    c.fillStyle = rc.palette[1]; c.fillRect(r.x + 20, r.y + r.h - 8, (r.w - 40) * prog, 3);
+      if (t < tl.resultAt + 900) line = rc.lose;
+      else { line = rv.text; winSub = true; }
+    } else { line = plan.hit ? rc.win : rc.lose; winSub = plan.hit; }
+    // PUSH 中は進行バーと字幕を出さず PUSH のみ描く
+    if (push) {
+      drawPush(now);
+    } else {
+      var subSize = winSub ? 15 : 13, subLh = Math.max(16, subSize + 3);
+      c.font = subFont(subSize);
+      var subN = wrap(c, line, 204).length;
+      var prog = Math.min(1, (t - tl.reachStart) / (tl.resultAt - tl.reachStart)), barY = r.y + r.h - 26 - (subN - 1) * subLh;
+      c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(r.x + 20, barY, r.w - 40, 3);
+      c.fillStyle = rc.palette[1]; c.fillRect(r.x + 20, barY, (r.w - 40) * prog, 3);
+      subtitle(c, line, r.x + r.w / 2, r.y + r.h - 12, subSize, 204, winSub ? '#ffd84a' : '#ffffff'); // 字幕（帯なし・文字＋黒縁）
+    }
   }
   function shade(hex, amt) {
-    var n = parseInt(hex.slice(1), 16), rr2 = Math.min(255, (n >> 16) + amt), gg = Math.min(255, ((n >> 8) & 255) + amt), bb = Math.min(255, (n & 255) + amt);
-    return 'rgb(' + rr2 + ',' + gg + ',' + bb + ')';
+    var n = parseInt(hex.slice(1), 16);
+    function ch(s) { var v = Math.max(0, Math.min(255, ((n >> s) & 255) + amt)); return (v < 16 ? '0' : '') + v.toString(16); }
+    return '#' + ch(16) + ch(8) + ch(0);
   }
   function tierColor(rc) { return rc.tier.indexOf('プレミアム') >= 0 ? '#ffd84a' : rc.tier.indexOf('スーパー') >= 0 ? '#ff9ec7' : '#ffffff'; }
   function isSuper(rc) { return /スーパー|プレミアム/.test(rc.tier); }
   var CUTIN_MS = 750; // リーチ開始のカットインの長さ
-  function cutinOn(t, rc, tl) { return isSuper(rc) && t - tl.reachStart < CUTIN_MS; }
+  var CARD_MS = 480;  // カットインの前に出す明朝ストロボカードの長さ
+  function cutinOn(t, rc, tl) { var rt = t - tl.reachStart; return isSuper(rc) && rt >= CARD_MS && rt < CARD_MS + CUTIN_MS; }
+  var MINCHO = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", serif';
+  // 明朝ストロボカード：黒地に極太明朝でリーチ名。240ms周期で前半130msだけ出す（calm は点滅させず薄く出しっぱなし）
+  function drawMinchoCard(rt, rc) {
+    if (rt < 0 || rt >= CARD_MS) return;
+    if (!calm && rt % 240 >= 130) return;
+    var r = board.LCD, c = ctx, prem = rc.tier.indexOf('プレミアム') >= 0, ruled = prem || /（強）|（最強）/.test(rc.tier);
+    var size = 32, cx = r.x + r.w / 2, cy = r.y + r.h / 2, col = prem ? '#ffd84a' : '#ffffff';
+    c.save();
+    c.globalAlpha = calm ? 0.85 : 1;
+    c.fillStyle = '#000000'; c.fillRect(r.x, r.y, r.w, r.h);
+    c.font = '900 ' + size + 'px ' + MINCHO;
+    var w = c.measureText(rc.name).width;
+    if (w > 200) { size = Math.max(10, Math.floor(size * 200 / w)); c.font = '900 ' + size + 'px ' + MINCHO; w = c.measureText(rc.name).width; }
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col;
+    c.fillText(rc.name, cx, cy);
+    if (ruled) {
+      var dy = size * 0.85;
+      c.fillRect(cx - w / 2, cy - dy - 1, w, 2);
+      c.fillRect(cx - w / 2, cy + dy - 1, w, 2);
+    }
+    c.restore();
+  }
+  // 放射集中線：中心から24本の細い扇形。ゆっくり回す（calm は止める）
+  function drawRays(cx, cy, col, a, now) {
+    var c = ctx, rot = calm ? 0 : now / 1400, R = 300, hw = Math.PI / 24 * 0.42;
+    c.save(); c.fillStyle = rgba(col, a); c.beginPath();
+    for (var i = 0; i < 24; i++) {
+      var ang = rot + i * Math.PI / 12;
+      c.moveTo(cx, cy);
+      c.lineTo(cx + Math.cos(ang - hw) * R, cy + Math.sin(ang - hw) * R);
+      c.lineTo(cx + Math.cos(ang + hw) * R, cy + Math.sin(ang + hw) * R);
+      c.closePath();
+    }
+    c.fill(); c.restore();
+  }
+  // CAUTION帯：液晶の上下端に高さ8pxの黄黒45度ストライプ
+  function drawCaution(now) {
+    var r = board.LCD, c = ctx, off = calm ? 0 : (now / 24) % 16;
+    [r.y, r.y + r.h - 8].forEach(function (y) {
+      c.save(); c.beginPath(); c.rect(r.x, y, r.w, 8); c.clip();
+      c.fillStyle = '#ffd21f'; c.fillRect(r.x, y, r.w, 8);
+      c.fillStyle = '#141414';
+      for (var x = r.x - 16 + off; x < r.x + r.w; x += 16) {
+        c.beginPath(); c.moveTo(x, y + 8); c.lineTo(x + 8, y); c.lineTo(x + 16, y); c.lineTo(x + 8, y + 8); c.closePath(); c.fill();
+      }
+      c.restore();
+    });
+  }
+  // 字幕：文字＋黒縁。長い行は折り返し、最終行の中心を y に置いて上へ積む。行数を返す
+  function subFont(size) { return 'bold ' + size + 'px system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif'; }
+  function subtitle(c, str, x, y, size, maxW, col) {
+    c.font = subFont(size);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 3; c.fillStyle = col || '#ffffff';
+    var lines = wrap(c, str, maxW), lh = Math.max(16, size + 3);
+    if (lines.length >= 2) {
+      var last = lines[lines.length - 1], prev = lines[lines.length - 2];
+      if (last.length <= 2) {
+        var move = 3 - last.length;
+        if (prev.length - move >= 4) {
+          lines[lines.length - 2] = prev.slice(0, prev.length - move);
+          lines[lines.length - 1] = prev.slice(prev.length - move) + last;
+        }
+      }
+    }
+    lines.forEach(function (ln, i) {
+      var ly = y - (lines.length - 1 - i) * lh;
+      c.strokeText(ln, x, ly); c.fillText(ln, x, ly);
+    });
+    return lines.length;
+  }
+  // 「間」：リーチが2秒以上続く変動（確定演出を除く）で、決着前に暗転して光が中心へ収束し、結果でホワイトアウト
+  var MA_MS = 520;
+  function maOn(plan, tl) { return !!plan.reach && !plan.kakutei && tl.resultAt - tl.reachStart >= 2000; }
+  function drawMa(t, plan, tl) {
+    if (!maOn(plan, tl)) return;
+    var r = board.LCD, c = ctx, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    if (t >= tl.resultAt - MA_MS && t < tl.resultAt) {
+      var k = (t - (tl.resultAt - MA_MS)) / MA_MS;
+      c.fillStyle = rgba('#000000', k * (calm ? 0.6 : 0.94)); c.fillRect(r.x, r.y, r.w, r.h);
+      var rad = 46 - 40 * k, tier = tierColor(L.findById(L.REACHES, plan.reach));
+      glow(c, cx, cy, rad, tier, 0.9);
+      glow(c, cx, cy, rad * 0.55, '#ffffff', 1);
+    } else if (!calm && t >= tl.resultAt && t < tl.resultAt + 110) {
+      c.fillStyle = rgba('#ffffff', 0.85 * (1 - (t - tl.resultAt) / 110)); c.fillRect(r.x, r.y, r.w, r.h);
+    }
+  }
+  // 当たり停止インパクト：中図柄が止まった直後650ms、中央図柄のバウンス拡大＋3連リング＋弱い放射フラッシュ
+  // 復活演出の変動は resultAt が「ハズレに見せる停止」なので、本当の停止（tl.c）を起点にする
+  function drawHitImpact(t, plan, tl) {
+    if (!plan.hit) return;
+    var at = plan.revival || tl.resultAt == null ? tl.c : tl.resultAt, dt = t - at;
+    if (dt < 0 || dt >= 650) return;
+    var r = board.LCD, c = ctx, small = !!plan.reach, size = small ? 34 : 58, ratio = size / 58;
+    var cx = r.x + r.w / 2, cy = small ? r.y + 26 : r.y + r.h / 2 - 6;
+    if (dt < 300) glow(c, cx, cy, 150 * ratio, '#ffffff', (calm ? 0.09 : 0.18) * (1 - dt / 300));
+    var sc = calm ? 1 : 1 + 0.18 * Math.sin(Math.PI * Math.min(1, dt / 400));
+    drawSymbol(c, plan.symbols[1], cx, cy, size * sc, false);
+    c.save(); c.strokeStyle = rgba('#ffd84a', (1 - dt / 650) * 0.7); c.lineWidth = 2;
+    var r0 = small ? 8 : 12;
+    for (var k = 0; k < 3; k++) { c.beginPath(); c.arc(cx, cy, r0 + (dt * 0.14 + k * 20) * ratio, 0, Math.PI * 2); c.stroke(); }
+    c.restore();
+  }
+  // RUSH中のメダル枠（図柄の背後に敷く）
+  function drawMedal(c, x, y, s) {
+    var small = s <= 34, m = s + (small ? 2 : 4), lw = small ? 2 : 2.5;
+    var x0 = x - m / 2, y0 = y - m / 2, g = c.createLinearGradient(0, y0, 0, y0 + m);
+    g.addColorStop(0, '#ffd84a'); g.addColorStop(1, '#d08f14');
+    c.save();
+    rr(c, x0, y0, m, m, 10); c.fillStyle = '#4a0f2e'; c.fill();
+    c.strokeStyle = g; c.lineWidth = lw; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(x0 + 10, y0 + 2.5); c.lineTo(x0 + m - 10, y0 + 2.5); c.stroke();
+    c.restore();
+  }
 
   // 液晶を斜めに横切る帯カットイン。t は開始からの経過ms
   function drawCutin(t, dur, label, col) {
@@ -980,7 +1122,7 @@ footer.bottom a { color: var(--pink-d); }
     c.fillStyle = '#2a1238'; c.fillRect(r.x, r.y, r.w, r.h);
     if (plan.kakutei === 'photo') { // フラッシュと写真の枠
       var fl = Math.max(0, 1 - (t % 700) / 300);
-      c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.strokeRect(r.x + 30, r.y + 40, r.w - 60, r.h - 90);
+      c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.strokeRect(r.x + 30, r.y + 34, r.w - 60, r.h - 104);
       c.fillStyle = 'rgba(255,255,255,' + (fl * 0.9) + ')'; c.fillRect(r.x, r.y, r.w, r.h);
     } else if (plan.kakutei === 'stage') { // スポットライト
       for (var i = 0; i < 3; i++) {
@@ -992,7 +1134,6 @@ footer.bottom a { color: var(--pink-d); }
     drawMotif(c, k.motif, r.x + r.w / 2, r.y + 95, 60, now);
     text(c, k.text, r.x + r.w / 2, r.y + 150, 14, '#ffffff', 'center', 190);
     text(c, '大当たり確定', r.x + r.w / 2, r.y + 176, 18, '#ffd84a', 'center', 200);
-    drawCutin(t, 600, '大当たり確定', '#ffd84a');
   }
 
   function drawGroup(t) { // 群予告：点と星が横切る（シルエットのみ）
@@ -1030,14 +1171,34 @@ footer.bottom a { color: var(--pink-d); }
     });
   }
 
-  function drawBonusTitle(c, str, size) { // 大当たりのタイトル専用。原点を中心に、濃色フチ→白フチ→金グラデーションの順で描く
+  function drawBonusTitle(c, str, size, cols) { // 大当たりのタイトル専用。原点を中心に、濃色フチ→白フチ→金グラデーションの順で描く
     var g = c.createLinearGradient(0, -size / 2, 0, size / 2), maxW = 194;
-    g.addColorStop(0, '#fff3b0'); g.addColorStop(1, '#ffb52e');
+    cols = cols || ['#fff3b0', '#ffb52e'];
+    g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]);
     c.font = '900 ' + size + 'px system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     c.strokeStyle = 'rgba(90,10,50,.9)'; c.lineWidth = size * 0.32; c.strokeText(str, 0, 0, maxW);
     c.strokeStyle = '#ffffff'; c.lineWidth = size * 0.14; c.strokeText(str, 0, 0, maxW);
     c.fillStyle = g; c.fillText(str, 0, 0, maxW);
+  }
+  // 昇格前の仮タイトル（銀白）。フチ取りの手順は金と同じ
+  function drawBonusTitleSilver(c, str, size) { drawBonusTitle(c, str, size, ['#ffffff', '#b9c2cc']); }
+  // 昇格の斜めビーム斬撃。k=0→1 で左上から右下へ走り、幅は拡大→縮小
+  function drawSlash(k) {
+    var r = board.LCD, c = ctx, x0 = r.x - 30, y0 = r.y - 12, x1 = r.x + r.w + 30, y1 = r.y + r.h + 12;
+    var head = Math.min(1, k * 1.8), tail = Math.max(0, k * 1.8 - 0.8), w = 3 + Math.sin(Math.PI * k) * 12;
+    function beam(col, lw) {
+      c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+      c.moveTo(x0 + (x1 - x0) * tail, y0 + (y1 - y0) * tail); c.lineTo(x0 + (x1 - x0) * head, y0 + (y1 - y0) * head); c.stroke();
+    }
+    c.save(); c.lineCap = 'round';
+    c.globalCompositeOperation = 'lighter';
+    beam(rgba('#ffc93c', 0.5), w * 2.6);
+    beam(rgba('#ffe9a0', 0.8), w * 1.3);
+    c.globalCompositeOperation = 'source-over';
+    beam('#ffffff', Math.max(1.5, w * 0.45));
+    c.restore();
+    if (!calm) { c.fillStyle = rgba('#ffffff', 0.35 * Math.sin(Math.PI * k)); c.fillRect(r.x, r.y, r.w, r.h); }
   }
   function drawBonus(now) {
     var r = board.LCD, c = ctx, cx = r.x + r.w / 2, intro = bonus.phase === 'intro';
@@ -1046,18 +1207,24 @@ footer.bottom a { color: var(--pink-d); }
       var s = bonus.symbol, dt = now - bonus.phaseStart;
       for (var i = 0; i < 3; i++) drawSymbol(c, s, cx + (i - 1) * 66, r.y + 80 + Math.sin(now / 150 + i) * 4, 56, false);
       var zoom = calm ? 1 : dt < 220 ? 0.6 + 0.45 * dt / 220 : dt < 360 ? 1.05 - 0.05 * (dt - 220) / 140 : 1;
+      // プレミアム／7図柄は二段階昇格：銀白の仮タイトル → 850msから斜め斬撃 → 1000msで金タイトル
+      var promo = bonus.premium === true || bonus.symbol === 7, silver = promo && dt < 1000;
+      if (promo && !silver && !bonus.slashed) { bonus.slashed = true; burst(46); }
       c.save(); c.translate(cx, r.y + 140); c.scale(zoom, zoom);
-      glow(c, 0, 0, 70, '#ffc93c', 0.55);
-      if (bonus.premium) drawBonusTitle(c, 'プレミアム大当たり', 21);
+      glow(c, 0, 0, 70, silver ? '#dfe6ee' : '#ffc93c', 0.55);
+      if (silver) drawBonusTitleSilver(c, '大当たり', 30);
+      else if (bonus.premium) drawBonusTitle(c, 'プレミアム大当たり', 21);
       else drawBonusTitle(c, '大当たり', 30);
       c.restore();
       text(c, bonus.rounds + 'R' + (bonus.next === 'st' ? '＋RUSH' : '＋時短'), cx, r.y + 170, 15, '#ffffff');
-      if (bonus.premium && !calm) { // 虹の帯が横断する
-        var bx = r.x - 90 + (dt % 1100) / 1100 * (r.w + 90), rg = c.createLinearGradient(bx, 0, bx + 90, 0);
+      if (bonus.premium && !calm && !silver) { // 虹の帯が横断する
+        var phase = (promo ? dt - 1000 : dt) % 1100;
+        var bx = r.x - 90 + phase / 1100 * (r.w + 90), rg = c.createLinearGradient(bx, 0, bx + 90, 0);
         for (var h = 0; h <= 6; h++) rg.addColorStop(h / 6, rgba(h * 50, h === 0 || h === 6 ? 0 : 0.45));
         c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = rg; c.fillRect(bx, r.y, 90, r.h); c.restore();
       }
       if (!calm && dt < 350) { c.fillStyle = rgba('#ffe9a0', 0.8 * (1 - dt / 350)); c.fillRect(r.x, r.y, r.w, r.h); }
+      if (promo && dt >= 850 && dt < 1000) drawSlash((dt - 850) / 150);
     } else if (bonus.phase === 'round') {
       text(c, 'ROUND ' + (bonus.round + 1) + ' / ' + bonus.rounds, cx, r.y + 40, 18, '#ffffff');
       var stage = machine.chain > 1 ? L.CHAIN_STAGES[(machine.chain - 2) % L.CHAIN_STAGES.length] : 'むちゃフェスのステージで大当たりライブ';
@@ -1084,9 +1251,13 @@ footer.bottom a { color: var(--pink-d); }
   }
 
   function drawIdle(now) {
-    var r = board.LCD, cx = r.x + r.w / 2;
+    var r = board.LCD, cx = r.x + r.w / 2, y = r.y + r.h / 2 - 6, medal = machine.state === 'st';
     var last = machine.lastSymbols || [1, 2, 3];
-    for (var i = 0; i < 3; i++) drawSymbol(ctx, last[i], cx + (i - 1) * 66, r.y + r.h / 2 - 6, 58, false);
+    for (var i = 0; i < 3; i++) {
+      var x = cx + (i - 1) * 66;
+      if (medal) drawMedal(ctx, x, y, 58);
+      drawSymbol(ctx, last[i], x, y, 58, false);
+    }
   }
 
   function drawLCDInfo(now) {
@@ -1113,19 +1284,22 @@ footer.bottom a { color: var(--pink-d); }
         var inReach = p.reach && t >= tl.reachStart;
         if (inReach) drawReachScene(now, t, p, tl);
         drawReels(now, t, p, tl, inReach);
+        drawHitImpact(t, p, tl); // 当たり停止の直後だけ（結果確定後の表現）
         // 確定演出の変動では、先読み・群予告の絵も出さない（テロップと同じ扱い）
         if (!p.kakutei && p.holdColor === 'red' && t < 1400) drawMotif(ctx, 'question', r.x + r.w - 30, r.y + 34, 36, now);
         if (!p.kakutei && p.group && t < 1600) drawGroup(t);
         if (!inReach) drawLCDInfo(now);
         else {
-          var rc = L.findById(L.REACHES, p.reach);
-          if (cutinOn(t, rc, tl)) drawCutin(t - tl.reachStart, CUTIN_MS, rc.name, tierColor(rc));
+          var rc = L.findById(L.REACHES, p.reach), rst = t - tl.reachStart;
+          if (isSuper(rc)) drawMinchoCard(rst, rc); // 明朝ストロボカード → 斜めカットインの順に接続
+          if (cutinOn(t, rc, tl)) drawCutin(rst - CARD_MS, CUTIN_MS, rc.name, tierColor(rc));
           if (p.revival) { // 復活のテロップと効果音（resultAt の900ms後）に合わせる
             var rt = t - tl.resultAt - 900;
             drawCutin(rt, 700, '復活', '#ffd84a');
             if (!calm && rt >= 0 && rt < 250) { ctx.fillStyle = rgba('#ffffff', 1 - rt / 250); ctx.fillRect(r.x, r.y, r.w, r.h); }
           }
         }
+        drawMa(t, p, tl); // 「間」はリール・カットインより上、液晶の最後段
       }
     } else { drawIdle(now); drawLCDInfo(now); }
     ctx.restore();
