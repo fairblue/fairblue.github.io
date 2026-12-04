@@ -1,0 +1,924 @@
+<!-- 公開用コピー（2026-12-04 事業計画の実行で作成）。原本：~/workspace/goals/ai/コンサル依頼前チェック/index.html。
+     原本との差分は OGメタ、GoatCounter 計測タグ、先頭コメントのみ。 -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コンサル依頼前チェック｜契約前に確認したい20項目</title>
+<meta name="description" content="コンサルとの契約前に確認したい20項目を自分で点検し、確認が足りない項目を相手への質問文にまとめる無料ツールです。回答はお使いのブラウザの中だけに保存されます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="コンサル依頼前チェック">
+<meta property="og:description" content="コンサルとの契約前に確認したい20項目を自分で点検し、確認が足りない項目を相手への質問文にまとめる無料ツールです。回答はお使いのブラウザの中だけに保存されます。">
+<meta property="og:url" content="https://fairblue.github.io/tools/コンサル依頼前チェック/">
+<meta property="og:image" content="https://fairblue.github.io/tools/コンサル依頼前チェック/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  --p-canvas: #ffffff;
+  --p-surface-soft: #f7f7f7;
+  --p-ink: #222222;
+  --p-muted: #6a6a6a;
+  --p-hairline: #dddddd;
+  --p-accent: #e00b41;
+
+  --r-control: 8px;
+  --r-card: 14px;
+  --r-full: 9999px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  scroll-padding-top: 80px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, p, dl, dd, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--p-ink);
+  outline-offset: 2px;
+}
+[tabindex="-1"]:focus:not(:focus-visible),
+[tabindex="-1"][data-pointer-focus]:focus {
+  outline: none;
+}
+#result-title:focus {
+  outline: none;
+}
+
+/* 面と幅 */
+.band-section { padding-block: 64px; background: var(--p-canvas); }
+.band-section.soft { background: var(--p-surface-soft); }
+.page-head { padding-block: 24px 64px; }
+.wrap {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+/* 文字 */
+h1 { margin-top: 16px; font-size: 28px; font-weight: 700; line-height: 1.43; word-break: keep-all; overflow-wrap: break-word; }
+.section-title { font-size: 22px; font-weight: 500; line-height: 1.18; letter-spacing: -0.44px; }
+.small { max-width: 44em; font-size: 14px; line-height: 1.43; }
+.muted { color: var(--p-muted); }
+.gap-8 { margin-top: 8px; }
+.gap-16 { margin-top: 16px; }
+.gap-24 { margin-top: 24px; }
+.gap-48 { margin-top: 48px; }
+
+a { color: var(--p-ink); text-decoration: underline; text-underline-offset: 4px; }
+a:active { color: var(--p-muted); }
+.solo-link { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+
+/* ボタン */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 13px 23px;
+  border: 1px solid var(--p-ink);
+  border-radius: var(--r-control);
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.primary {
+  border-color: var(--p-accent);
+  background: var(--p-accent);
+  color: var(--p-canvas);
+}
+.button:not(:disabled):not([aria-disabled="true"]):active,
+.button.primary:not(:disabled):not([aria-disabled="true"]):active {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+  color: var(--p-canvas);
+}
+.button:disabled,
+.button[aria-disabled="true"] {
+  border-color: var(--p-hairline);
+  background: var(--p-canvas);
+  color: var(--p-muted);
+  cursor: default;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+
+/* 使い方 */
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 16px;
+}
+.facts dt { color: var(--p-muted); }
+.facts.choices dt { color: var(--p-ink); font-weight: 600; }
+
+/* 進み具合 */
+.progress {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--p-hairline);
+  background: var(--p-canvas);
+}
+.progress-text { font-size: 14px; font-weight: 500; line-height: 1.29; }
+.progress-track {
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--p-hairline);
+}
+.progress-fill { width: 0; height: 100%; border-radius: var(--r-full); background: var(--p-ink); }
+.save-error:not(:empty) { margin-top: 8px; }
+
+/* 質問 */
+.category { padding-block: 32px; border-top: 1px solid var(--p-hairline); }
+.category:first-child { border-top: 0; }
+.category:last-child { border-bottom: 1px solid var(--p-hairline); }
+.category-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+.category-name { font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.18px; }
+.category-count { color: var(--p-muted); font-size: 14px; line-height: 1.43; }
+
+.question {
+  min-width: 0;
+  margin: 0 -10px;
+  padding: 12px 8px;
+  border: 2px solid transparent;
+  border-radius: var(--r-control);
+}
+.question + .question { margin-top: 0; }
+.question[aria-invalid="true"] { border-color: var(--p-ink); }
+.question[aria-invalid="true"] + .question,
+.question + .question[aria-invalid="true"] { margin-top: 24px; }
+.question legend { float: left; width: 100%; padding: 0; }
+.question legend + * { clear: both; }
+.number { margin-right: 8px; color: var(--p-muted); }
+.question-note { padding-top: 4px; color: var(--p-muted); font-size: 14px; line-height: 1.43; }
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+}
+.option { position: relative; display: block; min-height: 56px; cursor: pointer; }
+.option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.option-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  min-height: 56px;
+  padding: 8px 4px;
+  border: 1px solid var(--p-muted);
+  border-radius: var(--r-control);
+  background: var(--p-canvas);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.29;
+  text-align: center;
+}
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--p-muted);
+  border-radius: var(--r-full);
+}
+.option:active input:not(:checked) + .option-face { background: var(--p-surface-soft); }
+.option input:checked + .option-face {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+  color: var(--p-canvas);
+}
+.option input:checked + .option-face .dot { border-color: var(--p-canvas); background: var(--p-canvas); }
+.option input:disabled + .option-face { color: var(--p-muted); }
+.option input:focus-visible + .option-face { outline: 2px solid var(--p-ink); outline-offset: 2px; }
+
+.row-error, .added { padding-top: 8px; font-size: 14px; line-height: 1.43; }
+.row-error { font-weight: 600; }
+.added { animation: appear 160ms ease-out; }
+@keyframes appear {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.missing:not(:empty) { margin-top: 24px; font-weight: 600; }
+.missing a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.status:not(:empty) { margin-top: 12px; font-size: 14px; font-weight: 600; line-height: 1.43; }
+
+/* 結果 */
+.rating { margin-top: 8px; font-size: 64px; font-weight: 700; line-height: 1.1; letter-spacing: -1px; }
+.bands { display: grid; gap: 4px; margin-top: 24px; }
+.band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: var(--r-control);
+  color: var(--p-muted);
+}
+.band[aria-current="true"] { background: var(--p-ink); color: var(--p-canvas); font-weight: 600; }
+.by-category {
+  margin-top: 24px;
+  padding-block: 12px;
+  border-block: 1px solid var(--p-hairline);
+}
+.by-category div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; }
+.by-category dd { white-space: nowrap; flex-shrink: 0; }
+
+/* 質問文 */
+.letter-label { display: block; margin-top: 24px; font-size: 14px; font-weight: 500; line-height: 1.29; }
+.letter {
+  display: block;
+  width: 100%;
+  min-height: 240px;
+  margin-top: 8px;
+  padding: 14px 12px;
+  border: 1px solid var(--p-muted);
+  border-radius: var(--r-control);
+  background: var(--p-canvas);
+  line-height: 1.5;
+  resize: none;
+}
+.letter:focus, .letter:active { outline: 2px solid var(--p-ink); outline-offset: -2px; }
+
+/* 先行案内 */
+.offer {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--r-card);
+  background: var(--p-canvas);
+}
+.offer + .offer { margin-top: 16px; }
+.offer h3 { font-size: 16px; font-weight: 400; line-height: 1.5; }
+.price { margin-top: 4px; font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.18px; }
+
+/* 運営者・フッター */
+.profile dt { margin-top: 16px; color: var(--p-muted); font-size: 14px; line-height: 1.43; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+@media (min-width: 600px) {
+  .option-face { flex-direction: row; gap: 8px; }
+}
+@media (min-width: 768px) {
+  .wrap { padding-inline: 24px; }
+}
+@media (max-width: 479px) {
+  .button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button:active { transform: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="wrap">
+    <a class="solo-link" href="../">無料ツール集へ戻る</a>
+    <h1>コンサル依頼前<wbr>チェック</h1>
+    <p class="gap-8">契約前に相手へ確認したい20項目を、自分で点検できます。</p>
+    <p class="small muted gap-24" id="disclaimer">本ツールは、外部コンサルティング等の依頼前に確認すべき一般的な観点を発注側で自己点検するための参考チェックリストです。特定の事業者や提案の適否・合法性を判定・保証するものではなく、法的助言を行うものでもありません。契約書の法的判断は弁護士へ、契約トラブルは消費者ホットライン（188）等の公的窓口へご相談ください。</p>
+  </div>
+</header>
+
+<main>
+  <section class="band-section soft" aria-labelledby="usage-title">
+    <div class="wrap">
+      <h2 class="section-title" id="usage-title">使い方</h2>
+      <dl class="facts gap-24">
+        <dt>所要時間</dt><dd>2〜3分</dd>
+        <dt>質問数</dt><dd>20問</dd>
+        <dt>回答の保存先</dt><dd>お使いのブラウザの中だけ</dd>
+      </dl>
+      <dl class="facts choices gap-24">
+        <dt>確認できた</dt><dd>説明や書面で、そのとおりだと分かった</dd>
+        <dt>一部不明</dt><dd>説明は受けたが、分からない点が残っている</dd>
+        <dt>未確認</dt><dd>まだ聞いていない、またはそのとおりになっていない</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band-section" aria-label="20項目の点検">
+    <div class="progress" id="progress">
+      <div class="wrap">
+        <p class="progress-text" id="progress-text">20問中0問に回答</p>
+        <div class="progress-track" id="progress-bar" role="progressbar" aria-labelledby="progress-text" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="small save-error" id="save-error" role="alert"></p>
+      </div>
+    </div>
+    <div class="wrap">
+      <noscript><p class="gap-24">質問を表示するには、ブラウザの設定でJavaScriptを有効にしてください。</p></noscript>
+      <div id="questions"></div>
+      <p class="missing" id="missing" role="alert"></p>
+      <div class="actions">
+        <button class="button primary" id="show-result" type="button">確認の完了度を見る</button>
+        <button class="button" id="reset" type="button" disabled>回答をすべて消す</button>
+      </div>
+      <p class="status" id="reset-status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="band-section soft" id="result" aria-labelledby="result-title" hidden>
+    <div class="wrap">
+      <h2 class="section-title" id="result-title" tabindex="-1">事前確認の完了度</h2>
+      <p class="rating" id="percent"></p>
+      <p class="gap-8" id="open-count"></p>
+      <ol class="bands" id="bands"></ol>
+      <p class="gap-16" id="reason" hidden></p>
+      <dl class="by-category" id="by-category"></dl>
+    </div>
+  </section>
+
+  <section class="band-section" id="letter-section" aria-labelledby="letter-title" hidden>
+    <div class="wrap">
+      <h2 class="section-title" id="letter-title">相手に送る確認質問</h2>
+      <div id="letter-body">
+        <label class="letter-label" for="letter">質問文</label>
+        <textarea class="letter" id="letter" readonly></textarea>
+        <div class="actions">
+          <button class="button primary" id="copy" type="button">質問文をコピーする</button>
+        </div>
+        <p class="status" id="copy-status" role="status"></p>
+      </div>
+      <p class="gap-24" id="no-letter" hidden>質問する項目はありません。確認した内容が書面に残っているか、契約前に見返してください。</p>
+    </div>
+  </section>
+
+  <section class="band-section soft" aria-labelledby="offer-title">
+    <div class="wrap">
+      <h2 class="section-title" id="offer-title">相談サービスの先行案内</h2>
+      <p class="gap-24">【先行案内受付中】AI導入・業務効率化コンサルの提案書や見積内容について、実務・技術面のセカンドオピニオン相談（60分 9,800円税込）および業務棚卸し・AI活用診断（49,800円税込）の提供を準備中です。ご希望の方は下のボタンからメールでご登録ください（※本登録で料金は発生しません。契約書の法的審査・解約交渉等の法律事務は対象外です）。</p>
+
+      <div class="offer">
+        <h3>スポット相談（60分）</h3>
+        <p class="price">9,800円（税込）</p>
+        <p class="small gap-16">提供を準備中。先行案内への登録で料金は発生しません。契約書の法的審査・解約交渉等の法律事務は対象外です。</p>
+        <p class="gap-16"><a class="button primary" id="lead-spot" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%80%91%E3%82%B9%E3%83%9D%E3%83%83%E3%83%88%E7%9B%B8%E8%AB%87%EF%BC%8860%E5%88%86%E3%83%BB9%2C800%E5%86%86%E7%A8%8E%E8%BE%BC%EF%BC%89&amp;body=%E3%81%8A%E5%90%8D%E5%89%8D%EF%BC%9A%0D%0A%E3%81%94%E5%B8%8C%E6%9C%9B%E3%81%AE%E9%80%A3%E7%B5%A1%E6%96%B9%E6%B3%95%EF%BC%9A%0D%0A%0D%0A%E2%80%BB%E6%8F%90%E6%A1%88%E6%9B%B8%E3%83%BB%E7%A4%BE%E5%90%8D%E3%83%BB%E5%A5%91%E7%B4%84%E6%9B%B8%E7%AD%89%E3%81%AE%E6%A9%9F%E5%AF%86%E6%83%85%E5%A0%B1%E3%81%AF%E3%83%A1%E3%83%BC%E3%83%AB%E3%81%AB%E6%9B%B8%E3%81%8B%E3%81%AA%E3%81%84%E3%81%A7%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82">スポット相談の先行案内に登録する</a></p>
+        <p class="small muted gap-8">メールアプリが開きます</p>
+      </div>
+
+      <div class="offer">
+        <h3>業務棚卸し・AI活用診断</h3>
+        <p class="price">49,800円（税込）</p>
+        <p class="small gap-16">提供を準備中。先行案内への登録で料金は発生しません。契約書の法的審査・解約交渉等の法律事務は対象外です。</p>
+        <p class="gap-16"><a class="button" id="lead-diagnosis" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%80%91%E6%A5%AD%E5%8B%99%E6%A3%9A%E5%8D%B8%E3%81%97%E3%83%BBAI%E6%B4%BB%E7%94%A8%E8%A8%BA%E6%96%AD%EF%BC%8849%2C800%E5%86%86%E7%A8%8E%E8%BE%BC%EF%BC%89&amp;body=%E3%81%8A%E5%90%8D%E5%89%8D%EF%BC%9A%0D%0A%E3%81%94%E5%B8%8C%E6%9C%9B%E3%81%AE%E9%80%A3%E7%B5%A1%E6%96%B9%E6%B3%95%EF%BC%9A%0D%0A%0D%0A%E2%80%BB%E6%8F%90%E6%A1%88%E6%9B%B8%E3%83%BB%E7%A4%BE%E5%90%8D%E3%83%BB%E5%A5%91%E7%B4%84%E6%9B%B8%E7%AD%89%E3%81%AE%E6%A9%9F%E5%AF%86%E6%83%85%E5%A0%B1%E3%81%AF%E3%83%A1%E3%83%BC%E3%83%AB%E3%81%AB%E6%9B%B8%E3%81%8B%E3%81%AA%E3%81%84%E3%81%A7%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82">AI活用診断の先行案内に登録する</a></p>
+        <p class="small muted gap-8">メールアプリが開きます</p>
+      </div>
+
+      <p class="small gap-24">送信先：velvet-orbit-317@muse.ai（メールアプリが開きます。Webメールの方はこのアドレス宛に送信してください）</p>
+
+      <p class="gap-24">相談できるのは、業務要件・成果物・AI技術の妥当性についての壁打ちです。法的判断は弁護士へ、契約トラブルは消費者ホットライン188へご相談ください。</p>
+      <p class="gap-16">成果物の形式、納期、キャンセル条件は未定です。</p>
+    </div>
+  </section>
+
+  <section class="band-section" aria-labelledby="operator-title">
+    <div class="wrap">
+      <h2 class="section-title" id="operator-title">運営者</h2>
+      <dl class="profile">
+        <dt>運営者</dt>
+        <dd>fairblue（個人運営）</dd>
+        <dt>ポートフォリオ</dt>
+        <dd><a class="solo-link" href="https://fairblue.github.io/">https://fairblue.github.io/</a></dd>
+        <dt>公開済みの制作物</dt>
+        <dd>
+          <ul>
+            <li><a class="solo-link" href="../survey-text-classifier/index.html">アンケート自由記述 分類ツール</a></li>
+            <li><a class="solo-link" href="../browser-task-generator/index.html">ブラウザ定型作業 自動化スクリプト生成ツール</a></li>
+            <li><a class="solo-link" href="../tiktok-link-board/index.html">TikTokリンクボード</a></li>
+          </ul>
+        </dd>
+      </dl>
+      <p class="gap-24">ここに載せている実績は、公開済みの制作物だけです。このページの相談サービスを検討する時も、同じ20項目で確認してください。</p>
+
+      <h2 class="section-title gap-48" id="privacy">個人情報の扱い</h2>
+      <p class="gap-16">回答内容（20問の選択）はお使いのブラウザの中だけに保存され、サーバーへ送られません。このページにメールアドレス等の個人情報の入力欄はありません。</p>
+      <p class="gap-16">先行案内への登録は、お使いのメールアプリから送信されます。登録でお知らせいただくメールアドレス・お名前は、先行案内の連絡にのみ使用し、第三者へ提供しません。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band-section soft">
+  <div class="wrap">
+    <ul class="footer-links">
+      <li><a class="solo-link" href="../">無料ツール集へ戻る</a></li>
+      <li><a class="solo-link" href="#disclaimer">免責文</a></li>
+      <li><a class="solo-link" href="#privacy">個人情報の扱い</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+const STORE_KEY = "consult-precheck:v1";
+
+const CHOICES = [
+  { value: "yes", label: "確認できた", point: 2 },
+  { value: "partial", label: "一部不明", point: 1 },
+  { value: "no", label: "未確認", point: 0 }
+];
+
+const BANDS = ["契約前に質問推奨", "要すり合わせの項目がある", "確認が進んでいる"];
+
+const CATEGORIES = [
+  {
+    name: "課題整理と提案の具体性",
+    items: [
+      {
+        id: "1-1",
+        text: "契約前に自社の現状・業務フロー・制約条件（予算・人員）のヒアリングがあったか",
+        ask: "契約前に、当方の現状や業務の流れ、予算、人員をお伝えする場を設けていただけますか。"
+      },
+      {
+        id: "1-2",
+        text: "提案内容が一般論ではなく、自社の業種・規模・リソースを前提に具体化されているか",
+        ask: "ご提案のうち、当方の業種や規模、人員に合わせて決めた部分を教えてください。"
+      },
+      {
+        id: "1-3",
+        text: "ゴール（達成指標・成功の定義）と、そこに至る手順・スケジュールが説明されているか",
+        ask: "達成の目安となる指標と、そこまでの手順、日程を教えてください。"
+      },
+      {
+        id: "1-4",
+        text: "導入後に自社側で必要な稼働時間・運用負荷が事前に提示されているか",
+        ask: "導入後に当方で必要になる作業と、おおよその時間を教えてください。"
+      }
+    ]
+  },
+  {
+    name: "実績・専門性と担当体制の透明性",
+    items: [
+      {
+        id: "2-1",
+        text: "自社と同規模または類似課題での具体的な支援事例（期間・取り組み内容）を確認できたか",
+        ask: "当方と近い規模や課題の支援事例があれば、期間と取り組み内容を差し支えない範囲で教えてください。"
+      },
+      {
+        id: "2-2",
+        text: "契約後に実際に実務を担当するメンバー（経歴・稼働頻度）が明確になっているか",
+        ask: "契約後に実務を担当される方のご経歴と、稼働の頻度を教えてください。"
+      },
+      {
+        id: "2-3",
+        text: "「対応できる領域」と「対応できない領域（対象外）」の線引きが誠実に説明されているか",
+        ask: "ご対応いただける範囲と、対象外になる範囲を教えてください。"
+      },
+      {
+        id: "2-4",
+        text: "再委託（下請けへの丸投げ）の有無や、窓口責任者が明示されているか",
+        ask: "再委託の予定の有無と、窓口の責任者の方を教えてください。"
+      }
+    ]
+  },
+  {
+    name: "成果物・業務範囲（スコープ）の明確さ",
+    items: [
+      {
+        id: "3-1",
+        text: "支援範囲（どこまでが基本料金内か）と成果物の形式・納品時期が書面で明記されているか",
+        ask: "基本料金に含まれる支援の範囲と、成果物の形式、納品時期を書面でいただけますか。"
+      },
+      {
+        id: "3-2",
+        text: "契約の性質が「助言・伴走（準委任）」か「成果物完成（請負）」か説明を受け理解したか",
+        ask: "今回の契約が準委任と請負のどちらを想定しているか、違いも含めて教えてください。"
+      },
+      {
+        id: "3-3",
+        text: "範囲外の追加要望が発生した場合の相談手順・費用ルールが確認できているか",
+        ask: "範囲外の作業をお願いする場合の、ご相談の手順と費用の決め方を教えてください。"
+      },
+      {
+        id: "3-4",
+        text: "契約終了後に自社へノウハウ・データ・アカウント権限が残る設計（自走支援）になっているか",
+        ask: "契約終了後に当方へ残る資料、データ、アカウント権限と、引き継ぎの方法を教えてください。"
+      }
+    ]
+  },
+  {
+    name: "料金体系と費用対効果の納得感",
+    items: [
+      {
+        id: "4-1",
+        text: "見積書に金額の内訳（作業項目・工数・回数・期間など）が記載されているか",
+        ask: "お見積りの内訳（作業項目、工数、回数、期間）をいただけますか。"
+      },
+      {
+        id: "4-2",
+        text: "初期費用・月額費用・成功報酬・実費など、総額と追加費用の発生条件が明確か",
+        ask: "初期費用、月額費用、成功報酬、実費を含めた総額と、追加費用が発生する条件を教えてください。"
+      },
+      {
+        id: "4-3",
+        text: "支払タイミング（一括前払いか分割・後払いか）に無理がなく、根拠が納得できるか",
+        ask: "お支払いの時期とその理由を教えてください。分割や後払いが可能かどうかも伺いたいです。"
+      },
+      {
+        id: "4-4",
+        text: "「必ず儲かる」「確実に元が取れる」等の過剰な保証ではなく、効果の前提条件やリスクも説明されているか",
+        ask: "見込まれる効果の前提条件と、効果が出にくい場合を教えてください。"
+      }
+    ]
+  },
+  {
+    name: "契約条件・解約ルール・検討プロセス",
+    items: [
+      {
+        id: "5-1",
+        text: "契約期間・自動更新の有無・中途解約の通知期限と違約金条件を書面で確認したか",
+        ask: "契約期間、自動更新の有無、中途解約の通知期限と違約金の条件を、書面で確認させてください。"
+      },
+      {
+        id: "5-2",
+        text: "秘密保持（NDA）および制作物・ドキュメントの著作権・利用権の帰属が確認できているか",
+        ask: "秘密保持の取り決めと、制作物や資料の著作権・利用権の帰属を教えてください。"
+      },
+      {
+        id: "5-3",
+        text: "「今日中の即決割引」「今決めないと枠が埋まる」等の焦らせがなく、持ち帰り検討・相見積もりの時間があるか",
+        ask: "持ち帰って検討し、他社のお見積りとも比べたいので、お返事の期限を教えてください。"
+      },
+      {
+        id: "5-4",
+        text: "契約書面・重要事項の確認前に決済手続きや借入・高額分割払いを勧められていないか",
+        ask: "お支払いの手続きは契約書面と重要事項を確認した後に進めたいので、書面をいただける時期を教えてください。",
+        note: "勧められていなければ「確認できた」、勧められていれば「未確認」を選んでください。"
+      }
+    ]
+  }
+];
+
+const QUESTIONS = CATEGORIES.flatMap((category) => category.items);
+
+/* ここから parseSaved までは DOM に触れない */
+
+function needsAsking(answer) {
+  return answer === "partial" || answer === "no";
+}
+
+function completion(answers, items) {
+  const total = items.reduce((sum, item) => {
+    const choice = CHOICES.find((c) => c.value === answers[item.id]);
+    return sum + (choice ? choice.point : 0);
+  }, 0);
+  return Math.floor((total * 100) / (items.length * 2));
+}
+
+function judgeBand(answers) {
+  const percent = completion(answers, QUESTIONS);
+  const paymentFirst = answers["5-4"] === "no";
+  if (paymentFirst || percent < 50) {
+    return {
+      name: BANDS[0],
+      reason: paymentFirst && percent >= 50
+        ? "5-4が未確認のため、手続きの前に質問することをおすすめします。"
+        : ""
+    };
+  }
+  const hasNo = QUESTIONS.some((item) => answers[item.id] === "no");
+  return { name: percent >= 80 && !hasNo ? BANDS[2] : BANDS[1], reason: "" };
+}
+
+function buildLetter(answers) {
+  const asks = QUESTIONS.filter((item) => needsAsking(answers[item.id]));
+  if (!asks.length) return "";
+  return [
+    "お世話になっております。",
+    "契約に先立ち、認識合わせのため以下の点をご教示いただけますでしょうか。",
+    "",
+    ...asks.map((item, i) => `${i + 1}. ${item.ask}`),
+    "",
+    "よろしくお願いいたします。",
+    "【お名前】"
+  ].join("\n");
+}
+
+function parseSaved(text) {
+  const answers = {};
+  try {
+    const saved = JSON.parse(text) || {};
+    for (const item of QUESTIONS) {
+      if (CHOICES.some((c) => c.value === saved[item.id])) answers[item.id] = saved[item.id];
+    }
+  } catch (error) {
+    return {};
+  }
+  return answers;
+}
+
+function startPage() {
+  const byId = (id) => document.getElementById(id);
+  const rows = {};
+  const counters = [];
+  let answers = {};
+  let showErrors = false;
+  let showResult = false;
+  let lastInputWasPointer = false;
+
+  function make(tag, attributes, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    node.append(...children);
+    return node;
+  }
+
+  function buildQuestion(item) {
+    const row = { inputs: [] };
+    const options = make("div", { class: "options" });
+    for (const choice of CHOICES) {
+      const input = make("input", { type: "radio", name: `answer-${item.id}`, value: choice.value });
+      input.addEventListener("change", () => answer(item.id, choice.value));
+      row.inputs.push(input);
+      options.append(make("label", { class: "option" }, input,
+        make("span", { class: "option-face" },
+          make("span", { class: "dot", "aria-hidden": "true" }),
+          make("span", {}, choice.label))));
+    }
+    row.added = make("p", { class: "added" }, `質問文に追加：「${item.ask}」`);
+    row.error = make("p", { class: "row-error", id: `error-${item.id}` }, "! 未回答です。3つから1つ選んでください。");
+    row.field = make("fieldset", {
+      class: "question",
+      id: `q-${item.id}`,
+      role: "radiogroup",
+      "aria-labelledby": `legend-${item.id}`
+    }, make("legend", { id: `legend-${item.id}` }, make("span", { class: "number" }, item.id), item.text));
+    if (item.note) row.field.append(make("p", { class: "question-note", id: `note-${item.id}` }, item.note));
+    row.field.append(options, row.error, row.added);
+    rows[item.id] = row;
+    return row.field;
+  }
+
+  function buildQuestions() {
+    for (const category of CATEGORIES) {
+      const counter = make("p", { class: "category-count" });
+      counters.push(counter);
+      byId("questions").append(make("div", { class: "category" },
+        make("div", { class: "category-head" },
+          make("h2", { class: "category-name" }, category.name), counter),
+        ...category.items.map(buildQuestion)));
+    }
+  }
+
+  function jumpTo(id) {
+    rows[id].field.scrollIntoView();
+    rows[id].inputs[0].focus({ preventScroll: true });
+  }
+
+  function answer(id, value) {
+    answers[id] = value;
+    byId("reset-status").textContent = "";
+    let saved = true;
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(answers));
+    } catch (error) {
+      saved = false;
+    }
+    byId("save-error").textContent = saved
+      ? ""
+      : "! ブラウザの設定で回答を保存できません。このページを閉じる前に質問文をコピーしてください。";
+    // 保存できない時は固定バーが高くなるので、移動先が隠れないよう余白を合わせる
+    document.documentElement.style.scrollPaddingTop = saved ? "" : `${byId("progress").offsetHeight + 16}px`;
+    render();
+  }
+
+  function render() {
+    const missing = QUESTIONS.filter((item) => !answers[item.id]);
+    const done = QUESTIONS.length - missing.length;
+    if (!missing.length) showErrors = false;
+
+    byId("progress-text").textContent = `${QUESTIONS.length}問中${done}問に回答`;
+    byId("progress-bar").setAttribute("aria-valuenow", String(done));
+    byId("progress-fill").style.width = `${(done * 100) / QUESTIONS.length}%`;
+    CATEGORIES.forEach((category, i) => {
+      const count = category.items.filter((item) => answers[item.id]).length;
+      counters[i].textContent = `${category.items.length}問中${count}問に回答`;
+    });
+
+    for (const item of QUESTIONS) {
+      const row = rows[item.id];
+      const invalid = showErrors && !answers[item.id];
+      row.inputs.forEach((input, i) => {
+        input.checked = CHOICES[i].value === answers[item.id];
+      });
+      row.added.hidden = !needsAsking(answers[item.id]);
+      row.error.hidden = !invalid;
+      const described = [item.note && `note-${item.id}`, invalid && `error-${item.id}`].filter(Boolean).join(" ");
+      if (described) row.field.setAttribute("aria-describedby", described);
+      else row.field.removeAttribute("aria-describedby");
+      if (invalid) row.field.setAttribute("aria-invalid", "true");
+      else row.field.removeAttribute("aria-invalid");
+    }
+
+    byId("reset").disabled = done === 0;
+    renderMissing(missing);
+    renderResult();
+  }
+
+  function renderMissing(missing) {
+    const box = byId("missing");
+    box.textContent = "";
+    if (!showErrors) return;
+    box.append(`! 未回答の質問が${missing.length}問あります。`);
+    missing.forEach((item, i) => {
+      const link = make("a", { href: `#q-${item.id}` }, item.id);
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        jumpTo(item.id);
+      });
+      box.append(i ? "、" : "", link);
+    });
+    box.append("に答えると完了度が出ます。");
+  }
+
+  function renderResult() {
+    byId("result").hidden = !showResult;
+    byId("letter-section").hidden = !showResult;
+    if (!showResult) return;
+
+    const band = judgeBand(answers);
+    const openCount = QUESTIONS.filter((item) => needsAsking(answers[item.id])).length;
+    byId("percent").textContent = `${completion(answers, QUESTIONS)}%`;
+    byId("open-count").textContent = `契約前に確認しておきたい項目：${openCount}件`;
+
+    byId("bands").textContent = "";
+    for (const name of BANDS) {
+      const row = make("li", { class: "band" }, make("span", {}, name));
+      if (name === band.name) {
+        row.setAttribute("aria-current", "true");
+        row.append(make("span", {}, "現在"));
+      }
+      byId("bands").append(row);
+    }
+    byId("reason").textContent = band.reason;
+    byId("reason").hidden = !band.reason;
+
+    byId("by-category").textContent = "";
+    for (const category of CATEGORIES) {
+      byId("by-category").append(make("div", {},
+        make("dt", {}, category.name),
+        make("dd", {}, `${completion(answers, category.items)}%`)));
+    }
+
+    const text = buildLetter(answers);
+    byId("letter-body").hidden = !text;
+    byId("no-letter").hidden = Boolean(text);
+    if (byId("letter").value !== text) byId("copy-status").textContent = "";
+    byId("letter").value = text;
+    fitLetter();
+  }
+
+  function fitLetter() {
+    const letter = byId("letter");
+    letter.style.height = "auto";
+    letter.style.height = `${letter.scrollHeight + 2}px`;
+  }
+
+  async function copyLetter() {
+    const letter = byId("letter");
+    let copied = true;
+    byId("copy-status").textContent = "";
+    try {
+      await navigator.clipboard.writeText(letter.value);
+    } catch (error) {
+      letter.focus();
+      letter.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch (fallbackError) {
+        copied = false;
+      }
+    }
+    byId("copy-status").textContent = copied
+      ? "質問文をコピーしました"
+      : "! ブラウザがコピーを許可していません。選択済みの文面を、手動でコピーしてください。";
+  }
+
+  function pressShowResult(event) {
+    showResult = QUESTIONS.every((item) => answers[item.id]);
+    showErrors = !showResult;
+    render();
+    if (!showResult) return;
+    const title = byId("result-title");
+    if (lastInputWasPointer || (event && event.detail > 0)) {
+      title.setAttribute("data-pointer-focus", "true");
+    } else {
+      title.removeAttribute("data-pointer-focus");
+    }
+    title.scrollIntoView();
+    title.focus({ preventScroll: true });
+  }
+
+  function resetAnswers() {
+    if (!window.confirm("20問の回答をすべて消します。元には戻せません。")) return;
+    try {
+      localStorage.removeItem(STORE_KEY);
+    } catch (error) {
+      // 保存できない設定では、消す値も残っていない
+    }
+    answers = {};
+    showErrors = false;
+    showResult = false;
+    byId("copy-status").textContent = "";
+    byId("letter").value = "";
+    render();
+    byId("reset-status").textContent = "回答をすべて消しました";
+    jumpTo(QUESTIONS[0].id);
+  }
+
+  function disableUnsetLeads() {
+    for (const id of ["lead-spot", "lead-diagnosis"]) {
+      const link = byId(id);
+      if (link.getAttribute("href")) continue;
+      link.removeAttribute("href");
+      link.setAttribute("aria-disabled", "true");
+      link.textContent = "先行案内の受付はまだ始まっていません。";
+    }
+  }
+
+  buildQuestions();
+  disableUnsetLeads();
+  try {
+    answers = parseSaved(localStorage.getItem(STORE_KEY));
+  } catch (error) {
+    answers = {};
+  }
+  window.addEventListener("pointerdown", () => { lastInputWasPointer = true; }, true);
+  window.addEventListener("keydown", () => { lastInputWasPointer = false; }, true);
+  byId("result-title").addEventListener("blur", () => {
+    byId("result-title").removeAttribute("data-pointer-focus");
+  });
+  byId("show-result").addEventListener("click", pressShowResult);
+  byId("reset").addEventListener("click", resetAnswers);
+  byId("copy").addEventListener("click", copyLetter);
+  window.addEventListener("resize", fitLetter);
+  render();
+}
+
+if (typeof document !== "undefined") startPage();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
