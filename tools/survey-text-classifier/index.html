@@ -5,7 +5,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>アンケート自由記述 分類ツール</title>
   <meta name="description" content="アンケートの自由記述をCSVで入れるだけで、カテゴリ別に自動で分類・集計する無料ツール。ブラウザの中だけで動くので、回答データが外に出ることはありません。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="アンケート自由記述 分類ツール">
@@ -13,157 +12,795 @@
   <meta property="og:url" content="https://fairblue.github.io/tools/survey-text-classifier/">
   <meta property="og:image" content="https://fairblue.github.io/tools/survey-text-classifier/og.png">
   <meta name="twitter:card" content="summary_large_image">
+  <title>アンケート自由記述 分類ツール</title>
   <style>
     :root {
+      /* 共有土台 固定6トークン（DESIGN-v2 第2.1章・無改変） */
+      --bg: #F5F5F7;
       --paper: #FFFFFF;
-      --ink: #1C2B45;
-      --pencil: #5B6B82;
-      --blue: #2563EB;
-      --red-text: #B83224;
-      --bg: #E9EDF2;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --line: #D2D2D7;
+      --accent: #0066CC;
+
+      /* Notion プロファイル固有トークン（notion-DESIGN.md 実数値） */
+      --p-primary: #5645d4;
+      --p-primary-pressed: #4534b3;
+      --p-on-primary: #ffffff;
+      --p-link-blue: #0075de;
+      --p-link-blue-pressed: #005bab;
+      --p-brand-navy: #0a1530;
+      --p-on-dark: #ffffff;
+
+      --p-canvas: #ffffff;
+      --p-surface: #f6f5f4;
+      --p-surface-soft: #fafaf9;
+      --p-hairline: #e5e3df;
+      --p-hairline-soft: #ede9e4;
+      --p-hairline-strong: #c8c4be;
+      --p-input-border: #787671;
+
+      --p-ink-deep: #000000;
+      --p-ink: #1a1a1a;
+      --p-charcoal: #37352f;
+      --p-slate: #5d5b54;
+      --p-muted: #bbb8b1;
+
+      /* カテゴリ分類タグ 4色パステル＋中立タグ（全組み合わせ 4.5:1 以上） */
+      --p-tint-peach: #ffe8d4;
+      --p-tag-peach-ink: #793400;
+      --p-tint-rose: #fde0ec;
+      --p-tag-rose-ink: #a02e6d;
+      --p-tint-sky: #dcecfa;
+      --p-tag-sky-ink: #005bab;
+      --p-tint-yellow: #fef7d6;
+      --p-tag-yellow-ink: #523410;
+      --p-tint-gray: #f0eeec;
+
+      /* セマンティック */
+      --p-error: #e03131;
+
+      /* 角丸トークン（Notion 役割固定） */
+      --p-radius-sm: 6px;
+      --p-radius-md: 8px;
+      --p-radius-lg: 12px;
+
+      /* 余白トークン（4px/8px 基盤＋節リズム 48px／64px） */
+      --p-space-xxs: 4px;
+      --p-space-xs: 8px;
+      --p-space-sm: 12px;
+      --p-space-md: 16px;
+      --p-space-lg: 20px;
+      --p-space-xl: 24px;
+      --p-space-xxl: 32px;
+      --p-space-section-sm: 48px;
+      --p-space-section: 48px;
+
+      /* フォント */
+      --p-font-sans: "Notion Sans", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", Helvetica, sans-serif;
+
       color-scheme: light;
-      font-family: Inter, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      font-family: var(--p-font-sans);
       font-variant-numeric: tabular-nums;
-      background: var(--bg);
-      color: var(--ink);
+      background: var(--p-canvas);
+      color: var(--p-ink);
     }
 
-    * { box-sizing: border-box; }
+    @media (min-width: 768px) {
+      :root {
+        --p-space-section: 64px;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      line-height: 1.75;
-      background: var(--bg);
-      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.55;
+      background: var(--p-canvas);
+      color: var(--p-ink);
     }
 
-    button, textarea, input, select {
+    a {
+      color: var(--p-link-blue);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:active {
+      color: var(--p-link-blue-pressed);
+    }
+
+    button,
+    textarea,
+    input,
+    select {
       font: inherit;
+      letter-spacing: inherit;
       color: inherit;
     }
 
     .page {
-      width: min(100% - 32px, 1080px);
+      width: min(100% - 48px, 1080px);
       margin: 0 auto;
-      padding: 40px 0 72px;
+      padding: var(--p-space-section) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-section);
     }
 
-    .hero, .section {
-      background: var(--paper);
-      padding: 28px;
-      border-bottom: 1px solid var(--bg);
+    /* ヒーロー：白キャンバス上の端正な見出しブロック */
+    .hero {
+      padding: 0 0 var(--p-space-xxl);
+      border-bottom: 1px solid var(--p-hairline);
     }
 
-    .hero { border-top: 1px solid var(--bg); }
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: var(--p-ink);
+      font-weight: 600;
+    }
 
-    h1, h2, h3 {
-      margin: 0 0 12px;
-      letter-spacing: 0.05em;
+    h1 {
+      font-size: clamp(28px, 4.5vw, 44px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+      margin-bottom: var(--p-space-md);
+    }
+
+    h2 {
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      margin-bottom: var(--p-space-md);
+    }
+
+    h3 {
+      font-size: 18px;
       line-height: 1.4;
+      margin-bottom: var(--p-space-sm);
     }
 
-    h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); }
-    h2 { font-size: 1.4rem; }
-    h3 { font-size: 1.05rem; }
+    p {
+      margin: 0 0 var(--p-space-md);
+      color: var(--p-charcoal);
+      max-width: 48em;
+    }
 
-    p { margin: 0 0 14px; }
-    .muted, .note { color: var(--pencil); }
-    .note { font-size: 0.92rem; }
-    .error { color: var(--red-text); font-weight: 600; }
-    .hero-actions, .button-row, .inline-form {
+    .hero > p:not(.note) {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--p-charcoal);
+      margin-bottom: var(--p-space-sm);
+    }
+
+    .muted,
+    .note,
+    .empty-state {
+      color: var(--p-slate);
+    }
+
+    .note,
+    .empty-state {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .hero > .note {
+      margin-bottom: 0;
+    }
+
+    p.note:empty,
+    p.error:empty {
+      display: none;
+    }
+
+    /* セクション：面交替（薄灰 surface ↔ 純白 card-base ↔ 枠なし FAQ） */
+    .page > section.section {
+      background: var(--p-canvas);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-lg);
+      padding: var(--p-space-xxl);
+    }
+
+    .page > section.section:nth-of-type(1),
+    .page > section.section:nth-of-type(3) {
+      background: var(--p-surface);
+    }
+
+    .page > section.section:nth-of-type(4) {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: var(--p-space-xs) 0 0;
+    }
+
+    /* 注意点セクション：faq-accordion-item 型の hairline 区切り行 */
+    .page > section.section:nth-of-type(4) ul {
+      list-style: none;
+      margin: var(--p-space-md) 0 0;
+      padding: 0;
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .page > section.section:nth-of-type(4) li {
+      padding: var(--p-space-md) 0;
+      border-bottom: 1px solid var(--p-hairline);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--p-charcoal);
+    }
+
+    /* アクション行・フォーム配置 */
+    .hero-actions,
+    .button-row,
+    .inline-form {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: var(--p-space-sm);
     }
 
-    .hero-actions { margin-top: 20px; }
-    .field { display: grid; gap: 6px; margin: 14px 0; }
-    label { font-weight: 600; }
-    textarea, input, select {
+    .hero-actions {
+      margin-top: var(--p-space-xl);
+    }
+
+    .button-row {
+      margin-top: var(--p-space-md);
+    }
+
+    .field {
+      display: grid;
+      gap: var(--p-space-xs);
+      margin: var(--p-space-lg) 0 var(--p-space-md);
+    }
+
+    .field .note {
+      margin: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--p-ink);
+      margin-bottom: var(--p-space-xs);
+    }
+
+    .field label {
+      margin-bottom: 0;
+    }
+
+    /* 入力部品：Notion text-input 文法（8px・フォーカス時 2px 紫枠＋1px padding 吸収） */
+    textarea,
+    input[type="text"],
+    select {
       width: 100%;
-      border: 1px solid var(--pencil);
-      border-radius: 4px;
-      background: var(--paper);
-      padding: 10px 12px;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--p-ink);
+      background: var(--p-canvas);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-md);
+      padding: 12px 16px;
     }
 
-    textarea { min-height: 180px; resize: vertical; }
-    button {
-      border: 1px solid var(--blue);
-      border-radius: 4px;
-      padding: 9px 15px;
-      background: var(--paper);
-      color: var(--blue);
+    textarea {
+      min-height: 180px;
+      resize: vertical;
+    }
+
+    select {
+      padding: 10px 16px;
       cursor: pointer;
-      transition: color 0.15s ease-out, background-color 0.15s ease-out;
     }
 
-    button:hover, button:focus-visible {
-      background: var(--blue);
-      color: var(--paper);
+    input[type="file"] {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--p-charcoal);
+      background: var(--p-canvas);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-md);
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+      min-height: 32px;
+      margin-right: var(--p-space-sm);
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--p-ink);
+      background: var(--p-surface);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-sm);
+      cursor: pointer;
+    }
+
+    textarea::placeholder,
+    input::placeholder {
+      color: var(--p-slate);
+      opacity: 1;
+    }
+
+    textarea:focus,
+    textarea:focus-visible,
+    input[type="text"]:focus,
+    input[type="text"]:focus-visible {
+      border: 2px solid var(--p-primary);
+      padding: 11px 15px;
+      outline: 2px solid transparent;
+      transition: none;
+    }
+
+    select:focus,
+    select:focus-visible {
+      border: 2px solid var(--p-primary);
+      padding: 9px 15px;
+      outline: 2px solid transparent;
+      transition: none;
+    }
+
+    input[type="file"]:focus,
+    input[type="file"]:focus-visible {
+      border: 2px solid var(--p-primary);
+      padding: 5px 11px;
+      outline: 2px solid transparent;
+      transition: none;
+    }
+
+    textarea:disabled,
+    input:disabled,
+    select:disabled {
+      background: var(--p-surface);
+      border-color: var(--p-hairline);
+      color: var(--p-muted);
+      cursor: not-allowed;
+    }
+
+    /* ボタン：Notion 8px 矩形ボタン（Default / Pressed / Focus / Disabled） */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--p-ink);
+      background: transparent;
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-md);
+      cursor: pointer;
+    }
+
+    button:active:not(:disabled) {
+      background: var(--p-hairline);
+      border-color: var(--p-ink-deep);
+      color: var(--p-ink-deep);
+      transition: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--p-primary);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      background: var(--p-surface);
+      border-color: var(--p-hairline);
+      color: var(--p-muted);
+      cursor: not-allowed;
     }
 
     button.primary {
-      color: var(--paper);
-      background: var(--blue);
+      background: var(--p-primary);
+      border-color: var(--p-primary);
+      color: var(--p-on-primary);
     }
 
-    button.primary:hover, button.primary:focus-visible {
-      color: var(--blue);
-      background: var(--paper);
+    button.primary:active:not(:disabled) {
+      background: var(--p-primary-pressed);
+      border-color: var(--p-primary-pressed);
+      color: var(--p-on-primary);
+      transition: none;
     }
 
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .fake-door { border-top: 2px solid var(--blue); }
-    .price { font-size: 1.5rem; font-weight: 700; margin: 0 0 14px; }
-    a.button {
-      display: inline-block;
-      border: 1px solid var(--blue);
-      border-radius: 4px;
-      padding: 9px 15px;
-      background: var(--paper);
-      color: var(--blue);
-      text-decoration: none;
-      cursor: pointer;
-      transition: color 0.15s ease-out, background-color 0.15s ease-out;
+    button.primary:disabled {
+      background: var(--p-hairline);
+      border-color: var(--p-hairline);
+      color: var(--p-muted);
     }
-    a.button.primary { color: var(--paper); background: var(--blue); }
-    a.button:hover, a.button:focus-visible { background: var(--blue); color: var(--paper); }
-    a.button.primary:hover, a.button.primary:focus-visible { color: var(--blue); background: var(--paper); }
-    .table-wrap { width: 100%; overflow-x: auto; }
+
+    /* エラー表示：色非依存（背景＋2px太枠＋高コントラスト太字＋原因入力欄連動） */
+    p.error {
+      margin: var(--p-space-md) 0 0;
+      padding: var(--p-space-sm) var(--p-space-md);
+      background: var(--p-tint-rose);
+      border: 2px solid var(--p-error);
+      border-radius: var(--p-radius-md);
+      color: var(--p-ink);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+      max-width: none;
+    }
+
+    p.error:not(:empty)::before {
+      content: "▲ ";
+    }
+
+    .page > section.section textarea[aria-invalid="true"]:not(:focus) {
+      border: 2px solid var(--p-error);
+      padding: 11px 15px;
+    }
+
+    .page > section.section input[type="file"][aria-invalid="true"]:not(:focus) {
+      border: 2px solid var(--p-error);
+      padding: 5px 11px;
+    }
+
+    /* 結果パネルと声の大きい1箇所（サマリ文：暗色面反転） */
+    .empty-state {
+      margin: 0;
+      max-width: none;
+    }
+
+    .result-panel {
+      margin-top: var(--p-space-xs);
+    }
+
+    .result-panel.entering {
+      animation: result-enter 0.22s ease-out both;
+    }
+
+    .result-panel > p:first-child {
+      margin: 0 0 var(--p-space-md);
+      padding: var(--p-space-xl);
+      background: var(--p-brand-navy);
+      border: none;
+      border-radius: var(--p-radius-md);
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: var(--p-on-dark);
+      max-width: none;
+    }
+
+    .result-panel > .note {
+      margin: 0 0 var(--p-space-md);
+    }
+
+    .result-panel > .button-row {
+      margin-top: var(--p-space-xl);
+    }
+
+    /* 比較表：Notion comparison-table 文法（8px 角丸・1px hairline） */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: var(--p-space-xl);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-md);
+      background: var(--p-canvas);
+    }
+
+    .result-panel > p:first-child + .table-wrap,
+    .result-panel > .note + .table-wrap {
+      margin-top: var(--p-space-lg);
+    }
+
     table {
+      display: block;
       width: 100%;
       border-collapse: collapse;
-      background: var(--paper);
+      background: var(--p-canvas);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--p-ink);
       text-align: left;
     }
 
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--bg);
-      vertical-align: top;
+    thead,
+    tbody {
+      display: block;
     }
 
-    th { color: var(--pencil); font-weight: 700; }
-    .representatives { margin: 0; padding-left: 1.3em; }
-    .representatives li { margin: 0 0 4px; }
-    .result-panel { margin-top: 16px; }
-    .result-panel.entering { animation: result-enter 0.25s ease-out both; }
-    .training-list { list-style: none; padding: 0; margin: 16px 0; }
+    thead tr,
+    tbody tr {
+      display: grid;
+      align-items: start;
+      gap: var(--p-space-md);
+      padding: var(--p-space-md) var(--p-space-lg);
+      border-bottom: 1px solid var(--p-hairline-soft);
+    }
+
+    thead tr {
+      background: var(--p-surface-soft);
+      border-bottom: 1px solid var(--p-hairline);
+      padding-top: var(--p-space-sm);
+      padding-bottom: var(--p-space-sm);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    th,
+    td {
+      padding: 0;
+      border: none;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    thead th {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--p-slate);
+    }
+
+    /* 1つ目の表：カテゴリ別集計表（固定5カテゴリのパステルタグ＋数値右揃え） */
+    .result-panel > .table-wrap:first-of-type table {
+      min-width: 600px;
+    }
+
+    .result-panel > .table-wrap:first-of-type tr {
+      grid-template-columns: 152px 64px 72px minmax(240px, 1fr);
+    }
+
+    .result-panel > .table-wrap:first-of-type thead th:nth-child(2),
+    .result-panel > .table-wrap:first-of-type thead th:nth-child(3),
+    .result-panel > .table-wrap:first-of-type tbody td:nth-child(2),
+    .result-panel > .table-wrap:first-of-type tbody td:nth-child(3) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-panel > .table-wrap:first-of-type tbody td:nth-child(2),
+    .result-panel > .table-wrap:first-of-type tbody td:nth-child(3) {
+      font-weight: 500;
+      color: var(--p-ink);
+    }
+
+    .result-panel > .table-wrap:first-of-type tbody tr th {
+      justify-self: start;
+      align-self: start;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: var(--p-radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .result-panel > .table-wrap:first-of-type tbody tr:nth-child(1) th {
+      background: var(--p-tint-peach);
+      color: var(--p-tag-peach-ink);
+    }
+
+    .result-panel > .table-wrap:first-of-type tbody tr:nth-child(2) th {
+      background: var(--p-tint-rose);
+      color: var(--p-tag-rose-ink);
+    }
+
+    .result-panel > .table-wrap:first-of-type tbody tr:nth-child(3) th {
+      background: var(--p-tint-sky);
+      color: var(--p-tag-sky-ink);
+    }
+
+    .result-panel > .table-wrap:first-of-type tbody tr:nth-child(4) th {
+      background: var(--p-tint-yellow);
+      color: var(--p-tag-yellow-ink);
+    }
+
+    .result-panel > .table-wrap:first-of-type tbody tr:nth-child(5) th {
+      background: var(--p-tint-gray);
+      color: var(--p-charcoal);
+    }
+
+    .representatives {
+      margin: 0;
+      padding-left: 1.25em;
+      color: var(--p-charcoal);
+    }
+
+    .representatives li {
+      margin: 0 0 var(--p-space-xxs);
+    }
+
+    .representatives li:last-child {
+      margin-bottom: 0;
+    }
+
+    .representatives li.muted {
+      list-style: none;
+      margin-left: -1.25em;
+    }
+
+    /* 2つ目の表：明細表（中立カテゴリタグ・信頼度数値・要確認の色非依存強調） */
+    .result-panel > .table-wrap:nth-of-type(2) table {
+      min-width: 620px;
+    }
+
+    .result-panel > .table-wrap:nth-of-type(2) tr {
+      grid-template-columns: minmax(220px, 1fr) 140px 76px 148px;
+    }
+
+    .result-panel > .table-wrap:nth-of-type(2) tbody td:nth-child(2) {
+      justify-self: start;
+      align-self: start;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: var(--p-radius-sm);
+      background: var(--p-tint-gray);
+      color: var(--p-charcoal);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .result-panel > .table-wrap:nth-of-type(2) thead th:nth-child(3),
+    .result-panel > .table-wrap:nth-of-type(2) tbody td:nth-child(3) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    td.error {
+      justify-self: start;
+      align-self: start;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: var(--p-radius-sm);
+      background: var(--p-tint-rose);
+      border: 1px solid var(--p-error);
+      color: var(--p-tag-rose-ink);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      text-decoration: none;
+    }
+
+    /* 学習データセクション */
+    .inline-form {
+      align-items: flex-end;
+      margin-top: var(--p-space-md);
+    }
+
+    .inline-field {
+      display: grid;
+      gap: var(--p-space-xs);
+      min-width: 0;
+    }
+
+    .inline-field label {
+      margin-bottom: 0;
+    }
+
+    .inline-field-text {
+      flex: 2 1 220px;
+    }
+
+    .inline-field-category {
+      flex: 1 1 160px;
+    }
+
+    .inline-form > button {
+      flex: 0 0 auto;
+    }
+
+    .inline-field input[type="text"],
+    .inline-field select,
+    .inline-form > button {
+      height: 51px;
+    }
+
+    .page > section.section:nth-of-type(3) > .note {
+      margin: var(--p-space-sm) 0 0;
+    }
+
+    p.note.training-error {
+      font-weight: 600;
+    }
+
+    p.note.training-error::before {
+      content: "▲ ";
+    }
+
+    .inline-field input[aria-invalid="true"]:not(:focus) {
+      border: 2px solid var(--p-error);
+      padding: 11px 15px;
+    }
+
+    .inline-field select[aria-invalid="true"]:not(:focus) {
+      border: 2px solid var(--p-error);
+      padding: 9px 15px;
+    }
+
+    .training-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--p-space-lg) 0;
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .training-list > li.muted {
+      padding: var(--p-space-md) 0;
+      border-bottom: 1px solid var(--p-hairline);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--p-slate);
+    }
+
     .training-item {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      border-bottom: 1px solid var(--bg);
-      padding: 10px 0;
+      align-items: center;
+      gap: var(--p-space-md);
+      border-bottom: 1px solid var(--p-hairline);
+      padding: var(--p-space-sm) 0;
     }
 
-    .training-item span { min-width: 0; overflow-wrap: anywhere; }
-    .inline-form > * { flex: 1 1 180px; }
-    .inline-form button { flex: 0 0 auto; }
-    .empty-state { color: var(--pencil); }
+    .training-item span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--p-charcoal);
+    }
+
+    /* 削除ボタン：Notion button-ghost（6px 角丸・静かな体裁・44px タップ床） */
+    .training-item button {
+      flex: 0 0 auto;
+      background: transparent;
+      border-color: transparent;
+      border-radius: var(--p-radius-sm);
+      padding: 8px 12px;
+      color: var(--p-slate);
+      font-weight: 500;
+    }
+
+    .training-item button:active:not(:disabled) {
+      background: var(--p-hairline);
+      border-color: var(--p-hairline);
+      color: var(--p-ink);
+      transition: none;
+    }
+
+    .training-item button:disabled {
+      background: transparent;
+      border-color: transparent;
+      color: var(--p-muted);
+    }
+
     .visually-hidden {
       position: absolute;
       width: 1px;
@@ -174,23 +811,131 @@
     }
 
     @keyframes result-enter {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
         scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
+      }
+
+      button:active {
+        transform: none !important;
       }
     }
 
     @media (max-width: 640px) {
-      .page { width: min(100% - 20px, 1080px); padding-top: 10px; }
-      .hero, .section { padding: 20px 16px; }
-      .training-item { align-items: flex-start; }
+      .page {
+        width: min(100% - 24px, 1080px);
+        padding: var(--p-space-xxl) 0 var(--p-space-section-sm);
+        gap: var(--p-space-section-sm);
+      }
+
+      .hero {
+        padding-bottom: var(--p-space-xl);
+      }
+
+      h1 {
+        font-size: clamp(24px, 6.8vw, 32px);
+      }
+
+      .page > section.section {
+        padding: var(--p-space-xl) var(--p-space-md);
+      }
+
+      .page > section.section:nth-of-type(4) {
+        padding: var(--p-space-xs) 0 0;
+      }
+
+      .hero-actions button,
+      .button-row button,
+      .inline-form > *,
+      .page > section.section:nth-of-type(3) > button {
+        width: 100%;
+        flex: 1 1 100%;
+      }
+
+      .result-panel > p:first-child {
+        padding: var(--p-space-lg) var(--p-space-md);
+      }
+
+      .training-item {
+        align-items: flex-start;
+      }
+    }
+
+    /* Fake Door（公開用追加：Notion プロファイル整合） */
+    .page > section.section.fake-door {
+      background: var(--p-canvas);
+      border-color: var(--p-hairline-strong);
+    }
+
+    .fake-door .price {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      color: var(--p-ink);
+      margin: 0 0 var(--p-space-md);
+    }
+
+    .fake-door .button-row {
+      margin: var(--p-space-md) 0;
+    }
+
+    .fake-door a.button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      max-width: 100%;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--p-ink);
+      background: var(--p-canvas);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-md);
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .fake-door a.button:active {
+      background: var(--p-hairline);
+      border-color: var(--p-ink-deep);
+      color: var(--p-ink-deep);
+    }
+
+    .fake-door a.button.primary {
+      background: var(--p-primary);
+      border-color: var(--p-primary);
+      color: var(--p-on-primary);
+    }
+
+    .fake-door a.button.primary:active {
+      background: var(--p-primary-pressed);
+      border-color: var(--p-primary-pressed);
+      color: var(--p-on-primary);
+    }
+
+    .fake-door a.button:focus-visible {
+      outline: 3px solid var(--p-primary);
+      outline-offset: 2px;
     }
   </style>
 </head>
@@ -634,6 +1379,7 @@
           this.refs.textarea.setAttribute("aria-label", "自由記述（1行1件、またはCSVを貼り付け）");
           inputLabel.setAttribute("for", "survey-input");
           this.refs.textarea.id = "survey-input";
+          this.refs.textarea.setAttribute("aria-describedby", "survey-error");
 
           const fileField = append(inputSection, element(doc, "div", "field"));
           const fileLabel = append(fileField, element(doc, "label", "", "CSV・テキストファイル"));
@@ -642,11 +1388,13 @@
           this.refs.fileInput.accept = ".csv,.txt,text/csv,text/plain";
           fileLabel.setAttribute("for", "survey-file");
           this.refs.fileInput.id = "survey-file";
+          this.refs.fileInput.setAttribute("aria-describedby", "survey-error");
           append(fileField, element(doc, "p", "note", "Shift_JISのファイルは文字化けする可能性があります。"));
           const inputActions = append(inputSection, element(doc, "div", "button-row"));
           this.refs.resetInputButton = append(inputActions, element(doc, "button", "", "入力をリセットする"));
           this.refs.resetInputButton.type = "button";
           this.refs.error = append(inputSection, element(doc, "p", "error"));
+          this.refs.error.id = "survey-error";
           this.refs.error.setAttribute("role", "alert");
 
           const resultsSection = append(page, element(doc, "section", "section"));
@@ -669,12 +1417,22 @@
           append(trainingSection, element(doc, "h2", "", "学習データ"));
           append(trainingSection, element(doc, "p", "", "自分の例を追加すると、分類があなたの現場の言葉に合っていきます。"));
           const trainingForm = append(trainingSection, element(doc, "div", "inline-form"));
-          this.refs.trainingText = append(trainingForm, element(doc, "input"));
+          const trainingTextField = append(trainingForm, element(doc, "div", "inline-field inline-field-text"));
+          const trainingTextLabel = append(trainingTextField, element(doc, "label", "", "追加する学習例"));
+          trainingTextLabel.setAttribute("for", "survey-training-text");
+          this.refs.trainingText = append(trainingTextField, element(doc, "input"));
           this.refs.trainingText.type = "text";
+          this.refs.trainingText.id = "survey-training-text";
           this.refs.trainingText.setAttribute("aria-label", "追加する学習例");
+          this.refs.trainingText.setAttribute("aria-describedby", "survey-training-message");
           this.refs.trainingText.placeholder = "学習例を入力";
-          this.refs.trainingCategory = append(trainingForm, element(doc, "select"));
+          const trainingCategoryField = append(trainingForm, element(doc, "div", "inline-field inline-field-category"));
+          const trainingCategoryLabel = append(trainingCategoryField, element(doc, "label", "", "学習例のカテゴリ"));
+          trainingCategoryLabel.setAttribute("for", "survey-training-category");
+          this.refs.trainingCategory = append(trainingCategoryField, element(doc, "select"));
+          this.refs.trainingCategory.id = "survey-training-category";
           this.refs.trainingCategory.setAttribute("aria-label", "学習例のカテゴリ");
+          this.refs.trainingCategory.setAttribute("aria-describedby", "survey-training-message");
           CATEGORIES.forEach((category) => {
             const option = append(this.refs.trainingCategory, element(doc, "option", "", category));
             option.value = category;
@@ -682,6 +1440,7 @@
           this.refs.addTrainingButton = append(trainingForm, element(doc, "button", "", "学習データを追加する"));
           this.refs.addTrainingButton.type = "button";
           this.refs.trainingMessage = append(trainingSection, element(doc, "p", "note"));
+          this.refs.trainingMessage.id = "survey-training-message";
           this.refs.trainingList = append(trainingSection, element(doc, "ul", "training-list"));
           this.refs.resetTrainingButton = append(trainingSection, element(doc, "button", "", "追加した学習データをリセットする"));
           this.refs.resetTrainingButton.type = "button";
@@ -721,13 +1480,13 @@
 
           this.refs.sampleButton.addEventListener("click", () => {
             this.refs.textarea.value = SAMPLE_TEXT;
-            this.refs.error.textContent = "";
+            this.setError("");
           });
           this.refs.classifyButton.addEventListener("click", () => this.runClassification());
           this.refs.resetInputButton.addEventListener("click", () => {
             this.refs.textarea.value = "";
             this.refs.fileInput.value = "";
-            this.refs.error.textContent = "";
+            this.setError("");
           });
           this.refs.fileInput.addEventListener("change", (event) => this.readFile(event));
           this.refs.addTrainingButton.addEventListener("click", () => this.addTraining());
@@ -738,49 +1497,89 @@
           this.refs.exportButton.addEventListener("click", () => this.downloadCSV());
         }
 
+        setError(message, field) {
+          this.refs.error.textContent = message;
+          [this.refs.textarea, this.refs.fileInput].forEach((el) => {
+            if (!el) return;
+            if (message && el === field) {
+              el.setAttribute("aria-invalid", "true");
+            } else {
+              el.removeAttribute("aria-invalid");
+            }
+          });
+        }
+
+        setTrainingMessage(message, field) {
+          this.refs.trainingMessage.textContent = message;
+          const isError = Boolean(message && field);
+          [this.refs.trainingText, this.refs.trainingCategory].forEach((el) => {
+            if (!el) return;
+            if (isError && el === field) {
+              el.setAttribute("aria-invalid", "true");
+            } else {
+              el.removeAttribute("aria-invalid");
+            }
+          });
+          if (isError) {
+            if (this.refs.trainingMessage.classList) {
+              this.refs.trainingMessage.classList.add("training-error");
+            } else {
+              this.refs.trainingMessage.className = "note training-error";
+            }
+            this.refs.trainingMessage.setAttribute("role", "alert");
+          } else {
+            if (this.refs.trainingMessage.classList) {
+              this.refs.trainingMessage.classList.remove("training-error");
+            } else {
+              this.refs.trainingMessage.className = "note";
+            }
+            this.refs.trainingMessage.removeAttribute("role");
+          }
+        }
+
         readFile(event) {
           const file = event && event.target && event.target.files && event.target.files[0];
           if (!file) return;
           if (typeof file.text === "function") {
             file.text().then((text) => {
               this.refs.textarea.value = String(text).replace(/^\uFEFF/, "");
-              this.refs.error.textContent = "";
+              this.setError("");
             }).catch(() => {
-              this.refs.error.textContent = "ファイルを読み込めませんでした。CSVまたはテキストファイルを選んでください。";
+              this.setError("ファイルを読み込めませんでした。CSVまたはテキストファイルを選んでください。", this.refs.fileInput);
             });
             return;
           }
           const Reader = this.doc.defaultView && this.doc.defaultView.FileReader;
           if (!Reader) {
-            this.refs.error.textContent = "ファイルを読み込めませんでした。CSVまたはテキストファイルを選んでください。";
+            this.setError("ファイルを読み込めませんでした。CSVまたはテキストファイルを選んでください。", this.refs.fileInput);
             return;
           }
           const reader = new Reader();
           reader.onload = () => {
             this.refs.textarea.value = String(reader.result || "").replace(/^\uFEFF/, "");
-            this.refs.error.textContent = "";
+            this.setError("");
           };
           reader.onerror = () => {
-            this.refs.error.textContent = "ファイルを読み込めませんでした。CSVまたはテキストファイルを選んでください。";
+            this.setError("ファイルを読み込めませんでした。CSVまたはテキストファイルを選んでください。", this.refs.fileInput);
           };
           try {
             reader.readAsText(file, "UTF-8");
           } catch (error) {
-            this.refs.error.textContent = "ファイルを読み込めませんでした。CSVまたはテキストファイルを選んでください。";
+            this.setError("ファイルを読み込めませんでした。CSVまたはテキストファイルを選んでください。", this.refs.fileInput);
           }
         }
 
         runClassification() {
-          this.refs.error.textContent = "";
+          this.setError("");
           const raw = this.refs.textarea.value || "";
           if (!raw.trim()) {
-            this.refs.error.textContent = "入力が空です。自由記述を1行ずつ貼り付けるか、CSVファイルを選んでください。";
+            this.setError("入力が空です。自由記述を1行ずつ貼り付けるか、CSVファイルを選んでください。", this.refs.textarea);
             return false;
           }
           const info = parseInputInfo(raw);
           const texts = info.texts;
           if (!texts.length) {
-            this.refs.error.textContent = "読める行がありませんでした。1行目が列名の場合は2行目以降にデータを入れてください。";
+            this.setError("読める行がありませんでした。1行目が列名の場合は2行目以降にデータを入れてください。", this.refs.textarea);
             return false;
           }
 
@@ -878,17 +1677,17 @@
           const text = String(this.refs.trainingText.value || "").trim();
           const category = this.refs.trainingCategory.value;
           if (!text) {
-            this.refs.trainingMessage.textContent = "学習例が空です。文言を入力してから追加してください。";
+            this.setTrainingMessage("学習例が空です。文言を入力してから追加してください。", this.refs.trainingText);
             return false;
           }
           if (!CATEGORIES.includes(category)) {
-            this.refs.trainingMessage.textContent = "カテゴリが選ばれていません。追加する例のカテゴリを選んでください。";
+            this.setTrainingMessage("カテゴリが選ばれていません。追加する例のカテゴリを選んでください。", this.refs.trainingCategory);
             return false;
           }
           this.training.push({ text: text, category: category, builtin: false });
           const saved = safeSave(this.storage, this.training.filter(function (item) { return !item.builtin; }));
           this.refs.trainingText.value = "";
-          this.refs.trainingMessage.textContent = saved ? "学習データを追加しました。" : "追加しましたが、ブラウザに保存できませんでした。このタブを閉じると追加した例は消えます。";
+          this.setTrainingMessage(saved ? "学習データを追加しました。" : "追加しましたが、ブラウザに保存できませんでした。このタブを閉じると追加した例は消えます。", null);
           this.renderTraining();
           return true;
         }
@@ -915,7 +1714,7 @@
           if (index < 0 || item.builtin) return false;
           this.training.splice(index, 1);
           const saved = safeSave(this.storage, this.training.filter(function (entry) { return !entry.builtin; }));
-          this.refs.trainingMessage.textContent = saved ? "学習データを削除しました。" : "削除しましたが、ブラウザに保存できませんでした。このタブを閉じると削除が元に戻ります。";
+          this.setTrainingMessage(saved ? "学習データを削除しました。" : "削除しましたが、ブラウザに保存できませんでした。このタブを閉じると削除が元に戻ります。", null);
           this.renderTraining();
           return true;
         }
@@ -932,7 +1731,7 @@
           this.cancelReset();
           this.training = this.training.filter(function (item) { return item.builtin; });
           const saved = safeSave(this.storage, []);
-          this.refs.trainingMessage.textContent = saved ? "追加した学習データをリセットしました。" : "リセットしましたが、ブラウザに保存できませんでした。このタブを閉じると追加した例が戻ります。";
+          this.setTrainingMessage(saved ? "追加した学習データをリセットしました。" : "リセットしましたが、ブラウザに保存できませんでした。このタブを閉じると追加した例が戻ります。", null);
           this.renderTraining();
           return true;
         }

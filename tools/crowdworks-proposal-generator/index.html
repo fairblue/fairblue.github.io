@@ -15,12 +15,65 @@
   <title>クラウドワークス提案文ジェネレーター</title>
   <style>
     :root {
+      /* 共有土台：固定6トークン（不変契約） */
+      --bg: #F5F5F7;
       --paper: #FFFFFF;
-      --ink: #1C2B45;
-      --pencil: #5B6B82;
-      --blue: #2563EB;
-      --red-text: #B83224;
-      --bg: #E9EDF2;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --line: #D2D2D7;
+      --accent: #0066CC;
+
+      /* Claude プロファイル固有トークン */
+      --p-canvas: #faf9f5;
+      --p-surface-soft: #f5f0e8;
+      --p-surface-card: #efe9de;
+      --p-surface-cream-strong: #e8e0d2;
+      --p-surface-dark: #181715;
+      --p-surface-dark-soft: #1f1e1b;
+      --p-surface-dark-elevated: #252320;
+      --p-surface-dark-pressed: #35322e;
+
+      --p-ink: #141413;
+      --p-body-strong: #252523;
+      --p-body: #3d3d3a;
+      --p-muted: #6c6a64;
+      --p-muted-on-card: #595751;
+      --p-on-primary: #ffffff;
+      --p-on-dark: #faf9f5;
+      --p-on-dark-soft: #a09d96;
+
+      --p-hairline: #e6dfd8;
+      --p-hairline-soft: #ebe6df;
+      --p-border-input: #8e8b82;
+
+      --p-primary: #cc785c;
+      --p-primary-active: #a9583e;
+      --p-primary-pressed: #88422b;
+      --p-primary-disabled: #e6dfd8;
+      --p-error: #c64545;
+
+      /* タイポグラフィ */
+      --p-font-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", Georgia, serif;
+      --p-font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      --p-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* 余白（4px基盤） */
+      --p-space-xxs: 4px;
+      --p-space-xs: 8px;
+      --p-space-sm: 12px;
+      --p-space-md: 16px;
+      --p-space-lg: 24px;
+      --p-space-xl: 32px;
+      --p-space-xxl: 48px;
+      --p-space-section: 64px;
+      --p-space-hero: 80px;
+
+      /* 角丸 */
+      --p-radius-md: 8px;
+      --p-radius-lg: 12px;
+
+      /* レイアウト */
+      --p-container-max: 880px;
     }
 
     * {
@@ -33,144 +86,236 @@
 
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--p-canvas);
+      color: var(--p-body);
+      font-family: var(--p-font-sans);
       font-size: 16px;
-      line-height: 1.75;
+      font-weight: 400;
+      line-height: 1.55;
+      letter-spacing: 0;
       font-variant-numeric: tabular-nums;
+      overflow-x: clip;
     }
 
     button,
     input,
     textarea {
-      color: var(--ink);
       font: inherit;
+      letter-spacing: inherit;
       font-variant-numeric: tabular-nums;
+      color: var(--p-ink);
     }
 
     .document {
-      width: min(100% - 32px, 860px);
-      margin: 32px auto;
-      padding: 36px 48px 40px;
-      background: var(--paper);
-      border: 1px solid var(--pencil);
+      width: 100%;
+      margin: 0;
+      padding: 0;
     }
 
-    .eyebrow,
-    .meta,
-    .hint {
-      color: var(--pencil);
-      font-size: 0.875rem;
+    .band-inner {
+      width: 100%;
+      max-width: var(--p-container-max);
+      margin-inline: auto;
+      padding-inline: var(--p-space-lg);
     }
 
+    /* 見出し・本文タイポグラフィ */
     h1,
-    h2,
-    h3 {
-      letter-spacing: 0.05em;
-      line-height: 1.5;
+    h2 {
+      font-family: var(--p-font-serif);
+      font-weight: 400;
+      color: var(--p-ink);
     }
 
     h1 {
-      max-width: 680px;
-      margin: 12px 0 16px;
-      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      max-width: 18em;
+      margin: var(--p-space-sm) 0 var(--p-space-lg);
+      font-size: 48px;
+      line-height: 1.15;
+      letter-spacing: -1px;
     }
 
     h2 {
-      margin: 0 0 18px;
-      font-size: 1.45rem;
+      margin: 0 0 var(--p-space-lg);
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.3px;
     }
 
     h3 {
-      margin: 24px 0 10px;
-      font-size: 1.1rem;
+      margin: var(--p-space-xl) 0 var(--p-space-sm);
+      font-family: var(--p-font-sans);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0;
+      color: var(--p-ink);
     }
 
     p {
-      margin: 0 0 14px;
+      margin: 0 0 var(--p-space-md);
+      max-width: 42em;
     }
 
+    .eyebrow {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0;
+      color: var(--p-muted);
+    }
+
+    .hint {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--p-muted);
+    }
+
+    /* Band 1: Hero (canvas) */
     .hero {
-      padding: 4px 0 30px;
+      background: var(--p-canvas);
+      padding-block: var(--p-space-hero) var(--p-space-section);
     }
 
     .hero-copy {
-      max-width: 680px;
-      margin-bottom: 22px;
+      margin: 0 0 var(--p-space-xl);
+      color: var(--p-body-strong);
+      font-size: 16px;
+      line-height: 1.55;
     }
 
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: var(--p-space-sm);
       align-items: center;
     }
 
+    /* ボタン共通（8px 角丸・高さ 44px 床・4状態定義・hover 非主役） */
     button {
-      min-height: 46px;
-      padding: 9px 18px;
-      border: 1px solid var(--ink);
-      border-radius: 2px;
-      background: var(--paper);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      max-width: 100%;
+      padding: var(--p-space-sm) 20px;
+      border: 1px solid var(--p-border-input);
+      border-radius: var(--p-radius-md);
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: 0;
+      text-align: center;
+      white-space: normal;
       cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
 
-    button:hover {
-      background: var(--bg);
+    button:active:not(:disabled) {
+      background: var(--p-surface-cream-strong);
+      border-color: var(--p-ink);
+      transition-duration: 0s;
     }
 
-    button:focus-visible,
-    input:focus-visible,
-    textarea:focus-visible {
-      outline: 2px solid var(--blue);
+    button:focus-visible {
+      outline: 3px solid var(--p-primary-active);
       outline-offset: 2px;
-    }
-
-    .primary-button {
-      border-color: var(--blue);
-      background: var(--blue);
-      color: var(--paper);
-    }
-
-    .primary-button:hover {
-      background: var(--blue);
+      transition-duration: 0s;
     }
 
     button:disabled {
+      background: var(--p-primary-disabled);
+      color: var(--p-muted);
+      border: 1px dashed var(--p-border-input);
       cursor: not-allowed;
-      color: var(--pencil);
-      border-color: var(--pencil);
-      background: var(--paper);
     }
 
+    /* 主ボタン（button-primary：4.5:1床適用で濃コーラル地＋白文字 5.06:1） */
+    .primary-button {
+      background: var(--p-primary-active);
+      border-color: var(--p-primary-active);
+      color: var(--p-on-primary);
+    }
+
+    .primary-button:active:not(:disabled) {
+      background: var(--p-primary-pressed);
+      border-color: var(--p-primary-pressed);
+      color: var(--p-on-primary);
+      transition-duration: 0s;
+    }
+
+    .primary-button:focus-visible {
+      outline: 3px solid var(--p-primary-active);
+      outline-offset: 2px;
+      transition-duration: 0s;
+    }
+
+    .primary-button:disabled {
+      background: var(--p-primary-disabled);
+      border: 1px dashed var(--p-border-input);
+      color: var(--p-muted);
+    }
+
+    /* 色非依存エラー表示 */
     .error {
-      min-height: 1.75em;
-      margin: 14px 0 0;
-      color: var(--red-text);
+      margin: var(--p-space-md) 0 0;
+      color: var(--p-error);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
     }
 
+    .error:empty {
+      margin: 0;
+    }
+
+    .error:not(:empty) {
+      padding: var(--p-space-sm) var(--p-space-md);
+      background: var(--p-canvas);
+      border: 2px solid var(--p-error);
+      border-radius: var(--p-radius-md);
+    }
+
+    .error:not(:empty)::before {
+      content: "▲ ";
+      content: "▲ " / "";
+      font-weight: 500;
+    }
+
+    /* Band 2 & Band 3: 入力セクション（面交替） */
     .form-section {
-      padding: 28px 0 30px;
-      border-top: 1px solid var(--pencil);
+      margin: 0;
     }
 
-    .fee-panel {
-      border: 2px solid var(--ink);
-      padding-right: 24px;
-      padding-left: 24px;
+    .band-soft {
+      background: var(--p-surface-soft);
+      border-top: 1px solid var(--p-hairline);
+      border-bottom: 1px solid var(--p-hairline);
+      padding-block: var(--p-space-section);
+    }
+
+    .band-canvas {
+      background: var(--p-canvas);
+      padding-block: var(--p-space-section);
     }
 
     .field-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px 20px;
+      gap: var(--p-space-lg) var(--p-space-lg);
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: var(--p-space-xs);
+      min-width: 0;
     }
 
     .field-full {
@@ -178,64 +323,249 @@
     }
 
     label {
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0;
+      color: var(--p-ink);
     }
 
+    /* 入力部品（text-input：8px角丸・44px床・3:1以上枠線・4状態） */
     input,
     textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--pencil);
-      border-radius: 2px;
-      background: var(--paper);
+      max-width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--p-border-input);
+      border-radius: var(--p-radius-md);
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      font-size: max(1rem, 1em);
+      line-height: 1.55;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
     }
 
     input {
-      min-height: 46px;
+      min-height: 44px;
+    }
+
+    input[type="number"] {
+      font-family: var(--p-font-mono);
+      font-variant-numeric: tabular-nums;
     }
 
     textarea {
-      min-height: 150px;
+      min-height: 144px;
       resize: vertical;
-      line-height: 1.75;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--p-muted);
+      opacity: 1;
+    }
+
+    input:focus-visible,
+    textarea:focus-visible {
+      border-color: var(--p-primary-active);
+      outline: 3px solid var(--p-primary-active);
+      outline-offset: 0;
+      transition-duration: 0s;
+    }
+
+    .document:has(#error:not(:empty)) :is(#job-text, #amount, #est-hours, #deadline-days)[aria-invalid="true"] {
+      border: 2px solid var(--p-error);
+      padding: 9px 13px;
+    }
+
+    .document:has(#error:not(:empty)) :is(#job-text, #amount, #est-hours, #deadline-days)[aria-invalid="true"]:focus-visible {
+      border-color: var(--p-error);
+      outline: 3px solid var(--p-error);
+      outline-offset: 0;
+      transition-duration: 0s;
+    }
+
+    input:disabled,
+    textarea:disabled {
+      background: var(--p-primary-disabled);
+      color: var(--p-muted);
+      border-color: var(--p-hairline);
+      cursor: not-allowed;
     }
 
     #job-text {
-      min-height: 190px;
+      min-height: 192px;
     }
 
     #profile-works {
-      min-height: 110px;
+      min-height: 112px;
     }
 
-    #output-text {
-      min-height: 360px;
+    .parse-block {
+      margin-top: var(--p-space-xl);
+      padding-top: var(--p-space-lg);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .parse-block h3 {
+      margin-top: 0;
     }
 
     .parse-list,
     .check-list {
       margin: 0;
-      padding-left: 1.4em;
+      padding-left: 1.25em;
+      color: var(--p-body);
     }
 
     .parse-list li,
     .check-list li {
-      padding-left: 3px;
+      margin-bottom: var(--p-space-xs);
+      overflow-wrap: anywhere;
     }
 
-    .results {
-      padding: 20px;
-      border: 1px solid var(--pencil);
+    .parse-list li:last-child,
+    .check-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 結果カード群の外周コンテナ */
+    .cards-stack {
+      background: var(--p-canvas);
+      padding-block: 0 var(--p-space-section);
+    }
+
+    .cards-stack-inner {
+      width: 100%;
+      max-width: var(--p-container-max);
+      margin-inline: auto;
+      padding-inline: var(--p-space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-section);
+    }
+
+    /* Band 4: 提案文の下書き（feature-card：surface-card・12px角丸・padding 32px・枠なし） */
+    .feature-card {
+      background: var(--p-surface-card);
+      color: var(--p-ink);
+      border-radius: var(--p-radius-lg);
+      padding: var(--p-space-xl);
+    }
+
+    .feature-card .hint {
+      color: var(--p-muted-on-card);
+    }
+
+    .empty-state {
+      margin-bottom: var(--p-space-lg);
+      padding-bottom: var(--p-space-lg);
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .empty-state-title {
+      margin-bottom: var(--p-space-xs);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--p-ink);
+    }
+
+    .empty-state p {
+      color: var(--p-body);
+    }
+
+    .empty-state p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 声の大きい1箇所：code-window-card 文法の暗面提案文ウィンドウ */
+    .draft-window {
+      background: var(--p-surface-dark);
+      color: var(--p-on-dark);
+      border-radius: var(--p-radius-lg);
+      padding: var(--p-space-lg);
+    }
+
+    .draft-window label {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--p-on-dark-soft);
+    }
+
+    #output-text {
+      min-height: 360px;
+      padding: var(--p-space-md);
+      background: var(--p-surface-dark-soft);
+      color: var(--p-on-dark);
+      border: 1px solid var(--p-surface-dark-elevated);
+      border-radius: var(--p-radius-md);
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.6;
+      resize: none;
+    }
+
+    #output-text:focus-visible {
+      border-color: var(--p-primary);
+      outline: 3px solid var(--p-primary);
+      outline-offset: 2px;
+      transition-duration: 0s;
+    }
+
+    /* 未生成時は暗面化せず静かな待機枠へ抑え、生成後にのみ漆黒の code-window-card が立ち上がる */
+    #empty-state:not([hidden]) ~ .draft-window {
+      background: var(--p-surface-soft);
+      color: var(--p-body);
+      border: 1px dashed var(--p-border-input);
+    }
+
+    #empty-state:not([hidden]) ~ .draft-window label {
+      color: var(--p-muted);
+    }
+
+    #empty-state:not([hidden]) ~ .draft-window #output-text {
+      min-height: 96px;
+      background: var(--p-canvas);
+      color: var(--p-muted);
+      border-color: var(--p-hairline);
+    }
+
+    #empty-state:not([hidden]) ~ .draft-window #output-text:focus-visible {
+      border-color: var(--p-primary-active);
+      outline: 3px solid var(--p-primary-active);
+      outline-offset: 0;
+      transition-duration: 0s;
+    }
+
+    .section-actions {
+      margin-top: var(--p-space-md);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-space-sm);
+      align-items: center;
+    }
+
+    .check-block {
+      margin-top: var(--p-space-xl);
+      padding-top: var(--p-space-lg);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .check-block h3 {
+      margin-top: 0;
     }
 
     .result-enter {
-      animation: result-slide-in 0.25s ease-out;
+      animation: result-slide-in 0.24s ease-out;
     }
 
     @keyframes result-slide-in {
       from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(10px);
       }
       to {
         opacity: 1;
@@ -243,219 +573,413 @@
       }
     }
 
+    /* Band 5: 金額の妥当性チェック（model-comparison-card：canvas・1px hairline・12px角丸・padding 32px） */
+    .fee-panel {
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-lg);
+      padding: var(--p-space-xl);
+    }
+
+    .section-lead {
+      margin-bottom: var(--p-space-lg);
+      color: var(--p-body);
+    }
+
     .fee-list {
       margin: 0;
+      border-top: 1px solid var(--p-hairline);
     }
 
     .fee-row {
       display: flex;
       justify-content: space-between;
-      gap: 18px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--bg);
+      align-items: baseline;
+      gap: var(--p-space-md);
+      padding: var(--p-space-sm) 0;
+      border-bottom: 1px solid var(--p-hairline);
     }
 
-    .fee-row:last-child {
-      border-bottom: 0;
+    .fee-row dt {
+      margin: 0;
+      color: var(--p-body);
+      font-size: 16px;
+      font-weight: 400;
     }
 
-    .fee-row dt,
     .fee-row dd {
       margin: 0;
+      color: var(--p-ink);
+      font-family: var(--p-font-mono);
+      font-size: 15px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      overflow-wrap: anywhere;
     }
 
-    .net-value {
-      color: var(--blue);
-      font-size: 1.2rem;
-      font-weight: 700;
+    .fee-row dd.net-value {
+      color: var(--p-primary-active);
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.3;
     }
 
     .warning {
-      margin-top: 12px;
-      color: var(--red-text);
-      font-weight: 600;
+      margin: var(--p-space-md) 0 0;
+      padding: var(--p-space-sm) var(--p-space-md);
+      background: var(--p-canvas);
+      border: 2px solid var(--p-error);
+      border-radius: var(--p-radius-md);
+      color: var(--p-error);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .warning::before {
+      content: "▲ ";
+      content: "▲ " / "";
+      font-weight: 500;
     }
 
     .success-note {
-      margin-top: 12px;
+      margin: var(--p-space-md) 0 0;
+      padding: var(--p-space-sm) var(--p-space-md);
+      background: var(--p-surface-soft);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-md);
+      color: var(--p-body-strong);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.55;
     }
 
-    .empty-state {
-      margin-bottom: 16px;
-      padding: 16px;
-      border-left: 3px solid var(--pencil);
-    }
-
-    .empty-state p:last-child {
-      margin-bottom: 0;
-    }
-
-    .section-actions {
-      margin-top: 14px;
-    }
-
+    /* Band 6: フッター（Claude暗面フッター＋button-secondary-on-dark） */
     .footer-actions {
+      background: var(--p-surface-dark);
+      color: var(--p-on-dark-soft);
+      padding-block: var(--p-space-lg);
+    }
+
+    .footer-inner {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: var(--p-space-md);
       align-items: center;
-      padding-top: 22px;
-      border-top: 1px solid var(--pencil);
+      justify-content: space-between;
+    }
+
+    .footer-actions button {
+      background: var(--p-surface-dark-elevated);
+      color: var(--p-on-dark);
+      border: 1px solid var(--p-border-input);
+    }
+
+    .footer-actions button:active:not(:disabled) {
+      background: var(--p-surface-dark-pressed);
+      border-color: var(--p-on-dark);
+      transition-duration: 0s;
+    }
+
+    .footer-actions button:focus-visible {
+      outline: 3px solid var(--p-primary);
+      outline-offset: 2px;
+      transition-duration: 0s;
+    }
+
+    .footer-actions button:disabled {
+      background: var(--p-surface-dark-soft);
+      color: var(--p-muted);
+      border: 1px dashed var(--p-surface-dark-elevated);
     }
 
     #save-status {
-      color: var(--pencil);
-      font-size: 0.875rem;
+      color: var(--p-on-dark-soft);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.55;
     }
 
     [hidden] {
       display: none !important;
     }
 
-    @media (max-width: 600px) {
-      .document {
-        width: 100%;
-        margin: 0;
-        padding: 26px 20px 30px;
-        border-right: 0;
-        border-left: 0;
+    /* レスポンシブ */
+    @media (max-width: 767px) {
+      h1 {
+        font-size: 32px;
+        line-height: 1.2;
+        letter-spacing: -0.5px;
+      }
+
+      h2 {
+        font-size: 24px;
+        line-height: 1.25;
+      }
+
+      .hero {
+        padding-block: var(--p-space-xxl) var(--p-space-xxl);
+      }
+
+      .band-soft,
+      .band-canvas {
+        padding-block: var(--p-space-xxl);
+      }
+
+      .cards-stack {
+        padding-bottom: var(--p-space-xxl);
+      }
+
+      .cards-stack-inner {
+        gap: var(--p-space-xxl);
       }
 
       .field-grid {
         grid-template-columns: 1fr;
+        gap: var(--p-space-md);
       }
 
       .field-full {
         grid-column: auto;
       }
+    }
 
-      .results {
-        padding: 15px;
+    @media (max-width: 599px) {
+      .band-inner,
+      .cards-stack-inner {
+        padding-inline: var(--p-space-md);
+      }
+
+      .feature-card,
+      .fee-panel {
+        padding: var(--p-space-lg) var(--p-space-md);
+      }
+
+      .draft-window {
+        padding: var(--p-space-md);
+      }
+
+      #output-text {
+        min-height: 280px;
+        padding: var(--p-space-sm);
       }
 
       .fee-row {
         flex-direction: column;
-        gap: 0;
+        align-items: flex-start;
+        gap: var(--p-space-xxs);
+      }
+
+      .fee-row dd {
+        text-align: left;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
       }
 
-      .result-enter {
-        animation: none;
+      button:active {
+        transform: none !important;
       }
     }
-    .fake-door { border-top: 2px solid var(--blue); margin-top: 36px; padding-top: 28px; }
-    .fake-door .price { font-size: 1.5rem; font-weight: 700; margin: 0 0 14px; }
+
+    /* Fake Door（公開用追加：Claude プロファイル整合） */
+    .fake-door {
+      background: var(--p-surface-soft);
+      border-top: 1px solid var(--p-hairline);
+      padding-block: var(--p-space-xxl);
+      padding-inline: max(var(--p-space-lg), calc((100% - var(--p-container-max)) / 2 + var(--p-space-lg)));
+    }
+
+    .fake-door .price {
+      font-family: var(--p-font-serif);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: -0.2px;
+      font-variant-numeric: tabular-nums;
+      color: var(--p-ink);
+      margin: 0 0 var(--p-space-md);
+    }
+
+    .fake-door a {
+      color: var(--p-primary-pressed);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .fake-door a:focus-visible {
+      outline: 3px solid var(--p-primary-active);
+      outline-offset: 2px;
+    }
+
     .fake-door a.button {
-      display: inline-block;
-      border: 1px solid var(--blue);
-      border-radius: 4px;
-      padding: 9px 15px;
-      background: var(--paper);
-      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      max-width: 100%;
+      padding: var(--p-space-sm) 20px;
+      border: 1px solid var(--p-border-input);
+      border-radius: var(--p-radius-md);
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.25;
+      text-align: center;
       text-decoration: none;
       cursor: pointer;
     }
-    .fake-door a.button.primary { color: var(--paper); background: var(--blue); }
-    .fake-door a.button:hover, .fake-door a.button:focus-visible { background: var(--blue); color: var(--paper); }
-    .fake-door a.button.primary:hover, .fake-door a.button.primary:focus-visible { color: var(--blue); background: var(--paper); }
+
+    .fake-door a.button:active {
+      background: var(--p-surface-cream-strong);
+      border-color: var(--p-ink);
+    }
+
+    .fake-door a.button.primary {
+      background: var(--p-primary-active);
+      border-color: var(--p-primary-active);
+      color: var(--p-on-primary);
+    }
+
+    .fake-door a.button.primary:active {
+      background: var(--p-primary-pressed);
+      border-color: var(--p-primary-pressed);
+      color: var(--p-on-primary);
+    }
+
+    @media (max-width: 599px) {
+      .fake-door {
+        padding-inline: var(--p-space-md);
+      }
+    }
   </style>
 </head>
 <body>
   <main class="document">
     <header class="hero">
-      <p class="eyebrow">見積書に添える手紙</p>
-      <h1>募集文から提案文の下書きと手取り・時給を出す</h1>
-      <p class="hero-copy">募集内容と自分の条件をもとに、伝わりやすい提案文と手取り額の目安をまとめます。</p>
-      <div class="actions">
-        <button class="primary-button" id="btn-generate" type="button">提案文の下書きを作る</button>
-        <button id="btn-sample" type="button">サンプル募集文で試す</button>
+      <div class="band-inner">
+        <p class="eyebrow">見積書に添える手紙</p>
+        <h1>募集文から提案文の下書きと手取り・時給を出す</h1>
+        <p class="hero-copy">募集内容と自分の条件をもとに、伝わりやすい提案文と手取り額の目安をまとめます。</p>
+        <div class="actions">
+          <button class="primary-button" id="btn-generate" type="button">提案文の下書きを作る</button>
+          <button id="btn-sample" type="button">サンプル募集文で試す</button>
+        </div>
+        <p id="error" class="error" role="alert" aria-live="assertive"></p>
       </div>
-      <p id="error" class="error" role="alert" aria-live="assertive"></p>
     </header>
 
-    <section class="form-section" aria-labelledby="job-heading">
-      <h2 id="job-heading">募集文</h2>
-      <div class="field">
-        <label for="job-text">募集文を貼り付ける</label>
-        <textarea id="job-text" placeholder="募集文を貼り付けてください"></textarea>
-      </div>
-      <h3>読み取った内容</h3>
-      <div id="parse-result" aria-live="polite"><p class="hint">募集文を貼って「提案文の下書きを作る」を押すと、読み取った予算・納期・キーワードがここに表示されます。</p></div>
-    </section>
-
-    <section class="form-section" aria-labelledby="profile-heading">
-      <h2 id="profile-heading">自分の条件</h2>
-      <div class="field-grid">
+    <section class="form-section band-soft" aria-labelledby="job-heading">
+      <div class="band-inner">
+        <h2 id="job-heading">募集文</h2>
         <div class="field">
-          <label for="profile-role">職種</label>
-          <input id="profile-role" type="text" autocomplete="off">
+          <label for="job-text">募集文を貼り付ける</label>
+          <textarea id="job-text" placeholder="募集文を貼り付けてください" aria-describedby="error" required></textarea>
         </div>
-        <div class="field">
-          <label for="profile-skills">スキル</label>
-          <input id="profile-skills" type="text" autocomplete="off">
-        </div>
-        <div class="field field-full">
-          <label for="profile-works">実績</label>
-          <textarea id="profile-works"></textarea>
-        </div>
-        <div class="field">
-          <label for="profile-url">見本URL</label>
-          <input id="profile-url" type="url" inputmode="url" autocomplete="url">
-        </div>
-        <div class="field">
-          <label for="profile-hours">対応可能時間</label>
-          <input id="profile-hours" type="text" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="amount">希望金額（税別・円）</label>
-          <input id="amount" type="number" min="0" step="1" inputmode="decimal">
-        </div>
-        <div class="field">
-          <label for="est-hours">見積作業時間（時間）</label>
-          <input id="est-hours" type="number" min="0" step="any" inputmode="decimal">
-        </div>
-        <div class="field">
-          <label for="deadline-days">納期（日数）</label>
-          <input id="deadline-days" type="number" min="0" step="any" inputmode="decimal">
+        <div class="parse-block">
+          <h3>読み取った内容</h3>
+          <div id="parse-result" aria-live="polite"><p class="hint">募集文を貼って「提案文の下書きを作る」を押すと、読み取った予算・納期・キーワードがここに表示されます。</p></div>
         </div>
       </div>
     </section>
 
-    <section class="form-section" id="draft-result-panel" aria-labelledby="draft-heading">
-      <h2 id="draft-heading">提案文の下書き</h2>
-      <div id="empty-state" class="empty-state">
-        <p>まだ提案文の下書きはありません</p>
-        <p>募集文を貼るだけでは足りません。希望金額・見積作業時間・納期の入力も必須です。すべて揃うと、5部構成の提案文の下書きと手取り計算が得られます。</p>
-        <p><button id="btn-generate-empty" class="primary-button" type="button">提案文の下書きを作る</button></p>
+    <section class="form-section band-canvas" aria-labelledby="profile-heading">
+      <div class="band-inner">
+        <h2 id="profile-heading">自分の条件</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="profile-role">職種</label>
+            <input id="profile-role" type="text" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="profile-skills">スキル</label>
+            <input id="profile-skills" type="text" autocomplete="off">
+          </div>
+          <div class="field field-full">
+            <label for="profile-works">実績</label>
+            <textarea id="profile-works"></textarea>
+          </div>
+          <div class="field">
+            <label for="profile-url">見本URL</label>
+            <input id="profile-url" type="url" inputmode="url" autocomplete="url">
+          </div>
+          <div class="field">
+            <label for="profile-hours">対応可能時間</label>
+            <input id="profile-hours" type="text" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="amount">希望金額（税別・円）</label>
+            <input id="amount" type="number" min="0" step="1" inputmode="decimal" aria-describedby="error" required>
+          </div>
+          <div class="field">
+            <label for="est-hours">見積作業時間（時間）</label>
+            <input id="est-hours" type="number" min="0" step="any" inputmode="decimal" aria-describedby="error" required>
+          </div>
+          <div class="field">
+            <label for="deadline-days">納期（日数）</label>
+            <input id="deadline-days" type="number" min="0" step="any" inputmode="decimal" aria-describedby="error" required>
+          </div>
+        </div>
       </div>
-      <div class="field">
-        <label for="output-text">生成された提案文</label>
-        <textarea id="output-text" readonly aria-label="生成された提案文全文"></textarea>
-      </div>
-      <div class="section-actions">
-        <button id="btn-copy" type="button" disabled>提案文をコピーする</button>
-      </div>
-      <h3>入力の確認（自己紹介・スキル）</h3>
-      <p class="hint">質問と納期は下書き生成時に自動で入るため、ここで確認するのは自己紹介とスキルの2項目です。</p>
-      <div id="four-check" aria-live="polite"><p class="hint">下書きを作ると、自己紹介とスキルの入力状況がここに表示されます。</p></div>
     </section>
 
-    <section class="form-section fee-panel" id="fee-panel" aria-labelledby="fee-heading">
-      <h2 id="fee-heading">金額の妥当性チェック — 募集の予算と見積の比較</h2>
-      <p>希望金額から手取り額と時給換算を出し、時給が¥1,500を満たすかを確認します。</p>
-      <div id="fee-result" aria-live="polite">
-        <p class="hint">提案文を作成すると、手取り額・システム利用料・時給換算を確認できます。</p>
+    <div class="cards-stack">
+      <div class="cards-stack-inner">
+        <section class="form-section feature-card" id="draft-result-panel" aria-labelledby="draft-heading">
+          <h2 id="draft-heading">提案文の下書き</h2>
+          <div id="empty-state" class="empty-state">
+            <p class="empty-state-title">まだ提案文の下書きはありません</p>
+            <p>募集文を貼るだけでは足りません。希望金額・見積作業時間・納期の入力も必須です。すべて揃うと、5部構成の提案文の下書きと手取り計算が得られます。</p>
+            <p><button id="btn-generate-empty" class="primary-button" type="button">提案文の下書きを作る</button></p>
+          </div>
+          <div class="draft-window">
+            <div class="field">
+              <label for="output-text">生成された提案文</label>
+              <textarea id="output-text" readonly aria-label="生成された提案文全文"></textarea>
+            </div>
+          </div>
+          <div class="section-actions">
+            <button id="btn-copy" type="button" disabled>提案文をコピーする</button>
+          </div>
+          <div class="check-block">
+            <h3>入力の確認（自己紹介・スキル）</h3>
+            <p class="hint">質問と納期は下書き生成時に自動で入るため、ここで確認するのは自己紹介とスキルの2項目です。</p>
+            <div id="four-check" aria-live="polite"><p class="hint">下書きを作ると、自己紹介とスキルの入力状況がここに表示されます。</p></div>
+          </div>
+        </section>
+
+        <section class="form-section fee-panel" id="fee-panel" aria-labelledby="fee-heading">
+          <h2 id="fee-heading">金額の妥当性チェック — 募集の予算と見積の比較</h2>
+          <p class="section-lead">希望金額から手取り額と時給換算を出し、時給が¥1,500を満たすかを確認します。</p>
+          <div id="fee-result" aria-live="polite">
+            <p class="hint">提案文を作成すると、手取り額・システム利用料・時給換算を確認できます。</p>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
 
     <footer class="footer-actions">
-      <button id="btn-reset" type="button">入力をリセットする</button>
-      <span id="save-status" aria-live="polite"></span>
+      <div class="band-inner footer-inner">
+        <button id="btn-reset" type="button">入力をリセットする</button>
+        <span id="save-status" aria-live="polite"></span>
+      </div>
     </footer>
     <section class="form-section fake-door" aria-labelledby="fake-door-heading">
       <h2 id="fake-door-heading">このツールを仕事で使う方へ</h2>
@@ -886,7 +1410,20 @@
         container.appendChild(list);
       }
 
-      function setError(message) {
+      function setError(message, fieldId) {
+        var targets = ["job-text", "amount", "est-hours", "deadline-days"];
+        var activeId = message && fieldId ? fieldId : "";
+        targets.forEach(function (id) {
+          var field = byId(id);
+          if (!field) {
+            return;
+          }
+          if (id === activeId) {
+            field.setAttribute("aria-invalid", "true");
+          } else {
+            field.removeAttribute("aria-invalid");
+          }
+        });
         byId("error").textContent = message;
       }
 
@@ -905,7 +1442,7 @@
         options = options || {};
         var jobText = byId("job-text").value;
         if (!String(jobText || "").trim()) {
-          setError("募集文が入力されていません。募集文を貼り付けてから生成してください。");
+          setError("募集文が入力されていません。募集文を貼り付けてから生成してください。", "job-text");
           byId("job-text").focus();
           return false;
         }
@@ -923,7 +1460,7 @@
           // type="number" の欄に全角数字などを入れると value は空になり、
           // validity.badInput が true になる。空欄と区別して伝える。
           if (input.validity && input.validity.badInput) {
-            setError(required[i][1] + "が半角数字ではありません。半角数字で入れてください。");
+            setError(required[i][1] + "が半角数字ではありません。半角数字で入れてください。", required[i][0]);
             input.focus();
             return false;
           }
@@ -936,7 +1473,7 @@
             } else {
               cause = required[i][1] + "が0以下です。";
             }
-            setError(cause + "0より大きい半角数字を入れてください。");
+            setError(cause + "0より大きい半角数字を入れてください。", required[i][0]);
             input.focus();
             return false;
           }
