@@ -1,0 +1,2588 @@
+<!-- 公開用コピー（2026-12-05 夜間開発パイプライン「DM最強カンペの学習サービス化」で作成）。原本：~/workspace/goals/ai/dm-kanpe/index.html。
+ 原本との差分は GoatCounter 計測タグ、先頭コメントのみ（OGメタは原本に含まれる）。 -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データマイニング学習カンペ｜用語と計算の学習ノート</title>
+<meta name="description" content="データマイニングの用語を調べたり、CSVを貼って重回帰や主成分分析などを計算したりできる、初学者のための学習ノートです。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="データマイニング学習カンペ">
+<meta property="og:description" content="用語を調べたり、CSVを貼って計算したりできる、初学者のための学習ノートです。">
+<meta property="og:url" content="https://fairblue.github.io/tools/dm-kanpe/">
+<meta property="og:image" content="https://fairblue.github.io/tools/dm-kanpe/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  /* 固定6トークン：変更禁止 */
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  /* 面・文字・罫線 */
+  --p-canvas: #faf8f5;
+  --p-surface: #fdfbfa;
+  --p-ink: #27251e;
+  --p-selected: #016a71;
+  --p-hairline: #d1d1cd;
+  --p-band: #e6e5e0;
+  --p-muted: #5a5852;
+  --p-accent-active: #004C99;
+
+  --p-radius-control: 8px;
+  --p-radius-panel: 12px;
+  --p-radius-badge: 9999px;
+  --p-section: 80px;
+
+  /* 選択欄の矢印。url() の中では var() を使えないので、--p-muted と同じ色を書く */
+  --p-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%235a5852' stroke-width='1.5'/%3E%3C/svg%3E");
+
+  --p-font: -apple-system, BlinkMacSystemFont, "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  --p-mono: "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, Consolas, monospace;
+}
+
+/* ---------- 土台 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font-family: var(--p-font);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+
+h1 {
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.72px;
+  word-break: keep-all;
+}
+
+h2 {
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.325px;
+}
+
+h3 {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.11px;
+}
+
+h4 {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+strong, b { font-weight: 500; }
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+a:active { color: var(--p-accent-active); }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+mark {
+  background: var(--p-hairline);
+  color: var(--p-ink);
+}
+
+code, pre, .formula {
+  font-family: var(--p-mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+pre {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 932px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.section { padding: var(--p-section) 0; }
+.canvas { background: var(--p-canvas); }
+.band { background: var(--p-band); }
+
+.lead {
+  max-width: 640px;
+  margin-top: 12px;
+  color: var(--p-muted);
+}
+
+.panel {
+  margin-top: 32px;
+  padding: 24px;
+  background: var(--p-surface);
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--p-radius-panel);
+}
+
+/* ---------- ボタン ---------- */
+:where(button, .button) {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 11px 16px;
+  background: var(--p-surface);
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--p-radius-control);
+  color: var(--p-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.43;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:where(button, .button):active { background: var(--p-band); }
+
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+.primary:active {
+  background: var(--p-accent-active);
+  border-color: var(--p-accent-active);
+  color: var(--paper);
+}
+
+:where(button, input, select, textarea):disabled {
+  background: var(--p-band);
+  border-color: var(--p-hairline);
+  color: var(--p-muted);
+  cursor: not-allowed;
+}
+
+/* ---------- 入力部品 ---------- */
+label, legend {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend { padding: 0; }
+
+:where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 4px 0 0;
+  padding: 9px 12px;
+  background: var(--p-surface);
+  border: 1px solid var(--sub);
+  border-radius: var(--p-radius-control);
+  color: var(--p-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+input[type="search"], input[type="text"], input[type="number"], textarea {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="number"] { font-variant-numeric: tabular-nums; }
+
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 40px;
+  background-image: var(--p-select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  text-overflow: ellipsis;
+}
+
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 -10px;
+  background: transparent;
+  border-radius: var(--p-radius-control);
+  vertical-align: middle;
+  cursor: pointer;
+}
+input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 24px;
+  height: 24px;
+  background: var(--p-surface);
+  border: 1px solid var(--sub);
+  border-radius: 4px;
+}
+input[type="checkbox"]:checked::before {
+  background: var(--p-ink);
+  border-color: var(--p-ink);
+}
+input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 19px;
+  width: 6px;
+  height: 12px;
+  border: solid var(--p-surface);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+[aria-invalid="true"] {
+  border: 2px solid var(--p-ink);
+  border-radius: var(--p-radius-control);
+}
+input[type="checkbox"][aria-invalid="true"] { border: 0; }
+input[type="checkbox"][aria-invalid="true"]::before { border: 2px solid var(--p-ink); }
+
+.help {
+  margin-top: 4px;
+  color: var(--p-muted);
+  font-size: 14px;
+}
+
+.check, .checks label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+
+.fields label {
+  display: block;
+  margin-top: 8px;
+  font-weight: 400;
+}
+
+[data-empty]:empty::before {
+  content: attr(data-empty);
+  display: block;
+  padding: 4px 0;
+  color: var(--p-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- ヘッダー ---------- */
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.site-header nav { display: flex; }
+.site-header a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-header nav a { padding: 0 8px; }
+.site-header nav { margin-right: -8px; }
+
+/* ---------- ヒーロー・検索 ---------- */
+.hero { padding: 64px 0 var(--p-section); }
+
+.search-label {
+  display: block;
+  margin-top: 32px;
+}
+.search-box {
+  position: relative;
+  margin-top: 8px;
+}
+#search {
+  height: 64px;
+  margin: 0;
+  padding: 0 84px 0 20px;
+}
+#search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+#search-clear {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  height: 44px;
+  padding: 0 14px;
+}
+
+#search-count {
+  color: var(--p-muted);
+  font-size: 14px;
+}
+#search-count:not(:empty) { margin-top: 16px; }
+
+#search-results:not(:empty) {
+  margin-top: 8px;
+  border-top: 1px solid var(--p-hairline);
+}
+#search-results :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#search-results li,
+#search-results > :not(ul, ol) {
+  list-style: none;
+  border-bottom: 1px solid var(--p-hairline);
+}
+#search-results :is(a, button) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 0;
+  background: transparent;
+  border-width: 0;
+  border-radius: 0;
+  color: var(--p-ink);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+}
+#search-results > :is(a, button) { border-bottom-width: 1px; }
+#search-results :is(a, button):active { background: var(--p-band); }
+#search-results p {
+  max-width: 640px;
+  padding: 4px 0;
+  color: var(--p-muted);
+  font-size: 14px;
+}
+
+#search-more, #search-reset { margin-top: 16px; }
+#search-more:empty { display: none; }
+
+/* ---------- ソルバー ---------- */
+#csv-summary:not(:empty) {
+  margin-top: 16px;
+  font-weight: 500;
+}
+
+#solver-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--p-hairline);
+}
+#solver-tabs button, #index-cats button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--p-muted);
+}
+#solver-tabs button { padding: 11px 8px; }
+#solver-tabs button:active, #index-cats button:active {
+  background: var(--p-hairline);
+  color: var(--p-ink);
+}
+#solver-tabs button[aria-selected="true"],
+#index-cats button[aria-pressed="true"],
+#index-cats button[aria-selected="true"] {
+  background: var(--p-selected);
+  border-color: var(--p-selected);
+  color: var(--p-surface);
+}
+
+.solver-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 32px;
+  padding-top: 24px;
+}
+.solver-data, .solver-output { min-width: 0; }
+.solver-data > * + * { margin-top: 20px; }
+
+#csv-input {
+  min-height: 196px;
+  font-family: var(--p-mono);
+  white-space: pre;
+  overflow: auto;
+  overflow-wrap: normal;
+  resize: vertical;
+}
+
+/* ファイル選択の input は隠し、ボタンとファイル名で見せる */
+.file-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+.file-pick button { padding: 11px 12px; }
+#csv-file[aria-invalid="true"] + .file-pick button { border: 2px solid var(--p-ink); }
+#csv-file-name { font-size: 14px; }
+
+[role="tabpanel"] > * + * { margin-top: 16px; }
+[role="tabpanel"] > button { width: 100%; }
+#calc-btn { width: 100%; }
+
+#solver-error:not(:empty),
+#solver-stale:not(:empty),
+#solver-note:not(:empty) {
+  margin-bottom: 16px;
+}
+#solver-error:not(:empty) {
+  padding: 12px;
+  border: 2px solid var(--p-ink);
+  border-radius: var(--p-radius-control);
+  font-weight: 500;
+}
+#solver-stale { font-weight: 500; }
+#solver-note {
+  color: var(--p-muted);
+  font-size: 14px;
+}
+
+#solver-result > * + * { margin-top: 20px; }
+#solver-result p { max-width: 640px; }
+#solver-result :is(h3, td) { font-variant-numeric: tabular-nums; }
+
+/* ---------- 表（広い時は表の中だけ横スクロール） ---------- */
+table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  padding-bottom: 4px;
+  font-weight: 500;
+  text-align: left;
+}
+th, td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--p-hairline);
+  text-align: right;
+  vertical-align: middle;
+}
+th {
+  font-weight: 500;
+  white-space: nowrap;
+}
+td { overflow-wrap: normal; }
+:is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+td[colspan] {
+  text-align: left;
+  white-space: normal;
+}
+table button {
+  min-height: 44px;
+  padding: 8px 4px;
+  margin-left: -4px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* 例題のデータ表の、文字の列 */
+.text-cell { text-align: left; }
+/* 全列が数値の表は、1列目も右揃えにする */
+.numeric :is(th, td):first-child { text-align: right; }
+
+/* 「指標・値・読み方」の表は、指標名を語の途中で折り返さず、読み方の列を左揃えの文章にする */
+.metrics :is(th, td):first-child {
+  min-width: 120px;
+  word-break: keep-all;
+}
+.metrics :is(th, td):last-child {
+  min-width: 12em;
+  text-align: left;
+}
+
+/* ---------- 用語索引 ---------- */
+#index-count {
+  margin-top: 8px;
+  color: var(--p-muted);
+  font-size: 14px;
+}
+.index-grid {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  margin-top: 32px;
+}
+#index-cats {
+  display: grid;
+  gap: 4px;
+}
+#index-cats button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+/* カテゴリ名は wbr の位置だけで折り返す */
+.cat-label { word-break: keep-all; }
+.cat-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#index-list { min-width: 0; }
+#index-list:not(:empty) { border-top: 1px solid var(--p-hairline); }
+#index-list details { border-bottom: 1px solid var(--p-hairline); }
+
+summary {
+  position: relative;
+  min-height: 44px;
+  padding: 12px 44px 12px 0;
+  border-radius: var(--p-radius-control);
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "+";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 16px;
+  color: var(--p-muted);
+  text-align: center;
+}
+details[open] > summary::after { content: "−"; }
+summary:active { background: var(--p-band); }
+
+/* フォーカス枠が解説の1行目に触れないようにする */
+#index-list details[open] > summary { margin-bottom: 8px; }
+
+#index-list details > :not(summary) {
+  max-width: 640px;
+  margin-bottom: 16px;
+}
+#index-list details p { line-height: 1.6; }
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 24px;
+}
+#index-list details a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* ---------- 例題 ---------- */
+#examples:empty { display: none; }
+#examples { padding: 0 24px; }
+#examples article {
+  min-width: 0;
+  padding: 32px 0;
+}
+#examples article + article { border-top: 1px solid var(--p-hairline); }
+#examples article > * + * { margin-top: 16px; }
+#examples p {
+  max-width: 640px;
+  line-height: 1.6;
+}
+#examples :is(ol, ul) {
+  max-width: 640px;
+  margin-bottom: 0;
+  padding-left: 24px;
+}
+#examples li + li { margin-top: 12px; }
+.table-title {
+  padding-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.answer { margin-top: 16px; }
+.worked {
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 32px;
+}
+.worked > ol {
+  flex: 1 1 300px;
+  min-width: 0;
+  margin-top: 0;
+}
+.scatter {
+  flex: 0 1 300px;
+  min-width: 0;
+}
+.scatter text {
+  fill: var(--p-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.scatter line { stroke: var(--p-hairline); }
+.scatter .fit {
+  stroke: var(--p-muted);
+  stroke-width: 2;
+}
+.scatter circle { fill: var(--p-ink); }
+#examples article > button { margin-right: 8px; }
+
+/* ---------- 先行案内 ---------- */
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.11px;
+  font-variant-numeric: tabular-nums;
+}
+.badge {
+  padding: 4px 12px;
+  background: var(--p-hairline);
+  border-radius: var(--p-radius-badge);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.pro-status, .pro-address { max-width: 640px; }
+.pro-status { margin-top: 8px; }
+#pro-mailto { margin-top: 24px; }
+.pro-address {
+  margin-top: 12px;
+  color: var(--p-muted);
+  font-size: 14px;
+}
+.pro-address span {
+  color: var(--p-ink);
+  user-select: all;
+}
+
+/* ---------- フッター ---------- */
+.site-footer {
+  padding: 48px 0;
+  font-size: 14px;
+}
+.site-footer p { max-width: 640px; }
+.site-footer p + p { margin-top: 12px; }
+.site-footer .disclaimer {
+  margin-bottom: 24px;
+  font-size: 16px;
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--p-ink);
+}
+
+/* ---------- 画面幅 ---------- */
+@media (max-width: 759px) {
+  .solver-grid { grid-template-columns: minmax(0, 1fr); }
+  .solver-output {
+    padding-top: 24px;
+    border-top: 1px solid var(--p-hairline);
+  }
+}
+
+@media (max-width: 599px) {
+  h1 {
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -0.325px;
+  }
+  .hero { padding-top: 32px; }
+  .panel { padding: 16px; }
+  #examples { padding: 0 16px; }
+  #solver-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .index-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  #index-cats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #index-cats button { padding: 8px; }
+  #solver-result .scroll-table :is(th, td) { padding-right: 4px; }
+  #solver-result .scroll-table :is(th, td):not(:first-child) { padding-left: 4px; }
+  .metrics :is(th, td) { padding-right: 8px; }
+  .metrics :is(th, td):first-child { min-width: 100px; }
+
+  .metrics :is(th, td):not(:first-child) { padding-left: 4px; }
+  .metrics :is(th, td):last-child {
+    min-width: 10em;
+    padding-right: 0;
+  }
+}
+
+/* 狭い画面の結果表は、1段目を指標名と値、2段目を読み方にする */
+@media (max-width: 389px) {
+  .metrics, .metrics tbody {
+    display: block;
+    width: 100%;
+  }
+  .metrics thead { display: none; }
+  .metrics tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(44px, auto) auto;
+    column-gap: 12px;
+    align-items: center;
+    padding: 4px 0 12px;
+    border-bottom: 1px solid var(--p-hairline);
+  }
+  .metrics td {
+    padding: 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+  .metrics :is(th, td):first-child { min-width: 0; }
+  .metrics :is(th, td):not(:first-child) { padding-left: 0; }
+  .metrics :is(th, td):last-child {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 359px) {
+  #index-cats { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  select {
+    -webkit-appearance: auto;
+    appearance: auto;
+    background-image: none;
+  }
+  input[type="checkbox"] {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+  input[type="checkbox"]::before,
+  input[type="checkbox"]::after { content: none !important; }
+  [aria-selected="true"], [aria-pressed="true"] { border: 2px solid Highlight !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header canvas">
+  <div class="wrap">
+    <a href="https://fairblue.github.io/tools/">無料ツール集</a>
+    <nav aria-label="ページ内の移動">
+      <a href="#solver">計算</a>
+      <a href="#terms">用語</a>
+      <a href="#practice">例題</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero canvas" aria-labelledby="page-title">
+    <div class="wrap">
+      <h1 id="page-title">データマイニング<wbr>学習カンペ</h1>
+      <p class="lead">用語を調べたり、CSVを貼って計算したりできる、初学者のための学習ノートです。試験の不正行為を助けるものではありません。</p>
+
+      <div role="search">
+        <label class="search-label" for="search">用語を入力、または表を貼り付け</label>
+        <div class="search-box">
+          <input type="search" id="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+          <button type="button" id="search-clear">消す</button>
+        </div>
+        <p id="search-count" role="status"></p>
+        <div id="search-results"></div>
+        <button type="button" id="search-more"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="solver" aria-labelledby="solver-title">
+    <div class="wrap">
+      <h2 id="solver-title">CSVを計算する</h2>
+      <p class="lead">データはこのページの中だけで計算し、外部には送りません。</p>
+      <p id="csv-summary" role="status"></p>
+
+      <div class="panel">
+        <div id="solver-tabs" role="tablist" aria-label="分析の種類">
+          <button type="button" role="tab" id="tabbtn-stats" data-tab="stats" aria-controls="tab-stats" aria-selected="true">基本統計</button>
+          <button type="button" role="tab" id="tabbtn-corr" data-tab="corr" aria-controls="tab-corr" aria-selected="false">相関・偏相関</button>
+          <button type="button" role="tab" id="tabbtn-reg" data-tab="reg" aria-controls="tab-reg" aria-selected="false">重回帰</button>
+          <button type="button" role="tab" id="tabbtn-pca" data-tab="pca" aria-controls="tab-pca" aria-selected="false">主成分分析</button>
+          <button type="button" role="tab" id="tabbtn-bayes" data-tab="bayes" aria-controls="tab-bayes" aria-selected="false">単純ベイズ</button>
+          <button type="button" role="tab" id="tabbtn-conf" data-tab="conf" aria-controls="tab-conf" aria-selected="false">混同行列</button>
+        </div>
+
+        <div class="solver-grid">
+          <div class="solver-data">
+            <div>
+              <label for="csv-input">CSVを貼り付け</label>
+              <textarea id="csv-input" rows="7" wrap="off" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="csv-help solver-error"></textarea>
+              <p class="help" id="csv-help">1行目は列名にしてください。</p>
+            </div>
+
+            <div>
+              <label for="csv-file">CSVファイルを選ぶ</label>
+              <input type="file" id="csv-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden>
+              <div class="file-pick">
+                <button type="button" id="csv-file-btn" aria-describedby="csv-file-name">ファイルを選ぶ</button>
+                <span id="csv-file-name" data-empty="ファイルが選ばれていません"></span>
+              </div>
+            </div>
+
+            <!-- sample-stats と sample-corr は SAMPLES に専用キーがないため、JS側で使うデータを割り当てる -->
+            <div id="tab-stats" role="tabpanel" aria-labelledby="tabbtn-stats">
+              <button type="button" id="sample-stats" data-sample="stats">基本統計の例を入れる</button>
+              <div>
+                <label for="stats-col">調べる列</label>
+                <select id="stats-col"></select>
+              </div>
+            </div>
+
+            <div id="tab-corr" role="tabpanel" aria-labelledby="tabbtn-corr" hidden>
+              <button type="button" id="sample-corr" data-sample="corr">相関の例を入れる</button>
+              <fieldset>
+                <legend>使う列（2つ以上）</legend>
+                <div id="corr-cols" class="checks" data-empty="データを入れると、ここに列名が出ます。"></div>
+              </fieldset>
+            </div>
+
+            <div id="tab-reg" role="tabpanel" aria-labelledby="tabbtn-reg" hidden>
+              <button type="button" id="sample-reg" data-sample="reg">重回帰の例を入れる</button>
+              <div>
+                <label for="reg-target">目的変数（予測したい列）</label>
+                <select id="reg-target"></select>
+              </div>
+              <fieldset>
+                <legend>説明変数（予測に使う列）</legend>
+                <div id="reg-features" class="checks" data-empty="データを入れると、ここに列名が出ます。"></div>
+              </fieldset>
+              <fieldset>
+                <legend>予測に使う値</legend>
+                <div id="reg-predict" class="fields" data-empty="説明変数を選ぶと、ここに入力欄が出ます。"></div>
+              </fieldset>
+            </div>
+
+            <div id="tab-pca" role="tabpanel" aria-labelledby="tabbtn-pca" hidden>
+              <button type="button" id="sample-pca" data-sample="pca">主成分分析の例を入れる</button>
+              <fieldset>
+                <legend>使う列（2つ以上）</legend>
+                <div id="pca-cols" class="checks" data-empty="データを入れると、ここに列名が出ます。"></div>
+              </fieldset>
+              <div>
+                <label class="check" for="pca-standardize"><input type="checkbox" id="pca-standardize" checked>標準化する</label>
+              </div>
+            </div>
+
+            <div id="tab-bayes" role="tabpanel" aria-labelledby="tabbtn-bayes" hidden>
+              <button type="button" id="sample-bayes" data-sample="bayes">単純ベイズの例を入れる</button>
+              <div>
+                <label for="bayes-class">クラス列（判定したい列）</label>
+                <select id="bayes-class"></select>
+              </div>
+              <fieldset>
+                <legend>特徴列（判定に使う列）</legend>
+                <div id="bayes-features" class="checks" data-empty="データを入れると、ここに列名が出ます。"></div>
+                <p class="help">0と1だけの列は数値として扱われます。カテゴリとして扱いたい場合は、値を文字（例：はい／いいえ）に直してください。</p>
+              </fieldset>
+              <fieldset>
+                <legend>判定する値</legend>
+                <div id="bayes-values" class="fields" data-empty="特徴列を選ぶと、ここに入力欄が出ます。"></div>
+              </fieldset>
+              <div>
+                <label class="check" for="bayes-smooth"><input type="checkbox" id="bayes-smooth">ラプラス平滑化を使う</label>
+              </div>
+            </div>
+
+            <div id="tab-conf" role="tabpanel" aria-labelledby="tabbtn-conf" hidden>
+              <button type="button" id="sample-conf" data-sample="conf">混同行列の例を入れる</button>
+              <div>
+                <label for="conf-actual">正解の列</label>
+                <select id="conf-actual"></select>
+              </div>
+              <div>
+                <label for="conf-pred">予測の列</label>
+                <select id="conf-pred"></select>
+              </div>
+              <div>
+                <label for="conf-positive">陽性のクラス</label>
+                <select id="conf-positive"></select>
+              </div>
+            </div>
+
+            <button type="button" id="calc-btn" class="primary">計算する</button>
+          </div>
+
+          <div class="solver-output">
+            <div id="solver-error" role="alert"></div>
+            <div id="solver-stale" role="status"></div>
+            <div id="solver-note" role="status"></div>
+            <div id="solver-result" role="region" aria-label="計算結果" tabindex="-1" data-empty="データを入れて「計算する」を押すと、ここに結果が出ます。"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section canvas" id="terms" aria-labelledby="terms-title">
+    <div class="wrap">
+      <h2 id="terms-title" tabindex="-1">用語索引</h2>
+      <p id="index-count" role="status"></p>
+      <button type="button" id="search-reset" hidden>検索をやめて全項目を見る</button>
+      <div class="index-grid">
+        <div id="index-cats" role="group" aria-label="用語のカテゴリ"></div>
+        <div id="index-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="practice" aria-labelledby="practice-title">
+    <div class="wrap">
+      <h2 id="practice-title">例題</h2>
+      <div id="examples" class="panel"></div>
+    </div>
+  </section>
+
+  <section class="section canvas" id="pro" aria-labelledby="pro-title">
+    <div class="wrap">
+      <h2 id="pro-title">応用解説・演習セット</h2>
+      <p class="price">月額¥500（税込）<span class="badge">準備中</span></p>
+      <p class="pro-status">提供を準備中・料金は発生しません</p>
+      <a id="pro-mailto" class="button primary" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%83%87%E3%83%BC%E3%82%BF%E3%83%9E%E3%82%A4%E3%83%8B%E3%83%B3%E3%82%B0%E5%AD%A6%E7%BF%92%E3%82%AB%E3%83%B3%E3%83%9A%20%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85&amp;body=%E6%8F%90%E4%BE%9B%E3%82%92%E6%BA%96%E5%82%99%E4%B8%AD%E3%83%BB%E6%96%99%E9%87%91%E3%81%AF%E7%99%BA%E7%94%9F%E3%81%97%E3%81%BE%E3%81%9B%E3%82%93%0D%0A%0D%0A%E5%B8%8C%E6%9C%9B%E3%81%99%E3%82%8B%E6%96%99%E9%87%91%E5%BD%A2%E6%85%8B%EF%BC%9A%E6%9C%88%E9%A1%8D%C2%A5500%EF%BC%8F%E8%B2%B7%E3%81%84%E5%88%87%E3%82%8A%EF%BC%8F%E8%A9%A6%E9%A8%93%E5%89%8D1%E3%83%B6%E6%9C%88%E3%83%91%E3%82%B9%EF%BC%88%E3%81%84%E3%81%9A%E3%82%8C%E3%81%8B%E3%82%92%E6%AE%8B%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%89%0D%0A%0D%0A%E4%B8%80%E7%95%AA%E6%AC%B2%E3%81%97%E3%81%84%E5%BF%9C%E7%94%A8%E6%A9%9F%E8%83%BD%EF%BC%9A%0D%0A">メールで先行案内に登録する</a>
+      <p class="pro-address">メールが開かない場合：<span>velvet-orbit-317@muse.ai</span></p>
+      <p class="pro-address">登録いただいたメールアドレスは先行案内の連絡にのみ使用し、他の目的には使用しません。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer band">
+  <div class="wrap">
+    <p class="disclaimer">このツールはデータマイニングの基礎を学ぶための参考ツールです。計算結果は入力データと表示された定義式に基づきます。提出物や試験の判定に使う前に、必ず別の方法でも確かめてください。</p>
+    <p>解説・例題・数値はすべて自作です。</p>
+    <p>計算結果の読み方は一般的な目安です。学習・検証目的でご利用ください。</p>
+    <p>公開版ではアクセス解析（GoatCounter）を使用しています。</p>
+    <a href="https://fairblue.github.io/tools/">無料ツール集</a>
+  </div>
+</footer>
+
+<script>
+const KNOWLEDGE = [
+{id:"k001", cat:"basic", q:"データマイニングとは何ですか", a:"たくさんのデータから、役に立つ規則や傾向を見つけ出すことです。たとえば購入履歴から、一緒に買われやすい商品の組み合わせを探します。予測、分類、グループ分けなど、目的に合わせて手法を選びます。", related:["k004","k005"], solver:null},
+{id:"k002", cat:"basic", q:"量的データと質的データはどう違いますか", a:"量的データは、身長や売上のように数の大きさに意味があるデータです。質的データは、血液型や好きな色のように種類を表すデータです。郵便番号は数字で書かれていますが、足したり平均したりしても意味がないので質的データです。", related:["k003","k012"], solver:null},
+{id:"k003", cat:"basic", q:"尺度水準とは何ですか", a:"データの値にどんな意味があるかを4段階に分けたものです。種類だけを表す名義尺度、順番に意味がある順序尺度、差に意味がある間隔尺度、比にも意味がある比例尺度があります。たとえば血液型は名義、満足度の5段階は順序、摂氏の気温は間隔、重さは比例尺度です。", related:["k002"], solver:null},
+{id:"k004", cat:"basic", q:"説明変数と目的変数はどう違いますか", a:"目的変数は予測したい値で、説明変数はその予測に使う値です。気温からアイスの販売数を予測するなら、気温が説明変数、販売数が目的変数になります。式では、説明変数をx、目的変数をyと書くのが一般的です。", related:["k001","k039"], solver:null},
+{id:"k005", cat:"basic", q:"データの前処理はなぜ必要ですか", a:"集めたままのデータには、空欄や入力ミス、書き方のばらつきが混ざっていることが多いからです。そのまま計算すると、結果がゆがんだり、計算できなかったりします。分析の前に、値の確認、欠損値や外れ値への対応、形式の統一を済ませておきます。", related:["k006","k008","k010"], solver:null},
+{id:"k006", cat:"basic", q:"欠損値とは何ですか", a:"本来あるはずの値が、記録されずに抜けている部分のことです。アンケートの無回答や、センサーの故障で取れなかった測定値などが当てはまります。0という値が記録されている場合とは意味が違うので、区別して扱います。", related:["k007","k005"], solver:null},
+{id:"k007", cat:"basic", q:"欠損値はどう扱えばよいですか", a:"主な方法は、欠損値のある行を外すか、平均値や中央値などで埋めるかの2つです。行を外すと手軽ですが、データが減り、抜け方に偏りがあると結果も偏ります。平均値で埋めるとデータは減りませんが、ばらつきが実際より小さく見えます。", related:["k006","k015","k016"], solver:null},
+{id:"k008", cat:"basic", q:"外れ値とは何ですか", a:"ほかの値から大きく離れた値のことです。入力ミスや測定ミスのこともあれば、実際に起きた珍しい値のこともあります。平均や相関係数は外れ値の影響を受けやすく、1つ混ざるだけで大きく変わることがあります。", related:["k009","k024","k018"], solver:null},
+{id:"k009", cat:"basic", q:"外れ値を見つけたら取り除くべきですか", a:"すぐには取り除かず、まず原因を調べます。入力ミスだと分かれば、直すか外します。実際に起きた値なら残すのが基本で、外れ値を含めた結果と除いた結果を比べると影響の大きさが分かります。", related:["k008","k022"], solver:null},
+{id:"k010", cat:"basic", q:"標準化とは何ですか", a:"平均が0、標準偏差が1になるように値を変換することです。式は z = (x − 平均) ÷ 標準偏差 です。身長(cm)と体重(kg)のように測り方の違う変数も、平均からどれくらい離れているかという同じものさしで比べられます。", related:["k011","k020"], solver:null},
+{id:"k011", cat:"basic", q:"標準化と正規化はどう違いますか", a:"標準化は平均を0、標準偏差を1にそろえる変換で、正規化は最小値を0、最大値を1にそろえる変換を指すことが多い言葉です。正規化の式は (x − 最小値) ÷ (最大値 − 最小値) です。正規化は最小値と最大値だけで決まるため、外れ値が1つあると残りの値が狭い範囲に固まります。", related:["k010","k008"], solver:null},
+{id:"k012", cat:"basic", q:"ダミー変数とは何ですか", a:"種類を表すデータを、0と1の数字に置き換えた変数です。たとえば「会員か」という項目なら、会員を1、会員でない人を0にします。こうすると、数値しか扱えない回帰などの計算にも質的データを使えます。", related:["k013","k002"], solver:null},
+{id:"k013", cat:"basic", q:"ダミー変数を種類の数より1つ少なくするのはなぜですか", a:"残りのダミー変数の値から、最後の1つが必ず分かってしまうからです。「晴れ・くもり・雨」なら、晴れと雨の列があれば、両方0の日はくもりだと分かります。切片のある回帰に3列とも入れると、列どうしが完全に連動して係数が1つに決まりません。外した種類は比較の基準になり、係数は基準との差を表します。", related:["k012","k046","k042"], solver:null},
+{id:"k014", cat:"basic", q:"母集団と標本はどう違いますか", a:"母集団は知りたい対象の全体で、標本はそこから選んで実際に調べた一部です。全国の世帯について知りたくて1000世帯を調べたなら、全国の世帯が母集団、1000世帯が標本です。標本の選び方が偏っていると、母集団の様子を正しく推測できません。", related:["k021","k028"], solver:null},
+{id:"k015", cat:"stats", q:"平均とは何ですか", a:"すべての値を足して、個数で割った値です。式は x̄ = (x₁ + x₂ + … + xₙ) ÷ n で、2、4、9の平均は5になります。データの中心を表しますが、極端に大きい値や小さい値に引っぱられやすい性質があります。", related:["k016","k018"], solver:"stats"},
+{id:"k016", cat:"stats", q:"中央値とは何ですか", a:"値を小さい順に並べたとき、真ん中に来る値です。個数が偶数のときは、真ん中の2つの平均を使います。たとえば1、3、4、100の中央値は3.5で、100という大きな値の影響をほとんど受けません。", related:["k015","k018","k022"], solver:"stats"},
+{id:"k017", cat:"stats", q:"最頻値とは何ですか", a:"データの中で最も多く出てくる値です。靴のサイズが24、25、25、26なら、最頻値は25です。平均や中央値と違い、好きな色のような質的データにも使えます。", related:["k015","k016"], solver:null},
+{id:"k018", cat:"stats", q:"平均と中央値はどう使い分けますか", a:"値が左右対称に散らばっているなら平均、外れ値や大きな偏りがあるなら中央値が向いています。たとえば年収は一部の高い値が平均を押し上げるので、中央値の方が真ん中の人の感覚に近くなります。両方を計算して大きく違っていたら、分布の偏りや外れ値を疑います。", related:["k015","k016","k026"], solver:"stats"},
+{id:"k019", cat:"stats", q:"分散とは何ですか", a:"値が平均のまわりにどれくらい散らばっているかを表す数字です。各値と平均との差を2乗して合計し、標本から求めるときは n − 1 で割ります。式は s² = Σ(xᵢ − x̄)² ÷ (n − 1) で、すべての値が同じなら0になります。", related:["k020","k021"], solver:"stats"},
+{id:"k020", cat:"stats", q:"標準偏差とは何ですか", a:"分散の平方根で、値の散らばりの大きさを表します。式は s = √s² です。分散は2乗した値なので大きさをつかみにくいのですが、標準偏差なら「平均からだいたい5cmくらい離れている」のように、元のデータと同じ感覚で読めます。", related:["k019","k010","k025"], solver:"stats"},
+{id:"k021", cat:"stats", q:"分散の計算で n − 1 で割るのはなぜですか", a:"標本から全体の分散を推測するとき、n で割ると平均的に小さめの値になるからです。標本の平均は手元のデータの真ん中に来るように決まるので、そこからの差は、本当の平均からの差より小さくなりがちです。n − 1 で割るとこのずれが直り、この値を不偏分散と呼びます。", related:["k019","k014"], solver:"stats"},
+{id:"k022", cat:"stats", q:"四分位数とは何ですか", a:"データを小さい順に並べ、個数で4等分する位置にある3つの値です。小さい方から第1四分位数、第2四分位数（中央値）、第3四分位数と呼びます。第3四分位数から第1四分位数を引いた値を四分位範囲といい、真ん中の約半分のデータがどれくらい広がっているかを表します。", related:["k016","k024"], solver:null},
+{id:"k023", cat:"stats", q:"ヒストグラムとは何ですか", a:"値をいくつかの区間に分け、それぞれに入る個数を棒の高さで表したグラフです。山の位置、広がり、左右の偏りがひと目で分かります。区間の幅を変えると見た目も変わるので、何通りか試すと安心です。", related:["k024","k025","k026"], solver:null},
+{id:"k024", cat:"stats", q:"箱ひげ図はどう読みますか", a:"箱の両端が第1四分位数と第3四分位数、箱の中の線が中央値です。箱から伸びるひげは、外れ値を除いた最小値と最大値まで引くことがよくあります。その場合は、箱の端から四分位範囲の1.5倍を超えて離れた値を、外れ値の候補として点で示します。", related:["k022","k008","k023"], solver:null},
+{id:"k025", cat:"stats", q:"正規分布とは何ですか", a:"平均を中心に左右対称で、釣り鐘のような形をした分布です。平均から標準偏差1つ分の範囲に約68%、2つ分の範囲に約95%の値が入ります。測定の誤差など、小さな原因がたくさん足し合わさって決まる値は、この形に近くなりやすいです。", related:["k020","k026","k027"], solver:null},
+{id:"k026", cat:"stats", q:"歪度とは何ですか", a:"分布が左右どちらに偏っているかを表す数字で、「わいど」と読みます。左右対称なら0、右に長く裾が伸びていれば正、左に長く伸びていれば負になります。基本の式は、標準化した値を3乗して平均した (1/n) Σ((xᵢ − x̄) ÷ s)³ です。", related:["k027","k018","k023"], solver:null},
+{id:"k027", cat:"stats", q:"尖度とは何ですか", a:"分布の裾の重さ、つまり平均から大きく離れた値の出やすさを表す数字で、「せんど」と読みます。基本の式は、標準化した値を4乗して平均した (1/n) Σ((xᵢ − x̄) ÷ s)⁴ です。正規分布の尖度は3ですが、3を引いて0を基準にする流儀もあるので、どちらの値かを確かめてから読みます。", related:["k026","k025"], solver:null},
+{id:"k028", cat:"stats", q:"標準偏差と標準誤差はどう違いますか", a:"標準偏差は1つ1つの値の散らばりを、標準誤差は標本から求めた平均などの推定値の散らばりを表します。平均の標準誤差は s ÷ √n で求めます。データを増やすと標準誤差は小さくなりますが、標準偏差は0に近づいていくわけではありません。", related:["k020","k014"], solver:null},
+{id:"k029", cat:"corr", q:"散布図とは何ですか", a:"2つの変数を横軸と縦軸にとり、データを1件ずつ点で表したグラフです。点が右上がりに並べば正の相関、右下がりに並べば負の相関があると読めます。曲がった関係や外れ値にも気づけるので、相関係数を計算する前に描いておくと安心です。", related:["k031","k038"], solver:null},
+{id:"k030", cat:"corr", q:"共分散とは何ですか", a:"2つの変数が一緒に増減する傾向を表す数字です。式は sxy = Σ(xᵢ − x̄)(yᵢ − ȳ) ÷ (n − 1) で、同じ向きに動けば正、逆向きに動けば負になります。cmをmに変えるだけで値が変わるため、関係の強さを比べるときは相関係数を使います。", related:["k031","k019"], solver:null},
+{id:"k031", cat:"corr", q:"相関係数とは何ですか", a:"2つの変数の直線的な関係の強さを、−1から1までの数字で表したものです。式は r = Σ(xᵢ − x̄)(yᵢ − ȳ) ÷ √(Σ(xᵢ − x̄)² × Σ(yᵢ − ȳ)²) です。1に近いほど右上がりの直線に、−1に近いほど右下がりの直線に近い並び方になります。", related:["k032","k030","k029"], solver:"corr"},
+{id:"k032", cat:"corr", q:"相関係数がいくつなら強い相関と言えますか", a:"絶対値が0.7以上なら強い、0.4以上なら中くらい、0.2未満ならほとんどない、という目安がよく使われます。ただし決まった基準はなく、分野やデータの件数によって判断は変わります。件数が少ないと偶然でも大きな値が出るので、散布図も一緒に確かめます。", related:["k031","k029"], solver:"corr"},
+{id:"k033", cat:"corr", q:"相関行列とは何ですか", a:"複数の変数について、すべての組み合わせの相関係数を並べた表です。同じ変数どうしが交わる対角線は必ず1で、対角線をはさんで同じ値が向かい合います。どの変数どうしが似た動きをしているかを、まとめて確かめられます。", related:["k031","k034","k046"], solver:"corr"},
+{id:"k034", cat:"corr", q:"偏相関係数とは何ですか", a:"ほかの変数の影響を取り除いたうえで見た、2つの変数の相関です。変数zの影響を除くなら、式は (rxy − rxz × ryz) ÷ √((1 − rxz²)(1 − ryz²)) です。普通の相関係数は大きいのに偏相関係数が0に近いなら、zが両方に関わっているせいで相関が出ていた可能性があります。", related:["k035","k031","k037"], solver:"corr"},
+{id:"k035", cat:"corr", q:"擬似相関とは何ですか", a:"直接の関係がない2つの変数に、別の原因のせいで相関が現れることです。たとえばアイスの販売数と水の事故の件数は、どちらも暑い日に増えるので一緒に動いて見えます。気温の影響を除いた偏相関係数を調べると、見かけの関係かどうかを考える手がかりになります。", related:["k034","k037","k036"], solver:"corr"},
+{id:"k036", cat:"corr", q:"相関と因果はどう違いますか", a:"相関は2つの変数が一緒に動くこと、因果は一方を変えるともう一方も変わることです。相関があっても、原因と結果が逆だったり、別の原因があったり、偶然だったりします。因果を確かめるには、対象を無作為に2つに分け、片方だけ条件を変えて比べる実験が有力です。", related:["k035","k037"], solver:null},
+{id:"k037", cat:"corr", q:"交絡因子とは何ですか", a:"原因と考えている変数と、結果の変数の両方に影響を与える別の変数です。運動と健康の関係を調べるとき、年齢は運動量にも健康状態にも影響するので交絡因子になりえます。同じ年代どうしで比べるなど、条件をそろえると影響を減らせます。", related:["k035","k036","k034"], solver:null},
+{id:"k038", cat:"corr", q:"相関係数が0なら2つの変数は無関係ですか", a:"無関係とは限りません。相関係数が表すのは直線的な関係だけなので、曲線の関係は見落とすことがあります。たとえばxが −2、−1、0、1、2 で y = x² のとき、yはxから完全に決まるのに相関係数は0です。", related:["k031","k029"], solver:"corr"},
+{id:"k039", cat:"regression", q:"単回帰と重回帰はどう違いますか", a:"どちらも数値を予測する式を作る方法で、説明変数が1つなら単回帰、2つ以上なら重回帰です。単回帰の式は y = a + bx、重回帰の式は y = a + b₁x₁ + b₂x₂ + … と書きます。aは切片、bは説明変数にかける係数です。", related:["k040","k042","k004"], solver:"reg"},
+{id:"k040", cat:"regression", q:"最小二乗法とは何ですか", a:"実際の値と、式で計算した値との差を2乗し、その合計が最も小さくなるように係数を決める方法です。単回帰なら、傾きは b = Σ(xᵢ − x̄)(yᵢ − ȳ) ÷ Σ(xᵢ − x̄)²、切片は a = ȳ − b x̄ で求められます。差を2乗するのは、プラスとマイナスが打ち消し合わないようにするためです。", related:["k041","k039","k050"], solver:"reg"},
+{id:"k041", cat:"regression", q:"残差とは何ですか", a:"実際の値から、回帰式で計算した値を引いた差です。式は eᵢ = yᵢ − ŷᵢ で、実際の販売数が52個、式の値が50個なら残差は2です。残差をグラフにして曲線や扇形の模様が見えたら、直線の式が合っていないか、ばらつきが一定でない可能性があります。", related:["k040","k043"], solver:null},
+{id:"k042", cat:"regression", q:"偏回帰係数とは何ですか", a:"重回帰で、ほかの説明変数を変えずに、ある説明変数だけを1増やしたときのyの変化を表す係数です。たとえば広告費（万円）の係数が3なら、ほかの条件が同じで広告費が1万円多いと、予測値は3大きくなります。測り方の違う変数どうしでは、係数の大きさだけで影響の強さを比べられません。", related:["k039","k046","k010"], solver:"reg"},
+{id:"k043", cat:"regression", q:"決定係数R²とは何ですか", a:"目的変数のばらつきのうち、回帰式で説明できた割合を表す数字です。式は R² = 1 − Σ(yᵢ − ŷᵢ)² ÷ Σ(yᵢ − ȳ)² で、1に近いほど手元のデータによく合っています。R²が0.8なら、ばらつきの80%を式で説明できたと読みます。", related:["k044","k041"], solver:"reg"},
+{id:"k044", cat:"regression", q:"調整済みR²はなぜ必要ですか", a:"普通のR²は、役に立たない説明変数を足しても下がらず、変数が多い式ほどよく見えてしまうからです。調整済みR²は 1 − (1 − R²)(n − 1) ÷ (n − k − 1) で計算し、変数の数kが増えた分を割り引きます。説明変数の数が違う式を比べるときに使います。", related:["k043","k045","k048"], solver:"reg"},
+{id:"k045", cat:"regression", q:"AICとは何ですか", a:"データへの当てはまりのよさと、式の単純さのバランスを表す数字で、小さいほどよいと判断します。基本の式は AIC = −2 × 最大対数尤度 + 2 × パラメータ数 で、変数を増やすと後ろの項が大きくなります。値そのものに合格ラインはなく、同じデータで同じ目的変数を予測する式どうしを比べるために使います。", related:["k044","k048"], solver:"reg"},
+{id:"k046", cat:"regression", q:"多重共線性とは何ですか", a:"説明変数どうしが強く連動していて、それぞれの影響を分けにくくなっている状態です。部屋の広さと部屋数を一緒に入れたときなどに起こり、データが少し変わるだけで係数の大きさや符号が大きく変わることがあります。似た変数の片方を外す、1つにまとめる、Ridge回帰を使うといった対処があります。", related:["k047","k049","k042"], solver:"reg"},
+{id:"k047", cat:"regression", q:"VIFとは何ですか", a:"ある説明変数が、ほかの説明変数でどれくらい説明できてしまうかを表す数字です。その変数をほかの説明変数から回帰で予測したときの決定係数をRⱼ²として、VIF = 1 ÷ (1 − Rⱼ²) で求めます。最小は1で、10を超えたら多重共線性に注意する、という目安がよく使われます。", related:["k046","k043"], solver:"reg"},
+{id:"k048", cat:"regression", q:"ステップワイズ法とは何ですか", a:"説明変数を1つずつ足したり外したりしながら、よい組み合わせを探す変数選択の方法です。AICなどの基準がよくなる間だけ続け、それ以上よくならなくなったら止めます。すべての組み合わせを試すわけではないので、一番よい式が見つかるとは限りません。", related:["k045","k044","k049"], solver:null},
+{id:"k049", cat:"regression", q:"Ridge回帰とLASSO回帰はどう違いますか", a:"どちらも係数が大きくなりすぎないように罰則を加える方法で、これを正則化と呼びます。Ridgeは係数の2乗の合計 λΣbⱼ² を、LASSOは絶対値の合計 λΣ|bⱼ| を、残差の2乗の合計に足して最小にします。Ridgeは係数を全体的に小さくし、LASSOは一部の係数をちょうど0にするので変数選択にも使えます。", related:["k046","k048","k040"], solver:null},
+{id:"k050", cat:"regression", q:"ガウス＝マルコフの定理とBLUEとは何ですか", a:"一定の条件のもとで、最小二乗法の係数がBLUEになることを示すのがガウス＝マルコフの定理です。BLUEは「最良線形不偏推定量」の略で、yの値の足し引きで作れて平均的に正しい値になる推定方法のうち、ばらつきが最も小さいものを指します。主な条件は、正しい形の線形の式であること、誤差の平均が0でばらつきが一定であること、誤差どうしに相関がないこと、説明変数が完全に連動していないことです。", related:["k040","k041","k046"], solver:null},
+{id:"k051", cat:"regression", q:"信頼区間と予測区間はどう違いますか", a:"信頼区間は、ある条件での「平均」がどのあたりにあるかを示す幅です。予測区間は、同じ条件で新しく得られる「1件の値」がどのあたりに入るかを示します。1件ごとのばらつきも含むため、信頼度が同じなら予測区間の方が広くなります。", related:["k052","k054"], solver:null},
+{id:"k052", cat:"regression", q:"回帰の推定値と予測値はどう違いますか", a:"推定値は、切片や傾きのような本当の値が分からない係数を、データから見積もったものです。予測値は、その係数を使った式 ŷ = a + bx に x を入れて求めた y の値です。たとえば a = 10、b = 2 と推定されたとき、x = 5 での予測値は 10 + 2×5 = 20 になります。", related:["k051","k054"], solver:"reg"},
+{id:"k053", cat:"regression", q:"説明変数を増やすと、なぜ過学習が起きやすくなりますか", a:"変数を増やすほど式の自由度が上がり、手元のデータにたまたま含まれるばらつきにまで合わせられるからです。決定係数 R² は変数を足しても下がらないため、R² だけでは過学習に気づけません。調整済み R² や AIC を見るか、計算に使っていないデータで予測のずれを確かめます。", related:["k086","k089"], solver:"reg"},
+{id:"k054", cat:"regression", q:"データの範囲を超えた予測はなぜ危険ですか", a:"回帰式は、集めたデータの範囲で成り立つ関係を表しているだけだからです。気温20〜30度のデータで作った式に40度を入れても計算はできますが、そこでも同じ直線の関係が続くとは限りません。このように範囲の外を予測することを外挿と呼びます。", related:["k051","k052"], solver:"reg"},
+{id:"k055", cat:"pca", q:"主成分分析とは何ですか", a:"たくさんの変数を、元の情報をなるべく残したまま少数の新しい軸にまとめる方法です。この軸を主成分と呼び、データが最も大きくばらつく方向を第1主成分にします。第2主成分は、第1主成分と直角に交わる方向の中で、ばらつきが最も大きいものです。", related:["k056","k057","k058"], solver:"pca"},
+{id:"k056", cat:"pca", q:"主成分分析の固有ベクトルは何を表しますか", a:"主成分の軸が向いている方向を表します。中の数値は、各変数にどれだけの重みを掛けて足し合わせるかを示します。2変数なら、主成分は z = w₁x₁ + w₂x₂ の形になり、(w₁, w₂) が固有ベクトルです。", related:["k057","k061"], solver:"pca"},
+{id:"k057", cat:"pca", q:"主成分分析の固有値は何を表しますか", a:"その主成分の方向に、データがどれだけばらついているか（分散）を表します。値が大きい主成分ほど、元のデータの情報を多く持っています。標準化して計算した場合、固有値の合計は変数の数と同じになります。", related:["k056","k058"], solver:"pca"},
+{id:"k058", cat:"pca", q:"寄与率とは何ですか", a:"1つの主成分が、データ全体のばらつきの何割を説明しているかを示す値です。寄与率 = その主成分の固有値 ÷ 固有値の合計 で求めます。固有値が 1.5 と 0.5 なら、第1主成分の寄与率は 1.5 ÷ 2 = 0.75、つまり75%です。", related:["k057","k059"], solver:"pca"},
+{id:"k059", cat:"pca", q:"累積寄与率は何に使いますか", a:"主成分をいくつ残すかを決めるときに使います。第1主成分から順に寄与率を足した値で、残した主成分だけで全体のばらつきを何割説明できるかが分かります。70〜80%を目安にすることが多いものの、決まった基準ではなく、目的によって変わります。", related:["k058","k064"], solver:"pca"},
+{id:"k060", cat:"pca", q:"因子負荷量とは何ですか", a:"元の変数と主成分の結びつきの強さを示す値で、固有ベクトルの要素 × √固有値 で求めます。標準化して計算した場合は、変数と主成分の相関係数と同じ値になります。絶対値が1に近い変数ほど、その主成分と強く結びついています。", related:["k056","k065"], solver:"pca"},
+{id:"k061", cat:"pca", q:"主成分得点とは何ですか", a:"データの1件1件が、主成分の軸の上でどこに位置するかを示す値です。各変数から平均を引き（標準化する場合は標準偏差でも割り）、固有ベクトルの重みを掛けて足し合わせます。第1と第2の得点を散布図にすると、似たデータのまとまりを見つけやすくなります。", related:["k056","k065"], solver:"pca"},
+{id:"k062", cat:"pca", q:"主成分分析の前に標準化は必要ですか", a:"身長（cm）と体重（kg）のように測り方が違う変数を混ぜるなら、標準化するのが基本です。標準化しないと、数値のばらつきが大きい変数に結果が引っ張られます。すべて同じ尺度で測った変数で、ばらつきの差にも意味があるなら、標準化しない方法も選べます。", related:["k055","k057"], solver:"pca"},
+{id:"k063", cat:"pca", q:"スクリープロットはどう読みますか", a:"固有値を大きい順に並べた折れ線グラフで、傾きが急に緩やかになる所を探します。緩やかになった後の主成分は、足しても説明できるばらつきがあまり増えません。そのため、折れ曲がる手前までを残すのが1つの目安です。", related:["k057","k064"], solver:null},
+{id:"k064", cat:"pca", q:"主成分はいくつ残せばよいですか", a:"累積寄与率、スクリープロットの折れ曲がり、固有値の大きさを見比べて決めます。標準化した場合は、固有値が1以上の主成分を残すという目安もあります。目安どうしで答えが分かれたら、意味を説明できる数を選びます。", related:["k059","k063"], solver:"pca"},
+{id:"k065", cat:"pca", q:"主成分の意味はどう読み取りますか", a:"因子負荷量の絶対値が大きい変数を見て、それらに共通する内容を考えます。たとえば国語と英語の点数だけが大きければ、「文系科目の力」のような軸と読めます。計算で名前が決まるわけではなく、読み取りには分析する人の判断が入ります。", related:["k060","k061"], solver:null},
+{id:"k066", cat:"pca", q:"主成分のプラスとマイナスが、ソフトによって逆になるのはなぜですか", a:"軸の向きを反対にしても、同じ直線を表すからです。固有ベクトルの符号をすべて入れ替えても、固有値や寄与率は変わりません。因子負荷量と主成分得点の符号がそろって逆になっているだけなら、同じ結果と考えて大丈夫です。", related:["k056","k060"], solver:"pca"},
+{id:"k067", cat:"bayes", q:"分類と回帰はどう違いますか", a:"分類は「迷惑メールかどうか」のような種類を当て、回帰は「売上はいくらか」のような数値を当てます。どちらも、答えの分かっているデータから規則を学ぶ点は同じです。当てたいものが種類か数値かで使い分けます。", related:["k072","k075"], solver:null},
+{id:"k068", cat:"bayes", q:"ベイズの定理とは何ですか", a:"結果を見た後で、その原因の確率を計算し直すための式です。P(A|B) = P(B|A) × P(A) ÷ P(B) と書き、P(A|B) は「Bが起きたと分かったときのAの確率」を表します。分類では、Aにクラス、Bに観測した特徴を当てはめます。", related:["k069","k070","k071"], solver:"bayes"},
+{id:"k069", cat:"bayes", q:"事前確率とは何ですか", a:"特徴を見る前の時点で、そのクラスになる確率です。ふつうは、データの中でそのクラスが占める割合を使います。メール100通のうち20通が迷惑メールなら、迷惑メールの事前確率は 20 ÷ 100 = 0.2 です。", related:["k068","k071"], solver:"bayes"},
+{id:"k070", cat:"bayes", q:"単純ベイズで使う尤度とは何ですか", a:"あるクラスだと仮定したときに、観測した特徴がどれくらい出やすいかを示す値で、「ゆうど」と読みます。迷惑メール20通のうち12通に「無料」という語があれば、迷惑メールでの「無料」の尤度は 12 ÷ 20 = 0.6 です。分母は全体の件数ではなく、そのクラスの件数です。", related:["k068","k073","k074"], solver:"bayes"},
+{id:"k071", cat:"bayes", q:"事後確率はどう求めますか", a:"クラスごとに 事前確率 × 尤度 を計算し、その値を全クラスの合計で割ります。たとえば計算結果が 0.12 と 0.04 なら、1つ目のクラスの事後確率は 0.12 ÷ 0.16 = 0.75 です。単純ベイズでは、事後確率が最も大きいクラスを答えにします。", related:["k069","k070"], solver:"bayes"},
+{id:"k072", cat:"bayes", q:"単純ベイズの「単純（ナイーブ）」とはどういう意味ですか", a:"同じクラスの中では、特徴どうしが互いに影響しない（独立している）と仮定することを指します。この仮定があると、P(x₁, x₂|C) = P(x₁|C) × P(x₂|C) のように、尤度を掛け算だけで求められます。実際には特徴どうしが関係していることも多いのですが、それでも分類はうまくいく場合があります。", related:["k068","k070"], solver:"bayes"},
+{id:"k073", cat:"bayes", q:"ラプラス平滑化はなぜ必要ですか", a:"データに一度も出ていない組み合わせがあると、尤度が0になり、ほかの特徴がどうであっても掛け算の結果が0になるからです。これを防ぐため、件数に1を足して (件数 + 1) ÷ (クラスの件数 + その特徴の種類の数) と計算します。20件中0件で種類が2つなら、尤度は0ではなく 1 ÷ 22 になります。", related:["k070","k072"], solver:"bayes"},
+{id:"k074", cat:"bayes", q:"単純ベイズで数値の特徴はどう扱いますか", a:"クラスごとに平均と標準偏差を求め、値が正規分布に従うと仮定して尤度を計算する方法がよく使われます。平均に近い値ほど尤度は大きくなります。この尤度は確率そのものではなく分布の高さ（確率密度）なので、1を超えることもあります。", related:["k070","k072"], solver:"bayes"},
+{id:"k075", cat:"bayes", q:"混同行列とは何ですか", a:"実際のクラスと予測したクラスの組み合わせを数えて、表にしたものです。2クラスなら2行2列になり、正しく当てた件数と間違えた件数が種類ごとに分かります。正解率や適合率などの指標は、この表から計算できます。", related:["k076","k077","k078"], solver:"conf"},
+{id:"k076", cat:"bayes", q:"真陽性・偽陽性・真陰性・偽陰性はどう違いますか", a:"「陽性・陰性」は予測の結果を、「真・偽」はその予測が当たったかどうかを表します。陽性と予測して当たれば真陽性（TP）、外れれば偽陽性（FP）です。陰性と予測して当たれば真陰性（TN）、外れれば偽陰性（FN）で、偽陰性は本当の陽性を見逃したことになります。", related:["k075","k078"], solver:"conf"},
+{id:"k077", cat:"bayes", q:"正解率（精度）が高ければ良い分類といえますか", a:"正解率だけでは判断できません。2クラスの正解率は (TP + TN) ÷ 全件数 で求めるため、クラスの件数が偏っていると高く出やすくなります。100件中95件が陰性なら、すべて陰性と答えるだけで正解率は95%になりますが、陽性は1件も見つけられていません。", related:["k075","k078"], solver:"conf"},
+{id:"k078", cat:"bayes", q:"適合率と再現率はどう違いますか", a:"適合率は、陽性と予測したもののうち本当に陽性だった割合で、TP ÷ (TP + FP) です。再現率は、本当の陽性のうち見つけられた割合で、TP ÷ (TP + FN) です。間違って陽性とすると困る場面では適合率を、見逃すと困る場面では再現率を重視します。", related:["k076","k079"], solver:"conf"},
+{id:"k079", cat:"bayes", q:"F1スコアとは何ですか", a:"適合率と再現率を1つにまとめた値で、F1 = 2 × 適合率 × 再現率 ÷ (適合率 + 再現率) で求めます。どちらか一方が低いとF1も低くなります。適合率が1.0でも再現率が0.2なら、F1は約0.33です。", related:["k078","k077"], solver:"conf"},
+{id:"k080", cat:"bayes", q:"ROC曲線とAUCは何を表しますか", a:"ROC曲線は、陽性と判定する基準を少しずつ変えながら、偽陽性率 FP ÷ (FP + TN) を横軸、再現率を縦軸に描いた線です。AUCはその線の下の面積で、1に近いほど陽性と陰性をよく見分けられています。でたらめに判定した場合は、0.5くらいになります。", related:["k076","k078"], solver:null},
+{id:"k081", cat:"eval", q:"汎化性能とは何ですか", a:"学習に使っていない新しいデータに対して、どれだけうまく予測できるかを表します。モデルを作る目的の多くはこれから出会うデータの予測なので、手元のデータに合うだけでは足りません。そのため、学習に使わなかったデータで性能を測ります。", related:["k082","k086"], solver:null},
+{id:"k082", cat:"eval", q:"訓練データとテストデータはなぜ分けるのですか", a:"学習に使ったデータで成績を測ると、答えを覚えているだけでも良い結果が出てしまうからです。訓練データでモデルを作り、テストデータは最後に成績を確かめるためだけに使います。こうすると、新しいデータでの実力に近い値が分かります。", related:["k081","k083","k085"], solver:null},
+{id:"k083", cat:"eval", q:"ホールドアウト法とは何ですか", a:"データを訓練用とテスト用に一度だけ分けて評価する方法で、7対3や8対2に分けることがよくあります。手軽で計算も速いのですが、データが少ないと、たまたまの分かれ方で成績が変わります。その場合は交差検証が向いています。", related:["k082","k084"], solver:null},
+{id:"k084", cat:"eval", q:"交差検証とは何ですか", a:"データをいくつかの組に分け、テスト役を交代させながら何度も評価する方法です。5組に分けるなら、4組で学習して残りの1組でテストする作業を5回行い、成績を平均します。すべてのデータが1回ずつテストに使われるため、一度だけ分ける方法より結果が偶然に左右されにくくなります。", related:["k083","k085"], solver:null},
+{id:"k085", cat:"eval", q:"検証データとテストデータはどう違いますか", a:"検証データは、モデルの種類や設定を選ぶ途中で使います。テストデータは、選び終わったモデルの実力を最後に測るためのものです。テストデータを見ながら設定を選ぶと、そのデータに都合のよいモデルが選ばれ、成績が実力より良く見えてしまいます。", related:["k082","k084","k092"], solver:null},
+{id:"k086", cat:"eval", q:"過適合（過学習）はどう見つけますか", a:"訓練データとテストデータの成績を比べます。訓練データでは良いのにテストデータで大きく落ちるなら、過適合が疑われます。対策には、データを増やす、モデルを単純にする、正則化を使うといった方法があります。", related:["k081","k087","k088"], solver:null},
+{id:"k087", cat:"eval", q:"未適合とは何ですか", a:"モデルが単純すぎて、データにある規則をつかめていない状態です。曲線の関係に直線を当てはめた場合などに起こり、訓練データでもテストデータでも成績が悪くなります。役に立つ変数を加えるか、もう少し複雑なモデルを試します。", related:["k086","k088"], solver:null},
+{id:"k088", cat:"eval", q:"バイアスとバリアンスはどう違いますか", a:"バイアスはモデルの予測が平均して正解からずれる大きさ、バリアンスは学習データが変わったときに予測が揺れる大きさです。二乗誤差で測ると、予測の誤差は平均的に バイアス² + バリアンス + 取り除けないばらつき に分けられます。モデルを複雑にするとバイアスは減り、バリアンスは増える傾向があるので、両方のつり合いを探します。", related:["k086","k087"], solver:null},
+{id:"k089", cat:"eval", q:"AICの値そのものに意味はありますか", a:"値そのものではなく、候補の中で最も小さいAICとの差（ΔAIC）を見ます。差が2未満ならほぼ同等、10以上なら明確に劣る、という目安がよく使われます。目的変数を変換した式どうしは比べられないので、y を予測する式と log y を予測する式のAICを、そのまま並べないよう注意します。", related:["k090","k091"], solver:"reg"},
+{id:"k090", cat:"eval", q:"BICとは何ですか", a:"AICと同じように、当てはまりの良さとモデルの単純さを合わせて評価する値で、小さいほど良いと考えます。BIC = −2 × 最大対数尤度 + パラメータ数 × ln(データの件数) で求めます。データが8件以上あると、パラメータを1つ増やしたときの罰則がAICより重くなります。", related:["k089","k091"], solver:null},
+{id:"k091", cat:"eval", q:"AICとBICはどう使い分けますか", a:"新しいデータをうまく予測したいならAIC、本当に関係のある変数だけの単純なモデルを見つけたいならBICが目安になります。BICの方が、変数の少ないモデルを選びやすい性質があります。2つの結果が分かれたら、候補のモデルを交差検証でも比べると判断しやすくなります。", related:["k089","k090","k084"], solver:null},
+{id:"k092", cat:"eval", q:"データリーケージとは何ですか", a:"予測するときには手に入らないはずの情報が、学習に混ざってしまうことです。たとえば全データの平均と標準偏差で標準化してから訓練用とテスト用に分けると、テスト側の情報が学習に漏れます。先にデータを分け、訓練データだけで求めた平均と標準偏差を両方に使えば防げます。", related:["k082","k085"], solver:null},
+{id:"k093", cat:"cluster", q:"クラスタリングと分類はどう違いますか", a:"分類は、正解のラベルが付いたデータから学び、新しいデータを決まった種類に振り分けます。クラスタリングは正解のラベルを使わず、似ているデータどうしを集めてグループを作ります。できたグループが何を意味するかは、後から人が中身を見て考えます。", related:["k094","k096"], solver:null},
+{id:"k094", cat:"cluster", q:"k-means法はどのような手順で進みますか", a:"最初にグループの数 k を決め、中心となる点を k 個置きます。次に、各データを最も近い中心のグループに入れ、グループごとの平均を新しい中心にします。この2つを、グループ分けが変わらなくなるまで繰り返します。最初の中心の置き方で結果が変わることがあるため、何度か試して最も良いものを選びます。", related:["k095","k098"], solver:null},
+{id:"k095", cat:"cluster", q:"k-means法のグループ数 k はどう決めますか", a:"k を1つずつ増やし、各データと中心との距離の2乗の合計がどう減るかをグラフにします。減り方が急に緩やかになる所を選ぶ方法を、エルボー法と呼びます。はっきり折れ曲がらないことも多いので、グループの意味を説明できるかも合わせて考えます。", related:["k094"], solver:null},
+{id:"k096", cat:"cluster", q:"階層クラスタリングとは何ですか", a:"近いデータどうしを順にまとめ、小さなグループから大きなグループを作っていく方法です。k-means法と違って、最初にグループの数を決める必要がありません。グループどうしの距離の測り方には、最も近い点で測る最短距離法や、まとめたときのばらつきの増え方を見るウォード法などがあります。", related:["k097","k098","k094"], solver:null},
+{id:"k097", cat:"cluster", q:"デンドログラムはどう読みますか", a:"階層クラスタリングでデータがまとまっていく順番を、枝分かれした木の形で表した図です。枝がつながる位置が低いほど、似たものどうしが早い段階でまとまったことを示します。好きな高さで横に線を引くと、線と交わる縦の枝の本数がグループの数になります。", related:["k096"], solver:null},
+{id:"k098", cat:"cluster", q:"データどうしの距離にはどのような種類がありますか", a:"よく使うのは、2点を直線で結んだ長さのユークリッド距離 √((x₁−x₂)² + (y₁−y₂)²) です。ほかに、縦と横の差を足すマンハッタン距離 |x₁−x₂| + |y₁−y₂| や、向きの近さを見るコサイン類似度があります。変数ごとに数値の大きさが違うと、ユークリッド距離やマンハッタン距離は大きい変数に左右されるため、先に標準化しておきます。", related:["k094","k096"], solver:null},
+{id:"k099", cat:"cluster", q:"支持度・確信度・リフトはどう違いますか", a:"「Aを買う人はBも買う」という規則の支持度は、全体のうちAとBを両方買った割合です。確信度はAを買った人のうちBも買った割合で、支持度 ÷ Aを買った割合 で求めます。リフトは 確信度 ÷ Bを買った割合 で、1より大きければ、Aを買った人は全体よりBを買いやすいといえます。", related:["k100"], solver:null},
+{id:"k100", cat:"cluster", q:"アプリオリ法とは何ですか", a:"よく一緒に現れる商品の組み合わせを、効率よく探す方法です。ある組み合わせの支持度が基準より低ければ、そこに商品を足した組み合わせも必ず基準を下回ります。この性質を使って見込みのない候補を早めに外し、残った組み合わせから確信度の高い規則を作ります。", related:["k099"], solver:null}
+];
+const EXAMPLES = [
+  {
+    id: "ex-reg",
+    title: "気温から冷たい飲み物の販売数を予測する",
+    intro: "ある売店で、5日分の気温（℃）と冷たい飲み物の販売数（本）を記録しました。気温が28℃の日に何本売れるかを、回帰直線で予測します。",
+    data: "気温,販売数\n22,32\n24,40\n27,48\n30,58\n32,62",
+    solver: "reg",
+    target: "販売数",
+    features: ["気温"],
+    steps: [
+      { t: "平均を求める", d: "気温の平均は (22+24+27+30+32)÷5 = 27、販売数の平均は (32+40+48+58+62)÷5 = 48 です。" },
+      { t: "傾きを求める", d: "気温と販売数それぞれの平均との差を掛けて合計すると204、気温の平均との差を2乗して合計すると68です。傾きは 204÷68 = 3 で、気温が1℃高いと販売数の予測が3本増えます。" },
+      { t: "切片を求める", d: "回帰直線は2つの平均を通るので、切片は 48−3×27 = −33 です。式は次のようになります。", formula: true },
+      { t: "28℃の日を予測する", d: "式の気温に28を入れると、3×28−33 = 51 です。" },
+      { t: "当てはまりを確かめる", d: "実際の値と予測値の差を2乗して合計すると4、販売数の平均との差を2乗して合計すると616です。決定係数 R² は 1−4÷616 = 0.9935 で、直線がデータによく当てはまっています。" }
+    ],
+    answer: "気温が28℃の日の販売数は、51本と予測できます。",
+    expected: { values: { "気温": 28 }, slope: 3.0000, intercept: -33.0000, r2: 0.9935 }
+  },
+  {
+    id: "ex-pca",
+    title: "パン屋の「味」と「品ぞろえ」の評価を1つの軸にまとめる",
+    intro: "6軒のパン屋の「味」と「品ぞろえ」を、それぞれ10点満点で評価しました。2つの評価を標準化し、主成分分析で1つの軸にまとめます。",
+    data: "味,品ぞろえ\n4,3\n5,5\n6,4\n7,6\n8,7\n6,5",
+    solver: "pca",
+    target: "",
+    features: ["味", "品ぞろえ"],
+    steps: [
+      { t: "標準化する", d: "味の平均は6、品ぞろえの平均は5で、標準偏差はどちらも1.4142です。各評価から平均を引き、標準偏差で割ります。1軒目の味は (4−6)÷1.4142 = −1.4142 になります。" },
+      { t: "相関係数を求める", d: "味と品ぞろえの共分散は 9÷5 = 1.8、分散はどちらも 10÷5 = 2 です。相関係数は 1.8÷2 = 0.9 で、味の評価が高い店は品ぞろえの評価も高い傾向があります。" },
+      { t: "固有値を求める", d: "2列を標準化した場合、固有値は1に相関係数を足した値と引いた値になります。第1固有値は 1+0.9 = 1.9、第2固有値は 1−0.9 = 0.1 です。" },
+      { t: "寄与率を求める", d: "固有値の合計は 1.9+0.1 = 2 なので、第1主成分の寄与率は 1.9÷2 = 0.95 です。1つの軸で、元のばらつきの95%を表せます。" },
+      { t: "因子負荷量を読む", d: "第1主成分の固有ベクトルは、味も品ぞろえも0.7071です。これに √1.9 = 1.3784 を掛けた因子負荷量は、どちらも0.9747になります。符号も大きさも同じなので、この軸は2つの評価を合わせた「総合評価」と読めます。" }
+    ],
+    answer: "味と品ぞろえは「総合評価」という1つの軸にまとめられ、その軸で元のばらつきの95%を表せます。",
+    expected: { eigenvalue1: 1.9000, contribution1: 0.9500 }
+  },
+  {
+    id: "ex-bayes",
+    title: "貸出日数と冊数から、本の返却が遅れるかを判定する",
+    intro: "本の貸出10件について、貸出日数（7日以内は「短い」、8日以上は「長い」）、冊数（2冊以下は「少ない」、3冊以上は「多い」）、返却が遅れたかどうかを記録しました。貸出日数が「長い」、冊数が「多い」貸出の返却が遅れるかを、単純ベイズで判定します。",
+    data: "貸出日数,冊数,返却\n長い,多い,遅れる\n短い,少ない,遅れない\n長い,少ない,遅れない\n短い,多い,遅れる\n短い,少ない,遅れない\n長い,多い,遅れる\n短い,多い,遅れない\n長い,少ない,遅れる\n短い,少ない,遅れない\n長い,多い,遅れない",
+    solver: "bayes",
+    target: "返却",
+    features: ["貸出日数", "冊数"],
+    steps: [
+      { t: "事前確率を求める", d: "10件のうち「遅れる」は4件、「遅れない」は6件です。事前確率は、遅れるが 4÷10 = 0.4、遅れないが 6÷10 = 0.6 です。" },
+      { t: "貸出日数の条件付き確率を求める", d: "貸出日数が「長い」のは、遅れる4件のうち3件、遅れない6件のうち2件です。条件付き確率は、遅れるが 3÷4 = 0.75、遅れないが 2÷6 = 0.3333 です。" },
+      { t: "冊数の条件付き確率を求める", d: "冊数が「多い」のは、遅れる4件のうち3件、遅れない6件のうち2件です。条件付き確率は、遅れるが 3÷4 = 0.75、遅れないが 2÷6 = 0.3333 です。" },
+      { t: "クラスごとに掛け合わせる", d: "遅れるは 0.4×3/4×3/4 = 0.2250、遅れないは 0.6×2/6×2/6 = 0.0667 です。" },
+      { t: "事後確率に直す", d: "2つの値を、その合計0.2917で割ります。事後確率は、遅れるが0.7714、遅れないが0.2286です。" }
+    ],
+    answer: "「遅れる」の事後確率が0.7714で「遅れない」より高いので、この貸出は返却が遅れると判定します。",
+    expected: {
+      values: { "貸出日数": "長い", "冊数": "多い" },
+      posterior: { "遅れる": 0.7714, "遅れない": 0.2286 }
+    }
+  }
+];
+const SAMPLES = {
+  reg: "気温,来客数,販売数\n18,42,21\n21,55,29\n23,48,30\n25,66,38\n26,51,35\n28,73,46\n31,62,47\n33,80,57",
+  pca: "接客,清潔さ,価格の満足度\n6,7,5\n8,8,6\n5,6,7\n9,8,8\n7,5,6\n4,5,4\n8,9,7",
+  bayes: "天気,曜日,来店客\n晴れ,休日,多い\n雨,平日,少ない\n晴れ,平日,多い\n雨,休日,多い\n晴れ,平日,少ない\n雨,平日,少ない\n晴れ,休日,多い\n雨,休日,少ない",
+  conf: "正解,予測\n陽性,陽性\n陰性,陰性\n陽性,陰性\n陰性,陰性\n陽性,陽性\n陰性,陽性\n陽性,陽性\n陰性,陰性"
+};
+
+
+
+/* ---------- ソルバー（画面に依存しない計算） ---------- */
+const DM = (() => {
+  const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+  const sum = (a) => a.reduce((s, v) => s + v, 0);
+  const mean = (a) => sum(a) / a.length;
+  const dot = (a, b) => sum(a.map((v, i) => v * b[i]));
+  const column = (data, c) => data.map((row) => row[c]);
+  const isConstant = (a) => a.every((v) => v === a[0]);
+
+  // 空セルは ""、数値として読めるセルは Number、それ以外は文字列のまま返す
+  function toCell(raw) {
+    const text = raw.trim();
+    let plain = text.normalize("NFKC").replace(/^\u2212/, "-");
+    if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(plain)) plain = plain.replace(/,/g, "");
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(plain)) return text;
+    const value = Number(plain);
+    return isNum(value) ? value : text;
+  }
+
+  // errors は {line, expected, actual}。lines は rows の各行が元のCSVの何行目かを表す
+  function parseCSV(text) {
+    const src = String(text ?? "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    const firstLine = src.split("\n").find((l) => l.trim() !== "") || "";
+    const sep = firstLine.includes("\t") ? "\t" : ",";
+    const records = [];
+    let cells = [];
+    let cell = "";
+    let inQuote = false;
+    let line = 1;
+    let start = 1;
+
+    const endCell = () => {
+      cells.push(cell);
+      cell = "";
+    };
+    const endRow = () => {
+      endCell();
+      if (cells.some((c) => c.trim() !== "")) records.push({ line: start, cells });
+      cells = [];
+    };
+
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (ch === "\n") line++;
+      if (inQuote) {
+        if (ch !== '"') {
+          cell += ch;
+        } else if (src[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else {
+          inQuote = false;
+        }
+      } else if (ch === '"' && cell.trim() === "") {
+        inQuote = true;
+        cell = "";
+      } else if (ch === sep) {
+        endCell();
+      } else if (ch === "\n") {
+        endRow();
+        start = line;
+      } else {
+        cell += ch;
+      }
+    }
+    endRow();
+
+    const result = { headers: [], rows: [], errors: [], lines: [] };
+    if (!records.length) return result;
+    result.headers = records[0].cells.map((c, i) => c.trim() || `列${i + 1}`);
+    for (const record of records.slice(1)) {
+      if (record.cells.length !== result.headers.length) {
+        result.errors.push({
+          line: record.line,
+          expected: result.headers.length,
+          actual: record.cells.length
+        });
+      } else {
+        result.rows.push(record.cells.map(toCell));
+        result.lines.push(record.line);
+      }
+    }
+    return result;
+  }
+
+  function stats(values) {
+    const sorted = values.filter(isNum).sort((a, b) => a - b);
+    const n = sorted.length;
+    if (!n) {
+      return { n, mean: NaN, median: NaN, variance: NaN, sd: NaN, min: NaN, max: NaN };
+    }
+    const m = mean(sorted);
+    const half = Math.floor(n / 2);
+    const median = n % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
+    const variance = n > 1 ? sum(sorted.map((v) => (v - m) ** 2)) / (n - 1) : NaN;
+    return { n, mean: m, median, variance, sd: Math.sqrt(variance), min: sorted[0], max: sorted[n - 1] };
+  }
+
+  // 平均0・長さ1にそろえる。すべて同じ値の列は NaN になる
+  function unit(x) {
+    if (isConstant(x)) return x.map(() => NaN);
+    const m = mean(x);
+    const length = Math.sqrt(sum(x.map((v) => (v - m) ** 2)));
+    return x.map((v) => (v - m) / length);
+  }
+
+  function corrMatrix(data, cols) {
+    const units = cols.map((c) => unit(column(data, c)));
+    return units.map((a, i) => units.map((b, j) => {
+      if (i === j) return Number.isNaN(a[0]) ? NaN : 1;
+      return Math.max(-1, Math.min(1, dot(a, b)));
+    }));
+  }
+
+  // ガウス＝ジョルダン法の逆行列。相関行列を渡す前提で、特異なら null を返す
+  function invert(matrix) {
+    const n = matrix.length;
+    const a = matrix.map((row, i) => [...row, ...row.map((_, j) => (i === j ? 1 : 0))]);
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let r = c + 1; r < n; r++) {
+        if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+      }
+      if (!(Math.abs(a[p][c]) > 1e-10)) return null;
+      const pivotRow = a[p];
+      a[p] = a[c];
+      const d = pivotRow[c];
+      a[c] = pivotRow.map((v) => v / d);
+      for (let r = 0; r < n; r++) {
+        if (r === c) continue;
+        const f = a[r][c];
+        a[r] = a[r].map((v, k) => v - f * a[c][k]);
+      }
+    }
+    return a.map((row) => row.slice(n));
+  }
+
+  function partialCorr(data, cols) {
+    const r = corrMatrix(data, cols);
+    if (cols.length <= 2) return r; // 影響を除く列がないので、相関行列と同じになる
+    const inv = invert(r);
+    if (!inv) return { error: "singular" };
+    return inv.map((row, i) => row.map((v, j) => (
+      i === j ? 1 : -v / Math.sqrt(inv[i][i] * inv[j][j])
+    )));
+  }
+
+  // 桁の違う列でも安定するよう、相関行列の形にそろえた正規方程式を解く
+  function ols(data, target, features) {
+    const n = data.length;
+    const k = features.length;
+    const inv = k > 0 && n > k ? invert(corrMatrix(data, features)) : null;
+    if (!inv) return { error: "singular" };
+
+    const y = column(data, target);
+    const my = mean(y);
+    const xs = features.map((f) => column(data, f));
+    const mx = xs.map(mean);
+    const scale = xs.map((x, j) => Math.sqrt(sum(x.map((v) => (v - mx[j]) ** 2))));
+    const moment = xs.map((x, j) => sum(x.map((v, i) => ((v - mx[j]) / scale[j]) * (y[i] - my))));
+    const coef = inv.map((row, j) => dot(row, moment) / scale[j]);
+    const intercept = my - dot(coef, mx);
+    const predict = (x) => intercept + dot(coef, [].concat(x));
+
+    const tss = isConstant(y) ? 0 : sum(y.map((v) => (v - my) ** 2));
+    let rss = sum(data.map((row, i) => (y[i] - predict(features.map((f) => row[f]))) ** 2));
+    if (tss === 0 || rss <= tss * 1e-20) rss = 0; // 丸め誤差だけの残差は0とみなす
+    const r2 = tss > 0 ? 1 - rss / tss : NaN;
+    const adjR2 = n > k + 1 ? 1 - ((1 - r2) * (n - 1)) / (n - k - 1) : NaN;
+    const aic = n * Math.log(2 * Math.PI) + n * Math.log(rss / n) + n + 2 * (k + 2);
+    // 相関行列の逆行列の対角成分は、各説明変数の 1/(1-R²) と等しい
+    const vif = inv.map((row, j) => row[j]);
+    return { coef, intercept, r2, adjR2, aic, vif, predict, n, k, rss };
+  }
+
+  // 対称行列の固有値と固有ベクトル（vectors の列）をヤコビ法で求める
+  function jacobi(matrix) {
+    const n = matrix.length;
+    const a = matrix.map((row) => [...row]);
+    const v = matrix.map((row, i) => row.map((_, j) => (i === j ? 1 : 0)));
+    const size = Math.sqrt(sum(a.flat().map((x) => x * x)));
+
+    const rotateColumns = (m, p, q, c, s) => {
+      for (const row of m) {
+        const x = row[p];
+        const y = row[q];
+        row[p] = c * x - s * y;
+        row[q] = s * x + c * y;
+      }
+    };
+
+    for (let sweep = 0; sweep < 100; sweep++) {
+      let off = 0;
+      for (let p = 0; p < n; p++) {
+        for (let q = p + 1; q < n; q++) off += a[p][q] ** 2;
+      }
+      if (Math.sqrt(off) <= size * 1e-13) break;
+      for (let p = 0; p < n; p++) {
+        for (let q = p + 1; q < n; q++) {
+          if (a[p][q] === 0) continue;
+          const theta = (a[q][q] - a[p][p]) / (2 * a[p][q]);
+          const t = (theta >= 0 ? 1 : -1) / (Math.abs(theta) + Math.sqrt(theta * theta + 1));
+          const c = 1 / Math.sqrt(t * t + 1);
+          const s = t * c;
+          rotateColumns(a, p, q, c, s);
+          for (let i = 0; i < n; i++) {
+            const x = a[p][i];
+            const y = a[q][i];
+            a[p][i] = c * x - s * y;
+            a[q][i] = s * x + c * y;
+          }
+          rotateColumns(v, p, q, c, s);
+        }
+      }
+    }
+    return { values: a.map((row, i) => row[i]), vectors: v };
+  }
+
+  // loadings は [変数][主成分]、scores は [行][主成分] の順
+  function pca(data, cols, standardize = true) {
+    const xs = cols.map((c) => column(data, c));
+    const flat = xs.map(isConstant);
+    if (standardize ? flat.some(Boolean) : flat.every(Boolean)) return { error: "constant" };
+
+    const summary = xs.map(stats);
+    const z = xs.map((x, j) => x.map((v) => (v - summary[j].mean) / (standardize ? summary[j].sd : 1)));
+    const matrix = standardize
+      ? corrMatrix(data, cols)
+      : z.map((a) => z.map((b) => dot(a, b) / (data.length - 1)));
+    const { values, vectors } = jacobi(matrix);
+
+    const order = values.map((_, i) => i).sort((a, b) => values[b] - values[a]);
+    const eigenvalues = order.map((i) => Math.max(0, values[i]));
+    const axes = order.map((i) => {
+      const axis = vectors.map((row) => row[i]);
+      let lead = 0;
+      axis.forEach((v, j) => {
+        if (Math.abs(v) > Math.abs(axis[lead]) + 1e-9) lead = j;
+      });
+      return axis[lead] < 0 ? axis.map((v) => -v) : axis;
+    });
+
+    const total = sum(eigenvalues);
+    const contribution = eigenvalues.map((v) => v / total);
+    const cumulative = contribution.map((_, i) => sum(contribution.slice(0, i + 1)));
+    const loadings = cols.map((_, i) => axes.map((axis, j) => axis[i] * Math.sqrt(eigenvalues[j])));
+    const scores = data.map((_, r) => axes.map((axis) => sum(axis.map((v, j) => v * z[j][r]))));
+    return { eigenvalues, contribution, cumulative, loadings, scores };
+  }
+
+  // values と likelihood[クラス] は featureCols と同じ順。数値の特徴の分散は n−1 で割る
+  // numeric は、特徴ごとに数値として扱うかどうか。省略した時はデータから決める
+  function naiveBayes(data, classCol, featureCols, values, laplace,
+    numeric = featureCols.map((c) => data.every((row) => isNum(row[c])))) {
+    const classes = [...new Set(data.map((row) => String(row[classCol])))];
+    const kinds = featureCols.map((c) => new Set(data.map((row) => String(row[c]))).size);
+    const prior = {};
+    const likelihood = {};
+    const posterior = {};
+    const logs = [];
+
+    for (const name of classes) {
+      const rows = data.filter((row) => String(row[classCol]) === name);
+      prior[name] = rows.length / data.length;
+      likelihood[name] = [];
+      let log = Math.log(prior[name]);
+      for (let i = 0; i < featureCols.length; i++) {
+        const x = column(rows, featureCols[i]);
+        let logP;
+        if (numeric[i]) {
+          if (isConstant(x)) return { error: "variance", className: name, col: featureCols[i] };
+          const s = stats(x);
+          logP = -((Number(values[i]) - s.mean) ** 2) / (2 * s.variance)
+            - 0.5 * Math.log(2 * Math.PI * s.variance);
+          likelihood[name].push(Math.exp(logP));
+        } else {
+          const count = x.filter((v) => String(v) === String(values[i])).length;
+          const p = laplace ? (count + 1) / (x.length + kinds[i]) : count / x.length;
+          logP = Math.log(p);
+          likelihood[name].push(p);
+        }
+        log += logP;
+      }
+      logs.push(log);
+    }
+
+    const top = Math.max(...logs);
+    const weights = logs.map((l) => (top === -Infinity ? NaN : Math.exp(l - top)));
+    const total = sum(weights);
+    classes.forEach((name, i) => {
+      posterior[name] = weights[i] / total;
+    });
+    return { prior, likelihood, posterior, numeric };
+  }
+
+  function confusion(actual, predicted, positive) {
+    let tp = 0;
+    let fp = 0;
+    let tn = 0;
+    let fn = 0;
+    actual.forEach((value, i) => {
+      const isPositive = String(value) === String(positive);
+      const saidPositive = String(predicted[i]) === String(positive);
+      if (isPositive && saidPositive) tp++;
+      else if (isPositive) fn++;
+      else if (saidPositive) fp++;
+      else tn++;
+    });
+    const precision = tp / (tp + fp);
+    const recall = tp / (tp + fn);
+    // 適合率か再現率が求められない時は NaN、両方とも0の時は0にする
+    let f1 = NaN;
+    if (isNum(precision) && isNum(recall)) {
+      f1 = precision + recall > 0 ? (2 * precision * recall) / (precision + recall) : 0;
+    }
+    // 3クラス以上では tn に外れも混ざるため、正解率は一致した行を数えて求める
+    const hits = actual.filter((value, i) => String(value) === String(predicted[i])).length;
+    return { tp, fp, tn, fn, accuracy: hits / actual.length, precision, recall, f1 };
+  }
+
+  // 丸めると0になる小さな値は、有効数字が残る桁まで表示する
+  function formatNum(x, digits = 4) {
+    if (!isNum(x)) return "—";
+    const abs = Math.abs(x);
+    if (abs < 1e-12) return "0";
+    const places = abs < 10 ** -digits ? Math.min(20, Math.ceil(-Math.log10(abs)) + 1) : digits;
+    return x.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: places });
+  }
+
+  return { parseCSV, stats, corrMatrix, partialCorr, ols, pca, naiveBayes, confusion, formatNum };
+})();
+globalThis.DM = DM;
+
+/* ---------- 画面 ---------- */
+(() => {
+  if (typeof document === "undefined") return;
+
+  const fmt = DM.formatNum;
+  const isNum = Number.isFinite;
+  const byId = (id) => document.getElementById(id);
+
+  function el(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props)) {
+      if (typeof value === "function") node.addEventListener(key, value);
+      else if (typeof value === "boolean") node[key] = value;
+      else node.setAttribute(key, value);
+    }
+    node.append(...children);
+    return node;
+  }
+  const button = (label, onClick, props = {}) => el("button", { type: "button", click: onClick, ...props }, label);
+  const percent = (x) => (isNum(x) ? `${fmt(x * 100, 1)}%` : "—");
+
+  /* ---------- 文字の正規化とハイライト ---------- */
+
+  // 表記の揺れをそろえる。map は、そろえた後の各文字が元の文字列のどこにあるかを表す
+  function fold(source) {
+    let text = "";
+    const map = [];
+    for (const match of source.matchAll(/[^][\uFF9E\uFF9F\u3099\u309A]*/gu)) {
+      const part = match[0].normalize("NFKC").toLowerCase()
+        .replace(/[\u30A1-\u30F6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+      for (let i = 0; i < part.length; i++) map.push([match.index, match.index + match[0].length]);
+      text += part;
+    }
+    return { text, map };
+  }
+
+  function highlight(source, terms) {
+    const { text, map } = fold(source);
+    const marked = new Array(source.length).fill(false);
+    for (const term of terms) {
+      for (let at = text.indexOf(term); at >= 0; at = text.indexOf(term, at + term.length)) {
+        marked.fill(true, map[at][0], map[at + term.length - 1][1]);
+      }
+    }
+    const fragment = document.createDocumentFragment();
+    let start = 0;
+    for (let i = 1; i <= source.length; i++) {
+      if (i < source.length && marked[i] === marked[start]) continue;
+      const piece = source.slice(start, i);
+      fragment.append(marked[start] ? el("mark", {}, piece) : piece);
+      start = i;
+    }
+    return fragment;
+  }
+
+  /* ---------- ソルバー：状態とエラー ---------- */
+
+  const csvInput = byId("csv-input");
+  const csvFile = byId("csv-file");
+  const csvFileName = byId("csv-file-name");
+  const csvSummary = byId("csv-summary");
+  const resultBox = byId("solver-result");
+  const errorBox = byId("solver-error");
+  const noteBox = byId("solver-note");
+  const staleBox = byId("solver-stale");
+  const tabButtons = [...byId("solver-tabs").querySelectorAll("[data-tab]")];
+
+  let table = DM.parseCSV("");
+  let numericCol = []; // 列ごとに、数値の列なら true
+  let signature = "";
+  let tab = "stats";
+  let hasResult = false;
+  let droppedLines = []; // 計算から外した行が、元のCSVの何行目か
+
+  function fail(message, field) {
+    throw Object.assign(new Error(message), { field });
+  }
+
+  function clearError() {
+    errorBox.textContent = "";
+    resultBox.hidden = false;
+    for (const node of document.querySelectorAll("[aria-invalid]")) {
+      node.removeAttribute("aria-invalid");
+      if (node.getAttribute("aria-describedby") === "solver-error") node.removeAttribute("aria-describedby");
+    }
+  }
+
+  function showError(message, field) {
+    clearError();
+    errorBox.textContent = message;
+    resultBox.hidden = !resultBox.firstChild; // 結果がない時は、初期の案内文ごと隠す
+    const target = byId(field);
+    if (!target) return;
+    const inputs = target.matches("input, select, textarea") ? [target] : target.querySelectorAll("input");
+    for (const node of inputs) {
+      node.setAttribute("aria-invalid", "true");
+      if (!node.hasAttribute("aria-describedby")) node.setAttribute("aria-describedby", "solver-error");
+    }
+  }
+
+  function settingsChanged() {
+    clearError();
+    if (hasResult) staleBox.textContent = "変更前のデータの結果です";
+  }
+
+  /* ---------- ソルバー：設定欄 ---------- */
+
+  const allCols = () => table.headers.map((_, i) => i);
+  const selected = (id) => Number(byId(id).value);
+  const othersOf = (id) => allCols().filter((c) => c !== selected(id));
+  const checked = (id) => [...byId(id).querySelectorAll("input:checked")].map((n) => Number(n.value));
+  const kindsOf = (cols) => [...new Set(
+    table.rows.flatMap((row) => cols.map((c) => String(row[c] ?? ""))).filter((v) => v !== "")
+  )];
+
+  function fillSelect(id, options, value) {
+    const select = byId(id);
+    select.replaceChildren(...options.map(([v, label]) => el("option", { value: v }, label)));
+    if (options.some(([v]) => String(v) === String(value))) select.value = String(value);
+  }
+
+  const fillColumns = (id, value) => fillSelect(id, allCols().map((c) => [c, table.headers[c]]), value);
+
+  function fillChecks(id, cols, on) {
+    byId(id).replaceChildren(...cols.map((c) => el("label", {},
+      el("input", { type: "checkbox", value: c, checked: on.includes(c) }),
+      table.headers[c]
+    )));
+  }
+
+  // 値の入力欄を作る。prefill が true なら、データの最初の値を入れておく
+  function fillValues(id, cols, prefill) {
+    const box = byId(id);
+    const old = new Map([...box.querySelectorAll("[data-col]")].map((n) => [Number(n.dataset.col), n.value]));
+    box.replaceChildren(...cols.map((c) => {
+      const fieldId = `${id}-${c}`;
+      const asNumber = !prefill || numericCol[c];
+      const first = prefill
+        ? table.rows.map((row) => row[c]).find((v) => (asNumber ? isNum(v) : v !== ""))
+        : "";
+      const value = old.get(c) ?? String(first ?? "");
+      let field;
+      if (asNumber) {
+        field = el("input", { type: "number", step: "any", id: fieldId, "data-col": c });
+        field.value = value;
+      } else {
+        const kinds = kindsOf([c]);
+        field = el("select", { id: fieldId, "data-col": c }, ...kinds.map((v) => el("option", { value: v }, v)));
+        if (kinds.includes(value)) field.value = value;
+      }
+      return el("label", { for: fieldId }, `${table.headers[c]}の値`, field);
+    }));
+  }
+
+  const fillPredict = () => fillValues("reg-predict", checked("reg-features"), false);
+  const fillBayesValues = () => fillValues("bayes-values", checked("bayes-features"), true);
+
+  function fillPositive() {
+    const kinds = table.headers.length ? kindsOf([selected("conf-actual"), selected("conf-pred")]) : [];
+    const current = byId("conf-positive").value;
+    const usual = kinds.find((v) => /^(陽性|はい|あり|1|yes|true|positive)$/i.test(v));
+    fillSelect("conf-positive", kinds.map((v) => [v, v]), kinds.includes(current) ? current : usual);
+  }
+
+  function buildSettings() {
+    const all = allCols();
+    const nums = all.filter((c) => numericCol[c]);
+    const texts = all.filter((c) => !numericCol[c]);
+    byId("reg-predict").replaceChildren();
+    byId("bayes-values").replaceChildren();
+    byId("conf-positive").replaceChildren();
+
+    fillColumns("stats-col", nums[0]);
+    fillChecks("corr-cols", all, nums);
+    fillChecks("pca-cols", all, nums);
+
+    fillColumns("reg-target", nums[nums.length - 1]);
+    fillChecks("reg-features", othersOf("reg-target"), nums);
+    fillPredict();
+
+    fillColumns("bayes-class", texts.length ? texts[texts.length - 1] : all[all.length - 1]);
+    fillChecks("bayes-features", othersOf("bayes-class"), all);
+    fillBayesValues();
+
+    const pair = texts.length >= 2 ? texts : all;
+    fillColumns("conf-actual", pair[0]);
+    fillColumns("conf-pred", pair[1]);
+    fillPositive();
+  }
+
+  function csvChanged(reset) {
+    table = DM.parseCSV(csvInput.value);
+    numericCol = allCols().map((c) => {
+      const filled = table.rows.map((row) => row[c]).filter((v) => v !== "");
+      return filled.filter(isNum).length * 2 > filled.length;
+    });
+    const next = JSON.stringify([table.headers, numericCol]);
+    if (reset || next !== signature) {
+      signature = next;
+      buildSettings();
+    } else {
+      fillBayesValues();
+      fillPositive();
+    }
+    csvSummary.replaceChildren();
+    settingsChanged();
+  }
+
+  function loadData(text) {
+    csvInput.value = text;
+    csvChanged(true);
+  }
+
+  const sizeText = () => `${table.rows.length}行×${table.headers.length}列`;
+
+  function setTab(name) {
+    if (name !== tab) {
+      resultBox.replaceChildren();
+      noteBox.textContent = "";
+      staleBox.textContent = "";
+      hasResult = false;
+      clearError();
+    }
+    tab = name;
+    for (const node of tabButtons) {
+      const on = node.dataset.tab === name;
+      node.setAttribute("aria-selected", String(on));
+      node.tabIndex = on ? 0 : -1;
+      byId(`tab-${node.dataset.tab}`).hidden = !on;
+    }
+  }
+
+  /* ---------- ソルバー：結果の表示 ---------- */
+
+  function findTerm(solver, keyword) {
+    const key = fold(keyword).text;
+    const items = KNOWLEDGE.filter((k) => k.solver === solver);
+    const hits = items.filter((k) => fold(k.q).text.includes(key)).sort((a, b) => a.q.length - b.q.length);
+    return hits[0] || items[0];
+  }
+
+  function metricButton(label, keyword) {
+    const solver = tab;
+    return button(label, () => {
+      const term = findTerm(solver, keyword);
+      if (term) openTerm(term.id);
+    });
+  }
+
+  const headRow = (labels, propsAt = () => ({})) =>
+    el("thead", {}, el("tr", {}, ...labels.map((t, i) => el("th", { scope: "col", ...propsAt(i) }, t))));
+
+  // rows は [指標名, 索引で探す語, 値, 読み方]。対応する用語がない指標は、探す語を null にする
+  // 読み方に数式などの要素を混ぜる時は、配列にする
+  function metricTable(rows) {
+    return el("table", { class: "metrics" },
+      headRow(["指標", "値", "読み方"]),
+      el("tbody", {}, ...rows.map(([label, keyword, value, reading]) => el("tr", {},
+        el("td", {}, keyword === null ? label : metricButton(label, keyword)),
+        el("td", {}, value),
+        el("td", {}, ...[reading].flat())
+      )))
+    );
+  }
+
+  // 横にあふれることがある表に、スクロールできることを知らせる補助文を付ける
+  function scrollTable(node) {
+    return el("div", { class: "scroll-table" },
+      el("p", { class: "help scroll-hint", hidden: true }, "横にスクロールできます →"
+),
+      node
+    );
+  }
+
+  // 補助文は、実際にあふれている時だけ見せる。1pxの差は端数の丸めなので数えない
+  function updateScrollHints() {
+    for (const box of document.querySelectorAll(".scroll-table")) {
+      const node = box.querySelector("table");
+      box.querySelector(".scroll-hint").hidden = !(node.scrollWidth > node.clientWidth + 1);
+    }
+  }
+
+  function matrixTable(title, keyword, heads, rows) {
+    return scrollTable(el("table", {},
+      el("caption", {}, metricButton(title, keyword)),
+      headRow(["", ...heads]),
+      el("tbody", {}, ...rows.map(([name, ...values]) => el("tr", {},
+        el("th", { scope: "row" }, name),
+        ...values.map((v) => el("td", {}, fmt(v)))
+      )))
+    ));
+  }
+
+  /* ---------- ソルバー：計算 ---------- */
+
+  // 半分以上が数値でない列はエラーにし、一部だけなら、その行を外して件数を知らせる
+  function usableRows(cols, asNumber = () => true) {
+    for (const c of cols) {
+      if (!asNumber(c) || numericCol[c]) continue;
+      const bad = table.rows.findIndex((row) => row[c] !== "" && !isNum(row[c]));
+      if (bad < 0) fail(`！ ${table.headers[c]}列に値がありません。値を入れるか、この列を外してください。`, "csv-input");
+      fail(`！ ${table.headers[c]}列の${table.lines[bad]}行目が数値ではありません。値を直すか、この列を外してください。`, "csv-input");
+    }
+    const usable = (row) => cols.every((c) => (asNumber(c) ? isNum(row[c]) : row[c] !== ""));
+    const rows = table.rows.filter(usable);
+    droppedLines = table.lines.filter((_, i) => !usable(table.rows[i]));
+    if (!rows.length) fail("！ 計算に使える行がありません。空欄を埋めてください。", "csv-input");
+    return rows;
+  }
+
+  function rejectConstant(rows, cols, field) {
+    const c = cols.find((col) => rows.every((row) => row[col] === rows[0][col]));
+    if (c !== undefined) {
+      fail(`！ ${table.headers[c]}列の値がすべて同じなので計算できません。この列を外してください。`, field);
+    }
+  }
+
+  function readCorr(r) {
+    const size = Math.abs(r);
+    if (size < 0.2) return "直線的な関係はほとんど見られません。";
+    const strength = size < 0.4 ? "弱い" : size < 0.7 ? "中くらいの" : "強い";
+    return `${strength}${r > 0 ? "正" : "負"}の相関です。片方が増えると、もう片方は${r > 0 ? "増える" : "減る"}傾向があります。`;
+  }
+
+  function calcStats() {
+    const c = selected("stats-col");
+    const s = DM.stats(usableRows([c]).map((row) => row[c]));
+    return [
+      el("h3", {}, `${table.headers[c]}の平均は ${fmt(s.mean)} です`),
+      metricTable([
+        ["件数", null, fmt(s.n), "計算に使った値の数です。"],
+        ["平均", "平均", fmt(s.mean), "合計を件数で割った値です。極端な値があると引っぱられます。"],
+        ["中央値", "中央値", fmt(s.median), "小さい順に並べた時の真ん中の値です。平均と大きく違う時は、外れ値があるかもしれません。"],
+        ["分散", "分散", fmt(s.variance), s.n > 1 ? "大きいほど、値が平均から散らばっています。n−1 で割って求めています。" : "値が1つだけなので計算できません。"],
+        ["標準偏差", "標準偏差", fmt(s.sd), s.n > 1 ? "分散の平方根です。元のデータと同じ尺度で、散らばりの大きさを読めます。" : "値が1つだけなので計算できません。"],
+        ["最小", null, fmt(s.min), "いちばん小さい値です。ほかの値と離れすぎていないか確かめます。"],
+        ["最大", null, fmt(s.max), "いちばん大きい値です。ほかの値と離れすぎていないか確かめます。"]
+      ])
+    ];
+  }
+
+  function calcCorr() {
+    const cols = checked("corr-cols");
+    if (cols.length < 2) fail("！ 列を2つ以上選んでください。", "corr-cols");
+    const rows = usableRows(cols);
+    if (rows.length < 3) fail("！ 行が足りません。データを3行以上にしてください。", "csv-input");
+    rejectConstant(rows, cols, "corr-cols");
+
+    const r = DM.corrMatrix(rows, cols);
+    const partial = DM.partialCorr(rows, cols);
+    const names = cols.map((c) => table.headers[c]);
+    const lines = [];
+    for (let i = 0; i < cols.length; i++) {
+      for (let j = i + 1; j < cols.length; j++) {
+        const pair = `${names[i]}と${names[j]}`;
+        lines.push([`相関係数：${pair}`, "相関係数", fmt(r[i][j]), readCorr(r[i][j])]);
+        if (!partial.error) {
+          lines.push([`偏相関係数：${pair}`, "偏相関", fmt(partial[i][j]), cols.length === 2
+            ? "2列だけなので、相関係数と同じ値です。"
+            : `ほかの列の影響を除くと、${readCorr(partial[i][j])}`]);
+        }
+      }
+    }
+    const withNames = (matrix) => matrix.map((row, i) => [names[i], ...row]);
+    return [
+      el("h3", {}, cols.length === 2 ? `相関係数は ${fmt(r[0][1])} です` : `${cols.length}列の相関を計算しました`),
+      metricTable(lines),
+      matrixTable("相関行列", "相関行列", names, withNames(r)),
+      partial.error
+        ? el("p", {}, "偏相関係数は計算できませんでした。行が少ないか、ほかの列から計算できる列が含まれています。")
+        : matrixTable("偏相関行列", "偏相関", names, withNames(partial))
+    ];
+  }
+
+  function calcReg() {
+    const target = selected("reg-target");
+    const features = checked("reg-features");
+    if (!features.length) fail("！ 説明変数を1つ以上選んでください。", "reg-features");
+    const rows = usableRows([target, ...features]);
+    if (rows.length < features.length + 2) {
+      fail("！ 説明変数の数に対して行が足りません。説明変数を減らすか、行を増やしてください。", "reg-features");
+    }
+    rejectConstant(rows, features, "reg-features");
+    rejectConstant(rows, [target], "reg-target");
+
+    const fields = [...byId("reg-predict").querySelectorAll("input")];
+    const blank = fields.find((n) => n.value === "");
+    if (blank && fields.some((n) => n.value !== "")) {
+      fail("！ 予測に使う値に空欄があります。すべて入れるか、すべて空欄にしてください。", blank.id);
+    }
+
+    const m = DM.ols(rows, target, features);
+    if (m.error) fail("！ ほかの列から計算できる列が含まれています。説明変数を1つ外してください。", "reg-features");
+
+    const name = table.headers[target];
+    const single = features.length === 1;
+    const lines = [
+      ["決定係数 R²", "決定係数", fmt(m.r2), `${name}のばらつきの約${percent(m.r2)}を、この式で説明できています。`],
+      ["調整済み R²", "調整済み", fmt(m.adjR2), "説明変数の数を考えに入れた R² です。変数の数が違う式を比べる時に使います。"],
+      ["AIC", "AIC", fmt(m.aic), m.rss === 0
+        ? "すべての点が式の上に乗っているため、計算できません。"
+        : ["同じデータで作った式を比べる時に、小さい方を選ぶ目安です。計算式は ", el("code", {}, "n ln(2π) + n ln(RSS/n) + n + 2(k+2)"), " です。"]],
+      ["切片", "最小二乗法", fmt(m.intercept), "説明変数がすべて0の時の、計算上の値です。"]
+    ];
+    features.forEach((c, j) => {
+      const b = m.coef[j];
+      lines.push([`係数：${table.headers[c]}`, "偏回帰係数", fmt(b),
+        `${single ? "" : "ほかの説明変数が同じなら、"}${table.headers[c]}が1増えると、${name}の予測は${fmt(Math.abs(b))}${b < 0 ? "減ります" : "増えます"}。`]);
+    });
+    features.forEach((c, j) => {
+      let reading = "10以下なので、多重共線性の心配は小さいと読むのが目安です。";
+      if (single) reading = "説明変数が1つなので、必ず1になります。";
+      else if (m.vif[j] > 10) reading = "多重共線性の疑いがあります。似た動きの説明変数が入っているかもしれません。";
+      lines.push([`VIF：${table.headers[c]}`, "VIF", fmt(m.vif[j]), reading]);
+    });
+    if (fields.length && !blank) {
+      const x = fields.map((n) => Number(n.value));
+      const outside = features.some((c, j) => {
+        const s = DM.stats(rows.map((row) => row[c]));
+        return x[j] < s.min || x[j] > s.max;
+      });
+      lines.unshift(["予測値", outside ? "範囲を超えた" : "予測値", fmt(m.predict(x)), outside
+        ? "データの範囲の外にある値を使っているので、外れやすい予測です。"
+        : `入れた値から計算した${name}の予測です。`]);
+    }
+    return [el("h3", {}, `決定係数 R² は ${fmt(m.r2)} です`), metricTable(lines)];
+  }
+
+  function calcPca() {
+    const cols = checked("pca-cols");
+    const standardize = byId("pca-standardize").checked;
+    if (cols.length < 2) fail("！ 列を2つ以上選んでください。", "pca-cols");
+    const rows = usableRows(cols);
+    if (rows.length < 3) fail("！ 行が足りません。データを3行以上にしてください。", "csv-input");
+    if (standardize) rejectConstant(rows, cols, "pca-cols");
+
+    const p = DM.pca(rows, cols, standardize);
+    if (p.error) fail("！ 選んだ列の値がすべて同じなので計算できません。別の列を選んでください。", "pca-cols");
+
+    const lines = [];
+    p.eigenvalues.forEach((value, i) => {
+      const axis = `第${i + 1}主成分`;
+      let reading = "この主成分が表すばらつきの大きさです。";
+      if (standardize) {
+        reading = value >= 1 - 1e-9
+          ? "1以上なので、元の変数1つ分以上のばらつきをまとめています。"
+          : "1未満なので、まとめているばらつきは元の変数1つ分より小さめです。";
+      }
+      lines.push([`固有値：${axis}`, "固有値", fmt(value), reading]);
+      lines.push([`寄与率：${axis}`, "寄与率", fmt(p.contribution[i]), `元のばらつきの約${percent(p.contribution[i])}を、この軸で表せます。`]);
+      lines.push([`累積寄与率：${axis}まで`, "累積寄与率", fmt(p.cumulative[i]), `ここまでの軸を合わせると、元のばらつきの約${percent(p.cumulative[i])}を表せます。`]);
+    });
+    return [
+      el("h3", {}, `第1主成分の寄与率は ${percent(p.contribution[0])} です`),
+      metricTable(lines),
+      matrixTable("因子負荷量", "因子負荷量",
+        p.eigenvalues.map((_, i) => `第${i + 1}主成分`),
+        p.loadings.map((row, i) => [table.headers[cols[i]], ...row])),
+      el("p", {}, `因子負荷量は「固有ベクトル×√固有値」で求めています。${standardize
+        ? "0から離れているほど、その変数が主成分に強く関わっています。"
+        : "標準化なしでは変数の測り方やばらつきの大きさがそのまま反映され、1を超えることもあります。相関として比べたい時は「標準化する」を選んでください。"}`)
+    ];
+  }
+
+  function calcBayes() {
+    const classCol = selected("bayes-class");
+    const features = checked("bayes-features");
+    const laplace = byId("bayes-smooth").checked;
+    if (!features.length) fail("！ 特徴列を1つ以上選んでください。", "bayes-features");
+    const rows = usableRows([classCol, ...features], (c) => c !== classCol && numericCol[c]);
+    if (new Set(rows.map((row) => String(row[classCol]))).size < 2) {
+      fail("！ クラスが1種類しかありません。クラス列を選び直すか、別のクラスの行を増やしてください。", "bayes-class");
+    }
+    const fields = [...byId("bayes-values").querySelectorAll("[data-col]")];
+    const blank = fields.find((n) => n.value === "");
+    if (blank) fail("！ 判定する値が空欄です。値を入れてください。", blank.id);
+
+    const values = fields.map((n) => n.value);
+    const b = DM.naiveBayes(rows, classCol, features, values, laplace, features.map((c) => numericCol[c]));
+    if (b.error) {
+      fail(`！ クラス「${b.className}」の${table.headers[b.col]}列は、値が1種類しかないため計算できません。この列を外すか、行を増やしてください。`, "bayes-features");
+    }
+
+    const classes = Object.keys(b.posterior);
+    const top = Math.max(...classes.map((k) => b.posterior[k]));
+    const winners = classes.filter((k) => top - b.posterior[k] < 1e-12);
+    let headline = `「${winners[0]}」と判定しました（事後確率 ${fmt(top)}）`;
+    if (!isNum(top)) headline = "どのクラスの確率も0になり、判定できませんでした";
+    else if (winners.length > 1) headline = "事後確率が同じクラスがあり、1つに決められません";
+
+    const lines = classes.map((k) => [`事後確率：${k}`, "事後確率", fmt(b.posterior[k]), isNum(top)
+      ? `入れた値の時に「${k}」である確率は、約${percent(b.posterior[k])}と計算されました。`
+      : "当てはまるデータがありません。「ラプラス平滑化を使う」を選ぶと計算できる場合があります。"]);
+    for (const k of classes) {
+      lines.push([`事前確率：${k}`, "事前確率", fmt(b.prior[k]), `データ全体のうち「${k}」が占める割合です。`]);
+    }
+    for (const k of classes) {
+      features.forEach((c, i) => {
+        const p = b.likelihood[k][i];
+        let reading = `「${k}」の中で、${table.headers[c]}が「${values[i]}」になる割合です。`;
+        if (b.numeric[i]) reading = "正規分布で求めた確率密度です。1を超えることもあります。分散は n−1 で割っています。";
+        else if (p === 0) reading = "当てはまるデータが0件なので、このクラスの確率も0になります。";
+        else if (laplace) reading = `「${k}」の中で、${table.headers[c]}が「${values[i]}」になる割合です。件数に1を足して計算しています。`;
+        lines.push([`条件付き確率：${table.headers[c]}（${k}）`, b.numeric[i] ? "数値の特徴" : "尤度", fmt(p), reading]);
+      });
+    }
+    return [el("h3", {}, headline), metricTable(lines)];
+  }
+
+  function calcConf() {
+    const actual = selected("conf-actual");
+    const pred = selected("conf-pred");
+    const positive = byId("conf-positive").value;
+    if (actual === pred) fail("！ 正解の列と予測の列が同じです。別の列を選んでください。", "conf-pred");
+    const rows = usableRows([actual, pred], () => false);
+    const m = DM.confusion(rows.map((row) => row[actual]), rows.map((row) => row[pred]), positive);
+    const kinds = new Set([positive, ...rows.flatMap((row) => [row[actual], row[pred]])].map(String));
+    return [
+      el("h3", {}, `正解率は ${percent(m.accuracy)} です`),
+      metricTable([
+        ["正解率", "正解率", fmt(m.accuracy), "全体のうち、予測が当たった割合です。片方のクラスが多いデータでは、高く出やすくなります。"],
+        ["適合率", "適合率", fmt(m.precision), isNum(m.precision)
+          ? `「${positive}」と予測したうち、本当に「${positive}」だった割合です。`
+          : `「${positive}」という予測が1件もないため、計算できません。`],
+        ["再現率", "再現率", fmt(m.recall), isNum(m.recall)
+          ? `本当に「${positive}」のうち、見つけられた割合です。`
+          : `正解に「${positive}」が1件もないため、計算できません。`],
+        ["F1", "F1", fmt(m.f1), isNum(m.f1)
+          ? "適合率と再現率をまとめた値です。1に近いほど、両方が高くなっています。"
+          : "適合率か再現率が計算できないため、求められません。"]
+      ]),
+      matrixTable("混同行列", "混同行列", [`予測：${positive}`, "予測：それ以外"], [
+        [`正解：${positive}`, m.tp, m.fn],
+        ["正解：それ以外", m.fp, m.tn]
+      ]),
+      ...(kinds.size > 2
+        ? [el("p", {}, `クラスが3つ以上あるため、「それ以外」どうしのマスには、「${positive}」以外のクラスを取り違えた件数も含まれます。正解率は、正解と予測が同じ行だけを当たりとして数えています。`)]
+        : [])
+    ];
+  }
+
+  const CALC = {
+    stats: calcStats, corr: calcCorr, reg: calcReg, pca: calcPca, bayes: calcBayes, conf: calcConf
+  };
+
+  function runCalc() {
+    clearError();
+    droppedLines = [];
+    try {
+      if (table.errors.length) {
+        fail(`！ ${table.errors[0].line}行目の列数が1行目と違います。区切りのカンマを確認してください。`, "csv-input");
+      }
+      if (!table.rows.length) {
+        fail("！ 計算するデータがありません。1行目に列名、2行目から値を入れてください。", "csv-input");
+      }
+      const nodes = CALC[tab]();
+      resultBox.replaceChildren(...nodes);
+      updateScrollHints();
+      const lineText = droppedLines.slice(0, 10).map((n) => `${n}行目`).join("、") + (droppedLines.length > 10 ? "など" : "");
+      noteBox.textContent = droppedLines.length
+        ? `空欄や数値でない値がある${droppedLines.length}行（${lineText}）を外して計算しました。`
+        : "";
+      staleBox.textContent = "";
+      hasResult = true;
+    } catch (error) {
+      if (!error.field) throw error;
+      showError(error.message, error.field);
+    }
+  }
+
+  /* ---------- ソルバー：操作 ---------- */
+
+  csvInput.addEventListener("input", () => csvChanged(false));
+
+  csvFile.addEventListener("click", () => {
+    csvFile.value = ""; // 同じファイルを直して選び直した時も読み込む
+    csvFileName.textContent = "";
+  });
+  byId("csv-file-btn").addEventListener("click", () => csvFile.click());
+  csvFile.addEventListener("change", async () => {
+    const file = csvFile.files[0];
+    if (!file) return;
+    csvFileName.textContent = file.name;
+    let text;
+    try {
+      const buffer = await file.arrayBuffer();
+      try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+      } catch {
+        text = new TextDecoder("shift_jis").decode(buffer);
+      }
+    } catch {
+      showError("！ ファイルを読み込めませんでした。もう一度選ぶか、中身を貼り付けてください。", "csv-file");
+      return;
+    }
+    loadData(text);
+    csvSummary.textContent = `ファイルを読み込みました（${sizeText()}）`;
+  });
+
+  // 基本統計と相関には専用の例がないので、近い例を使う
+  const SAMPLE_KEY = { stats: "reg", corr: "pca" };
+  for (const name of Object.keys(CALC)) {
+    byId(`sample-${name}`)?.addEventListener("click", () => {
+      const text = SAMPLES[name] || SAMPLES[SAMPLE_KEY[name]];
+      if (text) loadData(text);
+    });
+    byId(`tab-${name}`).addEventListener("input", settingsChanged);
+  }
+
+  for (const [selectId, checksId, refill] of [
+    ["reg-target", "reg-features", fillPredict],
+    ["bayes-class", "bayes-features", fillBayesValues]
+  ]) {
+    byId(selectId).addEventListener("change", () => {
+      const others = othersOf(selectId);
+      const keep = checked(checksId).filter((c) => others.includes(c));
+      const usual = selectId === "reg-target" ? others.filter((c) => numericCol[c]) : others;
+      fillChecks(checksId, others, keep.length ? keep : usual);
+      refill();
+    });
+    byId(checksId).addEventListener("change", refill);
+  }
+  byId("conf-actual").addEventListener("change", fillPositive);
+  byId("conf-pred").addEventListener("change", fillPositive);
+
+  tabButtons.forEach((node, i) => {
+    node.addEventListener("click", () => setTab(node.dataset.tab));
+    node.addEventListener("keydown", (event) => {
+      const last = tabButtons.length - 1;
+      const next = {
+        ArrowRight: i === last ? 0 : i + 1,
+        ArrowLeft: i === 0 ? last : i - 1,
+        Home: 0,
+        End: last
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      setTab(tabButtons[next].dataset.tab);
+      tabButtons[next].focus();
+    });
+  });
+
+  byId("calc-btn").addEventListener("click", runCalc);
+
+  /* ---------- 用語索引 ---------- */
+
+  // カテゴリ名は、折り返してよい位置で分けておく
+  const CATEGORIES = [
+    ["basic", "データの基本と", "前処理"],
+    ["stats", "基本統計と", "分布"],
+    ["corr", "相関と", "因果"],
+    ["regression", "回帰"],
+    ["pca", "主成分分析"],
+    ["bayes", "分類と", "単純ベイズ"],
+    ["eval", "モデルの", "評価"],
+    ["cluster", "クラスタリングと", "関連ルール"],
+    ["all", "すべて"]
+  ];
+  let category = "basic";
+  let matchedIds = null; // 検索に一致した項目の id。検索していない時は null
+  const inCategory = (item, name) => name === "all" || item.cat === name;
+  const isMatched = (item) => !matchedIds || matchedIds.has(item.id);
+
+  function setCategory(name) {
+    category = name;
+    const items = KNOWLEDGE.filter(isMatched);
+    for (const node of byId("index-cats").children) {
+      node.setAttribute("aria-pressed", String(node.dataset.cat === name));
+      node.querySelector(".cat-count").textContent = String(items.filter((item) => inCategory(item, node.dataset.cat)).length);
+    }
+    let shown = 0;
+    for (const item of KNOWLEDGE) {
+      const visible = isMatched(item) && inCategory(item, name);
+      byId(item.id).hidden = !visible;
+      if (visible) shown++;
+    }
+    byId("index-count").textContent = `${matchedIds ? "検索に一致した用語" : "全"}${items.length}項目のうち${shown}項目を表示しています`;
+  }
+
+  function openTerm(id) {
+    const item = KNOWLEDGE.find((k) => k.id === id);
+    if (!item) return;
+    if (!isMatched(item)) stopSearch();
+    if (!inCategory(item, category)) setCategory(item.cat);
+    const node = byId(id);
+    node.open = true;
+    node.scrollIntoView({ block: "start" });
+    node.querySelector("summary").focus({ preventScroll: true });
+  }
+
+  function openSolver(name) {
+    setTab(name);
+    byId("solver-tabs").scrollIntoView({ block: "start" });
+    tabButtons.find((node) => node.dataset.tab === name).focus({ preventScroll: true });
+  }
+
+  function termView(item) {
+    const node = el("details", { id: item.id }, el("summary", {}, item.q), el("p", {}, item.a));
+    const related = (item.related || []).map((id) => KNOWLEDGE.find((k) => k.id === id)).filter(Boolean);
+    if (related.length) {
+      node.append(el("p", { class: "related" }, "関連する用語：", ...related.flatMap((k) => [
+        // ハッシュが変わる時は hashchange で開く。同じハッシュの時だけ、ここで開く
+        " ", el("a", { href: `#${k.id}`, click: () => { if (location.hash === `#${k.id}`) openTerm(k.id); } }, k.q)
+      ])));
+    }
+    if (item.solver) node.append(button("ソルバーで計算する", () => openSolver(item.solver)));
+    return node;
+  }
+
+  function openFromHash() {
+    const id = location.hash.slice(1);
+    if (id) openTerm(id);
+  }
+
+  /* ---------- 例題 ---------- */
+
+  const stepToggles = new Map();
+
+  function solveExample(example) {
+    setTab(example.solver);
+    loadData(example.data);
+    const target = table.headers.indexOf(example.target);
+    const features = (example.features || []).map((name) => table.headers.indexOf(name));
+    if (example.solver === "reg") {
+      byId("reg-target").value = String(target);
+      fillChecks("reg-features", othersOf("reg-target"), features);
+      fillPredict();
+    } else if (example.solver === "pca") {
+      fillChecks("pca-cols", allCols(), features);
+      byId("pca-standardize").checked = true;
+    } else if (example.solver === "bayes") {
+      byId("bayes-class").value = String(target);
+      fillChecks("bayes-features", othersOf("bayes-class"), features);
+      fillBayesValues();
+      byId("bayes-smooth").checked = false;
+    }
+    const valuesId = example.solver === "reg" ? "reg-predict" : "bayes-values";
+    for (const [name, value] of Object.entries(example.expected?.values || {})) {
+      const field = byId(`${valuesId}-${table.headers.indexOf(name)}`);
+      if (field) field.value = String(value);
+    }
+    runCalc();
+    resultBox.scrollIntoView({ block: "start" });
+    resultBox.focus({ preventScroll: true });
+  }
+
+  function svgEl(tag, props, ...children) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(props)) node.setAttribute(key, value);
+    node.append(...children);
+    return node;
+  }
+
+  // 回帰の例題のデータから、散布図と回帰直線を描く
+  function scatterPlot(example, data) {
+    const xName = example.features[0];
+    const yName = example.target;
+    const xCol = data.headers.indexOf(xName);
+    const yCol = data.headers.indexOf(yName);
+    const xs = data.rows.map((row) => row[xCol]);
+    const ys = data.rows.map((row) => row[yCol]);
+    const model = DM.ols(data.rows, yCol, [xCol]);
+
+    // step ごとの目盛りと、値を from〜to の座標に直す関数を作る
+    const axis = (values, step, from, to) => {
+      const min = Math.floor(Math.min(...values) / step) * step;
+      const max = Math.ceil(Math.max(...values) / step) * step;
+      return {
+        ticks: Array.from({ length: (max - min) / step + 1 }, (_, i) => min + i * step),
+        at: (v) => from + (v - min) / (max - min) * (to - from)
+      };
+    };
+    const x = axis(xs, 5, 40, 284);
+    const y = axis(ys, 10, 196, 32);
+    const ends = [Math.min(...xs), Math.max(...xs)];
+
+    return svgEl("svg", {
+      class: "scatter", viewBox: "0 0 300 240", width: 300, height: 240, role: "img",
+      "aria-label": `${xName}と${yName}の散布図と回帰直線。傾きは${fmt(model.coef[0])}、切片は${fmt(model.intercept)}です。`
+    },
+      ...y.ticks.flatMap((t) => [
+        svgEl("line", { x1: 40, x2: 284, y1: y.at(t), y2: y.at(t) }),
+        svgEl("text", { x: 32, y: y.at(t) + 5, "text-anchor": "end" }, String(t))
+      ]),
+      ...x.ticks.flatMap((t) => [
+        svgEl("line", { x1: x.at(t), x2: x.at(t), y1: 196, y2: 202 }),
+        svgEl("text", { x: x.at(t), y: 218, "text-anchor": "middle" }, String(t))
+      ]),
+      svgEl("text", { x: 0, y: 14 }, yName),
+      svgEl("text", { x: 284, y: 236, "text-anchor": "end" }, xName),
+      svgEl("line", {
+        class: "fit",
+        x1: x.at(ends[0]), y1: y.at(model.predict([ends[0]])),
+        x2: x.at(ends[1]), y2: y.at(model.predict([ends[1]]))
+      }),
+      ...xs.map((v, i) => svgEl("circle", { cx: x.at(v), cy: y.at(ys[i]), r: 5 }))
+    );
+  }
+
+  function regressionFormula(example, data) {
+    const [xName] = example.features;
+    const m = DM.ols(data.rows, data.headers.indexOf(example.target), [data.headers.indexOf(xName)]);
+    return `${example.target} = ${fmt(m.coef[0])} × ${xName} ${m.intercept < 0 ? "−" : "+"} ${fmt(Math.abs(m.intercept))}`;
+  }
+
+  // 解き方に添える表。列名が空の列は、行の見出しにする
+  function workedTable(title, heads, rows, props = {}) {
+    return el("div", {},
+      el("p", { class: "table-title" }, title),
+      scrollTable(el("table", { ...props, "aria-label": title },
+        headRow(heads),
+        el("tbody", {}, ...rows.map((row) => el("tr", {}, ...row.map((v, i) => (
+          heads[i] === "" ? el("th", { scope: "row" }, v) : el("td", {}, v)
+        )))))
+      ))
+    );
+
+  }
+
+  // 主成分分析の例題のデータを標準化した表
+  function standardizedTable(example, data) {
+    const cols = example.features.map((name) => data.headers.indexOf(name));
+    const summary = cols.map((c) => DM.stats(data.rows.map((row) => row[c])));
+    return workedTable("標準化した値（元の表と同じ順）", example.features,
+      data.rows.map((row) => cols.map((c, i) => fmt((row[c] - summary[i].mean) / summary[i].sd))),
+      { class: "numeric" });
+  }
+
+  // 単純ベイズの例題の掛け算を、クラスごとの列に並べた表
+  function multiplyTable(example, data) {
+    const cols = example.features.map((name) => data.headers.indexOf(name));
+    const values = example.features.map((name) => example.expected.values[name]);
+    const b = DM.naiveBayes(data.rows, data.headers.indexOf(example.target), cols, values, false);
+    const classes = Object.keys(b.posterior);
+    const product = (k) => b.likelihood[k].reduce((p, v) => p * v, b.prior[k]);
+    return workedTable("クラスごとの掛け算", ["", ...classes], [
+      ["事前確率", ...classes.map((k) => fmt(b.prior[k]))],
+      ...example.features.map((name, i) => [
+        `${name}が「${values[i]}」`, ...classes.map((k) => `× ${fmt(b.likelihood[k][i])}`)
+      ]),
+      ["掛けた値", ...classes.map((k) => `= ${fmt(product(k))}`)],
+      ["事後確率", ...classes.map((k) => fmt(b.posterior[k]))]
+    ]);
+  }
+
+  function exampleView(example) {
+    const data = DM.parseCSV(example.data);
+    const stepsId = `${example.id}-steps`;
+    const list = el("ol", {}, ...example.steps.map((s) => el("li", {},
+      el("strong", {}, s.t),
+      el("p", {}, s.d),
+      ...(s.formula ? [el("p", { class: "formula" }, regressionFormula(example, data))] : [])
+    )));
+    const visual = { reg: scatterPlot, pca: standardizedTable, bayes: multiplyTable }[example.solver](example, data);
+    const steps = el("div", { id: stepsId, hidden: true },
+      ...(example.solver === "reg" ? [el("div", { class: "worked" }, visual, list)] : [visual, list]),
+      el("p", { class: "answer" }, `答え：${example.answer}`)
+
+    );
+    const toggle = button("解き方を見る", () => showSteps(steps.hidden), {
+      "aria-expanded": "false", "aria-controls": stepsId
+    });
+    function showSteps(open) {
+      steps.hidden = !open;
+      updateScrollHints();
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "解き方を閉じる" : "解き方を見る";
+    }
+    stepToggles.set(example.id, showSteps);
+
+    // 数値の列は右揃えのまま、文字の列だけ左揃えにする
+    const alignAt = (i) => (data.rows.every((row) => isNum(row[i])) ? {} : { class: "text-cell" });
+
+    return el("article", { id: example.id },
+      el("h3", {}, example.title),
+      el("p", {}, example.intro),
+      el("table", data.rows.every((row) => row.every(isNum)) ? { class: "numeric" } : {},
+        headRow(data.headers, alignAt),
+        el("tbody", {}, ...data.rows.map((row) => el("tr", {}, ...row.map((v, i) => el("td", alignAt(i), String(v))))))
+      ),
+      toggle,
+      button("このデータで計算する", () => solveExample(example)),
+      steps
+    );
+  }
+
+  function openExample(id) {
+    stepToggles.get(id)(true);
+    const node = byId(id);
+    node.scrollIntoView({ block: "start" });
+    node.querySelector("button").focus({ preventScroll: true });
+  }
+
+  /* ---------- 検索 ---------- */
+
+  const searchBox = byId("search");
+  const searchResults = byId("search-results");
+  const searchCount = byId("search-count");
+  const searchMore = byId("search-more");
+  let restHits = [];
+  let searchTerms = [];
+
+  const DOCS = [
+    ...KNOWLEDGE.map((k) => ({ id: k.id, kind: "用語", title: k.q, body: k.a, open: () => openTerm(k.id) })),
+    ...EXAMPLES.map((ex) => ({
+      kind: "例題",
+      title: ex.title,
+      body: [ex.intro, ...ex.steps.map((s) => `${s.t}：${s.d}`), ex.answer].join(" "),
+      open: () => openExample(ex.id)
+    }))
+  ].map((doc) => ({ ...doc, foldedTitle: fold(doc.title).text, folded: fold(`${doc.title}\n${doc.body}`).text }));
+
+  // 最初に一致した所の少し前から切り出す
+  function excerpt(body) {
+    const { text, map } = fold(body);
+    const found = searchTerms.map((t) => text.indexOf(t)).filter((at) => at >= 0);
+    const start = found.length ? Math.max(0, map[Math.min(...found)][0] - 20) : 0;
+    const end = start + 90;
+    return `${start > 0 ? "…" : ""}${body.slice(start, end)}${end < body.length ? "…" : ""}`;
+  }
+
+  function hitView(doc) {
+    const link = button(`${doc.kind}：`, doc.open);
+    link.append(highlight(doc.title, searchTerms));
+    return el("div", {}, link, el("p", {}, highlight(excerpt(doc.body), searchTerms)));
+  }
+
+  function renderSearch() {
+    const query = searchBox.value.trim();
+    searchTerms = fold(query).text.split(/\s+/).filter(Boolean);
+    const inTitle = (doc) => searchTerms.every((t) => doc.foldedTitle.includes(t));
+    const found = searchTerms.length ? DOCS.filter((doc) => searchTerms.every((t) => doc.folded.includes(t))) : [];
+    const hits = [...found.filter(inTitle), ...found.filter((doc) => !inTitle(doc))];
+    restHits = hits.slice(5);
+
+    const wasSearching = matchedIds !== null;
+    matchedIds = searchTerms.length ? new Set(found.map((doc) => doc.id)) : null;
+    byId("search-reset").hidden = !matchedIds;
+    if (matchedIds || wasSearching) setCategory("all");
+
+    if (!searchTerms.length) searchCount.textContent = "";
+    else if (hits.length) searchCount.textContent = `「${query}」を含む項目：${hits.length}件`;
+    else searchCount.textContent = `「${query}」は見つかりませんでした。短い単語に変えるか、用語索引から探してください。`;
+
+    searchResults.replaceChildren(...hits.slice(0, 5).map(hitView));
+    searchMore.hidden = !restHits.length;
+    searchMore.textContent = restHits.length ? `残り${restHits.length}件を見る` : "";
+  }
+
+  function isTable(text) {
+    const parsed = DM.parseCSV(text);
+    return parsed.headers.length >= 2 && parsed.rows.length >= 1 && !parsed.errors.length;
+  }
+
+  function moveTable(text) {
+    const previous = csvInput.value;
+    loadData(text);
+    csvSummary.textContent = `表を計算の入力欄に移しました（${sizeText()}）`;
+    if (previous.trim()) {
+      csvSummary.append(" ", button("前のデータに戻す", () => {
+        loadData(previous);
+        csvSummary.textContent = "前のデータに戻しました";
+        csvInput.focus({ preventScroll: true });
+      }));
+    }
+    csvSummary.scrollIntoView({ block: "start" });
+    csvInput.focus({ preventScroll: true });
+  }
+
+  searchBox.addEventListener("input", renderSearch);
+  // 1行の入力欄に入ると改行が消えるので、貼り付ける前に表かどうかを調べる
+  searchBox.addEventListener("paste", (event) => {
+    const text = event.clipboardData?.getData("text/plain") || "";
+    if (!isTable(text)) return;
+    event.preventDefault();
+    moveTable(text);
+  });
+  function stopSearch() {
+    searchBox.value = "";
+    renderSearch();
+  }
+  byId("search-clear").addEventListener("click", () => {
+    stopSearch();
+    searchBox.focus();
+  });
+  byId("search-reset").addEventListener("click", () => {
+    stopSearch();
+    byId("terms-title").focus();
+  });
+  searchMore.addEventListener("click", () => {
+    const views = restHits.map(hitView);
+    restHits = [];
+    searchResults.append(...views);
+    searchMore.hidden = true;
+    views[0]?.querySelector("button").focus();
+  });
+
+  /* ---------- 初期化 ---------- */
+
+  byId("index-cats").replaceChildren(...CATEGORIES.map(([name, ...parts]) => {
+    const node = button("", () => setCategory(name), { "data-cat": name, "aria-pressed": "false" });
+    const label = parts.flatMap((part, i) => (i ? [el("wbr"), part] : [part]));
+    node.append(el("span", { class: "cat-label" }, ...label), " ", el("span", { class: "cat-count" }));
+    return node;
+  }));
+  byId("index-list").replaceChildren(...KNOWLEDGE.map(termView));
+  byId("examples").replaceChildren(...EXAMPLES.map(exampleView));
+
+  setCategory("basic");
+  setTab("stats");
+  csvChanged(true); // 再読み込みで入力欄に残ったデータも読む
+  renderSearch();
+  window.addEventListener("hashchange", openFromHash);
+  window.addEventListener("resize", updateScrollHints);
+  openFromHash();
+})();
+
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
