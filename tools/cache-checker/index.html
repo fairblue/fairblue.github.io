@@ -1,0 +1,1767 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="レスポンスヘッダーを貼るだけでHTTPキャッシュ設定の無駄・誤りを監査する無料ツール。ブラウザ内処理で入力内容は外に出ません。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="キャッシュ設定チェッカー">
+  <meta property="og:description" content="ヘッダーを貼るだけでキャッシュ設定の無駄・誤りを監査する無料ツール。ブラウザ内処理。">
+  <meta property="og:url" content="https://fairblue.github.io/tools/cache-checker/">
+  <meta property="og:image" content="https://fairblue.github.io/tools/cache-checker/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>キャッシュ設定チェッカー</title>
+  <style>
+    :root {
+      /* 共有土台：固定6トークン（DESIGN-v2 §2.1 不変契約） */
+      --bg: #F5F5F7;
+      --paper: #FFFFFF;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --line: #D2D2D7;
+      --accent: #0066CC;
+
+      /* Linear プロファイル固有トークン（DESIGN-v2 §3.3 実数値＋共有土台床整合） */
+      --p-primary: #5e6ad2;
+      --p-primary-pressed: #4a56bc;
+      --p-primary-focus: #828fff;
+      --p-primary-link: #828fff;
+      --p-on-primary: #ffffff;
+
+      --p-canvas: #010102;
+      --p-surface-1: #0f1011;
+      --p-surface-2: #141516;
+      --p-surface-3: #18191a;
+      --p-surface-4: #191a1b;
+
+      --p-hairline: #23252a;
+      --p-hairline-strong: #34343a;
+      --p-hairline-tertiary: #3e3e44;
+      --p-input-border: #62666d;
+
+      --p-ink: #f7f8f8;
+      --p-ink-muted: #d0d6e0;
+      --p-ink-subtle: #8a8f98;
+      --p-disabled-ink: #62666d;
+      --p-disabled-bg: #18191a;
+
+      --p-success: #27a644;
+      --p-error: #f87171;
+
+      --p-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      --p-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --p-space-xxs: 4px;
+      --p-space-xs: 8px;
+      --p-space-sm: 12px;
+      --p-space-base: 16px;
+      --p-space-lg: 24px;
+      --p-space-xl: 32px;
+      --p-space-xxl: 48px;
+      --p-space-section: 96px;
+
+      --p-radius-xs: 4px;
+      --p-radius-sm: 6px;
+      --p-radius-md: 8px;
+      --p-radius-lg: 12px;
+      --p-radius-xl: 16px;
+      --p-radius-full: 9999px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--p-canvas);
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      padding: var(--p-space-xxl) var(--p-space-base) var(--p-space-xxl);
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: -0.05px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-section);
+      width: min(100%, 960px);
+      margin: 0 auto;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: var(--p-ink);
+      word-break: auto-phrase;
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.6px;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.4px;
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.05px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    code {
+      font-family: var(--p-font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    input,
+    textarea,
+    button {
+      font: inherit;
+      letter-spacing: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--p-primary-focus);
+      outline-offset: 2px;
+    }
+
+    /* Band 1: ヒーロー（Linear canvas） */
+    .hero {
+      padding: var(--p-space-base) 0 0;
+    }
+
+    .hero-copy {
+      margin-top: var(--p-space-sm);
+      max-width: 42em;
+      color: var(--p-ink-muted);
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--p-space-sm);
+      margin-top: var(--p-space-lg);
+    }
+
+    /* Band 2: 入力パネル（Linear surface-1） */
+    #input-section {
+      padding: var(--p-space-lg);
+      background: var(--p-surface-1);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-lg);
+    }
+
+    .field {
+      margin-top: var(--p-space-lg);
+    }
+
+    .field:first-of-type {
+      margin-top: var(--p-space-base);
+    }
+
+    label,
+    legend {
+      display: block;
+      color: var(--p-ink);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    .help,
+    .note,
+    .empty-state,
+    .error {
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    .help,
+    .note,
+    .empty-state {
+      color: var(--p-ink-subtle);
+    }
+
+    .help {
+      margin-top: var(--p-space-xxs);
+      font-weight: 400;
+    }
+
+    .help code,
+    .instructions .mono {
+      padding: 2px 6px;
+      background: var(--p-surface-2);
+      border: 1px solid var(--p-hairline-strong);
+      border-radius: var(--p-radius-xs);
+      color: var(--p-ink-muted);
+    }
+
+    input[type="url"],
+    textarea {
+      display: block;
+      width: 100%;
+      margin-top: var(--p-space-xs);
+      padding: var(--p-space-sm) var(--p-space-base);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-md);
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      transition: none;
+    }
+
+    input[type="url"] {
+      min-height: 44px;
+      font-family: var(--p-font-mono);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    textarea {
+      min-height: 220px;
+      resize: vertical;
+      font-family: var(--p-font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      overflow-x: auto;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--p-ink-subtle);
+      opacity: 1;
+    }
+
+    input:disabled,
+    textarea:disabled {
+      background: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      border-color: var(--p-hairline);
+      cursor: not-allowed;
+    }
+
+    /* 色非依存エラー：枠幅2px化（パディング1px減で文字ずれ防止） */
+    #headers-input[aria-invalid="true"],
+    .field:has(#input-error:not([hidden])) #headers-input {
+      border: 2px solid var(--p-error);
+      padding: 11px 15px;
+    }
+
+    fieldset {
+      margin: var(--p-space-lg) 0 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .radio-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--p-space-xs) var(--p-space-lg);
+      margin-top: var(--p-space-xs);
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      min-height: 44px;
+      padding: 0 var(--p-space-xs) 0 0;
+      color: var(--p-ink-muted);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    .radio-option input[type="radio"] {
+      appearance: none;
+      position: relative;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin: 0 calc(-1 * var(--p-space-xxs)) 0 calc(-1 * var(--p-space-sm));
+      border: 0;
+      border-radius: var(--p-radius-md);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .radio-option input[type="radio"]:focus-visible {
+      outline: none;
+    }
+
+    .radio-option input[type="radio"]:focus-visible::before {
+      outline: 2px solid var(--p-primary-focus);
+      outline-offset: 2px;
+    }
+
+    .radio-option input[type="radio"]::before {
+      content: "";
+      width: 18px;
+      height: 18px;
+      border-radius: var(--p-radius-full);
+      border: 2px solid var(--p-input-border);
+      background: var(--p-canvas);
+    }
+
+    .radio-option input[type="radio"]:checked::before {
+      border-color: var(--p-primary-link);
+      background: var(--p-primary);
+    }
+
+    .radio-option input[type="radio"]:checked::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: var(--p-radius-full);
+      background: var(--p-on-primary);
+    }
+
+    .radio-option input[type="radio"]:active:not(:disabled)::before {
+      border-color: var(--p-ink);
+    }
+
+    .radio-option input[type="radio"]:disabled {
+      cursor: not-allowed;
+    }
+
+    .radio-option input[type="radio"]:disabled::before {
+      border-color: var(--p-hairline-strong);
+      background: var(--p-disabled-bg);
+    }
+
+    /* ボタン共通（Linear 8px 矩形＋共有土台 44px タップ領域・4状態定義） */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--p-space-sm) var(--p-space-base);
+      border: 1px solid var(--p-hairline-strong);
+      border-radius: var(--p-radius-md);
+      background: var(--p-surface-2);
+      color: var(--p-ink);
+      font-family: var(--p-font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: 0;
+      text-align: center;
+      cursor: pointer;
+      transition: none;
+    }
+
+    button:active:not(:disabled) {
+      background: var(--p-surface-3);
+      border-color: var(--p-input-border);
+      color: var(--p-ink);
+    }
+
+    button:disabled {
+      background: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      border-color: var(--p-hairline);
+      cursor: not-allowed;
+    }
+
+    /* 主CTA・フォーム送信ボタン（Linear primary） */
+    .primary-button,
+    .submit-button {
+      background: var(--p-primary);
+      border-color: var(--p-primary);
+      color: var(--p-on-primary);
+    }
+
+    .primary-button:active:not(:disabled),
+    .submit-button:active:not(:disabled) {
+      background: var(--p-primary-pressed);
+      border-color: var(--p-primary-pressed);
+      color: var(--p-on-primary);
+    }
+
+    /* 第3ボタン（Linear button-tertiary：--p-canvas 地＋控えめ枠＋--p-ink-muted） */
+    .button-tertiary {
+      background: var(--p-canvas);
+      border-color: var(--p-hairline);
+      color: var(--p-ink-muted);
+    }
+
+    .button-tertiary:active:not(:disabled) {
+      background: var(--p-surface-2);
+      border-color: var(--p-hairline-strong);
+      color: var(--p-ink);
+    }
+
+    /* 副リンクボタン（Linear tertiary 8px 矩形） */
+    .link-button {
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--p-space-sm) var(--p-space-base);
+      border: 1px solid var(--p-hairline-strong);
+      border-radius: var(--p-radius-md);
+      background: var(--p-surface-1);
+      color: var(--p-ink);
+      text-decoration: none;
+    }
+
+    .link-button:active:not(:disabled) {
+      background: var(--p-surface-2);
+      border-color: var(--p-input-border);
+      color: var(--p-ink);
+    }
+
+    .form-actions,
+    .section-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-space-sm);
+      margin-top: var(--p-space-lg);
+    }
+
+    .error:not([hidden]) {
+      display: flex;
+      align-items: baseline;
+      gap: var(--p-space-xs);
+      margin-top: var(--p-space-sm);
+      padding: var(--p-space-sm) var(--p-space-base);
+      background: var(--p-canvas);
+      border: 1px solid var(--p-error);
+      border-radius: var(--p-radius-md);
+      color: var(--p-error);
+      font-weight: 500;
+    }
+
+    .error:not([hidden])::before {
+      content: "✕";
+      content: "✕" / "";
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Band 3（未診断時：Linear canvas） */
+    #empty-state {
+      padding: var(--p-space-lg) 0;
+      border-top: 1px solid var(--p-hairline);
+      border-bottom: 1px solid var(--p-hairline);
+      color: var(--p-ink-muted);
+    }
+
+    #result-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-section);
+    }
+
+    /* Band 3（診断後）：要約パネル — Linear surface-2 段リフト＋唯一の声の大きい箇所 */
+    #summary-section {
+      padding: var(--p-space-xl);
+      background: var(--p-surface-2);
+      border: 1px solid var(--p-hairline-strong);
+      border-radius: var(--p-radius-xl);
+    }
+
+    .summary-conclusion {
+      margin-top: var(--p-space-sm);
+      color: var(--p-ink);
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.4px;
+    }
+
+    .summary-counts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--p-space-base);
+      margin-top: var(--p-space-lg);
+      padding-top: var(--p-space-lg);
+      border-top: 1px solid var(--p-hairline-strong);
+      text-align: left;
+      color: var(--p-ink-subtle);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-counts span {
+      display: block;
+    }
+
+    .count-number {
+      margin-top: var(--p-space-xxs);
+      color: var(--p-ink);
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Band 4: 指摘の一覧 — Linear changelog-row 文法（Linear canvas） */
+    #findings-section {
+      padding-top: var(--p-space-base);
+    }
+
+    #findings-list {
+      margin-top: var(--p-space-base);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .finding {
+      padding: var(--p-space-lg) 0;
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .finding-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--p-space-sm);
+    }
+
+    /* Linear status-badge 文法（surface-2・9999px・12px） */
+    .severity-badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      background: var(--p-surface-2);
+      border: 1px solid var(--p-hairline-strong);
+      border-radius: var(--p-radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    .severity-critical,
+    .severity-warning {
+      color: var(--p-error);
+      border-color: var(--p-error);
+    }
+
+    .severity-note {
+      color: var(--p-ink-muted);
+    }
+
+    .severity-good {
+      color: var(--p-success);
+      border-color: var(--p-success);
+    }
+
+    .finding-details {
+      margin: var(--p-space-sm) 0 0;
+    }
+
+    .finding-details div {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: var(--p-space-xs);
+      margin-top: var(--p-space-xs);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .finding-details dt {
+      color: var(--p-ink-subtle);
+    }
+
+    .finding-details dd {
+      margin: 0;
+      color: var(--p-ink-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .mono {
+      display: inline-block;
+      max-width: 100%;
+      padding: 2px 6px;
+      background: var(--p-surface-1);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-xs);
+      color: var(--p-ink);
+      font-family: var(--p-font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Band 5: 推奨設定 — Linear コード主役パネル（surface-1・16px角丸） */
+    #recommendation-section {
+      padding: var(--p-space-lg);
+      background: var(--p-surface-1);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-xl);
+    }
+
+    .recommendation-code {
+      display: block;
+      margin-top: var(--p-space-base);
+      padding: var(--p-space-base);
+      background: var(--p-surface-2);
+      border: 1px solid var(--p-hairline-strong);
+      border-radius: var(--p-radius-md);
+      color: var(--p-ink);
+      font-family: var(--p-font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      overflow-x: auto;
+      overflow-wrap: anywhere;
+    }
+
+    #recommendation-note {
+      margin-top: var(--p-space-sm);
+    }
+
+    /* Band 6: レポート（Linear canvas） */
+    #report-section {
+      padding-top: var(--p-space-xl);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .report-preview {
+      margin-top: var(--p-space-base);
+      padding: var(--p-space-base);
+      background: var(--p-surface-1);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-lg);
+      color: var(--p-ink-muted);
+      font-family: var(--p-font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      overflow-wrap: anywhere;
+    }
+
+    /* Band 7: 取得方法（Linear surface-1） */
+    #howto-section {
+      padding: var(--p-space-lg);
+      background: var(--p-surface-1);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-lg);
+    }
+
+    .instructions {
+      margin: var(--p-space-base) 0 0;
+      padding-left: var(--p-space-lg);
+      color: var(--p-ink-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .instructions li + li {
+      margin-top: var(--p-space-xs);
+    }
+
+    #howto-section .note {
+      margin-top: var(--p-space-base);
+    }
+
+    /* Band 8: Fake Door（公開用追加：Linear pricing-card-featured surface-2 段リフト） */
+    .fake-door {
+      padding: var(--p-space-xl);
+      background: var(--p-surface-2);
+      border: 1px solid var(--p-hairline-strong);
+      border-radius: var(--p-radius-lg);
+    }
+
+    .fake-door > p {
+      margin-top: var(--p-space-sm);
+      color: var(--p-ink-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .fake-door .price {
+      margin-top: var(--p-space-base);
+      color: var(--p-ink);
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fake-door ul {
+      margin: var(--p-space-base) 0 0;
+      padding-left: var(--p-space-lg);
+      color: var(--p-ink-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .fake-door li + li {
+      margin-top: var(--p-space-xs);
+    }
+
+    .fake-door .hint {
+      color: var(--p-ink-subtle);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .fake-door a {
+      color: var(--p-primary-link);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .fake-door a:active {
+      color: var(--p-ink);
+    }
+
+    .fake-door a.button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      max-width: 100%;
+      margin-top: var(--p-space-xs);
+      padding: var(--p-space-sm) var(--p-space-base);
+      border: 1px solid var(--p-hairline-strong);
+      border-radius: var(--p-radius-md);
+      background: var(--p-surface-1);
+      color: var(--p-ink);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .fake-door a.button:active {
+      background: var(--p-surface-3);
+      border-color: var(--p-input-border);
+      color: var(--p-ink);
+    }
+
+    .fake-door a.button.primary {
+      background: var(--p-primary);
+      border-color: var(--p-primary);
+      color: var(--p-on-primary);
+    }
+
+    .fake-door a.button.primary:active {
+      background: var(--p-primary-pressed);
+      border-color: var(--p-primary-pressed);
+      color: var(--p-on-primary);
+    }
+
+    .fake-door .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--p-space-xs) var(--p-space-base);
+      margin-top: var(--p-space-base);
+      padding-top: var(--p-space-base);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .fake-door .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--p-space-xs) var(--p-space-xxs);
+    }
+
+    /* Band 9: フッター（Linear canvas） */
+    footer {
+      padding: var(--p-space-lg) 0 var(--p-space-xs);
+      border-top: 1px solid var(--p-hairline);
+      color: var(--p-ink-subtle);
+      font-size: 12px;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    footer p + p {
+      margin-top: var(--p-space-xs);
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --p-space-section: 64px;
+      }
+
+      body {
+        padding: var(--p-space-lg) var(--p-space-base) var(--p-space-xl);
+      }
+
+      h1 {
+        font-size: 22px;
+        line-height: 1.25;
+        letter-spacing: -0.4px;
+      }
+
+      h2,
+      .summary-conclusion,
+      .fake-door .price {
+        font-size: 20px;
+        line-height: 1.4;
+        letter-spacing: -0.2px;
+      }
+
+      #input-section,
+      #summary-section,
+      #recommendation-section,
+      #howto-section,
+      .fake-door {
+        padding: var(--p-space-base);
+      }
+
+      .count-number {
+        font-size: 28px;
+        line-height: 1.2;
+        letter-spacing: -0.6px;
+      }
+
+      .radio-list {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-counts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero-actions,
+      .form-actions,
+      .section-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-actions button,
+      .form-actions button,
+      .section-actions button,
+      .fake-door a.button {
+        width: 100%;
+      }
+
+      .finding-details div {
+        grid-template-columns: 1fr;
+        gap: var(--p-space-xxs);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+
+      button:active {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <h1>キャッシュ設定チェッカー</h1>
+      <p class="hero-copy">レスポンスヘッダーを貼ると、再訪問時の無駄な再取得が分かります。</p>
+      <div class="hero-actions">
+        <button class="primary-button" id="hero-diagnose" type="button">キャッシュ設定を診断する</button>
+        <button class="link-button" id="sample-button" type="button">サンプルで試す</button>
+      </div>
+    </header>
+
+    <section id="input-section" aria-labelledby="input-title">
+      <h2 id="input-title">ヘッダーを入力</h2>
+      <form id="checker-form" novalidate>
+        <div class="field">
+          <label for="url-input">URL <span class="help">URLは表示用です。取得はしません。</span></label>
+          <input id="url-input" type="url" placeholder="https://example.com/" autocomplete="url">
+        </div>
+
+        <fieldset>
+          <legend>資源種別</legend>
+          <div class="radio-list">
+            <label class="radio-option"><input type="radio" name="resource-type" value="html" checked>HTML</label>
+            <label class="radio-option"><input type="radio" name="resource-type" value="hashed">ハッシュ付き静的資産（JS・CSS・画像でファイル名にハッシュあり）</label>
+            <label class="radio-option"><input type="radio" name="resource-type" value="unhashed">ハッシュなし静的資産</label>
+            <label class="radio-option"><input type="radio" name="resource-type" value="api">API・動的レスポンス</label>
+            <label class="radio-option"><input type="radio" name="resource-type" value="other">その他・不明</label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="headers-input">レスポンスヘッダー</label>
+          <p class="help"><code>curl -sI URL</code> の出力か、ブラウザの開発者ツールのレスポンスヘッダーをそのまま貼ってください。</p>
+          <textarea id="headers-input" rows="10" aria-describedby="input-error" placeholder="HTTP/1.1 200 OK&#10;Cache-Control: max-age=600&#10;ETag: &quot;abc123&quot;&#10;Date: Wed, 25 Nov 2026 16:43:12 GMT"></textarea>
+          <p id="input-error" class="error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-actions">
+          <button class="submit-button" type="submit">キャッシュ設定を診断する</button>
+          <button class="button-tertiary" id="reset-button" type="button">入力をリセットする</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="empty-state" class="empty-state" aria-live="polite">まだ診断していません。ヘッダーを貼って「キャッシュ設定を診断する」を押すと、ここに結果が表示されます。</div>
+
+    <div id="result-panel" class="result-panel" hidden>
+      <section id="summary-section" aria-labelledby="summary-title">
+        <h2 id="summary-title">診断結果</h2>
+        <p id="summary-conclusion" class="summary-conclusion"></p>
+        <div id="summary-counts" class="summary-counts" aria-label="重要度ごとの件数"></div>
+      </section>
+
+      <section id="findings-section" aria-labelledby="findings-title">
+        <h2 id="findings-title">指摘の一覧</h2>
+        <div id="findings-list"></div>
+      </section>
+
+      <section id="recommendation-section" aria-labelledby="recommendation-title">
+        <h2 id="recommendation-title">推奨設定</h2>
+        <code id="recommendation-code" class="recommendation-code"></code>
+        <p id="recommendation-note" class="note" hidden></p>
+        <div class="section-actions">
+          <button id="copy-recommendation" type="button">推奨設定をコピーする</button>
+        </div>
+      </section>
+
+      <section id="report-section" aria-labelledby="report-title">
+        <h2 id="report-title">レポート</h2>
+        <div id="report-preview" class="report-preview"></div>
+        <div class="section-actions">
+          <button id="copy-report" type="button">レポートをコピーする</button>
+        </div>
+      </section>
+    </div>
+
+    <section id="howto-section" aria-labelledby="howto-title">
+      <h2 id="howto-title">ヘッダーの取得方法</h2>
+      <ol class="instructions">
+        <li><span class="mono">curl -sI &lt;URL&gt;</span> を実行し、表示されたヘッダーをコピーします。</li>
+        <li>Chrome DevToolsの「ネットワーク」で該当リクエストを選びます。</li>
+        <li>「ヘッダー」から「レスポンスヘッダー」をコピーして貼り付けます。</li>
+      </ol>
+      <p class="note">このツールはURLを取得しません。ヘッダーはあなたの端末の中だけで処理します。</p>
+    </section>
+
+    <section class="fake-door" aria-labelledby="fake-door-heading">
+      <h2 id="fake-door-heading">このツールを仕事で使う方へ</h2>
+      <p>このページのツールは無料で使えます。有料版（買い切り¥1,000）を準備中です。公開が決まりましたら、登録いただいた方にメールでお知らせします。</p>
+      <p class="price">¥1,000（買い切り・税込）</p>
+      <p class="hint">登録は無料です。料金は発生しません。</p>
+      <p><a class="button primary" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E5%85%AC%E9%96%8B%E6%A1%88%E5%86%85%E5%B8%8C%E6%9C%9B%E3%80%91%E3%82%AD%E3%83%A3%E3%83%83%E3%82%B7%E3%83%A5%E8%A8%AD%E5%AE%9A%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC&amp;body=%E3%82%B5%E3%82%A4%E3%83%88%E3%81%AEURL%EF%BC%88%E4%BB%BB%E6%84%8F%EF%BC%89%EF%BC%9A%0D%0A%E4%BD%95%E3%81%AB%E5%9B%B0%E3%81%A3%E3%81%A6%E3%81%84%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%881%E8%A1%8C%EF%BC%89%EF%BC%9A%0D%0A%C2%A51%2C000%E3%81%A7%E8%B2%B7%E3%81%84%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%88%E3%81%AF%E3%81%84%E3%83%BB%E3%81%84%E3%81%84%E3%81%88%E3%83%BB%E6%A4%9C%E8%A8%8E%E4%B8%AD%EF%BC%89%EF%BC%9A%0D%0A%E2%80%95%E2%80%95%0D%0A%E3%82%AD%E3%83%A3%E3%83%83%E3%82%B7%E3%83%A5%E8%A8%AD%E5%AE%9A%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC%20%E6%9C%89%E6%96%99%E7%89%88%EF%BC%88%E8%B2%B7%E3%81%84%E5%88%87%E3%82%8A%C2%A51%2C000%EF%BC%89%E3%81%AE%E5%85%AC%E9%96%8B%E6%A1%88%E5%86%85%E3%82%92%E5%B8%8C%E6%9C%9B%E3%81%97%E3%81%BE%E3%81%99%E3%80%82">公開案内への登録（無料）</a></p>
+      <p class="hint">登録メールには「サイトのURL（任意）」「何に困っていますか（例：更新が反映されない、再訪問が遅い）」「¥1,000で買いますか（はい・いいえ・検討中）」をお書き添えください。</p>
+      <p class="hint">いただいたメールアドレスは、公開のお知らせにだけ使います。公開しない場合もその旨をお知らせします。</p>
+      <p class="hint nav-links"><a href="../index.html">無料ツール一覧へ戻る</a><a href="https://fairblue.github.io/">ポートフォリオトップへ</a></p>
+    </section>
+
+    <footer>
+      <p>このツールは監査の目安です。CDNやブラウザの挙動は環境で異なります。</p>
+      <p>アクセス数の計測にGoatCounterを使っています</p>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    function parseHeaders(text) {
+      const raw = Object.create(null);
+      const lines = String(text == null ? "" : text).split(/\r?\n/);
+
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const colon = line.indexOf(":");
+        if (colon <= 0) continue;
+        const name = line.slice(0, colon).trim().toLowerCase();
+        if (!name) continue;
+        const value = line.slice(colon + 1).trim();
+        raw[name] = Object.prototype.hasOwnProperty.call(raw, name)
+          ? raw[name] + ", " + value
+          : value;
+      }
+
+      const cacheControl = Object.prototype.hasOwnProperty.call(raw, "cache-control")
+        ? raw["cache-control"]
+        : null;
+      const directives = {
+        "max-age": null,
+        "s-maxage": null,
+        "stale-while-revalidate": null,
+        "no-store": false,
+        "no-cache": false,
+        "public": false,
+        "private": false,
+        "must-revalidate": false,
+        "immutable": false
+      };
+
+      if (cacheControl !== null) {
+        for (const item of cacheControl.split(",")) {
+          const directive = item.trim().toLowerCase();
+          if (!directive) continue;
+          const equals = directive.indexOf("=");
+          const name = (equals < 0 ? directive : directive.slice(0, equals)).trim();
+          if (Object.prototype.hasOwnProperty.call(directives, name)) {
+            if (name === "max-age" || name === "s-maxage" || name === "stale-while-revalidate") {
+              if (equals >= 0) {
+                const value = directive.slice(equals + 1).trim();
+                if (/^\d+$/.test(value)) directives[name] = Number(value);
+              }
+            } else {
+              directives[name] = true;
+            }
+          }
+        }
+      }
+
+      const etag = Object.prototype.hasOwnProperty.call(raw, "etag") ? raw.etag : null;
+      const ageText = Object.prototype.hasOwnProperty.call(raw, "age") ? raw.age.trim() : null;
+      const age = ageText !== null && /^-?\d+$/.test(ageText) ? Number(ageText) : null;
+      const vary = Object.prototype.hasOwnProperty.call(raw, "vary")
+        ? raw.vary.split(",").map(value => value.trim().toLowerCase()).filter(Boolean)
+        : [];
+
+      return {
+        cacheControl,
+        directives,
+        etag,
+        etagWeak: etag !== null && /^W\//i.test(etag.trim()),
+        lastModified: Object.prototype.hasOwnProperty.call(raw, "last-modified") ? raw["last-modified"] : null,
+        expires: Object.prototype.hasOwnProperty.call(raw, "expires") ? raw.expires : null,
+        date: Object.prototype.hasOwnProperty.call(raw, "date") ? raw.date : null,
+        age,
+        vary,
+        pragma: Object.prototype.hasOwnProperty.call(raw, "pragma") ? raw.pragma : null,
+        raw
+      };
+    }
+
+    function auditHeaders(headers, resourceType) {
+      const h = headers || parseHeaders("");
+      const d = h.directives || {};
+      const maxAge = d["max-age"];
+      const hasMaxAge = typeof maxAge === "number" && Number.isFinite(maxAge);
+      const hasValidator = Boolean(h.etag || h.lastModified);
+      const isR2 = resourceType === "html" && !d["no-cache"] && !d["no-store"] && (d.immutable || (hasMaxAge && maxAge >= 3600));
+      const isR3 = resourceType === "hashed" && (d["no-cache"] || (hasMaxAge && maxAge === 0));
+      const isR6 = resourceType === "html" && hasMaxAge && maxAge > 0 && !d["no-cache"] && !d["no-store"] && !hasValidator && !isR2;
+      const isR9 = Array.isArray(h.vary) && h.vary.includes("cookie") && d.public;
+      const isG2 = resourceType === "hashed" && d.public && d.immutable && hasMaxAge && maxAge >= 31536000 && !d["no-cache"] && !d["no-store"];
+      const findings = [];
+
+      function add(id, severity, what, where, why, fix, title) {
+        findings.push({
+          id,
+          severity,
+          title: title || what,
+          what,
+          where,
+          why,
+          fix
+        });
+      }
+
+      if (h.cacheControl === null) {
+        const hasValidExpires = h.expires !== null && Number.isFinite(Date.parse(h.expires));
+        if (hasValidExpires) {
+          add(
+            "R1", "warning", "Cache-Controlがありません", "レスポンスヘッダー全体",
+            "Cache-Controlはありませんが、Expiresで鮮度が指定されています。Expiresは絶対日時での指定で柔軟性に欠けるため、Cache-Control（max-age等）への移行を推奨します。",
+            "Cache-Controlでも鮮度を指定してください（Expiresより優先され、相対時間で指定できます）。下の推奨設定を参照してください。"
+          );
+        } else {
+          add(
+            "R1", "critical", "Cache-Controlがありません", "レスポンスヘッダー全体",
+            "明示の鮮度がないと、ブラウザはLast-Modifiedからの経過時間の約10%を鮮度とする慣行に頼り、挙動が予測できません。",
+            "資源種別に合うCache-Controlを付けてください。下の推奨設定を参照してください。"
+          );
+        }
+      }
+
+      if (isR2) {
+        add(
+          "R2", "critical", "HTMLに長いキャッシュ期間が設定されています", "Cache-Control: " + h.cacheControl,
+          "HTMLに長いmax-age、またはimmutableが付いています。更新が最大でmax-ageの時間だけ反映されません。",
+          "Cache-Controlをno-cacheにしてください。再検証に使うETagまたはLast-Modifiedも設定してください。"
+        );
+      }
+
+      if (isR3) {
+        add(
+          "R3", "critical", "ハッシュ付き資産が再検証設定です", "Cache-Control: " + h.cacheControl,
+          "ハッシュ付き資産にno-cache、またはmax-age=0が付いています。ファイル名が変わるたびにURLも変わるため、再取得は無駄です。",
+          "Cache-Controlをpublic, max-age=31536000, immutableにしてください。"
+        );
+      }
+
+      if (Array.isArray(h.vary) && h.vary.includes("*")) {
+        add(
+          "R4", "critical", "Varyに*が指定されています", "Vary: " + h.raw.vary,
+          "Vary: * は共有キャッシュを事実上使えなくします。",
+          "必要なヘッダー名だけをVaryに列挙してください。"
+        );
+      }
+
+      if (resourceType === "hashed" && (!d.immutable || !hasMaxAge || maxAge < 31536000) && !isR3 && !d["no-store"] && h.cacheControl !== null) {
+        add(
+          "R5", "warning", "ハッシュ付き資産が長期キャッシュではありません", "Cache-Control: " + h.cacheControl,
+          "ハッシュ付き資産が長期キャッシュになっていません。再訪問時に再取得される可能性があります。",
+          "Cache-Controlをpublic, max-age=31536000, immutableにしてください。"
+        );
+      }
+
+      if (isR6) {
+        add(
+          "R6", "warning", "HTMLに再検証の手段がありません", "Cache-Control: " + h.cacheControl,
+          "HTMLにmax-ageがあるのに再検証の手段（ETag／Last-Modified）がありません。",
+          "no-cacheとETag、またはLast-Modifiedを設定してください。"
+        );
+      }
+
+      if (!hasValidator && !d["no-store"] && !isG2 && !isR6 && !isR2) {
+        add(
+          "R7", "warning", "再検証の手段がありません", "ETag、Last-Modified",
+          "再検証の手段がないため、304での再検証ができません。",
+          "ETagまたはLast-Modifiedを付けて、304で再検証できるようにしてください。"
+        );
+      }
+
+      if (h.expires !== null && Number.isFinite(Date.parse(h.expires))) {
+        const expiresTime = Date.parse(h.expires);
+        const dateTime = h.date !== null && Number.isFinite(Date.parse(h.date))
+          ? Date.parse(h.date)
+          : Date.now();
+        if (expiresTime < dateTime) {
+          add(
+            "R8", "warning", "Expiresが過去の日付です", "Expires: " + h.expires,
+            "Expiresが過去の日付です。max-ageがある場合はExpiresは無視されますが、古いExpiresは混乱の元です。",
+            "Expiresを削除するか、Cache-Controlに統一してください。"
+          );
+        }
+      }
+
+      if (isR9) {
+        add(
+          "R9", "warning", "Vary: Cookieとpublicが併用されています", "Vary: " + h.raw.vary + "、Cache-Control: " + h.cacheControl,
+          "Vary: Cookieとpublicの併用は、個人化された応答が共有キャッシュに残る恐れがあります。",
+          "個人化する応答はprivateにしてください。"
+        );
+      }
+
+      if (resourceType === "api" && d.public && !d["no-store"] && !d.private && !isR9) {
+        add(
+          "R10", "warning", "API・動的レスポンスにpublicが指定されています", "Cache-Control: " + h.cacheControl,
+          "API・動的レスポンスにpublicが付いています。共有キャッシュに残ってよい応答か確認が必要です。",
+          "個人化する応答はprivateにしてください。"
+        );
+      }
+
+      if (h.age !== null && hasMaxAge && maxAge > 0 && !d["no-store"] && h.age >= maxAge) {
+        add(
+          "R11", "warning", "Ageがmax-age以上です", "Age: " + h.age + "、Cache-Control: " + h.cacheControl,
+          "Ageがmax-age以上です。この応答はすでに鮮度切れです。",
+          "CDNや共有キャッシュの設定を確認してください。"
+        );
+      }
+
+      if (d["no-store"] && resourceType !== "api") {
+        add(
+          "R12", "warning", "no-storeが指定されています", "Cache-Control: " + h.cacheControl,
+          "機密でない資源にno-storeが付いています。no-storeは保存禁止で、毎回再取得になります。",
+          "機密でなければ " + prescriptionFor(resourceType) + " にしてください。"
+        );
+      }
+
+      if (typeof d["stale-while-revalidate"] === "number" && !hasMaxAge && !d["no-store"]) {
+        add(
+          "R13", "note", "stale-while-revalidateにmax-ageがありません", "Cache-Control: " + h.cacheControl,
+          "stale-while-revalidateはmax-ageと組み合わせて使います。",
+          "Cache-Controlにmax-ageを付けてください。"
+        );
+      }
+
+      if (h.pragma !== null && h.pragma.toLowerCase().split(",").some(value => value.trim() === "no-cache")) {
+        add(
+          "R14", "note", "Pragma: no-cacheが指定されています", "Pragma: " + h.pragma,
+          "PragmaはHTTP/1.0の指定です。",
+          "Pragmaの指定からCache-Controlへ移行してください。"
+        );
+      }
+
+      if (typeof d["s-maxage"] === "number" && !hasMaxAge && !d["no-store"]) {
+        add(
+          "R15", "note", "s-maxageだけが指定されています", "Cache-Control: " + h.cacheControl,
+          "s-maxageだけではブラウザのキャッシュ寿命が決まりません。",
+          "Cache-Controlにmax-ageも付けてください。"
+        );
+      }
+
+      if (h.etagWeak) {
+        add(
+          "R16", "note", "weak ETagが指定されています", "ETag: " + h.etag,
+          "weak ETagです。バイト単位の同一性は保証されません。",
+          "強いETagにできるか確認してください。"
+        );
+      }
+
+      if (hasMaxAge && maxAge === 0 && !d["must-revalidate"] && !isR3 && !d["no-store"] && !d["no-cache"]) {
+        add(
+          "R17", "note", "max-age=0にmust-revalidateがありません", "Cache-Control: " + h.cacheControl,
+          "max-age=0だけでは、鮮度切れ後の再利用の扱いが曖昧です。",
+          "Cache-Controlにmust-revalidateを付けてください。"
+        );
+      }
+
+      if (resourceType === "html" && hasMaxAge && maxAge > 0 && !d["no-cache"] && !d["no-store"] && !isR2 && !isR6) {
+        add(
+          "R18", "note", "HTMLはno-cache＋再検証が推奨です", "Cache-Control: " + h.cacheControl,
+          "HTMLはno-cache＋再検証が推奨です。max-ageが短ければ実害は小さいですが、更新の反映が最大でmax-ageの時間だけ遅れます。",
+          "Cache-Controlをno-cache, must-revalidateにし、ETagまたはLast-Modifiedを設定してください。"
+        );
+      }
+
+      if (resourceType === "html" && d["no-cache"] && hasValidator && !d["no-store"] && !isR9 && !findings.some((f) => f.severity === "critical")) {
+        add(
+          "G1", "good", "HTMLの再検証設定が適切です", "Cache-Control: " + h.cacheControl,
+          "HTMLの再検証設定は適切です。保存可・再利用前に再検証されます。",
+          "再検証の設定を維持してください。"
+        );
+      }
+
+      if (isG2 && !isR9 && !findings.some((f) => f.severity === "critical")) {
+        add(
+          "G2", "good", "ハッシュ付き資産のキャッシュ設定が適切です", "Cache-Control: " + h.cacheControl,
+          "ハッシュ付き資産の長期キャッシュ設定は適切です。再訪問時の再取得がありません。",
+          "長期キャッシュの設定を維持してください。"
+        );
+      }
+
+      if (resourceType === "api" && (d.private || d["no-store"]) && !isR9 && !findings.some((f) => f.severity === "critical")) {
+        add(
+          "G3", "good", "API・動的レスポンスの設定が適切です", "Cache-Control: " + h.cacheControl,
+          "API・動的レスポンスは共有キャッシュに残りません。",
+          "共有キャッシュに残さない設定を維持してください。"
+        );
+      }
+
+      return findings;
+    }
+
+    function prescriptionFor(resourceType) {
+      const prescriptions = {
+        html: "Cache-Control: no-cache, must-revalidate",
+        hashed: "Cache-Control: public, max-age=31536000, immutable",
+        unhashed: "Cache-Control: public, max-age=3600, must-revalidate",
+        api: "Cache-Control: private, no-cache",
+        other: "Cache-Control: no-cache, must-revalidate"
+      };
+      return prescriptions[resourceType] || prescriptions.other;
+    }
+
+    function formatReport(diagnosis) {
+      const data = diagnosis || {};
+      const findings = Array.isArray(data.findings) ? data.findings : [];
+      const typeNames = {
+        html: "HTML",
+        hashed: "ハッシュ付き静的資産",
+        unhashed: "ハッシュなし静的資産",
+        api: "API・動的レスポンス",
+        other: "その他・不明"
+      };
+      const counts = countFindings(findings);
+      const lines = [
+        "診断日時: " + (data.date || "不明"),
+        "URL: " + (data.url || "未入力"),
+        "資源種別: " + (typeNames[data.resourceType] || typeNames.other),
+        "要約: " + (data.conclusion || "指摘はありません。") + " " +
+          "重大" + counts.critical + "件・警告" + counts.warning + "件・注意" + counts.note + "件・良好" + counts.good + "件",
+        "指摘一覧:"
+      ];
+
+      if (findings.length === 0) {
+        lines.push("指摘はありません。設定は適切です。");
+      } else {
+        const labels = {
+          critical: "✕ 重大",
+          warning: "！ 警告",
+          note: "△ 注意",
+          good: "○ 良好"
+        };
+        for (const finding of findings) {
+          lines.push((labels[finding.severity] || finding.severity) + "： " + finding.title);
+          lines.push("どう直すか： " + finding.fix);
+        }
+      }
+
+      lines.push("推奨設定: " + (data.recommendation || prescriptionFor(data.resourceType)));
+      if (data.resourceType === "api") {
+        lines.push("注記: 機密性の高い応答はno-storeにしてください。");
+      }
+      return lines.join("\n");
+    }
+
+    function countFindings(findings) {
+      const counts = { critical: 0, warning: 0, note: 0, good: 0 };
+      for (const finding of findings || []) {
+        if (Object.prototype.hasOwnProperty.call(counts, finding.severity)) {
+          counts[finding.severity] += 1;
+        }
+      }
+      return counts;
+    }
+
+    function init() {
+      const form = document.getElementById("checker-form");
+      const urlInput = document.getElementById("url-input");
+      const headersInput = document.getElementById("headers-input");
+      const errorBox = document.getElementById("input-error");
+      const resultPanel = document.getElementById("result-panel");
+      const emptyState = document.getElementById("empty-state");
+      const severityInfo = {
+        critical: { symbol: "✕", label: "重大", className: "severity-critical" },
+        warning: { symbol: "！", label: "警告", className: "severity-warning" },
+        note: { symbol: "△", label: "注意", className: "severity-note" },
+        good: { symbol: "○", label: "良好", className: "severity-good" }
+      };
+      const typeNames = {
+        html: "HTML",
+        hashed: "ハッシュ付き静的資産",
+        unhashed: "ハッシュなし静的資産",
+        api: "API・動的レスポンス",
+        other: "その他・不明"
+      };
+      let currentDiagnosis = null;
+      const copyTimers = new WeakMap();
+
+      function getResourceType() {
+        const selected = document.querySelector('input[name="resource-type"]:checked');
+        return selected ? selected.value : "html";
+      }
+
+      function setResourceType(value) {
+        const allowed = ["html", "hashed", "unhashed", "api", "other"];
+        const type = allowed.includes(value) ? value : "html";
+        const radio = document.querySelector('input[name="resource-type"][value="' + type + '"]');
+        if (radio) radio.checked = true;
+      }
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+        headersInput.setAttribute("aria-invalid", "true");
+      }
+
+      function clearError() {
+        errorBox.textContent = "";
+        errorBox.hidden = true;
+        if (typeof headersInput.removeAttribute === "function") {
+          headersInput.removeAttribute("aria-invalid");
+        } else {
+          headersInput.setAttribute("aria-invalid", "false");
+        }
+      }
+
+      function addDetail(parent, label, value) {
+        const row = document.createElement("div");
+        const term = document.createElement("dt");
+        const description = document.createElement("dd");
+        term.textContent = label + "：";
+        if (label === "どこで") {
+          const code = document.createElement("code");
+          code.className = "mono";
+          code.textContent = value;
+          description.appendChild(code);
+        } else {
+          description.textContent = value;
+        }
+        row.append(term, description);
+        parent.appendChild(row);
+      }
+
+      function makeConclusion(findings, resourceType, headers) {
+        if (findings.length === 0) return "指摘はありません。設定は適切です。";
+        const critical = findings.find(item => item.severity === "critical");
+        if (critical) return critical.title + "。";
+        const r18 = findings.find(item => item.id === "R18");
+        if (r18) {
+          const seconds = headers.directives["max-age"];
+          const duration = seconds % 3600 === 0 && seconds >= 3600
+            ? (seconds / 3600) + "時間"
+            : seconds % 60 === 0 && seconds >= 60
+              ? (seconds / 60) + "分"
+              : seconds + "秒";
+          return "HTMLの更新が最大" + duration + "遅れます。";
+        }
+        const first = findings.find(item => item.severity !== "good");
+        if (first) return first.title + "。";
+        return findings[0].title + "。";
+      }
+
+      function renderDiagnosis(diagnosis, animate) {
+        currentDiagnosis = diagnosis;
+        emptyState.hidden = true;
+        resultPanel.hidden = false;
+        resultPanel.classList.remove("result-panel");
+        if (animate) {
+          void resultPanel.offsetWidth;
+          resultPanel.classList.add("result-panel");
+        }
+
+        const counts = countFindings(diagnosis.findings);
+        const summaryConclusion = document.getElementById("summary-conclusion");
+        summaryConclusion.textContent = diagnosis.conclusion +
+          Object.entries(counts)
+            .filter(([, count]) => count > 0)
+            .map(([severity, count]) => severityInfo[severity].label + count + "件")
+            .join("・") +
+          (Object.values(counts).every(count => count === 0) ? "" : "です。");
+
+        const countsContainer = document.getElementById("summary-counts");
+        countsContainer.replaceChildren();
+        for (const [severity, count] of Object.entries(counts)) {
+          const item = document.createElement("span");
+          item.textContent = severityInfo[severity].label;
+          const number = document.createElement("span");
+          number.className = "count-number";
+          number.textContent = String(count);
+          item.appendChild(number);
+          countsContainer.appendChild(item);
+        }
+
+        const findingsList = document.getElementById("findings-list");
+        findingsList.replaceChildren();
+        if (diagnosis.findings.length === 0) {
+          const none = document.createElement("p");
+          none.className = "empty-state";
+          none.textContent = "指摘はありません。設定は適切です。";
+          findingsList.appendChild(none);
+        } else {
+          for (const finding of diagnosis.findings) {
+            const article = document.createElement("article");
+            article.className = "finding";
+            const heading = document.createElement("div");
+            heading.className = "finding-heading";
+            const badge = document.createElement("span");
+            const info = severityInfo[finding.severity] || severityInfo.note;
+            badge.className = "severity-badge " + info.className;
+            badge.textContent = info.symbol + " " + info.label;
+            const title = document.createElement("h3");
+            title.textContent = finding.title;
+            heading.append(badge, title);
+            article.appendChild(heading);
+
+            const details = document.createElement("dl");
+            details.className = "finding-details";
+            addDetail(details, "何が", finding.what);
+            addDetail(details, "どこで", finding.where);
+            addDetail(details, "なぜ", finding.why);
+            addDetail(details, "どう直すか", finding.fix);
+            article.appendChild(details);
+            findingsList.appendChild(article);
+          }
+        }
+
+        const recommendation = prescriptionFor(diagnosis.resourceType);
+        document.getElementById("recommendation-code").textContent = recommendation;
+        const recommendationNote = document.getElementById("recommendation-note");
+        recommendationNote.hidden = diagnosis.resourceType !== "api";
+        recommendationNote.textContent = "機密性の高い応答はno-storeにしてください。";
+
+        const report = formatReport({
+          ...diagnosis,
+          recommendation
+        });
+        document.getElementById("report-preview").textContent = report;
+
+        if (animate) {
+          const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          resultPanel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        }
+      }
+
+      function sanitizeUrl(url) {
+        const text = String(url || "").trim();
+        if (!text) return "";
+        try {
+          const parsed = new URL(text);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.host) {
+            parsed.username = "";
+            parsed.password = "";
+            parsed.search = "";
+            parsed.hash = "";
+            return parsed.toString();
+          }
+        } catch (_) {
+          /* スキームなし・不正なURLは下の手動処理へ */
+        }
+        let fallback = text;
+        const cut = fallback.search(/[?#]/);
+        if (cut >= 0) fallback = fallback.slice(0, cut);
+        let authorityStart = 0;
+        const schemeSep = fallback.indexOf("://");
+        if (schemeSep >= 0) authorityStart = schemeSep + 3;
+        else if (fallback.startsWith("//")) authorityStart = 2;
+        const slashAfterAuthority = fallback.indexOf("/", authorityStart);
+        const at = fallback.lastIndexOf("@", slashAfterAuthority >= 0 ? slashAfterAuthority : fallback.length);
+        if (at >= authorityStart) fallback = fallback.slice(at + 1);
+        return fallback;
+      }
+
+      function sanitizeHeadersText(text) {
+        const sensitive = ["token", "auth", "secret", "signature", "session", "key", "cookie"];
+        return String(text || "").split(/\r?\n/).filter((line) => {
+          const colon = line.indexOf(":");
+          if (colon <= 0) return true;
+          const name = line.slice(0, colon).trim().toLowerCase();
+          return !sensitive.some((word) => name.includes(word));
+        }).join("\n");
+      }
+
+      function saveDiagnosis(diagnosis) {
+        try {
+          localStorage.setItem("cache-checker-last", JSON.stringify({
+            url: sanitizeUrl(diagnosis.url),
+            resourceType: diagnosis.resourceType,
+            headersText: sanitizeHeadersText(diagnosis.headersText),
+            date: diagnosis.date,
+            recommendation: diagnosis.recommendation
+          }));
+        } catch (_) {
+          /* localStorageが利用できない場合は保存しません。 */
+        }
+      }
+
+      function runDiagnosis() {
+        clearError();
+        if (!headersInput.value.trim()) {
+          showError("ヘッダーが空です。curl -sI URL の出力を貼ってください。");
+          headersInput.focus();
+          return;
+        }
+
+        const headers = parseHeaders(headersInput.value);
+        if (Object.keys(headers.raw).length === 0) {
+          showError("読めるヘッダー行がありません。名前: 値 の形で貼ってください。");
+          headersInput.focus();
+          return;
+        }
+
+        const resourceType = getResourceType();
+        const findings = auditHeaders(headers, resourceType);
+        const diagnosis = {
+          date: new Date().toLocaleString("ja-JP"),
+          url: urlInput.value.trim(),
+          resourceType,
+          headersText: headersInput.value,
+          headers,
+          findings,
+          conclusion: makeConclusion(findings, resourceType, headers),
+          recommendation: prescriptionFor(resourceType)
+        };
+        saveDiagnosis(diagnosis);
+        renderDiagnosis(diagnosis, true);
+      }
+
+      async function copyText(text, button, originalLabel) {
+        try {
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+            throw new Error("Clipboard API unavailable");
+          }
+          await navigator.clipboard.writeText(text);
+        } catch (_) {
+          const temporary = document.createElement("textarea");
+          temporary.value = text;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.left = "-10000px";
+          temporary.style.top = "0";
+          document.body.appendChild(temporary);
+          temporary.select();
+          let copied = false;
+          try {
+            copied = typeof document.execCommand === "function" ? document.execCommand("copy") : false;
+          } catch (_) {
+            copied = false;
+          }
+          temporary.remove();
+          if (!copied) {
+            button.textContent = "コピーできませんでした";
+            const oldTimer = copyTimers.get(button);
+            if (oldTimer) window.clearTimeout(oldTimer);
+            const timer = window.setTimeout(() => {
+              button.textContent = originalLabel;
+              copyTimers.delete(button);
+            }, 1500);
+            copyTimers.set(button, timer);
+            return;
+          }
+        }
+
+        button.textContent = "コピーしました";
+        const oldTimer = copyTimers.get(button);
+        if (oldTimer) window.clearTimeout(oldTimer);
+        const timer = window.setTimeout(() => {
+          button.textContent = originalLabel;
+          copyTimers.delete(button);
+        }, 1500);
+        copyTimers.set(button, timer);
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        runDiagnosis();
+      });
+
+      document.getElementById("hero-diagnose").addEventListener("click", () => {
+        runDiagnosis();
+        if (!errorBox.hidden) {
+          document.getElementById("input-section").scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start"
+          });
+        }
+      });
+
+      document.getElementById("sample-button").addEventListener("click", () => {
+        urlInput.value = "https://fairblue.github.io/";
+        setResourceType("html");
+        headersInput.value = [
+          "HTTP/1.1 200 OK",
+          "Cache-Control: max-age=600",
+          'ETag: "6b05e9ab-24044a"',
+          "Last-Modified: Tue, 24 Nov 2026 19:46:51 GMT",
+          "Expires: Wed, 25 Nov 2026 16:53:12 GMT",
+          "Vary: Accept-Encoding",
+          "Date: Wed, 25 Nov 2026 16:43:12 GMT",
+          "Age: 0"
+        ].join("\n");
+        runDiagnosis();
+      });
+
+      document.getElementById("copy-recommendation").addEventListener("click", event => {
+        if (!currentDiagnosis) return;
+        copyText(prescriptionFor(currentDiagnosis.resourceType), event.currentTarget, "推奨設定をコピーする");
+      });
+
+      document.getElementById("copy-report").addEventListener("click", event => {
+        if (!currentDiagnosis) return;
+        const text = formatReport({
+          ...currentDiagnosis,
+          recommendation: prescriptionFor(currentDiagnosis.resourceType)
+        });
+        copyText(text, event.currentTarget, "レポートをコピーする");
+      });
+
+      document.getElementById("reset-button").addEventListener("click", () => {
+        form.reset();
+        urlInput.value = "";
+        headersInput.value = "";
+        setResourceType("html");
+        clearError();
+        currentDiagnosis = null;
+        resultPanel.hidden = true;
+        resultPanel.classList.remove("result-panel");
+        emptyState.hidden = false;
+        try {
+          localStorage.removeItem("cache-checker-last");
+        } catch (_) {
+          /* localStorageが利用できない場合もリセットを続けます。 */
+        }
+        urlInput.focus();
+      });
+
+      try {
+        const stored = localStorage.getItem("cache-checker-last");
+        if (stored) {
+          const data = JSON.parse(stored);
+          const allowed = ["html", "hashed", "unhashed", "api", "other"];
+          if (data && typeof data.headersText === "string" && data.headersText.trim() !== "" && allowed.includes(data.resourceType)) {
+            urlInput.value = typeof data.url === "string" ? data.url : "";
+            headersInput.value = data.headersText;
+            setResourceType(data.resourceType);
+            const headers = parseHeaders(data.headersText);
+            const findings = auditHeaders(headers, data.resourceType);
+            const diagnosis = {
+              date: typeof data.date === "string" ? data.date : new Date().toLocaleString("ja-JP"),
+              url: typeof data.url === "string" ? data.url : "",
+              resourceType: data.resourceType,
+              headersText: data.headersText,
+              headers,
+              findings,
+              conclusion: makeConclusion(findings, data.resourceType, headers),
+              recommendation: prescriptionFor(data.resourceType)
+            };
+            renderDiagnosis(diagnosis, false);
+          }
+        }
+      } catch (_) {
+        /* 保存データが読めない場合は空の状態で起動します。 */
+      }
+    }
+
+    if (typeof window !== "undefined") {
+      window.CacheChecker = { parseHeaders, auditHeaders, prescriptionFor, formatReport };
+    }
+    if (typeof document !== "undefined") {
+      init();
+    }
+  </script>
+  <script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
