@@ -7,6 +7,8 @@
  *  - 先読みティア（0〜5）ごとに条件付き当選確率を単調増加させつつ、
  *    全確率の公式により加重平均が仕様値（通常 1/119.8、覚醒RUSH 1/31.5）へ厳密一致するよう設計。
  *  - 独自設定：RUSHはST46回転（1 - (1 - 1/31.5)^46 ≒ 77.3%、設計書の継続率約77%相当に対応）。
+ *  - 設定1〜6（2026-12-07追加）：通常時確率と覚醒RUSH突入率を段階化。デフォルト設定4＝現行スペック（SPEC）と完全一致。
+ *    RUSH中確率（1/31.5）・ST46回転・時短100回転は全設定共通。setSetting(n) で抽選に反映される。
  */
 (function (root, factory) {
   var api = factory();
@@ -78,6 +80,50 @@
     SPEC.probRush,
     [0, 0.04, 0.12, 0.35, 0.70, 1.0]
   );
+
+  // ---------------------------------------------------------------- 設定1〜6
+  // 通常時（時短中含む）の大当り確率と覚醒RUSH突入率を段階化。設定4＝現行スペック。
+  var DEFAULT_SETTING = 4;
+  var SETTINGS = Object.freeze([
+    null,
+    Object.freeze({ setting: 1, denom: 132,   probNormal: 1 / 132,   probRush: SPEC.probRush, rushEntryRate: 0.52 }),
+    Object.freeze({ setting: 2, denom: 128,   probNormal: 1 / 128,   probRush: SPEC.probRush, rushEntryRate: 0.53 }),
+    Object.freeze({ setting: 3, denom: 124,   probNormal: 1 / 124,   probRush: SPEC.probRush, rushEntryRate: 0.54 }),
+    Object.freeze({ setting: 4, denom: 119.8, probNormal: SPEC.probNormal, probRush: SPEC.probRush, rushEntryRate: SPEC.rushEntryRate }),
+    Object.freeze({ setting: 5, denom: 114,   probNormal: 1 / 114,   probRush: SPEC.probRush, rushEntryRate: 0.565 }),
+    Object.freeze({ setting: 6, denom: 108,   probNormal: 1 / 108,   probRush: SPEC.probRush, rushEntryRate: 0.58 })
+  ]);
+
+  // 設定ごとの通常時ティア別条件付き確率（上位ティアは共通、Tier 0 で加重平均を各設定値へ厳密一致）
+  var HIT_PROB_BY_TIER_NORMAL_BY_SETTING = [null];
+  (function () {
+    var k;
+    for (k = 1; k <= 6; k++) {
+      HIT_PROB_BY_TIER_NORMAL_BY_SETTING.push(k === DEFAULT_SETTING
+        ? HIT_PROB_BY_TIER_NORMAL
+        : buildConditionalHitProbs(SETTINGS[k].probNormal, [0, 0.01, 0.035, 0.12, 0.32, 1.0]));
+    }
+  })();
+
+  var currentSetting = DEFAULT_SETTING;
+
+  function normalizeSetting(n) {
+    var v = Math.round(Number(n));
+    return (v >= 1 && v <= 6) ? v : DEFAULT_SETTING;
+  }
+
+  function setSetting(n) {
+    currentSetting = normalizeSetting(n);
+    return currentSetting;
+  }
+
+  function getSetting() {
+    return currentSetting;
+  }
+
+  function getSettingSpec(n) {
+    return SETTINGS[n === undefined ? currentSetting : normalizeSetting(n)];
+  }
 
   // ハズレ時のリーチ発生確率（ティア別：全体加重平均が約9.8% = 仕様8〜12%の中央付近）
   var MISS_REACH_PROB_BY_TIER = [0.055, 0.18, 0.45, 0.80, 0.95, 1.0];
@@ -287,7 +333,8 @@
       : clampTier(holdTier);
 
     // モードと先読みティアに応じた大当たり抽選
-    var hitTable = prevMode === 'rush' ? HIT_PROB_BY_TIER_RUSH : HIT_PROB_BY_TIER_NORMAL;
+    var settingSpec = SETTINGS[currentSetting];
+    var hitTable = prevMode === 'rush' ? HIT_PROB_BY_TIER_RUSH : HIT_PROB_BY_TIER_NORMAL_BY_SETTING[currentSetting];
     var hitProb = hitTable[tier];
     var hit = rand() < hitProb;
 
@@ -317,8 +364,8 @@
         st.rushLeft = SPEC.rushStSpins;
         st.jitanLeft = 0;
       } else {
-        // 通常時・時短中の大当たり：55%で奇数図柄→覚醒RUSH突入、45%で偶数図柄→通常＋時短100
-        rush = rand() < SPEC.rushEntryRate;
+        // 通常時・時短中の大当たり：設定別突入率（設定4＝55%）で奇数図柄→覚醒RUSH突入、残りは偶数図柄→通常＋時短100
+        rush = rand() < settingSpec.rushEntryRate;
         if (rush) {
           jitan = 0;
           rounds = pickRounds(true, rand);
@@ -385,6 +432,7 @@
       payoutPerRound: SPEC.payoutPerRound,
       totalPayout: rounds * SPEC.payoutPerRound,
       holdTier: tier,
+      setting: currentSetting,
       fastMode: fastMode,
       prevMode: prevMode,
       nextMode: st.mode,
@@ -396,6 +444,11 @@
 
   return {
     SPEC: SPEC,
+    SETTINGS: SETTINGS,
+    DEFAULT_SETTING: DEFAULT_SETTING,
+    setSetting: setSetting,
+    getSetting: getSetting,
+    getSettingSpec: getSettingSpec,
     createState: createState,
     drawHoldTier: drawHoldTier,
     spin: spin,

@@ -63,6 +63,30 @@
     { w: 0.6, rounds: 10, next: 'st' },
     { w: 0.4, rounds: 5, next: 'st' }
   ];
+  // ---------------------------------------------------------------- 設定1〜6（実機の「設定」に相当）
+  // pMul: 通常時（時短中も含む）の大当たり確率に掛ける倍率。設定4＝現行スペックそのまま（デフォルト）。
+  // rush10: 初当たり・時短中当たりの「10R＋RUSH」振り分け。残りは 5R時短:3R時短 = 3:2 で配分する。
+  // RUSH（ST）中の確率・振り分け・ST回数は全設定共通（継続率は変えない）。
+  var SETTINGS = {
+    1: { pMul: 0.80, rush10: 0.46 },
+    2: { pMul: 0.88, rush10: 0.47 },
+    3: { pMul: 0.95, rush10: 0.48 },
+    4: { pMul: 1.00, rush10: 0.50 },
+    5: { pMul: 1.08, rush10: 0.52 },
+    6: { pMul: 1.16, rush10: 0.54 }
+  };
+  var DEFAULT_SETTING = 4;
+  function allocInitialFor(setting) {
+    var s = SETTINGS[setting] || SETTINGS[DEFAULT_SETTING];
+    if (s.rush10 === ALLOC_INITIAL[0].w) return ALLOC_INITIAL; // 設定4は現行の表をそのまま使う
+    var rest = 1 - s.rush10;
+    return [
+      { w: s.rush10, rounds: 10, next: 'st' },
+      { w: rest * 0.6, rounds: 5, next: 'jitan' },
+      { w: rest * 0.4, rounds: 3, next: 'jitan' }
+    ];
+  }
+
   var BALLS_PER_ROUND = 100;   // 賞球10玉×10カウント
   var HESO_PRIZE = 3;          // ヘソ賞球（独自設定）
   var DENSAPO_PRIZE = 1;       // 電サポ中の始動口賞球（独自設定）
@@ -252,6 +276,7 @@
     opts = opts || {};
     this.rng = opts.rng || Math.random;
     this.spec = SPECS[opts.mode || 'honkaku'];
+    this.setSetting(opts.setting != null ? opts.setting : DEFAULT_SETTING);
     this.balls = opts.balls != null ? opts.balls : START_BALLS;
     this.resetState();
     this.totalOut = 0;      // 累計出玉（大当たり出玉の合計）
@@ -278,8 +303,18 @@
     this.spec = SPECS[mode];
     this.resetState();
   };
+  // 設定変更（1〜6）。保留や状態はそのまま、次の判定から新しい確率を使う
+  Machine.prototype.setSetting = function (n) {
+    n = Math.round(Number(n));
+    if (!SETTINGS[n]) n = DEFAULT_SETTING;
+    this.setting = n;
+    this.allocInitial = allocInitialFor(n);
+    return n;
+  };
   Machine.prototype.probFor = function (state) {
-    return state === 'st' ? this.spec.pST : this.spec.pNormal;
+    if (state === 'st') return this.spec.pST;
+    var mul = SETTINGS[this.setting].pMul;
+    return mul === 1 ? this.spec.pNormal : this.spec.pNormal * mul;
   };
   Machine.prototype.prob = function () { return this.probFor(this.state); };
   Machine.prototype.densapo = function () { return this.state === 'st' || this.state === 'jitan'; };
@@ -334,7 +369,7 @@
     };
 
     if (hit) {
-      var alloc = pickAlloc(rng, stateAtStart === 'st' ? ALLOC_RUSH : ALLOC_INITIAL);
+      var alloc = pickAlloc(rng, stateAtStart === 'st' ? ALLOC_RUSH : this.allocInitial);
       plan.rounds = alloc.rounds;
       plan.next = alloc.next;
       var symTable = alloc.next === 'st' ? (alloc.rounds === 10 ? SYM_RUSH_10R : SYM_RUSH_5R) : SYM_JITAN;
@@ -511,6 +546,9 @@
     SPECS: SPECS,
     ALLOC_INITIAL: ALLOC_INITIAL,
     ALLOC_RUSH: ALLOC_RUSH,
+    SETTINGS: SETTINGS,
+    DEFAULT_SETTING: DEFAULT_SETTING,
+    allocInitialFor: allocInitialFor,
     BALLS_PER_ROUND: BALLS_PER_ROUND,
     HESO_PRIZE: HESO_PRIZE,
     DENSAPO_PRIZE: DENSAPO_PRIZE,

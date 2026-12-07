@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>P AIアニメ覚醒 100DAYS｜架空のパチンコ台シリーズ 第3弾（現代デジパチ・無料フィクション台）</title>
 <meta name="description" content="左打ちで銀玉を弾き、先バレ・レバブル・疑似連・100日3DSリーチ・巨大カットイン・役物落下・覚醒RUSHまで1ファイルで体験できる現代デジパチ。架空のパチンコ台シリーズ第3弾、無料フィクション台。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4eyZLzxVqVLLs30GhSfwxLFQsMBBqyDrV/RptFEQyk8=' https://gc.zgo.at; style-src 'sha256-+YaOZXxmcAkF8N/CnIcRCO2osVIDWDJMUdAEvb2eJiU='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9fEBxP04pK0v7MlXIXp5GLNeWC50m34Fyzft8GPR3e4=' https://gc.zgo.at; style-src 'sha256-9vo3m0kd3ZzLG0DrkmPE0VomPzT76K2pB2xj81N+yr4='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta property="og:type" content="website">
 <meta property="og:title" content="P AIアニメ覚醒 100DAYS｜架空のパチンコ台シリーズ 第3弾">
 <meta property="og:description" content="オリジナルAIアニメ世界観『覚醒』×どぱガキ＆金のまるへい。先バレ・役物落下・復活昇格・上乗せ増殖ループを搭載したブラウザ無料デジパチ台。">
@@ -1050,6 +1050,12 @@ button {
   transform: scale(1);
 }
 
+#result-callout.show.lingering {
+  opacity: 0.78;
+  transform: scale(1.03);
+  transition: opacity 0.52s ease-out, transform 0.52s ease-out;
+}
+
 .callout-kicker {
   font-size: clamp(11px, 3cqw, 14px);
   font-weight: 900;
@@ -1435,6 +1441,54 @@ button#judge-btn.grade-gold {
   background: #a78bfa;
   color: #0a0618;
   border-color: #ddd6fe;
+}
+
+.pref-group.setting-grp {
+  grid-column: 1 / -1;
+}
+
+.pref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pref-group.setting-grp .pref-lbl {
+  text-align: left;
+}
+
+.pref-spec-hint {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #8be9fd;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pref-group.setting-grp .pref-btns button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: #04131c;
+  border-color: #bae6fd;
+}
+
+.pref-group.setting-grp .pref-btns button[data-setting="6"][aria-pressed="true"] {
+  background: linear-gradient(180deg, #ffd23f 0%, #ff7b00 100%);
+  color: #160a00;
+  border-color: #fff3b0;
+}
+
+.badge.setting-badge {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+}
+
+.badge.setting-badge.high-setting {
+  background: rgba(255, 210, 63, 0.2);
+  border-color: rgba(255, 210, 63, 0.65);
+  color: #fff3b0;
 }
 
 /* ===== 筐体FX最前面レイヤー (z-index: 9000+) ===== */
@@ -1860,7 +1914,8 @@ kbd {
       </div>
       <div class="badge-row">
         <span class="badge">無料フィクション台</span>
-        <span class="badge">1/119.8</span>
+        <span class="badge" id="specProbBadge">1/119.8</span>
+        <span class="badge setting-badge" id="settingBadge">設定4</span>
       </div>
     </div>
     <div class="meters" aria-live="off">
@@ -2125,8 +2180,8 @@ kbd {
       <button type="button" id="muteBtn" aria-pressed="false">音 ON</button>
     </div>
 
-    <!-- 設定段：音量 / 低音の強さ / 演出の派手さ（localStorage保存） -->
-    <div class="prefs" role="group" aria-label="音量・低音・演出の設定">
+    <!-- 設定段：音量 / 低音の強さ / 演出の派手さ / 設定1〜6（localStorage保存） -->
+    <div class="prefs" role="group" aria-label="音量・低音・演出・設定">
       <div class="pref-group vol-grp" role="group" aria-labelledby="lblVol">
         <span class="pref-lbl" id="lblVol">音量</span>
         <div class="pref-btns">
@@ -2149,6 +2204,20 @@ kbd {
           <button type="button" data-fx="calm" aria-pressed="false">控えめ</button>
           <button type="button" data-fx="normal" aria-pressed="true">通常</button>
           <button type="button" data-fx="max" aria-pressed="false">派手</button>
+        </div>
+      </div>
+      <div class="pref-group setting-grp" role="group" aria-labelledby="lblSetting">
+        <div class="pref-head">
+          <span class="pref-lbl" id="lblSetting">設定（1〜6）</span>
+          <span class="pref-spec-hint" id="settingSpecHint">設定4：通常 1/119.8・RUSH突入 55%</span>
+        </div>
+        <div class="pref-btns">
+          <button type="button" data-setting="1" aria-pressed="false">1</button>
+          <button type="button" data-setting="2" aria-pressed="false">2</button>
+          <button type="button" data-setting="3" aria-pressed="false">3</button>
+          <button type="button" data-setting="4" aria-pressed="true">4</button>
+          <button type="button" data-setting="5" aria-pressed="false">5</button>
+          <button type="button" data-setting="6" aria-pressed="false">6</button>
         </div>
       </div>
     </div>
@@ -2175,9 +2244,9 @@ kbd {
         <tbody>
           <tr><th>機種名</th><td>P AIアニメ覚醒 100DAYS（架空のパチンコ台シリーズ 第3弾）</td></tr>
           <tr><th>タイプ</th><td>現代デジパチ（左打ち・ST覚醒RUSH＋時短搭載）</td></tr>
-          <tr><th>大当たり確率（通常時）</th><td>1 / 119.8</td></tr>
+          <tr><th>大当たり確率（通常時）</th><td id="specNormalCell">1 / 119.8（設定4・設定1〜6：1/132〜1/108）</td></tr>
           <tr><th>大当たり確率（覚醒RUSH中）</th><td>1 / 31.5（ST46回転・継続率約77%相当）</td></tr>
-          <tr><th>覚醒RUSH突入率</th><td>大当たりの55%（奇数図柄揃いで突入／偶数図柄は時短100回転）</td></tr>
+          <tr><th>覚醒RUSH突入率</th><td id="specRushEntryCell">大当たりの55%（設定4・設定1〜6：52%〜58%／奇数図柄揃いで突入／偶数図柄は時短100回転）</td></tr>
           <tr><th>ラウンド・払出</th><td>10R / 6R / 4R（1R＝8カウント×15玉＝120玉）</td></tr>
           <tr><th>保留・発射</th><td>ヘソ保留最大4／発射間隔 約0.6秒（持ち玉500玉スタート・無料玉貸し無制限）</td></tr>
           <tr><th>搭載演出</th><td>先バレ・レバブル・もしもカード・疑似連・3DS 6ステージリーチ・覚醒SP巨大カットイン・役物落下・復活昇格・上乗せ増殖ループ</td></tr>
@@ -2356,11 +2425,14 @@ kbd {
   let osReduced = !!(mqReduced && mqReduced.matches);
 
   const savedPrefs = store.get('ai-anime-pachi-prefs', {});
+  const rawSetting = Math.round(Number(savedPrefs.setting));
+  const defaultSetting = (Logic && Logic.DEFAULT_SETTING) ? Logic.DEFAULT_SETTING : 4;
   const prefs = {
     vol: ['low', 'mid', 'high'].includes(savedPrefs.vol) ? savedPrefs.vol : 'mid',
     bass: ['off', 'weak', 'strong'].includes(savedPrefs.bass) ? savedPrefs.bass : 'weak',
     fx: ['calm', 'normal', 'max'].includes(savedPrefs.fx) ? savedPrefs.fx : 'normal',
-    muted: !!savedPrefs.muted
+    muted: !!savedPrefs.muted,
+    setting: (rawSetting >= 1 && rawSetting <= 6) ? rawSetting : defaultSetting
   };
 
   const savedRec = store.get('ai-anime-pachi-record', {});
@@ -3164,6 +3236,34 @@ kbd {
       blade.start(t + 0.02); blade.stop(t + 0.48);
     }
 
+    // 大当り確定前の『溜め』（重低音鼓動＋緊張シマー上昇）
+    playImpactCharge(mega = false) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      this.setSilence(false);
+      this.duckNails(3200);
+
+      // 2拍の低い心拍パルス（bassBus）
+      this._subDrop(64, 34, 0.24, 0.72, 0.02);
+      this._subDrop(76, 38, 0.30, 0.92, 0.38);
+
+      // 静かな高域シマーライザー（溜めの緊張感）
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(mega ? 523.25 : 440.0, t);
+      osc.frequency.exponentialRampToValueAtTime(mega ? 1046.5 : 880.0, t + 0.8);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0008, t);
+      g.gain.linearRampToValueAtTime(0.14, t + 0.68);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.86);
+      osc.connect(g);
+      g.connect(this.normalBus);
+      g.connect(this.reverbSend);
+      osc.start(t);
+      osc.stop(t + 0.88);
+    }
+
     // 役物落下＋着地衝撃波
     playYakumonoDrop() {
       const ctx = this.ensure();
@@ -3241,12 +3341,12 @@ kbd {
         ? [
             { at: 0.0,  dur: 0.28, notes: [261.63, 329.63, 392.0, 523.25, 659.25] },
             { at: 0.28, dur: 0.28, notes: [293.66, 369.99, 440.0, 587.33, 739.99] },
-            { at: 0.56, dur: 1.35, notes: [130.81, 261.63, 392.0, 493.88, 587.33, 783.99, 1046.5] }
+            { at: 0.56, dur: 1.75, notes: [130.81, 261.63, 392.0, 493.88, 587.33, 783.99, 1046.5] }
           ]
         : [
             { at: 0.0,  dur: 0.26, notes: [220.0, 277.18, 329.63, 440.0] },
             { at: 0.26, dur: 0.26, notes: [246.94, 311.13, 369.99, 493.88] },
-            { at: 0.52, dur: 1.2,  notes: [130.81, 261.63, 329.63, 392.0, 523.25, 659.25] }
+            { at: 0.52, dur: 1.55, notes: [130.81, 261.63, 329.63, 392.0, 523.25, 659.25] }
           ];
 
       chords.forEach((ch) => {
@@ -3286,6 +3386,29 @@ kbd {
       cg.gain.exponentialRampToValueAtTime(0.0008, crashT + 1.3);
       ns.connect(hp); hp.connect(cg); cg.connect(this.boostBus); cg.connect(this.reverbSend);
       ns.start(crashT); ns.stop(crashT + 1.35);
+    }
+
+    // 大当り告知後の『余韻』（温かい残響パッド＋ベル減衰）
+    playAfterglow(mega = false) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const notes = mega ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 523.25, 659.25];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t + idx * 0.045);
+        const g = ctx.createGain();
+        const peak = 0.085 / Math.sqrt(notes.length);
+        g.gain.setValueAtTime(0.0005, t + idx * 0.045);
+        g.gain.linearRampToValueAtTime(peak, t + idx * 0.045 + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.0006, t + 1.05);
+        osc.connect(g);
+        g.connect(this.normalBus);
+        g.connect(this.reverbSend);
+        osc.start(t + idx * 0.045);
+        osc.stop(t + 1.12);
+      });
     }
 
     // 絶望・グリッチ・ガラス粉砕・復活・上乗せステップ音
@@ -4714,11 +4837,14 @@ kbd {
       $('calloutFill').textContent = main;
       $('calloutMain').className = `yaku-typo ${cls}`;
       $('calloutSub').textContent = sub;
-      $('result-callout').classList.add('show');
+      const el = $('result-callout');
+      el.classList.remove('lingering');
+      el.classList.add('show');
     }
 
     hideCallout() {
-      $('result-callout').classList.remove('show');
+      const el = $('result-callout');
+      el.classList.remove('show', 'lingering');
     }
 
     setZoneOverlay(active, isGold, text) {
@@ -5223,26 +5349,61 @@ kbd {
     }
 
     // =======================================================================
-    // 巨大エンブレム役物落下＆確定爆発
+    // 巨大エンブレム役物落下＆確定爆発（4段構成：溜め→告知→役物落下→余韻 計4,600ms）
     // =======================================================================
     async playYakumonoImpact(res, fig) {
       const isMega = res.premium || res.rounds === 10 || res.rush;
+      const cx = this.visuals.w * 0.5;
+      const cy = this.visuals.h * 0.44;
+
+      // --- 第1段：溜め（850ms：静寂の心拍＋スロー図柄収束） ---
+      this.visuals.setBlackout(true);
+      this.audio.playImpactCharge(isMega);
+      this.setBanner('……覚醒の鼓動……');
+      this.setMascotMood('cheer', 'くるぞ…！', '息を呑め…！');
+      await this.sleep(400);
+
+      this.visuals.setBlackout(false);
+      this.visuals.setEdgePulse(isMega ? 'gold' : 'red');
+      // 中リールがスローに滑ってから当選図柄へピタッと収束
+      const nearFig = ((fig + 7) % 9) + 1;
+      this._stopReel(1, nearFig, false, false);
+      await this.sleep(210);
+      this._stopReel(0, fig, false, true);
+      this._stopReel(1, fig, true, true);
+      this._stopReel(2, fig, false, true);
+      this.visuals.spawnShockwave(cx, cy, isMega ? '#ffd23f' : '#ff1e42', 220);
+      this.visuals.spawnSparks(cx, cy, 24, isMega ? 4 : 3);
+      await this.sleep(240);
+
+      // --- 第2段：告知（1,050ms：図柄揃い確定＋キュイン連打＋先行コールアウト） ---
       this.setTierUI(isMega ? 5 : 4);
       this.visuals.setEscalation(isMega ? 5 : 4, 3, true);
+      this.visuals.triggerFlash('#ffffff', 60, 0.88, true);
+      this.visuals.triggerShake(18, 360);
+      this.visuals.spawnBurst(cx, cy, 95, isMega ? 5 : 4, false);
+      this.audio.playKyuinBurst(isMega ? 4 : 3);
+      this.setMascotMood('awakened', '揃ったー！！', '大当たり確定！！');
+      this.showCallout(
+        'AWAKENING CONFIRMED',
+        `【${fig}】揃い`,
+        res.rush ? '奇数図柄揃い確定！！' : '大当たり確定！！',
+        isMega ? 'win-gold' : 'win-red'
+      );
+      this.setBanner(`★ 【${fig}】図柄揃い確定！！ ★`);
+      await this.sleep(1050);
+
+      // --- 第3段：役物落下＆ファンファーレ（1,650ms：巨大エンブレム落下＋爆発） ---
       this.visuals.dropYakumono();
       this.audio.playYakumonoDrop();
-      this.visuals.triggerFlash('#ffffff', 55, 0.94, true);
+      this.visuals.triggerFlash(isMega ? '#ffd23f' : '#ffffff', 70, 0.92, true);
       this.visuals.triggerShake(26, 560);
-      this.visuals.triggerChromatic(720);
+      this.visuals.triggerChromatic(760);
       this.visuals.setEdgePulse(isMega ? 'rainbow' : 'gold');
       this.cabinetFX.setTier(res.premium ? 'prem' : 'bonus');
 
-      this._stopReel(0, fig, false, true);
-      this._stopReel(1, fig, false, true);
-      this._stopReel(2, fig, false, true);
-
-      this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.44, 150, isMega ? 5 : 4, true);
-      this.audio.playKyuinBurst(isMega ? 4 : 3);
+      this.visuals.spawnBurst(cx, cy, 160, isMega ? 5 : 4, true);
+      this.visuals.spawnShockwave(cx, cy, isMega ? '#ff2ef5' : '#ffd23f', 310);
       this.audio.playFanfare(isMega);
       this.setMascotMood('awakened', '大当たりだ！！', `${res.rounds}R獲得！！`);
 
@@ -5252,16 +5413,27 @@ kbd {
         : `偶数図柄【${fig}】揃い！${res.rounds}R → 時短${res.jitan}回転`;
       this.showCallout('AWAKENING IMPACT', title, sub, isMega ? 'mega-rainbow' : 'win-gold');
       this.announce(`大当たり！${fig}図柄揃い、${res.rounds}ラウンド`);
-
       await this.sleep(1650);
-      this.hideCallout();
+
+      // --- 第4段：余韻（1,050ms：残響・光の減衰・役物収納→ラウンド開始へ） ---
+      this.audio.playAfterglow(isMega);
+      this.visuals.spawnBurst(cx, cy, 36, isMega ? 5 : 4, false);
+      $('calloutSub').textContent = `ROUND START — ${res.rounds}R BONUS 準備中…`;
+      this.setBanner(`★ ${res.rounds}R 大当たり開始準備中… ★`);
+      await this.sleep(550);
+
+      $('result-callout').classList.add('lingering');
       this.visuals.retractYakumono();
+      await this.sleep(500);
+      this.hideCallout();
     }
 
     // =======================================================================
-    // 復活昇格演出（ハズレ停止→絶望→グリッチ→ガラス粉砕→虹色Vフラッシュ）
+    // 復活昇格演出（ハズレ停止→絶望→グリッチ→ガラス粉砕→告知→役物落下→余韻 計6,400ms）
     // =======================================================================
     async playRevivalSequence(res, winFig) {
+      const cx = this.visuals.w * 0.5;
+      const cy = this.visuals.h * 0.44;
       const fakeMid = (winFig % 9) + 1;
       this._stopReel(1, fakeMid, false);
       this.visuals.setEdgePulse(null);
@@ -5272,47 +5444,67 @@ kbd {
       this.setBanner('……ハズレ……');
       this.setMascotMood('idle', 'うそだろ…', 'まだ終わるな…');
 
-      await this.sleep(1350);
+      await this.sleep(1550);
 
-      // グリッチ発生！
+      // グリッチ発生（予兆の溜め）
       this.hideCallout();
-      this.visuals.triggerGlitch(440);
-      this.visuals.triggerChromatic(680);
-      this.visuals.triggerShake(16, 440);
-      this.audio.playGlitchBurst(0.44);
+      this.visuals.triggerGlitch(560);
+      this.visuals.triggerChromatic(760);
+      this.visuals.triggerShake(16, 540);
+      this.audio.playGlitchBurst(0.56);
       this.setBanner('⚠ SYSTEM OVERRIDE // 運命書き換え中… ⚠');
-      await this.sleep(440);
+      await this.sleep(580);
 
-      // ガラス粉砕＋虹色Vフラッシュ＋巨大エンブレム落下！
+      // ガラス粉砕＋衝撃
       this.visuals.setDespair(false);
       this.visuals.triggerGlassShatter();
       this.audio.playGlassShatter();
       this.visuals.triggerShake(30, 620);
-      this.visuals.triggerFlash('#ffffff', 60, 0.96, true);
-      this.visuals.triggerChromatic(800);
-      await this.sleep(220);
+      this.visuals.triggerFlash('#ffffff', 60, 0.94, true);
+      this.visuals.triggerChromatic(820);
+      await this.sleep(420);
 
+      // 告知段：虹色V揃い＋Vフラッシュ＋キュイン連打（950ms）
       this.setTierUI(5);
       this.visuals.setEscalation(5, 3, true);
       this.visuals.setEdgePulse('rainbow');
-      this.visuals.triggerVFlash(2.4);
-      this.visuals.dropYakumono();
-      this.cabinetFX.setTier('prem');
+      this.visuals.triggerVFlash(3.4);
       this.audio.playKyuinBurst(4);
-      this.audio.playFanfare(true);
 
       this._stopReel(0, 'V', false, true);
       this._stopReel(1, 'V', false, true);
       this._stopReel(2, 'V', false, true);
 
-      this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.44, 180, 5, true);
+      this.visuals.spawnBurst(cx, cy, 110, 5, true);
+      this.visuals.spawnShockwave(cx, cy, '#00ff88', 260);
+      this.setMascotMood('awakened', 'まだ終わらない！！', '虹V降臨！！');
+      this.showCallout('★ SYSTEM OVERRIDE ★', 'V 確 定', '絶望を打ち砕く奇跡の逆転！！', 'mega-rainbow');
+      await this.sleep(950);
+
+      // 役物落下＆ロングファンファーレ（1,850ms）
+      this.visuals.dropYakumono();
+      this.audio.playYakumonoDrop();
+      this.visuals.triggerFlash('#ffd23f', 70, 0.92, true);
+      this.visuals.triggerShake(26, 560);
+      this.cabinetFX.setTier('prem');
+      this.audio.playFanfare(true);
+
+      this.visuals.spawnBurst(cx, cy, 180, 5, true);
       this.setMascotMood('awakened', '復活昇格！！', '虹Vきたー！！');
       this.showCallout('★ RESURRECTION V-FLASH ★', '復活昇格', `絶望からの完全逆転！${res.rounds}R確定！！`, 'mega-rainbow');
       this.announce('復活昇格！Vフラッシュ大当たり！');
+      await this.sleep(1850);
 
-      await this.sleep(1800);
-      this.hideCallout();
+      // 余韻段（1,050ms：残響・光の減衰・役物収納）
+      this.audio.playAfterglow(true);
+      this.visuals.spawnBurst(cx, cy, 40, 5, false);
+      $('calloutSub').textContent = `ROUND START — ${res.rounds}R BONUS 準備中…`;
+      await this.sleep(550);
+
+      $('result-callout').classList.add('lingering');
       this.visuals.retractYakumono();
+      await this.sleep(500);
+      this.hideCallout();
     }
 
     // =======================================================================
@@ -5533,6 +5725,32 @@ kbd {
       document.querySelectorAll('[data-vol]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vol === prefs.vol ? 'true' : 'false'));
       document.querySelectorAll('[data-bass]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.bass === prefs.bass ? 'true' : 'false'));
       document.querySelectorAll('[data-fx]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.fx === prefs.fx ? 'true' : 'false'));
+
+      // 設定1〜6を抽選ロジックへ反映＆各UI表示を同期
+      const activeSetting = Logic.setSetting ? Logic.setSetting(prefs.setting) : prefs.setting;
+      prefs.setting = activeSetting;
+      document.querySelectorAll('[data-setting]').forEach((b) => {
+        b.setAttribute('aria-pressed', Number(b.dataset.setting) === activeSetting ? 'true' : 'false');
+      });
+      const stSpec = Logic.getSettingSpec ? Logic.getSettingSpec(activeSetting) : null;
+      if (stSpec) {
+        const entryPct = Number((stSpec.rushEntryRate * 100).toFixed(1));
+        const probText = `1/${stSpec.denom}`;
+        const hintEl = $('settingSpecHint');
+        if (hintEl) hintEl.textContent = `設定${activeSetting}：通常 ${probText}・RUSH突入 ${entryPct}%`;
+        const badgeEl = $('settingBadge');
+        if (badgeEl) {
+          badgeEl.textContent = `設定${activeSetting}`;
+          badgeEl.classList.toggle('high-setting', activeSetting >= 5);
+        }
+        const probBadgeEl = $('specProbBadge');
+        if (probBadgeEl) probBadgeEl.textContent = probText;
+        const normCell = $('specNormalCell');
+        if (normCell) normCell.textContent = `1 / ${stSpec.denom}（設定${activeSetting}・設定1〜6：1/132〜1/108）`;
+        const rushCell = $('specRushEntryCell');
+        if (rushCell) rushCell.textContent = `大当たりの${entryPct}%（設定${activeSetting}・設定1〜6：52%〜58%／奇数図柄揃いで突入／偶数図柄は時短100回転）`;
+      }
+
       const mBtn = $('muteBtn');
       mBtn.setAttribute('aria-pressed', prefs.muted ? 'true' : 'false');
       mBtn.textContent = prefs.muted ? '音 OFF' : '音 ON';
@@ -5645,6 +5863,22 @@ kbd {
           prefs.fx = b.dataset.fx;
           savePrefs();
           this._syncPrefsUI();
+        });
+      });
+      document.querySelectorAll('[data-setting]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const nextSetting = Number(b.dataset.setting);
+          if (!(nextSetting >= 1 && nextSetting <= 6)) return;
+          prefs.setting = nextSetting;
+          savePrefs();
+          this._syncPrefsUI();
+          const stSpec = Logic.getSettingSpec ? Logic.getSettingSpec(prefs.setting) : null;
+          if (stSpec) {
+            const entryPct = Number((stSpec.rushEntryRate * 100).toFixed(1));
+            const msg = `設定${prefs.setting} に変更（通常 1/${stSpec.denom}・RUSH突入 ${entryPct}%）`;
+            this.showToast(msg);
+            this.announce(msg);
+          }
         });
       });
 

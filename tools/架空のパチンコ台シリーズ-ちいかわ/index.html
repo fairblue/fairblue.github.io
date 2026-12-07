@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dVTsB3YZQ2xL42mimeWOrlK2OunjhsU6gWXufANDvJs=' https://gc.zgo.at; style-src 'sha256-docqsXgnSmNy6/4mWU3UdL1UrnKMvhkkeZiJyY7edik='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jWIAJhAW9Nf/e4DH8HKYNhOq6ESqpXpf3gSCnlgBGw0=' https://gc.zgo.at; style-src 'sha256-docqsXgnSmNy6/4mWU3UdL1UrnKMvhkkeZiJyY7edik='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#ffe3f0">
 <title>P ちいかわ なんか小さくてかわいいやつ 99ver.（妄想機種）｜架空のパチンコ台シリーズ</title>
 <meta property="og:type" content="website">
@@ -701,6 +701,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       <div class="crow"><span class="ck">演出の派手さ</span><span class="seg" id="set-fx"><button type="button" data-v="low">控えめ</button><button type="button" data-v="normal">通常</button><button type="button" data-v="high">派手</button></span></div>
       <div class="crow"><span class="ck">発射間隔</span><span class="seg" id="set-fire"><button type="button" data-v="std">標準</button><button type="button" data-v="fast">高速</button></span></div>
       <div class="crow"><span class="ck">振動</span><span class="seg" id="set-vib"><button type="button" data-v="off">OFF</button><button type="button" data-v="on">ON</button></span></div>
+      <div class="crow"><span class="ck">台の設定</span><span class="seg" id="set-setting"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></span><span class="small" id="set-setting-info" aria-live="polite"></span></div>
     </div>
   </div>
   <p class="msg" id="msg" aria-live="polite">ハンドルを長押しするか、AUTOで玉を打ちます。</p>
@@ -719,6 +720,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       <tr><th>出玉</th><td>1R＝約100個（10R＝約1,000個）</td></tr>
       <tr><th>保留</th><td>最大4個</td></tr>
       <tr><th>図柄</th><td>1 草／2 チャルメラ／3 さすまた／4 ごちそう／5 パジャマ／6 杖／7 ほめられリボン。奇数揃いでRUSH、偶数揃いで時短、7揃いはプレミアム（10R＋RUSH確定）</td></tr>
+      <tr><th>台の設定</th><td>設定1〜6をカスタム設定から変更可（デフォルト設定4が上記スペック。通常確率 0.80〜1.16倍・初当たり10R＋RUSH振分 46〜54%、RUSH中は全設定共通）</td></tr>
       <tr><th>Vチャレンジ</th><td>大当たり確率 1/9.9、ST・時短は各10回。短時間で大当たりを体験するためのモードです</td></tr>
     </table>
     <p class="small">時短中の当たりは初当たりと同じ振り分けです。RUSH中の当たりは奇数図柄だけで揃います。</p>
@@ -1035,8 +1037,9 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
 
   // ================================================================ 音（Web Audio のプログラム生成のみ）
   // カスタム設定（端末に保存）
-  var SET = { vol: 45, bass: 2, sideAuto: true, fx: 'normal', fireFast: false, vib: false };
+  var SET = { vol: 45, bass: 2, sideAuto: true, fx: 'normal', fireFast: false, vib: false, setting: L.DEFAULT_SETTING };
   try { var savedSet = JSON.parse(localStorage.getItem('chiikawaPachiSettings') || 'null'); if (savedSet) { for (var sk in SET) if (savedSet[sk] !== undefined) SET[sk] = savedSet[sk]; } } catch (e) {}
+  SET.setting = machine.setSetting(SET.setting); // 台の設定1〜6（不正値はデフォルト＝現行スペックの設定4）
   function saveSettings() { try { localStorage.setItem('chiikawaPachiSettings', JSON.stringify(SET)); } catch (e) {} }
   function fxMul() { return SET.fx === 'low' ? 0.45 : SET.fx === 'high' ? 1.8 : 1; }
   var BASS_GAIN = [0, 0.65, 1.35];
@@ -1164,7 +1167,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     } catch (e) {}
   }
   function syncSubDrone() {
-    var active = !!(bonus || machine.state === 'st');
+    var active = !!((bonus && bonus.phase !== 'hush') || (!bonus && machine.state === 'st'));
     if (!active || !AC || !bassBus || muted || document.hidden || SET.bass === 0 || AC.state !== 'running') {
       stopSubDrone();
       return;
@@ -1420,6 +1423,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
   function bgm(now) {
     if (!AC || muted || document.hidden) return;
     if (now < freezeUntil || now < noiseSilenceUntil || now < bgmMuteUntil) return;
+    if (bonus && (bonus.phase === 'hush' || bonus.phase === 'intro' || bonus.phase === 'linger')) return; // 静寂→ファンファーレ→残響の見せ場中はBGMを止めて響かせる
     var rush = machine.state === 'st' || !!bonus;
     var inReachNow = !!(spin && spin.plan.reach && now - spin.start >= spin.tl.reachStart);
     var coldMode = !rush && !inReachNow && droughtLevel > 0;
@@ -1664,7 +1668,8 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
   function updateCabinetFX(now) {
     var target = cabOverride;
     if (!target) {
-      if (bonus && bonus.premium) target = 'premium';
+      if (bonus && bonus.phase === 'hush') target = 'off'; // 告知前の静寂中は筐体枠を落とす
+      else if (bonus && bonus.premium) target = 'premium';
       else if (bonus) target = 'bonus';
       else if (machine.state === 'st') target = 'rush';
       else if (spin && spin.plan.reach && now - spin.start >= spin.tl.reachStart) target = 'reach';
@@ -1675,7 +1680,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       applyCabinetTier(target);
       if (target === 'off') clearCabinetFlyers();
     }
-    if (target === 'premium' && !calm && SET.fx !== 'low' && now >= cabNextPremiumAt) {
+    if (target === 'premium' && !(bonus && bonus.phase === 'linger') && !calm && SET.fx !== 'low' && now >= cabNextPremiumAt) {
       cabNextPremiumAt = now + (SET.fx === 'high' ? 1300 : 1700);
       spawnFlyer({
         kind: Math.random() < 0.5 ? 'gimmick' : 'star', palette: CAB_PALETTE_RAINBOW,
@@ -1862,6 +1867,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     } else if (document.body.classList.contains('makuri-heat')) {
       document.body.classList.remove('makuri-heat');
     }
+    if (bonus && bonus.phase === 'hush') return; // 告知前の静寂中は冷却状態を保持し、告知の瞬間に解放する
     var target = 0;
     if (!bonus && machine.state === 'normal') {
       var th1 = droughtTh(1), th2 = droughtTh(2);
@@ -2789,22 +2795,48 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
 
   // ================================================================ 大当たり
   function roundMs() { return machine.spec.id === 'vchallenge' ? 700 : 1500; }
+  // 大当たり確定→ラウンド開始の見せ場（v9で尺を約2.5倍に）：
+  //   hush（静寂・スローの溜め）→ intro（告知・ファンファーレ。従来の2200ms）→ linger（残響・残像・光の減衰→段階的な積み上げ）→ round
+  var BONUS_HUSH_MS = 900, BONUS_INTRO_MS = 2200, BONUS_LINGER_MS = 2400, LINGER_STACK_AT = [1050, 1500, 1950];
   function startBonus(now, plan) {
-    bonus = { phase: 'intro', phaseStart: now, rounds: plan.rounds, round: 0, symbol: plan.symbols[0], next: plan.next, premium: plan.premium, fromST: plan.stateAtStart === 'st', count: 0, slashed: false };
-    parts = []; partsAt = now; burst(60);
-    if (plan.premium) { cabBurstPremium(); cabNextPremiumAt = now + 1500; } else { cabBurstBonus(); }
-    SFX.fanfare(plan.premium);
-    clearDroughtImmediate(true); // ハマり冷却を即解除（冷えていたら灼熱ゴールドへ塗り替え）
-    if (plan.premium) playZImpactBreak('V確定', '7揃い・プレミアム大当たり確定!!');
-    syncSubDrone();
-    if (SET.vib && navigator.vibrate) navigator.vibrate(plan.premium ? [70, 50, 140] : 70);
+    bonus = { phase: 'hush', phaseStart: now, rounds: plan.rounds, round: 0, symbol: plan.symbols[0], next: plan.next, premium: plan.premium, fromST: plan.stateAtStart === 'st', count: 0, slashed: false, stacked: 0 };
+    parts = []; partsAt = now;
+    bgmMuteUntil = Math.max(bgmMuteUntil, now + BONUS_HUSH_MS); // 告知前の静寂
+    syncSubDrone(); // ST中からの当たりでも静寂中は一度落とす
+    if (SET.bass > 0) bassDrop(60, 34, BONUS_HUSH_MS / 1000, 0.25); // 足元で鳴る低い溜め
     say((plan.premium ? '7揃い！ プレミアム大当たり（10R＋RUSH確定）' : '大当たり！ ' + plan.rounds + 'R') + (auto ? '｜大当たり中はAUTO発射を止めます' : ''));
+  }
+  function revealBonus(now) { // 静寂明けの告知（従来の startBonus でやっていたこと）
+    bonus.phase = 'intro'; bonus.phaseStart = now;
+    clearDroughtImmediate(true); // ハマり冷却を告知の瞬間に即解除（冷えていたら灼熱ゴールドへ塗り替え）
+    burst(60);
+    if (bonus.premium) { cabBurstPremium(); cabNextPremiumAt = now + 1500; } else { cabBurstBonus(); }
+    SFX.fanfare(bonus.premium);
+    if (bonus.premium) playZImpactBreak('V確定', '7揃い・プレミアム大当たり確定!!');
+    syncSubDrone();
+    if (SET.vib && navigator.vibrate) navigator.vibrate(bonus.premium ? [70, 50, 140] : 70);
+  }
+  function lingerEcho() { // ファンファーレの残響（和音を小さく遅らせて減衰させる）
+    [1047, 1319, 1568].forEach(function (f, i) { tone(f, 1.3, 'triangle', 0.042 - i * 0.008, i * 0.12); });
+    [523, 784].forEach(function (f, i) { tone(f, 1.8, 'sine', 0.036, 0.25 + i * 0.2); });
   }
   function updateBonus(now) {
     if (!bonus) { board.attackerOpen = false; return; }
     var dt = now - bonus.phaseStart;
-    if (bonus.phase === 'intro' && dt > 2200) {
-      bonus.phase = 'round'; bonus.phaseStart = now; board.attackerOpen = true; SFX.round(); bassDrop(100, 44, 0.35, 0.55); cabBurstRound();
+    if (bonus.phase === 'hush' && dt > BONUS_HUSH_MS) {
+      revealBonus(now);
+    } else if (bonus.phase === 'intro' && dt > BONUS_INTRO_MS) {
+      bonus.phase = 'linger'; bonus.phaseStart = now; bonus.stacked = 0; lingerEcho();
+    } else if (bonus.phase === 'linger') {
+      while (bonus.stacked < LINGER_STACK_AT.length && dt >= LINGER_STACK_AT[bonus.stacked]) { // 積み上げの刻み音
+        tone(1175 + bonus.stacked * 220, 0.09, 'sine', 0.06); tone(2349 + bonus.stacked * 440, 0.06, 'sine', 0.025, 0.05);
+        bonus.stacked++;
+      }
+      if (dt > BONUS_LINGER_MS) {
+        bonus.phase = 'round'; bonus.phaseStart = now; board.attackerOpen = true;
+        bgmStep = 0; bgmNext = now; // ラウンド開始の小節頭からBGMを立ち上げる
+        SFX.round(); bassDrop(100, 44, 0.35, 0.55); cabBurstRound();
+      }
     } else if (bonus.phase === 'round') {
       var ms = roundMs();
       var c = Math.min(10, Math.floor(dt / ms * 10));
@@ -2841,12 +2873,13 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
   // ================================================================ 液晶の描画
   function lcdBackground(now) {
     var r = board.LCD, c = ctx, g = c.createLinearGradient(0, r.y, 0, r.y + r.h), st = machine.state;
-    if (bonus) { g.addColorStop(0, '#5a1240'); g.addColorStop(1, '#ff6fb5'); }
+    if (bonus && bonus.phase === 'hush') { g.addColorStop(0, '#140814'); g.addColorStop(1, '#2b0e24'); } // 静寂の溜め：暗転下地
+    else if (bonus) { g.addColorStop(0, '#5a1240'); g.addColorStop(1, '#ff6fb5'); }
     else if (st === 'st') { g.addColorStop(0, '#2a0508'); g.addColorStop(0.65, '#7a1410'); g.addColorStop(1, '#a8501a'); } // 覚醒ZONE：紅蓮→黄金（白文字が読める暗さ）
     else if (st === 'jitan') { g.addColorStop(0, '#0f3a32'); g.addColorStop(1, '#3aa88a'); }
     else { g.addColorStop(0, '#fff4fa'); g.addColorStop(1, '#d9f0ff'); }
     c.fillStyle = g; c.fillRect(r.x, r.y, r.w, r.h);
-    if (st === 'st' || bonus) { // RUSH中のきらめき
+    if (st === 'st' || (bonus && bonus.phase !== 'hush')) { // RUSH・大当たり告知後のきらめき
       for (var i = 0; i < 14; i++) {
         var x = r.x + ((i * 53 + now / 20) % r.w), y = r.y + ((i * 37 + now / 35) % r.h);
         star(c, x, y, 2 + (i % 3), 'rgba(255,230,120,.7)');
@@ -3197,6 +3230,8 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
   }
   function drawBonus(now) {
     var r = board.LCD, c = ctx, cx = r.x + r.w / 2, intro = bonus.phase === 'intro';
+    if (bonus.phase === 'hush') { drawBonusHush(now); return; }
+    if (bonus.phase === 'linger') { drawBonusLinger(now); return; }
     if (intro) {
       drawParts(now); // 紙吹雪は図柄と文字の後ろに描く
       var s = bonus.symbol, dt = now - bonus.phaseStart;
@@ -3218,7 +3253,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
         for (var h = 0; h <= 6; h++) rg.addColorStop(h / 6, rgba(h * 50, h === 0 || h === 6 ? 0 : 0.45));
         c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = rg; c.fillRect(bx, r.y, 90, r.h); c.restore();
       }
-      if (!calm && dt < 350) { c.fillStyle = rgba('#ffe9a0', 0.8 * (1 - dt / 350)); c.fillRect(r.x, r.y, r.w, r.h); }
+      if (!calm && SET.fx !== 'low' && dt < 350) { c.fillStyle = rgba('#ffe9a0', 0.8 * (1 - dt / 350)); c.fillRect(r.x, r.y, r.w, r.h); }
       if (promo && dt >= 850 && dt < 1000) drawSlash((dt - 850) / 150);
     } else if (bonus.phase === 'round') {
       text(c, 'ROUND ' + (bonus.round + 1) + ' / ' + bonus.rounds, cx, r.y + 40, 18, '#ffffff');
@@ -3243,6 +3278,51 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       text(c, 'この連チャンの出玉 ' + fmt(machine.chainOut) + '個', cx, r.y + 168, 12, '#ffffff');
     }
     if (!intro) drawParts(now);
+  }
+  // 静寂の溜め：揃った図柄だけを残して液晶を落とし、スローで寄る。点が1つずつ積み上がる（フラッシュなし）
+  function drawBonusHush(now) {
+    var r = board.LCD, c = ctx, cx = r.x + r.w / 2, cy = r.y + r.h / 2 - 6, dt = now - bonus.phaseStart, k = Math.min(1, dt / BONUS_HUSH_MS);
+    c.fillStyle = rgba('#000000', 0.6 * Math.min(1, dt / 260)); c.fillRect(r.x, r.y, r.w, r.h);
+    var ease = k * k * (3 - 2 * k), size = calm ? 58 : 56 + 10 * ease, gap = calm ? 66 : 66 - 6 * ease;
+    var tremble = calm || SET.fx === 'low' || k < 0.6 ? 0 : Math.sin(now / 23) * 1.2 * (k - 0.6) / 0.4;
+    glow(c, cx, cy, 60 + 40 * ease, bonus.premium ? '#ffffff' : '#ffd84a', 0.10 + 0.25 * ease);
+    for (var i = 0; i < 3; i++) drawSymbol(c, bonus.symbol, cx + (i - 1) * gap + tremble, cy, size, false);
+    var dots = Math.min(3, Math.floor(dt / (BONUS_HUSH_MS / 3.6)) + 1), s = '';
+    for (var d = 0; d < dots; d++) s += '・';
+    text(c, s, cx, r.y + r.h - 22, 16, '#ffe9a0');
+    var lw = (r.w - 60) * ease; // 溜めの金線が左右へ伸びる
+    c.fillStyle = rgba('#ffd84a', 0.7); c.fillRect(cx - lw / 2, r.y + r.h - 40, lw, 1.5);
+  }
+  // 余韻：タイトルの残像と光の減衰 → ラウンド開始への段階的な積み上げ
+  function drawBonusLinger(now) {
+    var r = board.LCD, c = ctx, cx = r.x + r.w / 2, dt = now - bonus.phaseStart;
+    drawParts(now);
+    var fade = Math.min(1, dt / 1400);                       // 光の減衰
+    var lift = calm ? (dt >= 1000 ? 1 : 0) : Math.max(0, Math.min(1, (dt - 900) / 450)); // タイトルを上へ逃がす
+    lift = lift * lift * (3 - 2 * lift);
+    var symA = Math.max(0, 1 - dt / 1000), i;
+    if (symA > 0) { c.save(); c.globalAlpha = symA; for (i = 0; i < 3; i++) drawSymbol(c, bonus.symbol, cx + (i - 1) * 66, r.y + 80 - 14 * (1 - symA), 56, false); c.restore(); }
+    var ty = r.y + 140 - 80 * lift, sc = 1 - 0.25 * lift;
+    var title = bonus.premium ? 'プレミアム大当たり' : '大当たり', tsize = bonus.premium ? 21 : 30;
+    if (!calm && SET.fx !== 'low' && fade < 1) { // 残像：大きく・薄く広がって消える
+      var gs = sc * (1 + 0.4 * fade);
+      c.save(); c.globalAlpha = 0.32 * (1 - fade); c.translate(cx, ty); c.scale(gs, gs);
+      drawBonusTitle(c, title, tsize); c.restore();
+    }
+    c.save(); c.translate(cx, ty); c.scale(sc, sc);
+    glow(c, 0, 0, 70, '#ffc93c', 0.12 + 0.43 * (1 - fade));
+    drawBonusTitle(c, title, tsize);
+    c.restore();
+    text(c, bonus.rounds + 'R' + (bonus.next === 'st' ? '＋RUSH' : '＋時短'), cx, ty + 30 - 6 * lift, 15, '#ffffff');
+    var lines = ['右打ちで', 'アタッカー開放', 'ROUND 1 START'];
+    for (var j = 0; j < lines.length; j++) { // 刻みごとに1行ずつ積み上げる
+      var lt = dt - LINGER_STACK_AT[j];
+      if (lt < 0) continue;
+      var a = calm ? 1 : Math.min(1, lt / 200), dy = calm ? 0 : 8 * (1 - a);
+      c.save(); c.globalAlpha = a;
+      text(c, lines[j], cx, r.y + 124 + j * 26 + dy, j === 2 ? 18 : 13, j === 2 ? '#ffd84a' : '#ffffff');
+      c.restore();
+    }
   }
 
   function drawIdle(now) {
@@ -3341,7 +3421,20 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     if (bonus) {
       var dt = now - bonus.phaseStart;
       alpha = 1;
-      if (bonus.phase === 'intro') {
+      if (bonus.phase === 'hush') { // 溜め：小さなまま震え、ゆっくり膨らむ
+        var hk = Math.min(1, dt / BONUS_HUSH_MS);
+        size = 9 + 2 * hk; alpha = 0.6 + 0.4 * hk;
+        y = by + (calm || SET.fx === 'low' ? 0 : Math.sin(now / 31) * 1.4 * hk);
+      } else if (bonus.phase === 'linger') { // 余韻：回転が減速し、光条が減衰。タイトル浮上に合わせて右上へ滑らかに退避
+        var lk = Math.min(1, dt / BONUS_LINGER_MS);
+        var gl = calm ? (dt >= 1000 ? 1 : 0) : Math.max(0, Math.min(1, (dt - 900) / 450));
+        gl = gl * gl * (3 - 2 * gl);
+        cx = (r.x + r.w / 2) + ((r.x + r.w - 34) - (r.x + r.w / 2)) * gl;
+        y = (r.y + 30) + ((r.y + 26) - (r.y + 30)) * gl;
+        size = 15;
+        rot = calm ? 0 : (BONUS_INTRO_MS + dt * (1 - lk / 2)) / (bonus.premium ? 260 : 380);
+        if (1 - lk > 0.05) drawRays(cx, y, bonus.premium ? (calm ? 45 : now / 4) : '#ffd84a', 0.16 * (1 - lk), now);
+      } else if (bonus.phase === 'intro') {
         size = 15;
         y = by + (calm ? 0 : -46 * (1 - easeOutBounce(Math.min(1, dt / 650))));
         rot = calm ? 0 : dt / (bonus.premium ? 260 : 380);
@@ -3457,7 +3550,12 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     c.save();
     lamps.forEach(function (l, i) {
       var col = '#ff7fb0', a;
-      if (mode === 'premium') { col = calm ? i * 13 : now / 4; a = 0.95; }
+      if (mode === 'premium') {
+        col = bonus && bonus.phase === 'hush' ? '#ffe9a0' : (calm ? i * 13 : now / 4);
+        a = bonus && bonus.phase === 'hush' ? 0.25 : bonus && bonus.phase === 'linger' ? (calm ? 0.75 : 0.4 + 0.6 * wave(i, 160)) : 0.95;
+      }
+      else if (mode === 'bonus' && bonus.phase === 'hush') { col = '#ffd84a'; a = 0.22; } // 静寂：点滅を止めて落とす
+      else if (mode === 'bonus' && bonus.phase === 'linger') { col = '#ffd84a'; a = calm ? 0.7 : 0.35 + 0.65 * wave(i, 160); } // 余韻：ゆるやかな流れ
       else if (mode === 'bonus') { col = '#ffd84a'; a = calm ? 0.7 : Math.floor(now / 83) % 2 ? 1 : 0.2; } // 約6Hz
       else if (mode === 'reach') { col = tier; a = calm ? 0.75 : 0.55 + 0.45 * wave(i, 70); }
       else if (mode === 'rush') { col = i * 13 + (calm ? 0 : now / 8); a = chase(i, 130); }
@@ -3517,7 +3615,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     if (bonus) st = '大当たり中 ' + Math.min(bonus.round + 1, bonus.rounds) + '/' + bonus.rounds + 'R';
     else if (machine.state === 'st') st = 'RUSH 残り' + machine.stLeft + '回';
     else if (machine.state === 'jitan') st = '時短 残り' + machine.jitanLeft + '回';
-    else st = '通常（1/' + (1 / machine.spec.pNormal).toFixed(1) + '）';
+    else st = '通常（1/' + (1 / machine.probFor('normal')).toFixed(1) + '）';
     setStat('state', st);
     var stCol = bonus ? '#ff9ec7' : machine.state === 'st' ? '#ffd84a' : machine.state === 'jitan' ? '#4fcfa8' : '#fff';
     setColor('state', stCol);
@@ -3646,7 +3744,8 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     'set-side': { get: function () { return SET.sideAuto ? 'auto' : 'manual'; }, set: function (v) { SET.sideAuto = v === 'auto'; if (!SET.sideAuto) shotSide = lastEffSide; } },
     'set-fx': { get: function () { return SET.fx; }, set: function (v) { SET.fx = v; } },
     'set-fire': { get: function () { return SET.fireFast ? 'fast' : 'std'; }, set: function (v) { SET.fireFast = v === 'fast'; } },
-    'set-vib': { get: function () { return SET.vib ? 'on' : 'off'; }, set: function (v) { SET.vib = v === 'on'; } }
+    'set-vib': { get: function () { return SET.vib ? 'on' : 'off'; }, set: function (v) { SET.vib = v === 'on'; } },
+    'set-setting': { get: function () { return String(SET.setting); }, set: function (v) { SET.setting = machine.setSetting(v); say('設定' + SET.setting + 'に変更しました（通常時 1/' + (1 / machine.probFor('normal')).toFixed(1) + '）'); } }
   };
   var volEl = document.getElementById('set-vol');
   function syncSettingsUI() {
@@ -3657,6 +3756,8 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       });
     });
     volEl.value = String(SET.vol);
+    var sInfo = document.getElementById('set-setting-info');
+    if (sInfo) sInfo.textContent = '設定' + SET.setting + '｜通常 1/' + (1 / machine.probFor('normal')).toFixed(1) + '・RUSH振分 ' + Math.round(machine.allocInitial[0].w * 100) + '%';
   }
   Object.keys(SEG_KEYS).forEach(function (id) {
     document.getElementById(id).addEventListener('click', function (e) {
@@ -3688,7 +3789,9 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     hideTelop();
     document.getElementById('mode-honkaku').setAttribute('aria-pressed', mode === 'honkaku' ? 'true' : 'false');
     document.getElementById('mode-vchallenge').setAttribute('aria-pressed', mode === 'vchallenge' ? 'true' : 'false');
-    say(mode === 'vchallenge' ? 'Vチャレンジ：大当たり確率 1/9.9。ST・時短は各10回です。' : '本格モード：大当たり確率 1/99.9。');
+    syncSettingsUI();
+    var pStr = '1/' + (1 / machine.probFor('normal')).toFixed(1);
+    say(mode === 'vchallenge' ? 'Vチャレンジ（設定' + SET.setting + '）：大当たり確率 ' + pStr + '。ST・時短は各10回です。' : '本格モード（設定' + SET.setting + '）：大当たり確率 ' + pStr + '。');
   }
   document.getElementById('mode-honkaku').addEventListener('click', function () { setMode('honkaku'); });
   document.getElementById('mode-vchallenge').addEventListener('click', function () { setMode('vchallenge'); });

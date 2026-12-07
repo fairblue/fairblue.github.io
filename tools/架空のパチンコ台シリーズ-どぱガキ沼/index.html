@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>P どぱガキ沼フィーバー｜架空のパチンコ台シリーズ 第2弾（羽根モノ・無料フィクション台）</title>
 <meta name="description" content="ひっぱって発射、羽根で拾って、1.2秒の沼ブレーキで3段円盤の金のV穴を狙う。架空のパチンコ台シリーズ第2弾の羽根モノ。無料で遊べるフィクションのゲームです。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-g7TvF/WOqmY4O+bmpNKYQpZqOwI00GhK9DVq+yo5bqU=' https://gc.zgo.at; style-src 'sha256-NKsyTxZKd2cArV0V9DnWV1BIXe8vPzUHTliFDe+c658='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-46q/2Lb9p18m2aGV3Ac9LsAiTZrB1nc3KytAHj6g5u4=' https://gc.zgo.at; style-src 'sha256-XNNVsbmhXpsIYoMgcfIJdN1kYp//tgIaR7toFVAmnKw='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ひっぱって狙う羽根モノ『P どぱガキ沼フィーバー』｜架空のパチンコ台シリーズ第2弾">
 <meta property="og:description" content="ハンドルをひっぱって発射、羽根で拾って、1.2秒の沼ブレーキで3段円盤の金のV穴を狙う。プレイヤーの腕で当てる羽根モノ。ブラウザで無料で遊べるフィクションの台です。">
@@ -184,6 +184,9 @@ body.makuri-heat{background-color:#FFF1B8}
 .pref-btns button{flex:1 1 0;min-height:24px;min-width:24px;border:1px solid var(--ink);border-radius:var(--pill);background:var(--paper);font-size:11px;font-weight:800;line-height:1;padding:0 5px;white-space:nowrap}
 .pref-btns button[aria-pressed="true"]{background:var(--c-sunburst);font-weight:900}
 .pref-group.fx-grp .pref-btns button[aria-pressed="true"]{background:var(--c-lavender)}
+.pref-group.set-grp{flex:1 1 100%}
+.pref-group.set-grp .pref-lbl b{display:inline-block;min-width:1.1em;text-align:center;color:var(--c-blue);font-weight:900}
+.pref-group.set-grp .pref-btns button[aria-pressed="true"]{background:var(--c-mint);font-weight:900}
 
 /* ---------- 筐体FXレイヤー（画面全体・光過敏ガード準拠） */
 .cab-fx{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden;opacity:0;transition:opacity .22s ease-out;--cab-fw:12px;--cab-op-hi:.9;--cab-op-lo:.46;--cab-pulse-dur:.75s;--cab-spin-dur:2.4s;--cab-wash-op:0}
@@ -227,7 +230,7 @@ body.makuri-heat{background-color:#FFF1B8}
 .nj-cutin.active{opacity:1;visibility:visible}
 .nj-cutin-shock{position:absolute;left:50%;top:50%;width:110px;height:110px;border-radius:50%;border:10px solid #FFD426;
   transform:translate(-50%,-50%) scale(.2);opacity:0}
-.nj-cutin.shock .nj-cutin-shock{animation:njShock .54s cubic-bezier(.08,.88,.2,1) forwards}
+.nj-cutin.shock .nj-cutin-shock{animation:njShock .9s cubic-bezier(.08,.88,.2,1) forwards}
 @keyframes njShock{0%{transform:translate(-50%,-50%) scale(.2);opacity:1;border-width:14px}100%{transform:translate(-50%,-50%) scale(14);opacity:0;border-width:2px}}
 .nj-cutin-wrap{position:absolute;left:-17.5vw;width:135vw;height:min(36vh,260px);display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
 .nj-cutin-wrap.g1{opacity:.42;filter:hue-rotate(-24deg) brightness(1.25)}
@@ -244,7 +247,7 @@ body.makuri-heat{background-color:#FFF1B8}
 .nj-zimpact{position:fixed;inset:0;z-index:970;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden}
 .nj-zimpact.active{opacity:1;visibility:visible}
 .nj-z-emblem{width:min(62vw,340px);height:min(62vw,340px);transform:scale(.1) translateY(24vh);opacity:0;will-change:transform,opacity}
-.nj-crack{position:fixed;inset:0;width:100vw;height:100vh;z-index:972;opacity:0;pointer-events:none;transition:opacity .12s ease-out}
+.nj-crack{position:fixed;inset:0;width:100vw;height:100vh;z-index:972;opacity:0;pointer-events:none;transition:opacity .35s ease-out}
 .nj-crack.show{opacity:.76}
 
 /* 6-3. 侵略と開放（シャッター＆鎖ロック→中央から金/虹光漏れ→吹き飛び開放） */
@@ -259,12 +262,12 @@ body.makuri-heat{background-color:#FFF1B8}
 .nj-seam svg{width:100%;height:100%;display:block}
 
 /* 第7節：スラムタイポグラフィ（SVG多層メタリック＋極太黒フチ＋ネオン光彩＋シマー＋scale 3.5->1.0＋火花） */
-.nj-slam{position:fixed;inset:0;z-index:985;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s ease}
+.nj-slam{position:fixed;inset:0;z-index:985;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .42s ease}
 .nj-slam.show{opacity:1;visibility:visible}
 .nj-slam-kicker{background:#111111;color:#FFD426;border:2px solid #FFD426;border-radius:var(--pill);
   font-weight:900;font-size:clamp(11px,3.2vw,14px);letter-spacing:.18em;padding:3px 14px;margin-bottom:6px;transform:skewX(-12deg)}
 .nj-slam-svg{width:min(94vw,470px);height:auto;overflow:visible;transform:skewX(-12deg);will-change:transform,opacity}
-.nj-slam-svg.slam-go{animation:njSlamIn .34s cubic-bezier(.12,.95,.22,1.08) forwards}
+.nj-slam-svg.slam-go{animation:njSlamIn .46s cubic-bezier(.12,.95,.22,1.08) forwards}
 @keyframes njSlamIn{
   0%{transform:skewX(-12deg) scale(3.5);opacity:0}
   58%{transform:skewX(-12deg) scale(.92);opacity:1}
@@ -486,7 +489,7 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
       <button type="button" id="howtoBtn" aria-controls="howto">遊び方</button>
       <button type="button" id="mute" aria-pressed="false">音 ON</button>
     </div>
-    <div class="prefs" role="group" aria-label="音量と演出の設定">
+    <div class="prefs" role="group" aria-label="音量・演出・台設定">
       <div class="pref-group vol-grp" role="group" aria-labelledby="lblVol">
         <span class="pref-lbl" id="lblVol">音量</span>
         <div class="pref-btns">
@@ -501,6 +504,17 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
           <button type="button" data-fx="calm" aria-pressed="false">控えめ</button>
           <button type="button" data-fx="normal" aria-pressed="true">通常</button>
           <button type="button" data-fx="max" aria-pressed="false">派手</button>
+        </div>
+      </div>
+      <div class="pref-group set-grp" role="group" aria-labelledby="lblSet">
+        <span class="pref-lbl" id="lblSet">設定 <b id="curSetting">3</b></span>
+        <div class="pref-btns">
+          <button type="button" data-setting="1" aria-pressed="false">1</button>
+          <button type="button" data-setting="2" aria-pressed="false">2</button>
+          <button type="button" data-setting="3" aria-pressed="true">3</button>
+          <button type="button" data-setting="4" aria-pressed="false">4</button>
+          <button type="button" data-setting="5" aria-pressed="false">5</button>
+          <button type="button" data-setting="6" aria-pressed="false">6</button>
         </div>
       </div>
     </div>
@@ -525,9 +539,9 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
         <tr><th>持ち玉</th><td>250玉スタート／発射1発＝1玉</td></tr>
         <tr><th>玉貸し</th><td>+250玉（無料・回数無制限）</td></tr>
         <tr><th>一般入賞口</th><td>5玉払い出し</td></tr>
-        <tr><th>羽根開閉</th><td>スタート口入賞で 0.5秒×2回</td></tr>
+        <tr><th>羽根開閉</th><td>スタート口入賞で 0.5秒×2回（設定1〜6で 0.44〜0.60秒）</td></tr>
         <tr><th>沼タワー</th><td>3段円盤・各段に穴が複数・金のV穴は最下段に1つ</td></tr>
-        <tr><th>沼ブレーキ</th><td>1回の沼チャレンジにつき合計1.2秒</td></tr>
+        <tr><th>沼ブレーキ</th><td>1回の沼チャレンジにつき合計1.2秒（設定1〜6で 0.8〜1.6秒・円盤速度も段階変化）</td></tr>
         <tr><th>大当たり</th><td>5R（V再入賞で+1R・最大10R）／1R＝8個拾うか15秒</td></tr>
         <tr><th>払い出し</th><td>大当たり中に拾った玉1個＝10玉</td></tr>
         <tr><th>区分</th><td>無料フィクション台（架空のパチンコ台シリーズ 第2弾）</td></tr>
@@ -807,11 +821,12 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var reduced = !!(mq && mq.matches);
 
-  var machine = new L.Machine();
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
   };
+  var settingLevel = L.normalizeSetting(store.get('dopagaki-setting', L.DEFAULT_SETTING));
+  var machine = new L.Machine({ setting: settingLevel });
   var rawRec = store.get('dopagaki-record', null);
   var record = {
     max: (rawRec && typeof rawRec === 'object' && Number.isFinite(rawRec.max) && rawRec.max >= 0) ? rawRec.max : SPEC.START_BALLS,
@@ -1233,14 +1248,14 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
     startSubDrone();
     bgmState.running = true;
     bgmState.step = 0;
-    // ファンファーレの冒頭を受けてすぐBGMを雪崩れ込ませる
+    // ロングファンファーレのクライマックスを受けてBGMを雪崩れ込ませる
     bgmState.delayTimer = setTimeout(function () {
       bgmState.delayTimer = 0;
       if (!bgmState.running || !AC) return;
       bgmState.nextTime = AC.currentTime + 0.04;
       tickBgm();
       bgmState.timer = setInterval(tickBgm, 55);
-    }, 880);
+    }, 2150);
   }
   function stopFeverAudio() {
     bgmState.running = false;
@@ -1436,23 +1451,42 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
       });
       [523, 659, 784, 1047].forEach(function (f) { tone(f, 0.85, 'triangle', 0.06, 0.45); });
     },
+    entryPulse: function () {
+      if (muted) return;
+      duckNails(6500);
+      bassDrop(92, 34, 0.42, 0.58, 0);
+      tone(523.25, 0.34, 'sine', 0.055, 0.03, 587.33);
+    },
     v: function () {
-      duckNails(1600);
-      bassDrop(132, 38, 0.56, 0.68, 0);
-      tone(1568, 0.12, 'square', 0.13); tone(2093, 0.32, 'square', 0.13, 0.1);
+      duckNails(2600);
+      bassDrop(132, 38, 0.62, 0.68, 0);
+      tone(1568, 0.14, 'square', 0.13); tone(2093, 0.48, 'square', 0.13, 0.1);
+      tone(3136, 0.36, 'triangle', 0.065, 0.16);
     },
     round: function () {
       bassDrop(96, 42, 0.38, 0.48, 0);
       tone(784, 0.1, 'square', 0.11); tone(1047, 0.18, 'square', 0.11, 0.1);
     },
     fanfare: function () {
-      duckNails(2000);
+      duckNails(3200);
+      // 前半：堂々たる上昇フレーズ＋重低音
       bassDrop(126, 36, 0.72, 0.75, 0);
-      bassDrop(98, 40, 0.52, 0.56, 0.36);
-      bassDrop(112, 38, 0.65, 0.64, 0.78);
-      var mel = [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .28], [784, .66, .12], [1047, .78, .5]];
-      mel.forEach(function (n) { tone(n[0], n[2], 'square', 0.12, n[1]); tone(n[0] / 2, n[2], 'triangle', 0.13, n[1]); });
-      [262, 330, 392].forEach(function (f) { tone(f, 1.0, 'sawtooth', 0.04, 0.36); });
+      bassDrop(98, 40, 0.52, 0.56, 0.42);
+      bassDrop(112, 38, 0.68, 0.66, 0.96);
+      bassDrop(136, 32, 0.92, 0.74, 1.54);
+      var mel = [
+        [523, 0, .15], [659, .14, .15], [784, .28, .15], [1047, .42, .42],
+        [784, .86, .13], [880, .98, .13], [988, 1.10, .15], [1047, 1.24, .24],
+        [1319, 1.48, .22], [1568, 1.66, .58]
+      ];
+      mel.forEach(function (n) {
+        tone(n[0], n[2], 'square', 0.115, n[1]);
+        tone(n[0] / 2, n[2], 'triangle', 0.125, n[1]);
+      });
+      // 和音パッドと高音きらめきの長い余韻
+      [262, 330, 392].forEach(function (f) { tone(f, 1.1, 'sawtooth', 0.036, 0.42); });
+      [523, 659, 784, 1047].forEach(function (f) { tone(f, 1.15, 'triangle', 0.052, 1.48); });
+      tone(2093, 0.65, 'sine', 0.07, 1.70);
     }
   };
 
@@ -1808,7 +1842,7 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
           if (activeTier !== 'v') return;
           if (machine.state === 'bonus') tier('fever');
           else stop();
-        }, 1600);
+        }, 6100);
       } else if (name === 'fever') {
         clearTimeout(autoTimer); autoTimer = 0;
         clearInterval(waveTimer);
@@ -1862,7 +1896,7 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
     var feverAudio = function () { SFX.fanfare(); startFeverAudio(); };
     if (!njEntry(feverAudio)) feverAudio();
     if (cabinetFX.current() !== 'v') cabinetFX.tier('v');
-    showToast('V入賞！ 大当たり ' + SPEC.BONUS_ROUNDS + 'R');
+    showToast('V入賞！ 大当たり ' + SPEC.BONUS_ROUNDS + 'R', 3400);
     announce('V入賞、大当たり開始');
   }
   function endFever(e) {
@@ -1887,9 +1921,9 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
 
   function setText(node, key, text) { if (shown[key] !== text) { shown[key] = text; node.textContent = text; } }
   function announce(t) { srEl.textContent = ''; setTimeout(function () { srEl.textContent = t; }, 30); }
-  function showToast(t) {
+  function showToast(t, ms) {
     toastEl.textContent = t; toastEl.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 1800);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, ms || 1800);
   }
 
   // パワー帯の目盛り（game-logic.js の POWER_BANDS から）
@@ -1944,7 +1978,8 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
     brakeBtn.classList.toggle('held', avail && snap.braking);
     var emptyNow = inTower && snap.brakeLeft <= 0;
     brakeBtn.classList.toggle('empty', emptyNow || performance.now() - brakeEmptyAt < 1200);
-    brakeFill.style.width = (snap.brakeLeft / SPEC.BRAKE_BUDGET * 100).toFixed(1) + '%';
+    var budget = snap.brakeBudget || SPEC.BRAKE_BUDGET;
+    brakeFill.style.width = Math.min(100, (snap.brakeLeft / budget * 100)).toFixed(1) + '%';
     var tag = emptyNow || performance.now() - brakeEmptyAt < 1200 ? 'ブレーキ使い切り！'
       : avail ? (snap.braking ? '減速中 残り' + snap.brakeLeft.toFixed(1) + '秒' : '押して減速 残り' + snap.brakeLeft.toFixed(1) + '秒')
       : '沼に入ると起動';
@@ -2006,7 +2041,7 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
       var st = TW.stages[s];
       for (var i = 0; i < st.holes; i++) {
         var a = t.holeWorldAngle(s, i), hx = ARC.x + DISC_RX * HOLE_K * Math.cos(a), hy = cy + DISC_RY * HOLE_K * Math.sin(a);
-        var route = i === st.route, half = route ? TW.routeHalf : TW.holeHalf;
+        var route = i === st.route, half = route ? (t.cfg ? t.cfg.routeHalf : TW.routeHalf) : TW.holeHalf;
         var hw = DISC_RX * HOLE_K * half * 1.25, hh = 3.6;
         ellipse(hx, hy, hw, hh);
         if (route && s === 2) {
@@ -2212,12 +2247,16 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
   });
   renderMute();
 
-  // 音量・演出の派手さ設定UI
+  // 音量・演出の派手さ・台設定（設定1〜6）UI
   var volBtns = Array.prototype.slice.call(document.querySelectorAll('[data-vol]'));
   var fxBtns = Array.prototype.slice.call(document.querySelectorAll('[data-fx]'));
+  var settingBtns = Array.prototype.slice.call(document.querySelectorAll('[data-setting]'));
+  var curSettingEl = el('curSetting');
   function renderPrefs() {
     volBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-vol') === volLevel ? 'true' : 'false'); });
     fxBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-fx') === fxLevel ? 'true' : 'false'); });
+    settingBtns.forEach(function (b) { b.setAttribute('aria-pressed', Number(b.getAttribute('data-setting')) === settingLevel ? 'true' : 'false'); });
+    if (curSettingEl) curSettingEl.textContent = String(settingLevel);
   }
   volBtns.forEach(function (b) {
     b.addEventListener('click', function () {
@@ -2243,6 +2282,19 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
       renderPrefs();
       cabinetFX.refresh();
       announce('演出を' + FX_CFG[fxLevel].label + 'にしました');
+    });
+  });
+  settingBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var lv = L.normalizeSetting(b.getAttribute('data-setting'));
+      settingLevel = lv;
+      store.set('dopagaki-setting', settingLevel);
+      var cfg = machine.setSetting(settingLevel);
+      renderPrefs();
+      updateHud();
+      showToast('設定' + settingLevel + '（ブレーキ' + cfg.brakeBudget.toFixed(2).replace(/0$/, '') + '秒・円盤' + Math.round(cfg.discSpeedScale * 100) + '%）', 2200);
+      announce('設定' + settingLevel + 'に変更しました');
+      if (!muted) SFX.lend();
     });
   });
   renderPrefs();
@@ -2519,77 +2571,102 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
     SFX.edgeGraze();
   }
 
-  // ---- 第6節：横切り巨大カットイン（ヒットストップ0.2秒＋残像3枚＋衝撃波）
-  function njCutin(label, t0) {
+  // ---- 第6節：横切り巨大カットイン（残像3枚＋見得の溜め＋衝撃波）
+  function njCutin(label, t0, opts) {
+    opts = opts || {};
+    var ext = !!opts.extended;
+    var dur = ext ? 1450 : 700;
+    var ghostDelay = ext ? 55 : 34;
+    var shockAt = ext ? 320 : 240;
+    var endAt = ext ? 1600 : 820;
     el('njCutinLabel').textContent = label;
     el('njCutinLabelBack').textContent = label;
     njAt(t0, function () {
       njCutinEl.classList.remove('shock');
       njCutinEl.classList.add('active');
       SFX.cutinSlash();
-      var now = performance.now();
-      nj.hsFrom = now + 230; nj.hsTo = now + 430;
+      if (!opts.noHitstop) {
+        var now = performance.now();
+        nj.hsFrom = now + 230; nj.hsTo = now + 430;
+      }
       njCutinWraps.forEach(function (w, i) {
         njAnim(w, [
           { transform: 'translateX(120vw)', easing: 'cubic-bezier(.05,.9,.1,1)' },
-          { transform: 'translateX(0)', offset: 0.34 },
-          { transform: 'translateX(0)', offset: 0.64, easing: 'cubic-bezier(.6,0,.9,.4)' },
+          { transform: 'translateX(0)', offset: ext ? 0.22 : 0.34 },
+          { transform: 'translateX(0)', offset: ext ? 0.72 : 0.64, easing: 'cubic-bezier(.6,0,.9,.4)' },
           { transform: 'translateX(-135vw)' }
-        ], { duration: 700, delay: i * 34, fill: 'both' });
+        ], { duration: dur, delay: i * ghostDelay, fill: 'both' });
       });
-      njAt(240, function () { njCutinEl.classList.add('shock'); });
+      njAt(shockAt, function () { njCutinEl.classList.add('shock'); });
     });
-    njAt(t0 + 820, function () { njCutinEl.classList.remove('active', 'shock'); });
+    njAt(t0 + endAt, function () { njCutinEl.classList.remove('active', 'shock'); });
   }
   // ---- 第6節：Z軸急接近（scale 0.1→2.5）。クラックはフィーバー確定時だけ
-  function njZoom(t0, crack) {
+  function njZoom(t0, crack, opts) {
+    opts = opts || {};
+    var ext = !!opts.extended;
+    var approachDur = ext ? 0.68 : 0.3;
+    var animDur = ext ? 940 : 420;
+    var crashAt = ext ? 680 : 300;
+    var hideAt = ext ? 960 : 440;
+    var crackEnd = ext ? 1800 : 900;
     njAt(t0, function () {
       njZEl.classList.add('active');
-      SFX.zApproach(0.3);
+      SFX.zApproach(approachDur);
       njAnim(njZEmblem, [
         { transform: 'scale(.1) translateY(24vh)', opacity: 0, easing: 'cubic-bezier(.55,0,1,.45)' },
-        { transform: 'scale(.7) translateY(6vh)', opacity: 1, offset: 0.55 },
-        { transform: 'scale(2.5) translateY(0)', opacity: 1, offset: 0.78 },
-        { transform: 'scale(2.6) translateY(0)', opacity: 0 }
-      ], { duration: 420, fill: 'both' });
+        { transform: 'scale(.52) translateY(9vh)', opacity: 1, offset: ext ? 0.42 : 0.55 },
+        { transform: 'scale(2.5) translateY(0)', opacity: 1, offset: ext ? 0.74 : 0.78 },
+        { transform: 'scale(2.65) translateY(0)', opacity: 0 }
+      ], { duration: animDur, fill: 'both' });
     });
-    njAt(t0 + 300, function () {
+    njAt(t0 + crashAt, function () {
       SFX.zCrash();
-      safeFlash('#FFFFFF', 0.7);
+      safeFlash('#FFFFFF', ext ? 0.65 : 0.7);
       if (crack) njCrackEl.classList.add('show');
       cabinetFX.shake();
     });
-    njAt(t0 + 440, function () { njZEl.classList.remove('active'); });
-    if (crack) njAt(t0 + 900, function () { njCrackEl.classList.remove('show'); });
+    njAt(t0 + hideAt, function () { njZEl.classList.remove('active'); });
+    if (crack) njAt(t0 + crackEnd, function () { njCrackEl.classList.remove('show'); });
   }
-  // ---- 第6節：侵略と開放（シャッター＋鎖で暗闇ロック→中央から金/虹の光→吹き飛び開放）
-  function njShutter(t0, rainbow, onBlast) {
+  // ---- 第6節：侵略と開放（シャッター＋鎖で暗闇ロック→溜めの光漏れ→吹き飛び開放）
+  function njShutter(t0, rainbow, onBlast, opts) {
+    opts = opts || {};
+    var ext = !!opts.extended;
+    var closeDur = ext ? 260 : 160;
+    var lockAt = ext ? 260 : 150;
+    var seamAt = ext ? 550 : 240;
+    var seamDur = ext ? 750 : 180;
+    var blastAt = ext ? 1300 : 420;
+    var openDur = ext ? 480 : 260;
+    var fadeDur = ext ? 620 : 300;
+    var endAt = ext ? 1950 : 700;
     njAt(t0, function () {
       njInvEl.classList.add('active');
       njSeamRect.setAttribute('fill', rainbow ? 'url(#njSeamRainbow)' : 'url(#njSeamGold)');
-      njAnim(njShutL, [{ transform: 'translateX(-115%)' }, { transform: 'translateX(0)' }], { duration: 160, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards' });
-      njAnim(njShutR, [{ transform: 'translateX(115%)' }, { transform: 'translateX(0)' }], { duration: 160, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards' });
-      njAt(150, function () { njChains.style.opacity = '1'; SFX.shutterLock(); cabinetFX.shake(); });
+      njAnim(njShutL, [{ transform: 'translateX(-115%)' }, { transform: 'translateX(0)' }], { duration: closeDur, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards' });
+      njAnim(njShutR, [{ transform: 'translateX(115%)' }, { transform: 'translateX(0)' }], { duration: closeDur, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards' });
+      njAt(lockAt, function () { njChains.style.opacity = '1'; SFX.shutterLock(); cabinetFX.shake(); });
     });
-    njAt(t0 + 240, function () {
-      SFX.shutterSeam(0.18);
-      njAnim(njSeam, [{ width: '0vw', opacity: 0 }, { width: '26vw', opacity: 1 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+    njAt(t0 + seamAt, function () {
+      SFX.shutterSeam(seamDur / 1000);
+      njAnim(njSeam, [{ width: '0vw', opacity: 0 }, { width: ext ? '34vw' : '26vw', opacity: 1 }], { duration: seamDur, easing: 'ease-in', fill: 'forwards' });
     });
-    njAt(t0 + 420, function () {
+    njAt(t0 + blastAt, function () {
       njChains.style.opacity = '0';
-      njAnim(njShutL, [{ transform: 'translateX(0)' }, { transform: 'translateX(-150%) rotate(-8deg)' }], { duration: 260, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
-      njAnim(njShutR, [{ transform: 'translateX(0)' }, { transform: 'translateX(150%) rotate(8deg)' }], { duration: 260, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
-      njAnim(njSeam, [{ width: '26vw', opacity: 1 }, { width: '110vw', opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
+      njAnim(njShutL, [{ transform: 'translateX(0)' }, { transform: 'translateX(-150%) rotate(-8deg)' }], { duration: openDur, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
+      njAnim(njShutR, [{ transform: 'translateX(0)' }, { transform: 'translateX(150%) rotate(8deg)' }], { duration: openDur, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
+      njAnim(njSeam, [{ width: ext ? '34vw' : '26vw', opacity: 1 }, { width: '120vw', opacity: 0 }], { duration: fadeDur, easing: 'ease-out', fill: 'forwards' });
       SFX.shutterBlast();
-      safeFlash(rainbow ? '#FF2E93' : '#FFD426', 0.62);
+      safeFlash(rainbow ? '#FF2E93' : '#FFD426', 0.60);
       if (onBlast) onBlast();
     });
-    njAt(t0 + 700, function () {
+    njAt(t0 + endAt, function () {
       njInvEl.classList.remove('active');
       njChains.style.opacity = ''; njSeam.style.opacity = '';
     });
   }
-  // ---- 第7節：スラムタイポグラフィ（scale 3.5→1.0、着地でシェイク＋火花）
+  // ---- 第7節：スラムタイポグラフィ（scale 3.5→1.0、着地でシェイク＋火花＋余韻）
   function njSparksBurst(n) {
     if (njFxOff() || !canAnimate) return;
     var cols = [COL.sun, COL.mint, COL.ember, COL.white, COL.lav];
@@ -2602,11 +2679,12 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
       var an = s.animate([
         { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
         { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d).toFixed(0) + 'px), calc(-50% + ' + (Math.sin(a) * d * 0.7).toFixed(0) + 'px)) scale(.3)', opacity: 0 }
-      ], { duration: 460 + Math.random() * 220, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
+      ], { duration: 540 + Math.random() * 280, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
       (function (node) { an.onfinish = function () { if (node.parentNode) node.parentNode.removeChild(node); }; })(s);
     }
   }
-  function njSlam(t0, kicker, text, sub, rainbow, hold) {
+  function njSlam(t0, kicker, text, sub, rainbow, hold, opts) {
+    opts = opts || {};
     njAt(t0, function () {
       njSlamKicker.textContent = kicker;
       njSlamSub.textContent = sub;
@@ -2620,12 +2698,16 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
       njSlamSvg.classList.add('slam-go');
       njSlamEl.classList.add('show');
     });
-    njAt(t0 + 200, function () { njSparksBurst(cabinetFX.eff() === 'max' ? 22 : 14); cabinetFX.shake(); });
+    njAt(t0 + 260, function () { njSparksBurst(cabinetFX.eff() === 'max' ? 22 : 14); cabinetFX.shake(); });
+    if (opts.secondWave) {
+      njAt(t0 + 820, function () { njSparksBurst(cabinetFX.eff() === 'max' ? 14 : 9); cabinetFX.wave(8); });
+    }
     njAt(t0 + hold, function () { njSlamEl.classList.remove('show'); });
-    njAt(t0 + hold + 240, function () { njSlamSvg.classList.remove('slam-go'); });
+    njAt(t0 + hold + 440, function () { njSlamSvg.classList.remove('slam-go'); });
   }
 
-  // ---- 大当たり突入（V入賞→フィーバー）。戻り値 true＝演出側がファンファーレを鳴らす
+  // ---- 大当たり突入（V入賞→溜め→カットイン→Z接近→侵略開放→ファンファーレ＆スラム余韻→1R開始）
+  // 合計約6.25秒（現行2.45秒の約2.55倍）。BONUS_OPENING 5.8秒 + ヒットストップ 0.45秒 = 6.25秒で1R開始と同期。
   function njEntry(feverAudio) {
     njClearSeq();
     var d = diffBalls();
@@ -2636,21 +2718,29 @@ kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-r
     document.body.classList.toggle('makuri-heat', nj.makuriArmed);
     boardEl.classList.toggle('makuri-fever', nj.makuriArmed);
     if (njFxOff()) {
-      njSlam(0, 'FEVER CONFIRMED', 'FEVER!', '大当たり ' + SPEC.BONUS_ROUNDS + 'R スタート!!', false, 1300);
+      njSlam(0, 'FEVER CONFIRMED', 'FEVER!', '大当たり ' + SPEC.BONUS_ROUNDS + 'R スタート!!', false, 4900);
       nj.seqActive = true;
-      njAt(1600, njClearSeq);
+      njAt(5400, njClearSeq);
       return false;
     }
     nj.seqActive = true;
     nj.pendingAudio = feverAudio;
-    njCutin('V入賞!', 0);
-    njZoom(400, true);
-    njShutter(700, nj.makuriArmed, function () {
+    // Part 1（0〜520ms）：V確定直後の静止の「間」（450msヒットストップ＋重低音鼓動）
+    var now = performance.now();
+    nj.hsFrom = now + 60; nj.hsTo = now + 510;
+    njAt(280, function () { SFX.entryPulse(); });
+    // Part 2（520〜2120ms）：横切り巨大カットイン（見得の溜め＋残像＋衝撃波）
+    njCutin('V入賞!', 520, { extended: true, noHitstop: true });
+    // Part 3（1620〜3420ms）：Z軸急接近＋クラック衝突（フラッシュ1回目：2300ms）
+    njZoom(1620, true, { extended: true });
+    // Part 4（2450〜4400ms）：シャッター封鎖→鎖ロック→光漏れの溜め→吹き飛び開放（フラッシュ2回目：3750ms）＋ロングファンファーレ
+    njShutter(2450, nj.makuriArmed, function () {
       var f = nj.pendingAudio; nj.pendingAudio = null;
       if (f && machine.state === 'bonus') f();
-    });
-    njSlam(1150, nj.makuriArmed ? 'COMEBACK CHANCE' : 'FEVER CONFIRMED', 'FEVER!', '大当たり ' + SPEC.BONUS_ROUNDS + 'R スタート!!', nj.makuriArmed, 950);
-    njAt(2450, njClearSeq);
+    }, { extended: true });
+    // Part 5（3900〜6250ms）：スラムタイポ「FEVER!」＋2段火花＋光の余韻→フェードアウトで1R開始へ
+    njSlam(3900, nj.makuriArmed ? 'COMEBACK CHANCE' : 'FEVER CONFIRMED', 'FEVER!', '大当たり ' + SPEC.BONUS_ROUNDS + 'R スタート!!', nj.makuriArmed, 1900, { secondWave: true });
+    njAt(6250, njClearSeq);
     return true;
   }
   // ---- 大当たり中のV再入賞：軽いカットイン＋Z接近（クラックなし）

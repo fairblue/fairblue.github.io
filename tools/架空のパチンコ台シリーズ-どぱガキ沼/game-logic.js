@@ -59,9 +59,27 @@
     WING_GAP: 0.3,             // 独自設定：2回の開放の間の閉じ時間
     WING_QUEUE_MAX: 2,         // 独自設定：開閉中の始動口入賞は最大2セットまで後ろに積む（それ以上は無効）
 
-    BONUS_OPENING: 1.2,        // 独自設定：V入賞→1R開始までのファンファーレ時間
+    BONUS_OPENING: 5.8,        // 独自設定：V入賞→1R開始までの見せ場＋ファンファーレ時間（演出ヒットストップ0.45s込みで実時間約6.25s）
     ROUND_INTERVAL: 1.0        // 独自設定：ラウンド間の羽根閉鎖時間
   };
+
+  // 設定1〜6（羽根モノの物理パラメータ段階化。設定3が現行スペックと完全一致）
+  var DEFAULT_SETTING = 3;
+  var SETTINGS = {
+    1: { level: 1, label: '設定1', brakeBudget: 0.80, brakeFactor: 0.34, discSpeedScale: 1.12, routeHalf: 0.230, wingOpen: 0.44 },
+    2: { level: 2, label: '設定2', brakeBudget: 1.00, brakeFactor: 0.29, discSpeedScale: 1.06, routeHalf: 0.245, wingOpen: 0.47 },
+    3: { level: 3, label: '設定3', brakeBudget: 1.20, brakeFactor: 0.25, discSpeedScale: 1.00, routeHalf: 0.260, wingOpen: 0.50 },
+    4: { level: 4, label: '設定4', brakeBudget: 1.35, brakeFactor: 0.21, discSpeedScale: 0.94, routeHalf: 0.280, wingOpen: 0.53 },
+    5: { level: 5, label: '設定5', brakeBudget: 1.50, brakeFactor: 0.18, discSpeedScale: 0.88, routeHalf: 0.300, wingOpen: 0.56 },
+    6: { level: 6, label: '設定6', brakeBudget: 1.60, brakeFactor: 0.15, discSpeedScale: 0.82, routeHalf: 0.320, wingOpen: 0.60 }
+  };
+  function normalizeSetting(lv) {
+    var n = Math.round(Number(lv));
+    return (n >= 1 && n <= 6) ? n : DEFAULT_SETTING;
+  }
+  function getSettingConfig(lv) {
+    return SETTINGS[normalizeSetting(lv)];
+  }
 
   // 沼タワー（独自設定：穴の数・幅・回転速度・ブレーキ倍率など。仕様は「3段・穴複数・金のV穴は1つ」）
   // 角度は「円盤上の位置」。玉が乗るのは円盤の手前側（画面下方向 = +π/2）付近。
@@ -126,17 +144,19 @@
   }
 
   // ---------------------------------------------------------------- 羽根スケジュール
-  // 1セット = [開 0.5s][閉 0.3s][開 0.5s]。start からの相対時刻で窓を返す。
-  function wingWindows(start) {
+  // 1セット = [開 openDur][閉 0.3s][開 openDur]。start からの相対時刻で窓を返す。
+  function wingWindows(start, openDur) {
+    var dur = (typeof openDur === 'number' && openDur > 0) ? openDur : SPEC.WING_OPEN;
     var w = [], t = start;
     for (var i = 0; i < SPEC.WING_TIMES; i++) {
-      w.push({ open: t, close: t + SPEC.WING_OPEN, first: i === 0 });
-      t += SPEC.WING_OPEN + SPEC.WING_GAP;
+      w.push({ open: t, close: t + dur, first: i === 0 });
+      t += dur + SPEC.WING_GAP;
     }
     return w;
   }
-  function wingSetLength() {
-    return SPEC.WING_TIMES * SPEC.WING_OPEN + (SPEC.WING_TIMES - 1) * SPEC.WING_GAP;
+  function wingSetLength(openDur) {
+    var dur = (typeof openDur === 'number' && openDur > 0) ? openDur : SPEC.WING_OPEN;
+    return SPEC.WING_TIMES * dur + (SPEC.WING_TIMES - 1) * SPEC.WING_GAP;
   }
 
   // ---------------------------------------------------------------- 払い出し
@@ -148,15 +168,27 @@
   }
 
   // ---------------------------------------------------------------- 沼タワー
-  function Tower(rng) {
+  function Tower(rng, setting) {
     this.rng = rng;
+    this.setting = normalizeSetting(setting);
+    this.cfg = getSettingConfig(this.setting);
+    this.brakeBudget = this.cfg.brakeBudget;
     this.angles = TOWER.stages.map(function () { return rng() * TAU; });
     this.balls = [];
     this.nextId = 1;
-    this.brakeLeft = SPEC.BRAKE_BUDGET;
+    this.brakeLeft = this.brakeBudget;
     this.braking = false;     // 実際に効いているか
     this.brakeHeld = false;   // ボタンが押されているか
   }
+
+  Tower.prototype.setSetting = function (lv) {
+    this.setting = normalizeSetting(lv);
+    this.cfg = getSettingConfig(this.setting);
+    this.brakeBudget = this.cfg.brakeBudget;
+    if (this.balls.length === 0) this.brakeLeft = this.brakeBudget;
+    else if (this.brakeLeft > this.brakeBudget) this.brakeLeft = this.brakeBudget;
+    return this.cfg;
+  };
 
   // 穴 i の円盤上の角度
   function holeAngle(stageIdx, i) {
@@ -170,7 +202,7 @@
   Tower.prototype.holeUnder = function (stageIdx, ballAngle) {
     var st = TOWER.stages[stageIdx];
     for (var i = 0; i < st.holes; i++) {
-      var half = i === st.route ? TOWER.routeHalf : TOWER.holeHalf;
+      var half = i === st.route ? this.cfg.routeHalf : TOWER.holeHalf;
       if (Math.abs(wrapAngle(ballAngle - this.holeWorldAngle(stageIdx, i))) <= half) return i;
     }
     return -1;
@@ -186,10 +218,10 @@
 
   Tower.prototype.isEmpty = function () { return this.balls.length === 0; };
 
-  // 玉を最上段に入れる。空のタワーに入った時だけ「沼チャレンジ」開始＝ブレーキ残量を1.2秒に戻す。
+  // 玉を最上段に入れる。空のタワーに入った時だけ「沼チャレンジ」開始＝ブレーキ残量を現在の設定上限へ戻す。
   Tower.prototype.addBall = function () {
     var newChallenge = this.balls.length === 0;
-    if (newChallenge) this.brakeLeft = SPEC.BRAKE_BUDGET;
+    if (newChallenge) this.brakeLeft = this.brakeBudget;
     var b = this.makeBall(0);
     this.balls.push(b);
     return { ball: b, newChallenge: newChallenge };
@@ -205,7 +237,7 @@
       falling: 0       // >0 の間は穴から次段へ落下中（描画用）
     };
   };
-  Tower.prototype.resetBrake = function () { this.brakeLeft = SPEC.BRAKE_BUDGET; };
+  Tower.prototype.resetBrake = function () { this.brakeLeft = this.brakeBudget; };
 
   // dt: シミュレーション秒（スローモーション中は呼び出し側で縮めて渡す）
   Tower.prototype.update = function (dt, events) {
@@ -221,12 +253,13 @@
         this.brakeLeft = 0;
         events.push({ type: 'brake-empty' });
       }
-      factor = TOWER.brakeFactor;
+      factor = this.cfg.brakeFactor;
     }
-    // 円盤は常に回り続ける
+    // 円盤は常に回り続ける（設定による回転速度倍率を反映）
+    var speedScale = this.cfg.discSpeedScale;
     for (i = 0; i < TOWER.stages.length; i++) {
       var st = TOWER.stages[i];
-      this.angles[i] = (this.angles[i] + st.dir * st.speed * factor * dt) % TAU;
+      this.angles[i] = (this.angles[i] + st.dir * st.speed * speedScale * factor * dt) % TAU;
     }
     // 玉
     var keep = [];
@@ -284,6 +317,7 @@
   function Machine(opts) {
     opts = opts || {};
     this.rng = opts.rng || mulberry32(opts.seed != null ? opts.seed : (Date.now() >>> 0));
+    this.setting = normalizeSetting(opts.setting);
     this.balls = SPEC.START_BALLS;
     this.maxBalls = this.balls;
     this.bonusCount = 0;
@@ -294,10 +328,17 @@
     this.wing = [];          // 通常時の開放窓 {open, close}（絶対時刻）
     this.wingWasOpen = false;
     this.bonus = null;
-    this.tower = new Tower(this.rng);
+    this.tower = new Tower(this.rng, this.setting);
     this.lastMoshimo = -1;
     this.pending = [];       // update 外（onCatch 等）で起きたイベント。次の update で返す
   }
+
+  Machine.prototype.getSetting = function () { return this.setting; };
+  Machine.prototype.getSettingConfig = function () { return getSettingConfig(this.setting); };
+  Machine.prototype.setSetting = function (lv) {
+    this.setting = normalizeSetting(lv);
+    return this.tower.setSetting(this.setting);
+  };
 
   Machine.prototype.track = function () {
     if (this.balls > this.maxBalls) this.maxBalls = this.balls;
@@ -324,7 +365,7 @@
   Machine.prototype.onGeneral = function () { return this.pay(payoutFor('general', this.state)); };
   Machine.prototype.onOut = function () { return 0; };
 
-  // 始動口入賞：通常時は羽根を 0.5s×2 開閉。開閉中なら後ろに積む（最大 WING_QUEUE_MAX セット）。
+  // 始動口入賞：通常時は羽根を wingOpen×2 開閉（設定3=0.5秒）。開閉中なら後ろに積む（最大 WING_QUEUE_MAX セット）。
   Machine.prototype.onStart = function () {
     var paid = this.pay(payoutFor('start', this.state));
     if (this.state !== 'normal') return { scheduled: false, paid: paid };
@@ -334,7 +375,7 @@
     var active = lastClose > this.time;
     if (active && pendingSets >= SPEC.WING_QUEUE_MAX) return { scheduled: false, paid: paid };
     var start = active ? lastClose + SPEC.WING_GAP : this.time;
-    this.wing = this.wing.concat(wingWindows(start));
+    this.wing = this.wing.concat(wingWindows(start, getSettingConfig(this.setting).wingOpen));
     return { scheduled: true, start: start, paid: paid };
   };
 
@@ -467,6 +508,7 @@
   Machine.prototype.snapshot = function () {
     return {
       balls: this.balls, maxBalls: this.maxBalls, bonusCount: this.bonusCount,
+      setting: this.setting,
       state: this.state,
       round: this.bonus ? this.bonus.round : 0,
       rounds: this.bonus ? this.bonus.rounds : 0,
@@ -476,6 +518,7 @@
       wingOpen: this.isWingOpen(),
       towerBalls: this.tower.balls.length,
       brakeLeft: this.tower.brakeLeft,
+      brakeBudget: this.tower.brakeBudget,
       braking: this.tower.braking
     };
   };
@@ -495,12 +538,16 @@
   return {
     SPEC: SPEC,
     TOWER: TOWER,
+    SETTINGS: SETTINGS,
+    DEFAULT_SETTING: DEFAULT_SETTING,
     MOSHIMO: MOSHIMO,
     POWER_BANDS: POWER_BANDS,
     LAUNCH_MIN_POWER: LAUNCH_MIN_POWER,
     REQUEST_EMAIL: REQUEST_EMAIL,
     mulberry32: mulberry32,
     wrapAngle: wrapAngle,
+    normalizeSetting: normalizeSetting,
+    getSettingConfig: getSettingConfig,
     pickMoshimo: pickMoshimo,
     powerBand: powerBand,
     launchSpeed: launchSpeed,
