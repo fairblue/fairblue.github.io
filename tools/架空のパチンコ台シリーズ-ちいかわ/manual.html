@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120a1f">
+<title>説明書｜P ちいかわ なんか小さくてかわいいやつ 99ver.（妄想機種）</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0e0818;
+  --bg-elev: #191029;
+  --bg-card: #211636;
+  --bg-soft: #2b1d45;
+  --ink: #f6f0fb;
+  --ink-sub: #c6b6d8;
+  --ink-dim: #9e8cb4;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 210, 120, 0.38);
+  --pink: #ff7fb0;
+  --pink-hot: #ff3d81;
+  --gold: #ffd84a;
+  --cyan: #4cd8ff;
+  --mint: #49f2a1;
+  --violet: #a77bff;
+  --danger: #ff6b81;
+  --rainbow: linear-gradient(90deg, #ff3d81, #ffc93c, #f6ff5c, #49f2a1, #3ec8ff, #9b6bff, #ff3d81);
+  --scrollbar-thumb: #6f5494;
+  --scrollbar-track: #160d24;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
+  ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; padding: 0; }
+body {
+  background:
+    radial-gradient(900px 420px at 15% -5%, rgba(255, 61, 129, 0.16), transparent 60%),
+    radial-gradient(800px 420px at 88% 8%, rgba(62, 200, 255, 0.14), transparent 58%),
+    radial-gradient(700px 500px at 50% 100%, rgba(155, 107, 255, 0.14), transparent 65%),
+    var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-text-size-adjust: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+a { color: var(--cyan); text-underline-offset: 3px; }
+a:hover { color: var(--gold); }
+a:focus-visible, .table-wrapper:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.rainbow-bar {
+  height: 4px;
+  background: var(--rainbow);
+  background-size: 200% 100%;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(14, 8, 24, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 13px;
+  color: #16091f;
+  background: linear-gradient(135deg, #ffd84a 0%, #ff8fc0 55%, #7de5ff 100%);
+  box-shadow: 0 2px 14px rgba(255, 127, 176, 0.35);
+  white-space: nowrap;
+}
+.back-btn:hover {
+  color: #16091f;
+  filter: brightness(1.08);
+}
+.topbar-title {
+  font-size: 12px;
+  color: var(--ink-sub);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 18px 14px calc(36px + env(safe-area-inset-bottom));
+}
+
+.hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 22px 18px 20px;
+  background: linear-gradient(160deg, rgba(46, 25, 76, 0.96), rgba(21, 12, 36, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--rainbow);
+}
+.kicker {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  font-weight: 700;
+}
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(20px, 5vw, 28px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.hero h1 small {
+  display: inline-block;
+  font-size: 0.62em;
+  font-weight: 600;
+  color: var(--pink);
+  margin-left: 4px;
+}
+.hero-lead {
+  margin: 0 0 14px;
+  color: var(--ink-sub);
+  font-size: 14px;
+}
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+}
+.badge.hot {
+  border-color: rgba(255, 216, 74, 0.55);
+  background: rgba(255, 216, 74, 0.12);
+  color: #ffe88f;
+}
+.badge.pink {
+  border-color: rgba(255, 127, 176, 0.55);
+  background: rgba(255, 127, 176, 0.12);
+  color: #ffc1da;
+}
+.badge.notice {
+  border-color: rgba(76, 216, 255, 0.45);
+  background: rgba(76, 216, 255, 0.1);
+  color: #b7ecff;
+}
+
+.toc {
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 8px;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.toc a:hover {
+  background: rgba(255, 127, 176, 0.14);
+  border-color: rgba(255, 216, 74, 0.45);
+  color: #fff;
+}
+.toc-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  color: #16091f;
+  background: linear-gradient(135deg, var(--gold), var(--pink));
+  flex: none;
+}
+
+.chapter {
+  background: linear-gradient(180deg, rgba(33, 22, 54, 0.94), rgba(25, 16, 41, 0.96));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 18px;
+  margin-bottom: 16px;
+  scroll-margin-top: 64px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.chapter-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.chapter-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #14081d;
+  background: var(--rainbow);
+  background-size: 180% 100%;
+  flex: none;
+}
+.chapter h2 {
+  margin: 0;
+  font-size: clamp(17px, 4vw, 20px);
+  line-height: 1.35;
+}
+.chapter h3 {
+  margin: 16px 0 8px;
+  font-size: 15px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chapter h3::before {
+  content: "";
+  width: 4px;
+  height: 15px;
+  border-radius: 99px;
+  background: var(--rainbow);
+  display: inline-block;
+  flex: none;
+}
+.chapter p { margin: 0 0 10px; color: var(--ink); }
+.chapter p:last-child { margin-bottom: 0; }
+.chapter ul { margin: 6px 0 12px; padding-left: 1.35em; }
+.chapter li { margin-bottom: 6px; color: var(--ink); }
+.chapter li:last-child { margin-bottom: 0; }
+.sub { color: var(--ink-sub); font-size: 13px; }
+strong.hl { color: var(--gold); }
+strong.pk { color: var(--pink); }
+
+.callout {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 216, 74, 0.08);
+  border: 1px solid rgba(255, 216, 74, 0.35);
+  font-size: 14px;
+}
+.callout.pink {
+  background: rgba(255, 61, 129, 0.09);
+  border-color: rgba(255, 127, 176, 0.4);
+}
+.callout.warn {
+  background: rgba(255, 107, 129, 0.1);
+  border-color: rgba(255, 107, 129, 0.45);
+}
+.callout-title {
+  margin: 0 0 4px;
+  font-weight: 800;
+  color: var(--gold);
+  font-size: 14px;
+}
+.callout.pink .callout-title { color: #ffb3d0; }
+.callout.warn .callout-title { color: #ff9aab; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 10px 0 4px;
+}
+.card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 14px;
+}
+.card-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--gold);
+  white-space: nowrap;
+}
+.tag.left { background: rgba(76, 216, 255, 0.16); color: #9de8ff; }
+.tag.right { background: rgba(255, 216, 74, 0.18); color: #ffe680; }
+.tag.pink { background: rgba(255, 127, 176, 0.18); color: #ffc1da; }
+.tag.mint { background: rgba(73, 242, 161, 0.16); color: #9cf8ca; }
+
+/* フロー図 */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.flow-step {
+  position: relative;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 216, 74, 0.25);
+  border-radius: 14px;
+  padding: 12px;
+}
+.flow-step .step-k {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--pink);
+  margin-bottom: 4px;
+}
+.flow-step .step-t {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.flow-step .step-d {
+  font-size: 12.5px;
+  color: var(--ink-sub);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* 3段演出タイムライン */
+.phases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+.phase {
+  border-radius: 14px;
+  padding: 12px 13px;
+  background: rgba(14, 8, 24, 0.65);
+  border: 1px solid var(--line);
+}
+.phase-sec {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 900;
+  color: #16091f;
+  background: var(--gold);
+  padding: 1px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.phase h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #fff;
+}
+.phase p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-sub);
+  line-height: 1.55;
+}
+
+/* 保留色ドット */
+.hold-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.hold-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+}
+.dot.w { background: #ffffff; }
+.dot.b { background: #5aa0ff; }
+.dot.g { background: #5fd68a; }
+.dot.r { background: #ff4d5e; box-shadow: 0 0 8px #ff4d5e; }
+.dot.y { background: #ffc93c; box-shadow: 0 0 8px #ffc93c; }
+.dot.rb { background: conic-gradient(#ff3d81, #ffc93c, #f6ff5c, #49f2a1, #3ec8ff, #9b6bff, #ff3d81); box-shadow: 0 0 8px #ff7fb0; }
+
+/* スペック表（キー・値） */
+.kv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 6px 0 10px;
+}
+.kv-table th, .kv-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.kv-table th {
+  width: 32%;
+  min-width: 112px;
+  color: var(--ink-sub);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kv-table tr:last-child th, .kv-table tr:last-child td { border-bottom: 0; }
+
+/* レスポンシブデータテーブル（設定1〜6表） */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  margin: 10px 0 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(14, 8, 24, 0.55);
+  container-type: inline-size;
+}
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  --label-1: "設定";
+  --label-2: "通常確率倍率";
+  --label-3: "本格モード 通常確率";
+  --label-4: "Vチャレンジ 通常確率";
+  --label-5: "RUSH（ST）中";
+}
+.data-table caption {
+  text-align: left;
+  padding: 10px 12px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-sub);
+  border-bottom: 1px solid var(--line);
+}
+.data-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+.data-table thead th {
+  background: #281942;
+  color: var(--gold);
+  font-weight: 800;
+  padding: 10px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+.data-table tbody th,
+.data-table tbody td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.data-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: #1b112d;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+}
+.data-table tbody tr:last-child th,
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table tbody tr.is-default th {
+  background: #36204f;
+  color: var(--gold);
+}
+.data-table tbody tr.is-default td {
+  background: rgba(255, 216, 74, 0.09);
+  font-weight: 700;
+}
+.def-pill {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #16091f;
+  background: var(--gold);
+  vertical-align: middle;
+}
+
+@container (width < 560px) {
+  .data-table,
+  .data-table thead,
+  .data-table tbody,
+  .data-table tr,
+  .data-table th,
+  .data-table td {
+    display: block;
+  }
+  .data-table thead {
+    display: none;
+  }
+  .data-table tbody {
+    padding: 8px;
+  }
+  .data-table tbody tr {
+    margin-block-end: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .data-table tbody tr:last-child {
+    margin-block-end: 0;
+  }
+  .data-table tbody tr.is-default {
+    border-color: rgba(255, 216, 74, 0.55);
+  }
+  .data-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .data-table tbody td {
+    padding: 7px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .data-table tbody td::before {
+    font-weight: 700;
+    color: var(--ink-sub);
+    flex: none;
+  }
+  .data-table tbody td:nth-child(2)::before { content: var(--label-2) ": "; }
+  .data-table tbody td:nth-child(3)::before { content: var(--label-3) ": "; }
+  .data-table tbody td:nth-child(4)::before { content: var(--label-4) ": "; }
+  .data-table tbody td:nth-child(5)::before { content: var(--label-5) ": "; }
+}
+
+/* UIキー表示 */
+.kbd {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.custom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.custom-item {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+.custom-item .ci-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.custom-item .ci-name { font-weight: 800; color: #fff; font-size: 14px; }
+.custom-item .ci-opt { font-size: 11.5px; color: var(--gold); font-weight: 700; }
+.custom-item p { margin: 0; font-size: 13px; color: var(--ink-sub); line-height: 1.55; }
+
+.footer {
+  margin-top: 22px;
+  padding: 18px 14px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-size: 12.5px;
+}
+.footer .back-wrap { margin-bottom: 14px; }
+.footer p { margin: 4px 0; }
+
+@media (max-width: 520px) {
+  .kv-table th, .kv-table td { display: block; width: 100%; padding: 6px 8px; }
+  .kv-table th { border-bottom: 0; padding-bottom: 2px; font-size: 12px; color: var(--gold); }
+  .kv-table td { padding-top: 0; padding-bottom: 10px; }
+  .chapter { padding: 16px 14px; }
+  .hero { padding: 18px 14px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .toc a { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="rainbow-bar" aria-hidden="true"></div>
+
+<nav class="topbar" aria-label="ページ上部ナビゲーション">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">◀ 遊びに戻る</a>
+    <span class="topbar-title">P ちいかわ 99ver.（妄想機種）説明書</span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <p class="kicker">架空のパチンコ台シリーズ 第1弾｜公式マニュアル風ガイド</p>
+    <h1>P ちいかわ なんか小さくてかわいいやつ 99ver.<small>（妄想機種）</small></h1>
+    <p class="hero-lead">遊び方・スペック・RUSH継続率80%固定の仕組み・設定1〜6の確率階段・演出のみどころ・カスタム設定を1ページにまとめています。</p>
+    <div class="badge-row">
+      <span class="badge hot">初当たり100% RUSH突入</span>
+      <span class="badge hot">RUSH継続率 80%固定</span>
+      <span class="badge pink">設定 1〜6 搭載</span>
+      <span class="badge notice">無料・課金なし・換金なし</span>
+    </div>
+    <ol class="toc" aria-label="目次">
+      <li><a href="#sec-about"><span class="toc-num">1</span>この台について</a></li>
+      <li><a href="#sec-play"><span class="toc-num">2</span>遊び方</a></li>
+      <li><a href="#sec-spec"><span class="toc-num">3</span>スペック</a></li>
+      <li><a href="#sec-rush"><span class="toc-num">4</span>連チャン（RUSH）</a></li>
+      <li><a href="#sec-setting"><span class="toc-num">5</span>設定1〜6</a></li>
+      <li><a href="#sec-effects"><span class="toc-num">6</span>演出のみどころ</a></li>
+      <li><a href="#sec-controls"><span class="toc-num">7</span>操作案内</a></li>
+      <li><a href="#sec-caution"><span class="toc-num">8</span>ご注意</a></li>
+    </ol>
+  </header>
+
+  <!-- ① この台について -->
+  <section class="chapter" id="sec-about" aria-labelledby="h-about">
+    <div class="chapter-head">
+      <span class="chapter-num">①</span>
+      <h2 id="h-about">この台について</h2>
+    </div>
+    <p>『<strong>P ちいかわ なんか小さくてかわいいやつ 99ver.（妄想機種）</strong>』は、「もしも『ちいかわ』がパチンコになったら」をテーマにしたWebブラウザ向けの非公式ファン妄想パチンコ台です。</p>
+    <p>甘デジ帯の初当たり確率（デフォルト設定4で <strong class="hl">1/99.9</strong>）と、<strong class="hl">初当たり後100% RUSH突入・継続率80%固定</strong>の連チャン設計を組み合わせており、スマホでもPCでもインストール不要ですぐに遊べます。</p>
+    <div class="callout pink">
+      <p class="callout-title">非公式ファン企画・完全無料</p>
+      <p>ちいかわの公式パチンコ化ではありません。原作・権利者・実在のメーカーとは無関係で、キャラクターの絵や公式画像・著作権音源は使用していません。無料・課金なし・換金なしで、玉はお金や景品と交換できません。</p>
+    </div>
+  </section>
+
+  <!-- ② 遊び方 -->
+  <section class="chapter" id="sec-play" aria-labelledby="h-play">
+    <div class="chapter-head">
+      <span class="chapter-num">②</span>
+      <h2 id="h-play">遊び方</h2>
+    </div>
+    <p>盤面下の <span class="kbd">長押しで発射</span> ボタンを押している間、玉が盤面へ打ち出されます。押し続けずに遊びたいときは <span class="kbd">AUTO</span> ボタンで自動発射できます（大当たり中のみ自動で一時停止します）。持ち玉が減ったら <span class="kbd">玉を補充（無料）</span> でいつでも1,000個補充できます。</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <p class="card-title">通常時：左打ち <span class="tag left">LEFT</span></p>
+        <p class="sub">通常時は盤面の左側から打ち出し、中央のヘソ（始動口）へ玉を入れます。ヘソ入賞で保留が最大4個まで貯まり、液晶が回転します。</p>
+      </div>
+      <div class="card">
+        <p class="card-title">大当たり・電サポ中：右打ち <span class="tag right">RIGHT</span></p>
+        <p class="sub">大当たり中およびRUSH（電サポ）中は右レールから打ち出します。右打ち中は右レールに上向きの光るシェブロンが脈動表示されます。</p>
+      </div>
+    </div>
+
+    <h3>スルーゲートと電チュー</h3>
+    <ul>
+      <li><strong>スルーゲート</strong>：右打ちルートの入口に配置されています。玉が通過するとゲートが金色に発光します。</li>
+      <li><strong>電チュー連動</strong>：電サポ（RUSH）中にスルーゲートへ玉を通すと、電チューの開放時間が<strong>2.2秒延長</strong>され、羽根が羽ばたいて玉が入りやすくなります（当選確率や賞球数自体は変わりません）。</li>
+    </ul>
+
+    <h3>自動／手動の右打ち切替</h3>
+    <ul>
+      <li><strong>自動切替（初期設定）</strong>：通常時は左打ち、大当たり中・電サポ（RUSH）中は右打ちへ自動で切り替わります。</li>
+      <li><strong>手動切替</strong>：盤面下の <span class="kbd">左打ち</span>／<span class="kbd">右打ち</span> ボタンを押すと手動モードになり、打ち方を自由に反転できます。左打ちのまま大当たりや電サポに入った場合は、右打ちへの切替案内メッセージが1回だけ表示されます。</li>
+      <li>自動に戻したいときは、<span class="kbd">カスタム設定</span> 内の「<strong>右打ち切替</strong>」から「自動」を選んでください。</li>
+    </ul>
+  </section>
+
+  <!-- ③ スペック -->
+  <section class="chapter" id="sec-spec" aria-labelledby="h-spec">
+    <div class="chapter-head">
+      <span class="chapter-num">③</span>
+      <h2 id="h-spec">スペック</h2>
+    </div>
+    <p>上部のモード切替から、じっくり打てる <span class="kbd">本格モード 1/99.9</span> と、短時間で大当たりや連チャンを体験できる <span class="kbd">Vチャレンジ 1/9.9</span> をいつでも切り替えられます。</p>
+
+    <table class="kv-table" aria-label="基本スペック表">
+      <tbody>
+        <tr><th>機種名</th><td>P ちいかわ なんか小さくてかわいいやつ 99ver.（妄想機種）</td></tr>
+        <tr><th>タイプ</th><td>デジパチ・甘デジ・RUSH継続率80%固定機</td></tr>
+        <tr><th>本格モード 初当たり確率</th><td><strong>1/99.9</strong>（デフォルト設定4基準｜設定1〜6で 1/124.9〜1/86.1）</td></tr>
+        <tr><th>Vチャレンジ 初当たり確率</th><td><strong>1/9.9</strong>（デフォルト設定4基準｜設定1〜6で 1/12.4〜1/8.5）<br><span class="sub">短時間で大当たりと連チャンを体験するためのモードです。</span></td></tr>
+        <tr><th>RUSH突入率</th><td><strong>100%</strong>（初当たり時は必ずRUSH突入）</td></tr>
+        <tr><th>RUSH継続率</th><td><strong>80%固定</strong>（全設定・両モード共通｜変動ごとに継続抽選）</td></tr>
+        <tr><th>初当たり振り分け</th><td>10R 50% ／ 5R 30% ／ 3R 20%（すべてRUSH突入）</td></tr>
+        <tr><th>RUSH中振り分け</th><td>10R 60% ／ 5R 40%（継続率80%で連チャン継続）</td></tr>
+        <tr><th>出玉</th><td>1R＝約100個（10R＝約1,000個）</td></tr>
+        <tr><th>保留</th><td>最大4個</td></tr>
+        <tr><th>図柄</th><td>1 草／2 チャルメラ／3 さすまた／4 ごちそう／5 パジャマ／6 杖／7 ほめられリボン<br><span class="sub">どの図柄で当たってもRUSH突入。7揃いはプレミアム（10R確定）。RUSH中の当たりは奇数図柄のみで揃います。</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ④ 連チャン（RUSH）の仕組み -->
+  <section class="chapter" id="sec-rush" aria-labelledby="h-rush">
+    <div class="chapter-head">
+      <span class="chapter-num">④</span>
+      <h2 id="h-rush">連チャン（RUSH）の仕組み</h2>
+    </div>
+    <p>当たった後すぐ終わってしまうストレスを減らすため、初当たり後は<strong>必ずRUSHへ突入</strong>し、変動ごとに<strong>80%の継続抽選</strong>を行うシンプルな連チャン設計を採用しています。</p>
+
+    <div class="flow" aria-label="RUSHのゲームフロー">
+      <div class="flow-step">
+        <div class="step-k">STEP 1</div>
+        <div class="step-t">初当たり → 必ずRUSH突入</div>
+        <p class="step-d">どの図柄で当たってもRUSH突入率100%。大当たり消化後に覚醒ZONE（RUSH）へ入ります。</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-k">STEP 2</div>
+        <div class="step-t">継続抽選 80%固定</div>
+        <p class="step-d">全設定・両モード共通で、RUSH中の変動ごとに80%で継続抽選を行います（平均約5連）。</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-k">STEP 3</div>
+        <div class="step-t">継続で +1連＆出玉加算</div>
+        <p class="step-d">80%に当選すると連チャン回数が+1され、10R（60%）または5R（40%）の出玉が加算されます。</p>
+      </div>
+      <div class="flow-step">
+        <div class="step-k">STEP 4</div>
+        <div class="step-t">終了時はリザルト表示</div>
+        <p class="step-d">20%で終了すると、単発・連チャンいずれの場合もリザルト幕に最終連チャン回数と累計獲得出玉を表示して通常時へ戻ります。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p class="callout-title">RUSH中の常時表示HUDとリザルト幕</p>
+      <p>RUSH滞在中は盤面下部のHUD（<strong>RUSH 80%</strong>）に現在の連チャン回数と累計獲得出玉を常時表示します。終了時は単発（1回終了）なら落ち着いた表示、2連以上なら達成ゴールドのリザルト幕で結果を確認できます。</p>
+    </div>
+  </section>
+
+  <!-- ⑤ 設定1〜6 -->
+  <section class="chapter" id="sec-setting" aria-labelledby="h-setting">
+    <div class="chapter-head">
+      <span class="chapter-num">⑤</span>
+      <h2 id="h-setting">設定1〜6</h2>
+    </div>
+    <p><span class="kbd">カスタム設定</span> パネル内の「<strong>台の設定</strong>」から、実機のように<strong>設定1〜6</strong>をいつでも変更できます。デフォルトは<strong>設定4</strong>で、変更内容はブラウザに自動保存されます。</p>
+
+    <div tabindex="0" role="region" aria-labelledby="setting-table-caption" class="table-wrapper">
+      <table class="data-table">
+        <caption id="setting-table-caption">設定1〜6の通常確率（初当たり確率）階段とRUSH（ST）中仕様</caption>
+        <thead>
+          <tr>
+            <th scope="col">設定</th>
+            <th scope="col">通常確率倍率</th>
+            <th scope="col">本格モード 通常確率</th>
+            <th scope="col">Vチャレンジ 通常確率</th>
+            <th scope="col">RUSH（ST）中</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">設定 1</th>
+            <td>0.80倍</td>
+            <td>1 / 124.9</td>
+            <td>1 / 12.4</td>
+            <td>全設定共通（継続率80%固定）</td>
+          </tr>
+          <tr>
+            <th scope="row">設定 2</th>
+            <td>0.88倍</td>
+            <td>1 / 113.5</td>
+            <td>1 / 11.3</td>
+            <td>全設定共通（継続率80%固定）</td>
+          </tr>
+          <tr>
+            <th scope="row">設定 3</th>
+            <td>0.95倍</td>
+            <td>1 / 105.2</td>
+            <td>1 / 10.4</td>
+            <td>全設定共通（継続率80%固定）</td>
+          </tr>
+          <tr class="is-default">
+            <th scope="row">設定 4 <span class="def-pill">デフォルト</span></th>
+            <td>1.00倍</td>
+            <td>1 / 99.9</td>
+            <td>1 / 9.9</td>
+            <td>全設定共通（継続率80%固定）</td>
+          </tr>
+          <tr>
+            <th scope="row">設定 5</th>
+            <td>1.08倍</td>
+            <td>1 / 92.5</td>
+            <td>1 / 9.2</td>
+            <td>全設定共通（継続率80%固定）</td>
+          </tr>
+          <tr>
+            <th scope="row">設定 6</th>
+            <td>1.16倍</td>
+            <td>1 / 86.1</td>
+            <td>1 / 8.5</td>
+            <td>全設定共通（継続率80%固定）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <p class="callout-title">設定が効く範囲について（重要）</p>
+      <p>設定1〜6で変化するのは<strong>通常時の初当たり確率のみ</strong>です。<strong>RUSH（ST）中の継続抽選確率は全設定・両モード共通（80%固定）</strong>であり、RUSH突入率（100%）やラウンド振り分けも全設定共通です。また、通常時の演出信頼度も全設定・両モードで表示どおりの当たりやすさになるよう調整されています。</p>
+    </div>
+  </section>
+
+  <!-- ⑥ 演出のみどころ -->
+  <section class="chapter" id="sec-effects" aria-labelledby="h-effects">
+    <div class="chapter-head">
+      <span class="chapter-num">⑥</span>
+      <h2 id="h-effects">演出のみどころ</h2>
+    </div>
+
+    <h3>先バレ（入賞時先読み＆保留変化）</h3>
+    <p>玉がヘソに入って新しい保留が点灯した瞬間、<strong>赤・金・虹</strong>の熱い保留であれば専用音と枠ランプ点滅で即座に先読み告知（先バレ）が発生します。さらに保留変化とは別に「<strong>群予告</strong>（信頼度約80%）」も搭載しています。</p>
+    <ul class="hold-list" aria-label="保留色の段階">
+      <li class="hold-chip"><span class="dot w" aria-hidden="true"></span>白（通常）</li>
+      <li class="hold-chip"><span class="dot b" aria-hidden="true"></span>青（約5%）</li>
+      <li class="hold-chip"><span class="dot g" aria-hidden="true"></span>緑（約15%）</li>
+      <li class="hold-chip"><span class="dot r" aria-hidden="true"></span>赤：キメラの先読み（約40%）</li>
+      <li class="hold-chip"><span class="dot y" aria-hidden="true"></span>金（約75%）</li>
+      <li class="hold-chip"><span class="dot rb" aria-hidden="true"></span>虹（約95%）</li>
+    </ul>
+
+    <h3>段階的エスカレーション（リーチ発展＆大当たり3段演出）</h3>
+    <p>リーチはノーマル（郎入店チャレンジ／三ツ星レストラン／ほめられリボン）から、スーパーリーチ（穴に落ちた編／おっきい討伐編／なんとかバニア編／杖編／草むしり検定編／むちゃフェス編）、プレミアム（かぶとむし編／セイレーン編／夢編）へと段階的に信頼度が上昇します。タイマーストック（最大3個）、横切り巨大カットイン、おっきい討伐編での「<strong>押し合いバトル</strong>（タップ／SPACEで反撃）」、ブラックアウトフリーズ、確定演出・復活演出も用意しています。</p>
+    <p>大当たり確定からラウンド1開始までの「見せ場」は、従来の2.2秒から<strong>5.5秒の3段構成</strong>へ拡張し、当たりの瞬間をゆっくり味わえるようにしています。</p>
+    <div class="phases" aria-label="大当たり見せ場の3段構成">
+      <div class="phase">
+        <span class="phase-sec">1. 静寂の溜め｜0.9秒</span>
+        <h4>暗転＆スロー拡大</h4>
+        <p>BGM・サブドローン・筐体FXを落とし、揃った図柄のスロー拡大と微震、低いベース音で期待を溜めます。</p>
+      </div>
+      <div class="phase">
+        <span class="phase-sec">2. 告知・ファンファーレ｜2.2秒</span>
+        <h4>一斉解放＆役物落下</h4>
+        <p>静寂明けにファンファーレ・星役物バウンス落下・紙吹雪・筐体FXが一斉に解放。7揃い時は金昇格＆Z軸画面破壊へ発展します。</p>
+      </div>
+      <div class="phase">
+        <span class="phase-sec">3. 余韻・段階的積み上げ｜2.4秒</span>
+        <h4>残響からラウンド開始へ</h4>
+        <p>ファンファーレ残響和音と光の減衰とともに「右打ちで」→「アタッカー開放」→「ROUND 1 START」を3段表示してラウンドへ繋ぎます。</p>
+      </div>
+    </div>
+    <p class="sub">このほか、ハマり継続時の空気冷却演出、差玉マイナス圏からの逆転捲り演出、RUSH滞在中の「覚醒ZONE」（紅蓮／黄金演出＋専用BGM）も連動します。</p>
+
+    <h3>役物ギミック・筐体FX・重低音</h3>
+    <div class="grid-2">
+      <div class="card">
+        <p class="card-title">役物ギミック <span class="tag pink">盤面稼働</span></p>
+        <p class="sub">大当たり告知で落下・回転・拡大・放射光する<strong>星役物</strong>（リーチ中・ラウンド中は液晶右上へ自動退避）、ラウンド中に開閉・脈動する<strong>アタッカー</strong>、ゲート連動で羽ばたく<strong>電チュー羽根</strong>が連動します。</p>
+      </div>
+      <div class="card">
+        <p class="card-title">筐体FX＆重低音 <span class="tag mint">画面全体＆音響</span></p>
+        <p class="sub">盤面の外側まで覆う<strong>虹色フレーム</strong>・画面外からの<strong>飛来物</strong>・プレミアム時の<strong>虹色ウォッシュ</strong>を搭載（通常時は完全非表示でメリハリ維持）。Web Audio合成による重低音ドロップ・RUSH中サブドローン・ラウド版BGMも鳴り響きます。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑦ 操作案内 -->
+  <section class="chapter" id="sec-controls" aria-labelledby="h-controls">
+    <div class="chapter-head">
+      <span class="chapter-num">⑦</span>
+      <h2 id="h-controls">操作案内</h2>
+    </div>
+    <h3>基本ボタン</h3>
+    <ul>
+      <li><span class="kbd">本格モード 1/99.9</span> ／ <span class="kbd">Vチャレンジ 1/9.9</span>：遊技モードを切り替えます。</li>
+      <li><span class="kbd">音 ON</span> ／ <span class="kbd">音 OFF</span>：効果音とBGMのミュートを切り替えます。</li>
+      <li><span class="kbd">長押しで発射</span>：押している間、玉を発射します。</li>
+      <li><span class="kbd">AUTO</span>：自動発射のON/OFFを切り替えます（大当たり中は自動で休止）。</li>
+      <li><span class="kbd">左打ち</span> ／ <span class="kbd">右打ち</span>：手動で打ち出し側を反転します。</li>
+      <li><span class="kbd">玉を補充（無料）</span>：持ち玉を1,000個補充します。</li>
+    </ul>
+
+    <h3>カスタム設定（6項目＋台の設定）</h3>
+    <p><span class="kbd">カスタム設定</span> ボタンを押すと設定パネルが開きます。変更した内容はブラウザに保存され、次回開いたときも復元されます。</p>
+    <div class="custom-grid">
+      <div class="custom-item">
+        <div class="ci-head"><span class="ci-name">1. 音量</span><span class="ci-opt">スライダー（0〜100）</span></div>
+        <p>BGMと効果音の全体音量を調整します（初期値45）。</p>
+      </div>
+      <div class="custom-item">
+        <div class="ci-head"><span class="ci-name">2. 低音の強さ</span><span class="ci-opt">OFF ／ 弱 ／ 強</span></div>
+        <p>重低音ドロップや大当たり・RUSH中のサブドローンの強さを調整します。</p>
+      </div>
+      <div class="custom-item">
+        <div class="ci-head"><span class="ci-name">3. 右打ち切替</span><span class="ci-opt">自動 ／ 手動</span></div>
+        <p>大当たり・電サポ時の右打ち切替を自動にするか、手動ボタン操作にするかを選びます。</p>
+      </div>
+      <div class="custom-item">
+        <div class="ci-head"><span class="ci-name">4. 演出の派手さ</span><span class="ci-opt">控えめ ／ 通常 ／ 派手</span></div>
+        <p>筐体FX・紙吹雪量・フラッシュ・残像の強さを切り替えます。点滅を抑えたい場合は「控えめ」を選んでください。</p>
+      </div>
+      <div class="custom-item">
+        <div class="ci-head"><span class="ci-name">5. 発射間隔</span><span class="ci-opt">標準 ／ 高速</span></div>
+        <p>玉の打ち出しテンポを標準（250ms）または高速（170ms）から選べます。</p>
+      </div>
+      <div class="custom-item">
+        <div class="ci-head"><span class="ci-name">6. 振動</span><span class="ci-opt">OFF ／ ON</span></div>
+        <p>演出に合わせた端末のバイブレーションを切り替えます（対応機種のみ）。</p>
+      </div>
+    </div>
+    <p class="sub">※同じカスタム設定パネルの最下部にある「<strong>台の設定</strong>（1〜6）」から、通常時の初当たり確率も切り替えられます。</p>
+  </section>
+
+  <!-- ⑧ ご注意 -->
+  <section class="chapter" id="sec-caution" aria-labelledby="h-caution">
+    <div class="chapter-head">
+      <span class="chapter-num">⑧</span>
+      <h2 id="h-caution">ご注意</h2>
+    </div>
+    <div class="callout warn">
+      <p class="callout-title">光の点滅・激しい動きについて</p>
+      <p>光過敏への配慮として、全画面フラッシュは1秒あたり3回以下に制限し、筐体フレームの明滅も滑らかな周期に抑えています。それでも光や動きが気になるときは、カスタム設定の「<strong>演出の派手さ</strong>」を「<strong>控えめ</strong>」に設定してください（フラッシュ・虹色ウォッシュ・残像・飛来物・シェイクが抑制されます）。また、端末・ブラウザの「動きを減らす（<code>prefers-reduced-motion: reduce</code>）」設定にも連動します。明るい場所で画面から適度に離れてお楽しみください。</p>
+    </div>
+    <div class="callout">
+      <p class="callout-title">音量・重低音について</p>
+      <p>ページを開いた直後に突然音が出ることはありませんが、大当たり中・RUSH中はBGMの音圧や重低音が大きくなる演出が入ります。イヤホンやヘッドホンをお使いの際は、最初は小さめの音量で試し、<span class="kbd">音 ON / 音 OFF</span> やカスタム設定の「<strong>音量</strong>」「<strong>低音の強さ</strong>」で耳に負担のない強さへ調整してください。</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="back-wrap">
+      <a class="back-btn" href="index.html">◀ 遊びに戻る</a>
+    </div>
+    <p>もしも『ちいかわ』がパチンコになったら｜非公式のファン妄想企画です。ちいかわの公式パチンコ化ではありません。</p>
+    <p>原作・権利者・実在のメーカーとは関係ありません。無料・課金なし・換金なし。</p>
+  </footer>
+</main>
+</body>
+</html>

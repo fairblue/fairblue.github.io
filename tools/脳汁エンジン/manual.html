@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>説明書 | ドーパミン補充サイト（脳汁エンジン）</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-void: #050508;
+    --bg-panel: #0b0c12;
+    --bg-panel-hi: #12141f;
+    --bg-elevated: #171a28;
+    --border-dim: rgba(255, 255, 255, 0.14);
+    --border-hi: rgba(255, 255, 255, 0.28);
+    --text-main: #f2f5ff;
+    --text-sub: #c6cfe6;
+    --text-muted: #a6b1ce;
+
+    /* 厳密な色序列: 白 -> 青 -> 緑 -> 赤 -> 金 -> 虹 */
+    --tier-0: #e8eef7;
+    --tier-1: #00b7ff;
+    --tier-2: #00ff88;
+    --tier-3: #ff1e42;
+    --tier-4: #ffd23f;
+    --tier-5: #ff2ef5;
+
+    --neon-red: #ff1e42;
+    --neon-red-soft: rgba(255, 30, 66, 0.2);
+    --neon-gold: #ffd23f;
+    --neon-gold-soft: rgba(255, 210, 63, 0.16);
+    --rainbow-grad: linear-gradient(90deg, #ff1e42 0%, #ffd23f 22%, #00ff88 45%, #00b7ff 70%, #e14dff 88%, #ff1e42 100%);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.75;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 90% 42% at 50% 0%, rgba(255, 30, 66, 0.13) 0%, rgba(255, 210, 63, 0.05) 38%, transparent 72%),
+      radial-gradient(ellipse 70% 35% at 85% 22%, rgba(0, 183, 255, 0.08) 0%, transparent 65%),
+      var(--bg-void);
+    color: var(--text-main);
+  }
+
+  a {
+    color: var(--neon-gold);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: #fff3b0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--neon-gold);
+    outline-offset: 3px;
+  }
+
+  /* ===== トップヘッダー ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(7, 8, 13, 0.94);
+    border-bottom: 1px solid var(--border-dim);
+    backdrop-filter: blur(10px);
+  }
+
+  .topbar::after {
+    content: "";
+    display: block;
+    height: 2px;
+    background: var(--rainbow-grad);
+    opacity: 0.75;
+  }
+
+  .topbar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #fff;
+    background: linear-gradient(135deg, rgba(255, 30, 66, 0.28) 0%, rgba(255, 210, 63, 0.18) 100%);
+    border: 1px solid rgba(255, 210, 63, 0.65);
+    box-shadow: 0 0 18px rgba(255, 30, 66, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+
+  .back-link:hover {
+    color: #fff;
+    border-color: var(--neon-gold);
+    box-shadow: 0 0 24px rgba(255, 210, 63, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--neon-red);
+    box-shadow: 0 0 10px var(--neon-red), 0 0 20px var(--neon-red);
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-sub);
+  }
+
+  /* ===== メインコンテナ ===== */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 18px 64px;
+  }
+
+  /* ===== ヒーローヘッダー ===== */
+  .hero {
+    position: relative;
+    padding: 28px 26px 26px;
+    margin-bottom: 24px;
+    border-radius: 18px;
+    background:
+      linear-gradient(150deg, rgba(255, 30, 66, 0.12) 0%, rgba(11, 12, 18, 0.96) 44%, rgba(255, 210, 63, 0.09) 100%);
+    border: 1px solid var(--border-hi);
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 3px;
+    background: var(--rainbow-grad);
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--neon-gold);
+    margin-bottom: 10px;
+  }
+
+  .hero h1 {
+    font-size: clamp(24px, 4.4vw, 36px);
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+    background: linear-gradient(95deg, #ffffff 0%, #ffd23f 56%, #ff5a75 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-lead {
+    font-size: 15px;
+    color: var(--text-sub);
+    max-width: 68ch;
+  }
+
+  .hero-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .spec-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(18, 20, 31, 0.92);
+    border: 1px solid var(--border-dim);
+    color: var(--text-main);
+  }
+
+  .spec-pill.accent-red {
+    border-color: rgba(255, 30, 66, 0.65);
+    color: #ff99aa;
+  }
+
+  .spec-pill.accent-gold {
+    border-color: rgba(255, 210, 63, 0.65);
+    color: #ffe382;
+  }
+
+  .spec-pill.accent-rainbow {
+    border-color: rgba(225, 77, 255, 0.65);
+    color: #f4c6ff;
+  }
+
+  /* ===== 目次 ===== */
+  .toc {
+    padding: 18px 20px;
+    margin-bottom: 28px;
+    border-radius: 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+  }
+
+  .toc-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .toc-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 8px;
+  }
+
+  .toc-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    background: var(--bg-panel-hi);
+    border: 1px solid var(--border-dim);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .toc-list a:hover {
+    border-color: var(--neon-gold);
+    background: #1a1d2d;
+    color: var(--neon-gold);
+  }
+
+  .toc-num {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 900;
+    background: rgba(255, 30, 66, 0.22);
+    border: 1px solid rgba(255, 30, 66, 0.55);
+    color: #ff99aa;
+    flex-shrink: 0;
+  }
+
+  /* ===== 各章セクション ===== */
+  .manual-section {
+    scroll-margin-top: 76px;
+    padding: 24px 24px 26px;
+    margin-bottom: 22px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #0e1019 0%, var(--bg-panel) 100%);
+    border: 1px solid var(--border-dim);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .manual-section.section-caution {
+    border-color: rgba(255, 30, 66, 0.55);
+    background: linear-gradient(180deg, rgba(44, 10, 18, 0.55) 0%, var(--bg-panel) 100%);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .section-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #050508;
+    background: linear-gradient(135deg, #ffd23f 0%, #ff6b4a 100%);
+    box-shadow: 0 0 14px rgba(255, 210, 63, 0.35);
+    flex-shrink: 0;
+  }
+
+  .section-caution .section-badge {
+    color: #fff;
+    background: linear-gradient(135deg, #ff1e42 0%, #b30024 100%);
+    box-shadow: 0 0 14px rgba(255, 30, 66, 0.45);
+  }
+
+  .section-head h2 {
+    font-size: clamp(18px, 2.8vw, 22px);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--text-main);
+  }
+
+  .manual-section p {
+    color: var(--text-sub);
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  .manual-section p:last-child {
+    margin-bottom: 0;
+  }
+
+  .sub-heading {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--neon-gold);
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sub-heading::before {
+    content: "";
+    width: 4px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--neon-red);
+    flex-shrink: 0;
+  }
+
+  /* ===== カードグリッド ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+
+  .feature-card {
+    padding: 16px 16px 15px;
+    border-radius: 12px;
+    background: var(--bg-panel-hi);
+    border: 1px solid var(--border-dim);
+  }
+
+  .feature-card.border-red {
+    border-color: rgba(255, 30, 66, 0.5);
+  }
+
+  .feature-card.border-gold {
+    border-color: rgba(255, 210, 63, 0.5);
+  }
+
+  .feature-card.border-rainbow {
+    border-color: rgba(225, 77, 255, 0.55);
+  }
+
+  .feature-card h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .feature-card p {
+    font-size: 14px;
+    color: var(--text-sub);
+    margin-bottom: 0;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-dim);
+    color: var(--text-sub);
+  }
+
+  .tag-red {
+    background: rgba(255, 30, 66, 0.2);
+    border-color: rgba(255, 30, 66, 0.6);
+    color: #ff9eb0;
+  }
+
+  .tag-gold {
+    background: rgba(255, 210, 63, 0.16);
+    border-color: rgba(255, 210, 63, 0.6);
+    color: #ffe488;
+  }
+
+  .tag-rainbow {
+    background: rgba(225, 77, 255, 0.18);
+    border-color: rgba(225, 77, 255, 0.6);
+    color: #f3c4ff;
+  }
+
+  /* ===== リスト ===== */
+  .styled-list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    margin: 12px 0 16px;
+  }
+
+  .styled-list li {
+    position: relative;
+    padding: 12px 14px 12px 26px;
+    border-radius: 10px;
+    background: var(--bg-panel-hi);
+    border: 1px solid var(--border-dim);
+    font-size: 14px;
+    color: var(--text-sub);
+  }
+
+  .styled-list li::before {
+    content: "▸";
+    position: absolute;
+    left: 11px;
+    top: 12px;
+    color: var(--neon-gold);
+    font-weight: 900;
+  }
+
+  .styled-list strong {
+    color: var(--text-main);
+  }
+
+  /* ===== 色序列バー ===== */
+  .tier-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px;
+    margin: 12px 0 16px;
+    border-radius: 12px;
+    background: #07080d;
+    border: 1px solid var(--border-dim);
+  }
+
+  .tier-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+  }
+
+  .tier-0 { background: var(--tier-0); color: #050508; }
+  .tier-1 { background: var(--tier-1); color: #050508; }
+  .tier-2 { background: var(--tier-2); color: #050508; }
+  .tier-3 { background: var(--tier-3); color: #ffffff; }
+  .tier-4 { background: var(--tier-4); color: #050508; }
+  .tier-5 {
+    background: var(--rainbow-grad);
+    color: #050508;
+  }
+
+  .tier-arrow {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  /* ===== 強調コールアウト ===== */
+  .callout {
+    padding: 15px 18px;
+    margin: 14px 0;
+    border-radius: 12px;
+    background: rgba(255, 210, 63, 0.08);
+    border: 1px solid rgba(255, 210, 63, 0.45);
+    border-inline-start: 4px solid var(--neon-gold);
+    font-size: 14px;
+    color: var(--text-main);
+  }
+
+  .callout.callout-red {
+    background: rgba(255, 30, 66, 0.11);
+    border-color: rgba(255, 30, 66, 0.5);
+    border-inline-start-color: var(--neon-red);
+  }
+
+  .callout.callout-rainbow {
+    background: linear-gradient(135deg, rgba(255, 30, 66, 0.11) 0%, rgba(255, 210, 63, 0.09) 50%, rgba(0, 183, 255, 0.11) 100%);
+    border-color: rgba(225, 77, 255, 0.55);
+    border-inline-start-color: #e14dff;
+  }
+
+  .callout strong {
+    color: #fff;
+  }
+
+  /* ===== 背景ステージ4段階 ===== */
+  .stage-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin: 12px 0 16px;
+  }
+
+  .stage-step {
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: var(--bg-panel-hi);
+    border: 1px solid var(--border-dim);
+  }
+
+  .stage-step .step-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    color: var(--neon-gold);
+    margin-bottom: 4px;
+  }
+
+  .stage-step h4 {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 4px;
+  }
+
+  .stage-step p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  /* ===== レスポンシブテーブル（設定1〜6・尺一覧） ===== */
+  .table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    margin: 14px 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-dim);
+    background: #08090f;
+    container-type: inline-size;
+  }
+
+  .table-wrapper table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+  }
+
+  .table-wrapper caption {
+    text-align: left;
+    padding: 12px 16px 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-muted);
+    background: #08090f;
+  }
+
+  .table-wrapper thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
+  .table-wrapper th,
+  .table-wrapper td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-dim);
+    vertical-align: middle;
+  }
+
+  .table-wrapper thead th {
+    background: #141726;
+    color: var(--neon-gold);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .table-wrapper tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: #0d0f18;
+    color: var(--text-main);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .table-wrapper tbody td {
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table-wrapper tbody tr:last-child th,
+  .table-wrapper tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .table-wrapper tbody tr.row-default th,
+  .table-wrapper tbody tr.row-default td {
+    background: rgba(255, 210, 63, 0.12);
+    color: #fff;
+    font-weight: 800;
+  }
+
+  .table-wrapper tbody tr.row-default th {
+    background: #231e10;
+    border-inline-start: 3px solid var(--neon-gold);
+  }
+
+  .default-badge {
+    display: inline-block;
+    margin-inline-start: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    background: var(--neon-gold);
+    color: #050508;
+    vertical-align: middle;
+  }
+
+  .num-strong {
+    color: var(--text-main);
+    font-weight: 800;
+  }
+
+  /* コンテナ幅が狭いときはカード型スタック表示へ変形 */
+  .spec-table {
+    --col-2: "ラベル";
+    --col-3: "初当り確率";
+    --col-4: "天井";
+    --col-5: "連チャン継続率";
+  }
+
+  @container (width < 560px) {
+    .spec-table,
+    .spec-table thead,
+    .spec-table tbody,
+    .spec-table tr,
+    .spec-table th,
+    .spec-table td {
+      display: block;
+    }
+
+    .spec-table thead {
+      display: none;
+    }
+
+    .spec-table tbody {
+      padding: 0 12px 12px;
+    }
+
+    .spec-table tbody tr {
+      margin-block-end: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-dim);
+      overflow: hidden;
+      background: var(--bg-panel-hi);
+    }
+
+    .spec-table tbody tr:last-child {
+      margin-block-end: 0;
+    }
+
+    .spec-table tbody tr.row-default {
+      border-color: rgba(255, 210, 63, 0.75);
+    }
+
+    .spec-table tbody th {
+      position: static;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-dim);
+      background: #16192a;
+    }
+
+    .spec-table tbody td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .spec-table tbody td:last-child {
+      border-bottom: none;
+    }
+
+    .spec-table tbody td::before {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .spec-table tbody td:nth-child(2)::before { content: var(--col-2); }
+    .spec-table tbody td:nth-child(3)::before { content: var(--col-3); }
+    .spec-table tbody td:nth-child(4)::before { content: var(--col-4); }
+    .spec-table tbody td:nth-child(5)::before { content: var(--col-5); }
+  }
+
+  /* キーキャップ表示 */
+  kbd {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-main);
+    background: #1c2033;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  }
+
+  code {
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: #ffe382;
+    background: rgba(255, 210, 63, 0.12);
+    border: 1px solid rgba(255, 210, 63, 0.3);
+  }
+
+  /* ===== フッター ===== */
+  .footer-nav {
+    margin-top: 32px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .footer-note {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ===== モバイル微調整 ===== */
+  @media (max-width: 600px) {
+    .topbar-inner {
+      padding: 10px 14px;
+    }
+
+    .topbar-title {
+      display: none;
+    }
+
+    .container {
+      padding: 18px 12px 48px;
+    }
+
+    .hero {
+      padding: 20px 16px;
+    }
+
+    .manual-section {
+      padding: 18px 16px 20px;
+    }
+
+    .card-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ===== モーション軽減・Forced Colors 対応 ===== */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .back-link {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hero,
+    .toc,
+    .manual-section,
+    .feature-card,
+    .styled-list li,
+    .stage-step,
+    .table-wrapper,
+    .callout,
+    .back-link,
+    .spec-pill,
+    .tag,
+    .tier-chip {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+
+    .hero h1 {
+      background: none;
+      color: CanvasText;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="index.html">◀ 遊びに戻る</a>
+      <div class="topbar-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="topbar-title">ドーパミン補充サイト（脳汁エンジン）説明書</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-kicker">OFFICIAL MANUAL // NOJI ENGINE</div>
+      <h1 id="page-title">ドーパミン補充サイト（脳汁エンジン）説明書</h1>
+      <p class="hero-lead">
+        パチンコの「演出機構」だけを切り出したブラウザ完結デモの遊び方・みどころ・負けの設計・連チャン80%モデル・設定1〜6のスペック・安全機能をまとめています。
+      </p>
+      <div class="hero-specs">
+        <span class="spec-pill accent-gold">標準：設定4（1/40・天井120）</span>
+        <span class="spec-pill accent-rainbow">連チャン継続率：全設定80%固定</span>
+        <span class="spec-pill accent-red">初期残高 10,000pt / 1回転 -25pt</span>
+        <span class="spec-pill">無料・外部素材なし・ブラウザ完結</span>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="目次">
+      <div class="toc-title">もくじ</div>
+      <ol class="toc-list">
+        <li><a href="#about"><span class="toc-num">①</span>このサイトについて</a></li>
+        <li><a href="#howto"><span class="toc-num">②</span>遊び方</a></li>
+        <li><a href="#highlights"><span class="toc-num">③</span>演出のみどころ</a></li>
+        <li><a href="#loss"><span class="toc-num">④</span>負けの設計</a></li>
+        <li><a href="#renchan"><span class="toc-num">⑤</span>連チャンの仕組み</a></li>
+        <li><a href="#settings"><span class="toc-num">⑥</span>設定1〜6</a></li>
+        <li><a href="#controls"><span class="toc-num">⑦</span>操作案内</a></li>
+        <li><a href="#caution"><span class="toc-num">⑧</span>ご注意</a></li>
+      </ol>
+    </nav>
+
+    <!-- ① このサイトについて -->
+    <section class="manual-section" id="about" aria-labelledby="h-about">
+      <div class="section-head">
+        <span class="section-badge" aria-hidden="true">①</span>
+        <h2 id="h-about">このサイトについて</h2>
+      </div>
+      <p>
+        「ドーパミン補充サイト（脳汁エンジン）」は、疲れたときや気分を切り替えたいときにブラウザを開いて、パチンコ級の音・光・振動の演出スパイクを浴びられる無料デモサイトです。
+      </p>
+      <p>
+        金銭のやり取りや課金、実機の複雑な出玉計算は一切入れず、<strong>「人の脳が強く反応する演出パーツ」と「当たりを引き立てる負ける落差」</strong>だけに焦点を絞って作られています。音声はすべて Web Audio API によるリアルタイム合成、映像は HTML・Canvas・SVG による描画で、外部の画像・音声ファイルを使わずにブラウザ単体で動作します。
+      </p>
+    </section>
+
+    <!-- ② 遊び方 -->
+    <section class="manual-section" id="howto" aria-labelledby="h-howto">
+      <div class="section-head">
+        <span class="section-badge" aria-hidden="true">②</span>
+        <h2 id="h-howto">遊び方</h2>
+      </div>
+      <p>
+        通常回転で「当たり待ちの緊張と落差」を楽しむ遊び方と、右パネルのテストボタンで好きな演出をすぐ再生する遊び方の両方に対応しています。
+      </p>
+
+      <div class="card-grid">
+        <article class="feature-card border-gold">
+          <h3>通常回転・左打ち <span class="tag tag-gold">SPACE / A</span></h3>
+          <p>
+            右パネル「通常回転モード」の<strong>「入賞 / 回転スタート」</strong>ボタンで1回転回せます。盤面右下のメタリックハンドル<strong>「左打ち」</strong>（クリックでON/OFF固定、長押しで押下中のみ発射・600ms発射リズム）から玉を打ち出し、釘を跳ねて中央下部のヘソへ入賞させる遊び方も可能です。<strong>「保留チャージ」</strong>で保留を最大5個までためられます。
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <h3>オート回転 <span class="tag">自動消化</span></h3>
+          <p>
+            右パネルの<strong>「オート回転」</strong>をONにすると、自動で回転と消化を繰り返します。作業の合間に演出を眺めながら、先バレやリーチが来た瞬間だけ集中したいときに便利です。
+          </p>
+        </article>
+
+        <article class="feature-card border-red">
+          <h3>当落ボタン（擬似触覚） <span class="tag tag-red">PUSH</span></h3>
+          <p>
+            リーチや勝負所では画面中央に<strong>当落ボタン</strong>が出現します。格は<strong>通常（白）・チャンス（赤）・激アツ（金・雷）</strong>の3種。一撃押下のほか、<strong>長押しゲージ破裂</strong>や<strong>連打スパーク（連打火花）</strong>のギミックが発生します。
+          </p>
+        </article>
+
+        <article class="feature-card border-rainbow">
+          <h3>各種テストボタン <span class="tag tag-rainbow">単発再生</span></h3>
+          <p>
+            右パネルには、好きな演出をいつでも直接確認できる強制テストボタンが並んでいます。通常回転を待たずに一発浴びたいときや、負け演出の落差を見比べたいときに使えます（テスト再生は残高に影響しません）。
+          </p>
+        </article>
+      </div>
+
+      <h3 class="sub-heading">右パネルのテストボタン一覧とキーボード操作</h3>
+      <ul class="styled-list">
+        <li><strong>通常回転モード</strong>：<kbd>Space</kbd> / <kbd>A</kbd>（入賞 / 回転スタート・オート回転・保留チャージ）</li>
+        <li><strong>5大演出 強制テスト</strong>：<kbd>1</kbd> 先バレ ／ <kbd>2</kbd> レバブル＆違和感 ／ <kbd>3</kbd> 段階的エスカレーション ／ <kbd>4</kbd> 「間」＋役物落下 ／ <kbd>5</kbd> 裏切りと救済（復活・昇格）</li>
+        <li><strong>フレーム破壊・巨大出現</strong>：<kbd>6</kbd> 横切り巨大カットイン ／ <kbd>7</kbd> Z軸急接近＆画面破壊 ／ <kbd>8</kbd> 画面の侵略と開放</li>
+        <li><strong>展開シチュエーション</strong>：<kbd>Q</kbd> カウントダウン・タイマー連撃 ／ <kbd>W</kbd> エネルギー押し合いバトル ／ <kbd>E</kbd> 2秒フリーズ ／ <kbd>R</kbd> 砂嵐ノイズ ／ <kbd>T</kbd> 特殊ゾーン突入（覚醒 / 極限） ／ <kbd>Y</kbd> 連チャンRUSH（継続率80%固定）</li>
+        <li><strong>負け演出 強制テスト（落差）</strong>：<kbd>Z</kbd> 強制ハズレ（脱力停止） ／ <kbd>X</kbd> リーチ外れ（無音＆グレー化） ／ <kbd>C</kbd> 通常図柄・静寂終了（虚無） ／ <kbd>V</kbd> 裏切り（救済なし版） ／ <kbd>B</kbd> 寸止め（ニアミス） ／ <kbd>N</kbd> 期待の裏切り（スカッ）</li>
+        <li><strong>擬似触覚テスト</strong>：白 通常 ／ 赤 チャンス ／ 金 激アツ雷 ／ 長押し破裂 ／ 連打スパーク</li>
+      </ul>
+
+      <div class="callout">
+        <strong>大当り演出の「長押しでスキップ」：</strong>大当り見せ場の告知後〜余韻区間に画面左下へ<strong>「長押しでスキップ」</strong>が表示されます。ピルまたはステージを約0.45秒長押しすると、残りの余韻を飛ばして次のフェーズへ進めます。
+      </div>
+    </section>
+
+    <!-- ③ 演出のみどころ -->
+    <section class="manual-section" id="highlights" aria-labelledby="h-highlights">
+      <div class="section-head">
+        <span class="section-badge" aria-hidden="true">③</span>
+        <h2 id="h-highlights">演出のみどころ</h2>
+      </div>
+      <p>
+        通常時の静けさから一気に頂点へ駆け上がるため、視覚・聴覚・擬似触覚・空間演出を多層で組み合わせています。
+      </p>
+
+      <h3 class="sub-heading">厳密な色序列の段階的エスカレーション</h3>
+      <p>
+        画面上部の色序列インジケータとステージ全体の発光が、以下の6段階で段階的に熱くなっていきます。
+      </p>
+      <div class="tier-strip" role="list" aria-label="色序列の6段階">
+        <span class="tier-chip tier-0" role="listitem">白</span>
+        <span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-chip tier-1" role="listitem">青</span>
+        <span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-chip tier-2" role="listitem">緑</span>
+        <span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-chip tier-3" role="listitem">赤</span>
+        <span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-chip tier-4" role="listitem">金</span>
+        <span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-chip tier-5" role="listitem">虹</span>
+      </div>
+
+      <div class="card-grid">
+        <article class="feature-card border-red">
+          <h3>先バレ（突発スパイク）</h3>
+          <p>
+            入賞の瞬間に<strong>60Hz重低音＋ピッチダウン</strong>と高周波金属音<strong>「ポキューン」</strong>が炸裂。全画面赤フラッシュと画面端の脈動が走り、保留が燃える赤へ変化します。
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <h3>レバブル＆違和感</h3>
+          <p>
+            ランダムな画面振動（擬似バイブ）と矩形波モーター音によるレバブル、さらに図柄の一瞬の乱れなどの違和感で期待感を煽ります。
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <h3>疑似連（×1 → ×3）</h3>
+          <p>
+            疑似連が <strong>×1 → ×3</strong> へと進むたびにBGMのテンポとピッチが半音ずつ上昇。集中線とパーティクル密度も連動して跳ね上がります。
+          </p>
+        </article>
+
+        <article class="feature-card border-gold">
+          <h3>「間」と役物落下（長尺大当り）</h3>
+          <p>
+            一瞬の完全無音＋暗転（基本0.4〜0.8秒、大当り時は鼓動の溜め込み）から、SVG役物のバウンド落下、シェイク、白フラッシュ、RGB色収差、「キュイン！」連続、5段構成の和音ファンファーレ（通常約4.7秒 / mega約5.1秒）とパーティクル爆発へ一気に解放されます。
+          </p>
+        </article>
+
+        <article class="feature-card border-rainbow">
+          <h3>復活・昇格（裏切りと救済）</h3>
+          <p>
+            一度ハズレ停止で絶望の溜めを見せたあと、グリッチとガラス割れを経て<strong>虹色V-フラッシュ</strong>へ急反転。巨大数字（<strong>3000 / 6000 / 9999+</strong>）へ昇格します。
+          </p>
+        </article>
+
+        <article class="feature-card border-red">
+          <h3>巨大カットイン＆フレーム破壊</h3>
+          <p>
+            ステージ枠を無視して最上位レイヤーを突き抜ける<strong>横切り巨大カットイン</strong>、奥から迫って画面を割る<strong>Z軸急接近＆画面破壊</strong>、鋼鉄シャッター・鎖・爪痕から光が漏れて炸裂する<strong>画面の侵略と開放</strong>を搭載しています。
+          </p>
+        </article>
+      </div>
+
+      <h3 class="sub-heading">大当り見せ場の尺（長尺化済み）</h3>
+      <p>
+        大当り確定からファンファーレ・余韻までの見せ場は、通常回転のテンポを保ったまま各ルート約<strong>2.0〜2.6倍</strong>に延長されています。
+      </p>
+      <ul class="styled-list">
+        <li><strong>間＋役物落下</strong>：約7.4秒 ／ <strong>Z軸急接近＆画面破壊</strong>：約6.7秒 ／ <strong>画面の侵略と開放</strong>：約8.4秒</li>
+        <li><strong>裏切りと救済・復活</strong>：約9.8秒 ／ <strong>ブラックアウトフリーズ</strong>：約9.0秒 ／ <strong>押し合いバトル逆転</strong>：約5.4秒</li>
+      </ul>
+
+      <h3 class="sub-heading">背景映像の4段階シームレス発展＆BGMの脳汁アレンジ</h3>
+      <p>
+        Canvas 背景映像は演出の熱量に合わせて4段階へシームレスに発展します（暗幕オーバーレイ付き）。
+      </p>
+      <div class="stage-flow">
+        <div class="stage-step">
+          <span class="step-label">STAGE 1</span>
+          <h4>通常（静寂）</h4>
+          <p>落ち着いた低彩度空間で当たり待ちの静けさを演出。</p>
+        </div>
+        <div class="stage-step">
+          <span class="step-label">STAGE 2</span>
+          <h4>前兆・疑似連</h4>
+          <p>速度と視野が広がり、加速感と異変が生まれる。</p>
+        </div>
+        <div class="stage-step">
+          <span class="step-label">STAGE 3</span>
+          <h4>SPリーチ</h4>
+          <p>ワープ突入・回転と巨大な光の渦へ吸い込まれる。</p>
+        </div>
+        <div class="stage-step">
+          <span class="step-label">STAGE 4</span>
+          <h4>大当り・RUSH</h4>
+          <p>超高速ワープと放射状の光線で全開の解放感へ。</p>
+        </div>
+      </div>
+
+      <p>
+        BGMはパブリックドメイン名曲を Web Audio API でリアルタイムに<strong>「脳汁アレンジ」</strong>合成しています。状態別に楽曲が切り替わるほか、盛り上がりに応じたキーアップや、重要SEが鳴る瞬間にBGMを自動で引く<strong>ダッキング</strong>にも対応。円形ゲージ盤面（天釘・風車・ワープ入口＆ステージ・道釘・命釘・アタッカー）の真鍮釘と火花表現とあわせて没入感を高めます。
+      </p>
+    </section>
+
+    <!-- ④ 負けの設計 -->
+    <section class="manual-section" id="loss" aria-labelledby="h-loss">
+      <div class="section-head">
+        <span class="section-badge" aria-hidden="true">④</span>
+        <h2 id="h-loss">負けの設計（第10節）</h2>
+      </div>
+      <p>
+        当たり演出ばかりが続くと脳が慣れてしまい、せっかくの派手な瞬間も効かなくなります。本サイトでは<strong>「ちゃんと負ける落差」</strong>を土台として設計しています。
+      </p>
+
+      <ul class="styled-list">
+        <li>
+          <strong>残高・ハマり・差玉HUD</strong>：仮想残高は <strong>10,000pt</strong> からスタートし、1回転ごとに <strong>-25pt</strong> を消費します。画面上部に「残高」「ハマり回転数」「差玉」を常時表示し、ハマりが深まるにつれて画面の空気も冷えていきます。
+        </li>
+        <li>
+          <strong>ニアミス（寸止め）＆期待の裏切り</strong>：激アツリーチでボタンを押したのに当たり図柄の1コマ手前／奥でピタッと止まる<strong>寸止め（ニアミス）</strong>、煽り切って「スカッ」と暗転する<strong>期待の裏切り</strong>、救済が来ない<strong>裏切り（救済なし版）</strong>、光がスッと引く脱力停止やリーチ外れの無音＆グレー化など、多彩な負け方を混ぜています。
+        </li>
+        <li>
+          <strong>単発即抜け</strong>：大当り後は継続率80%固定の連チャンに入りますが、初回の継続抽選（20%の終了側）を引いた場合は<strong>1連（単発）で即終了</strong>し、冷たいリザルトが表示されます。この悔しさがあるからこそ、次の大連チャンが刺さります。
+        </li>
+        <li>
+          <strong>捲り（まくり）</strong>：ハマりでマイナス域に沈んでいた差玉を、大当りと連チャンの積み上げでプラスへ一気にひっくり返した瞬間には、冷えた画面を塗り替える<strong>捲り演出</strong>が発生します。
+        </li>
+      </ul>
+    </section>
+
+    <!-- ⑤ 連チャンの仕組み -->
+    <section class="manual-section" id="renchan" aria-labelledby="h-renchan">
+      <div class="section-head">
+        <span class="section-badge" aria-hidden="true">⑤</span>
+        <h2 id="h-renchan">連チャンの仕組み</h2>
+      </div>
+      <p>
+        「当たったあとすぐ終わってしまうのが物足りない」という声を受け、大当り後のフローは<strong>継続率80%固定の連チャンモデル</strong>に統一されています。
+      </p>
+
+      <div class="callout callout-rainbow">
+        <strong>全設定共通・継続率80%固定：</strong>大当りを引くと<strong>必ず連チャン状態に突入</strong>します。ラウンドごとに継続抽選を行い、<strong>80%で継続・20%で終了</strong>（平均約5連）。設定1〜6のどれを選んでも連チャン継続率は80%固定です。
+      </div>
+
+      <ul class="styled-list">
+        <li>
+          <strong>引くたびに加点・上乗せ増殖</strong>：連チャンが続くたびに連チャン数と獲得ポイントが加算され、上乗せ増殖演出（例：<strong>1500 → 3000 → 4500 → 7500 → …</strong>）で出玉が積み上がっていきます。
+        </li>
+        <li>
+          <strong>連チャン中の常時表示HUD</strong>：連チャン中は画面上部の専用HUDに「連チャン継続80%」「現在の連チャン回数」「累計獲得pt」が常時表示されます。
+        </li>
+        <li>
+          <strong>終了時のリザルト表示（実績3段階）</strong>：20%を引いて連チャンが終了すると、最終的な<strong>連チャン回数</strong>と<strong>累計獲得pt</strong>を大きく見せるリザルト画面が出現します。単発の冷たいリザルトから大連チャンの派手なリザルトまで、実績に応じた3段階の見せ方に変化します。
+        </li>
+      </ul>
+    </section>
+
+    <!-- ⑥ 設定1〜6 -->
+    <section class="manual-section" id="settings" aria-labelledby="h-settings">
+      <div class="section-head">
+        <span class="section-badge" aria-hidden="true">⑥</span>
+        <h2 id="h-settings">設定1〜6</h2>
+      </div>
+      <p>
+        初当り確率と天井回転数を6段階から選べます。デフォルトは<strong>設定4（標準：初当り確率 1/40・天井 120回転）</strong>です。設定が効くのは<strong>初当り確率と天井のみ</strong>で、連チャン継続率は全設定80%固定です。
+      </p>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="settings-table-caption">
+        <table class="spec-table">
+          <caption id="settings-table-caption">設定1〜6 スペック一覧（全設定共通：大当り後は必ず連チャン突入・継続率80%固定）</caption>
+          <thead>
+            <tr>
+              <th scope="col">設定</th>
+              <th scope="col">ラベル</th>
+              <th scope="col">初当り確率</th>
+              <th scope="col">天井</th>
+              <th scope="col">連チャン継続率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">設定1</th>
+              <td>低設定</td>
+              <td class="num-strong">1/50</td>
+              <td class="num-strong">140回転</td>
+              <td>80%固定</td>
+            </tr>
+            <tr>
+              <th scope="row">設定2</th>
+              <td>やや辛</td>
+              <td class="num-strong">1/47</td>
+              <td class="num-strong">135回転</td>
+              <td>80%固定</td>
+            </tr>
+            <tr>
+              <th scope="row">設定3</th>
+              <td>中間</td>
+              <td class="num-strong">1/44</td>
+              <td class="num-strong">128回転</td>
+              <td>80%固定</td>
+            </tr>
+            <tr class="row-default">
+              <th scope="row">設定4 <span class="default-badge">標準</span></th>
+              <td>標準（デフォルト）</td>
+              <td class="num-strong">1/40</td>
+              <td class="num-strong">120回転</td>
+              <td>80%固定</td>
+            </tr>
+            <tr>
+              <th scope="row">設定5</th>
+              <td>高設定</td>
+              <td class="num-strong">1/37</td>
+              <td class="num-strong">112回転</td>
+              <td>80%固定</td>
+            </tr>
+            <tr>
+              <th scope="row">設定6</th>
+              <td>最高設定</td>
+              <td class="num-strong">1/35</td>
+              <td class="num-strong">105回転</td>
+              <td>80%固定</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        じっくりハマりの落差を味わいたいときは設定1〜3、テンポよく初当りと連チャンを浴びたいときは設定5〜6と、そのときの気分に合わせて切り替えられます。
+      </p>
+    </section>
+
+    <!-- ⑦ 操作案内 -->
+    <section class="manual-section" id="controls" aria-labelledby="h-controls">
+      <div class="section-head">
+        <span class="section-badge" aria-hidden="true">⑦</span>
+        <h2 id="h-controls">操作案内</h2>
+      </div>
+      <p>
+        音量・設定・安全オプションはすべて画面上部のヘッダーに集約されています。
+      </p>
+
+      <ul class="styled-list">
+        <li>
+          <strong>設定の変更方法</strong>：画面上部ヘッダーの <strong>設定 [1][2][3][4][5][6]</strong> ボタンを押すと即座に切り替わります。現在の設定と実スペックは右パネル最上部（「通常回転モード」カード内）に常時表示され、左打ちヘソ・入賞ボタン・保留チャージ・オート回転のすべての抽選にリアルタイム反映されます。
+        </li>
+        <li>
+          <strong>BGM / SE 音量スライダー＆ミュート</strong>：ヘッダー左側の <strong>BGM</strong> スライダー（初期値 <strong>40%</strong>）と <strong>SE</strong> スライダー（初期値 <strong>80%</strong>）で音量を個別に調整でき、隣の <strong>ミュート</strong> ボタンで一括消音できます。音声エンジン（Web Audio API）はブラウザ仕様により、最初にいずれかのボタンを操作したタイミングで起動します（ヘッダー右端の <code>AUDIO STANDBY</code> バッジが有効表示へ変化）。
+        </li>
+        <li>
+          <strong>フラッシュ軽減</strong>：ヘッダーの <strong>フラッシュ軽減</strong> トグルをONにすると、強い全画面フラッシュ・RGB色収差・激しい振動（シェイク）を抑えた目にやさしいモードになります。
+        </li>
+        <li>
+          <strong>保存のされ方</strong>：選択した<strong>設定（1〜6）</strong>はブラウザの <code>localStorage</code>（キー名：<code>noji_engine_setting</code>）に自動保存され、次回開いたときも同じ設定で起動します（未保存・不正値・ストレージ利用不可時はデフォルトの<strong>設定4</strong>になります）。なお、BGM/SE音量、ミュート、フラッシュ軽減、残高・ハマり・差玉などはページを再読み込みすると初期状態に戻ります。
+        </li>
+      </ul>
+    </section>
+
+    <!-- ⑧ ご注意 -->
+    <section class="manual-section section-caution" id="caution" aria-labelledby="h-caution">
+      <div class="section-head">
+        <span class="section-badge" aria-hidden="true">⑧</span>
+        <h2 id="h-caution">ご注意</h2>
+      </div>
+
+      <div class="callout callout-red">
+        <strong>強い点滅・光の刺激について：</strong>強い全画面フラッシュは光過敏対策として<strong>1秒あたり3回以下</strong>にリミッター制御していますが、高コントラストの発光・色変化・激しい画面振動を含みます。光刺激に敏感な方、体調がすぐれない方、目が疲れたと感じた方は、画面上部の<strong>「フラッシュ軽減」</strong>をONにするか、利用をお控えください。
+      </div>
+
+      <div class="callout">
+        <strong>音量について：</strong>先バレの60Hz重低音や役物落下・ファンファーレは迫力重視で音圧が高めに合成されています（初期値：BGM 40%・SE 80%）。イヤホンやヘッドホンをお使いの際は、端末側の音量を下げた状態から始め、ヘッダーのスライダーで聞きやすい大きさに調整してください。
+      </div>
+
+      <p>
+        本サイトはパチンコの演出体験をブラウザで再現した無料の実験デモです。実際の金銭の賭け・課金・換金機能は一切なく、表示される残高や差玉はすべて仮想ポイントです。
+      </p>
+    </section>
+
+    <footer class="footer-nav">
+      <a class="back-link" href="index.html">◀ 遊びに戻る</a>
+      <p class="footer-note">ドーパミン補充サイト（脳汁エンジン // NOJI ENGINE）説明書</p>
+    </footer>
+  </main>
+</body>
+</html>

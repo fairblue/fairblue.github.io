@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>説明書｜P どぱガキ沼フィーバー（羽根モノ・無料フィクション台）</title>
+<meta name="description" content="羽根モノWebパチンコ「P どぱガキ沼フィーバー」の公式説明書。遊び方、スペック、継続率80%固定の連チャン仕組み、設定1〜6の物理パラメータ表、演出のみどころ、操作案内を掲載しています。">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0e16;
+  --surface: #131826;
+  --surface-alt: #1a2133;
+  --surface-hi: #212a40;
+  --text: #f3f6fc;
+  --text-muted: #b8c3d9;
+  --border: #323e59;
+  --border-strong: #4e6087;
+  --gold: #ffd426;
+  --mint: #2ee8a5;
+  --ember: #ff5533;
+  --cyan: #38e8ff;
+  --lavender: #c9a7ff;
+  --rainbow: linear-gradient(90deg, #ff5533, #ffd426, #2ee8a5, #00e5ff, #3b82f6, #a855f7, #ff2e93);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --f-ui: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  --f-display: "Hiragino Kaku Gothic StdN", "Hiragino Sans", "Yu Gothic", "BIZ UDPGothic", "Noto Sans CJK JP", system-ui, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: 15px;
+  line-height: 1.72;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(109, 30, 235, 0.22), transparent 36%),
+    radial-gradient(circle at 88% 4%, rgba(0, 229, 255, 0.14), transparent 34%),
+    var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--cyan);
+}
+
+a:hover {
+  color: var(--gold);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Top navigation bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(11, 14, 22, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar::after {
+  content: "";
+  display: block;
+  height: 3px;
+  background: var(--rainbow);
+}
+
+.topbar-inner {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  font-weight: 900;
+  font-size: 14px;
+  text-decoration: none;
+  line-height: 1.1;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.back-btn:hover {
+  background: var(--gold);
+  color: #111111;
+}
+
+.topbar-tag {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* Page wrapper */
+.wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+}
+
+/* Hero header */
+.hero {
+  position: relative;
+  border-radius: var(--radius-lg);
+  padding: 2px;
+  background: var(--rainbow);
+  margin-bottom: 20px;
+}
+
+.hero-inner {
+  background: var(--surface);
+  border-radius: calc(var(--radius-lg) - 2px);
+  padding: 24px 20px 22px;
+}
+
+.hero-kicker {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-family: var(--f-display);
+  font-size: clamp(24px, 5vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.hero-lead {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14.5px;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-badge.gold {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.pill-badge.mint {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+
+.pill-badge.ember {
+  border-color: var(--ember);
+  color: #ff9078;
+}
+
+/* Table of contents */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 24px;
+}
+
+.toc-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toc-list a {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.toc-list a:hover {
+  border-color: var(--cyan);
+  background: var(--surface-hi);
+  color: var(--cyan);
+}
+
+/* Sections */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 20px;
+  margin-bottom: 20px;
+  scroll-margin-top: 72px;
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.sec-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 96px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--rainbow);
+}
+
+.sec-num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-hi);
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.sec-head h2 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(18px, 3.6vw, 22px);
+  line-height: 1.3;
+  color: var(--text);
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+ul, ol {
+  margin: 0 0 14px;
+  padding-left: 1.35em;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+li:last-child {
+  margin-bottom: 0;
+}
+
+strong {
+  color: #ffffff;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-hi);
+  color: var(--gold);
+  font-family: var(--f-ui);
+  font-size: 0.9em;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* Cards and callouts */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 15px;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--gold);
+}
+
+.card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.callout {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--mint);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+
+.callout.gold {
+  border-left-color: var(--gold);
+}
+
+.callout.warn {
+  border-left-color: var(--ember);
+}
+
+.callout-title {
+  display: block;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+/* Step list */
+.step-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.step-list li {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  margin: 0;
+}
+
+.step-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-hi);
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.step-list h3 {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  color: var(--text);
+}
+
+.step-list p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Standard key-value tables */
+.kv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  margin: 12px 0;
+}
+
+.kv-table th,
+.kv-table td {
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.kv-table th {
+  width: 30%;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.kv-table td {
+  background: rgba(19, 24, 38, 0.7);
+  color: var(--text-muted);
+}
+
+.kv-table td strong {
+  color: var(--text);
+}
+
+/* Responsive data table for Settings 1-6 (container query stacked cards on narrow screens) */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  margin: 14px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  container-type: inline-size;
+}
+
+.setting-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  --label-2: "沼ブレーキ総量";
+  --label-3: "ブレーキ時回転倍率";
+  --label-4: "円盤回転速度倍率（上/中/下 rad/s）";
+  --label-5: "次段穴・V穴半幅";
+  --label-6: "羽根開放時間（×2回）";
+  --label-7: "実測V率（ブレーキなし）";
+  --label-8: "実測V率（狙いブレーキ）";
+}
+
+.setting-table caption {
+  text-align: left;
+  padding: 11px 14px;
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--text);
+  background: var(--surface-hi);
+  border-bottom: 1px solid var(--border);
+}
+
+.setting-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.setting-table thead th {
+  background: #1d263b;
+  color: var(--text);
+  font-weight: 800;
+  padding: 9px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--border-strong);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.setting-table thead th:first-child {
+  text-align: left;
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+}
+
+.setting-table thead th:last-child,
+.setting-table tbody td:last-child {
+  border-right: none;
+}
+
+.setting-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 900;
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.setting-table tbody td {
+  padding: 9px 10px;
+  text-align: right;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.setting-table tbody tr:last-child th,
+.setting-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.setting-table tbody tr.is-default th,
+.setting-table tbody tr.is-default td {
+  background: #1c2838;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.setting-table tbody tr.is-default th {
+  border-left: 4px solid var(--mint);
+}
+
+.std-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--mint);
+  color: #0b0e16;
+  font-size: 11px;
+  font-weight: 900;
+  vertical-align: middle;
+}
+
+.sub-val {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+@container (width < 660px) {
+  .setting-table,
+  .setting-table thead,
+  .setting-table tbody,
+  .setting-table tr,
+  .setting-table th,
+  .setting-table td {
+    display: block;
+  }
+
+  .setting-table thead {
+    display: none;
+  }
+
+  .setting-table tbody {
+    padding: 10px;
+  }
+
+  .setting-table tbody tr {
+    margin-block-end: 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .setting-table tbody tr:last-child {
+    margin-block-end: 0;
+  }
+
+  .setting-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    inset-inline-start: auto;
+    z-index: 2;
+    background: var(--surface-hi);
+    border-right: none;
+    border-bottom: 1px solid var(--border-strong);
+    padding: 9px 12px;
+  }
+
+  .setting-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    text-align: right;
+    white-space: normal;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+  }
+
+  .setting-table tbody td:last-child {
+    border-bottom: none;
+  }
+
+  .setting-table tbody td::before {
+    text-align: left;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex: 1 1 auto;
+  }
+
+  .setting-table tbody td:nth-child(2)::before { content: var(--label-2); }
+  .setting-table tbody td:nth-child(3)::before { content: var(--label-3); }
+  .setting-table tbody td:nth-child(4)::before { content: var(--label-4); }
+  .setting-table tbody td:nth-child(5)::before { content: var(--label-5); }
+  .setting-table tbody td:nth-child(6)::before { content: var(--label-6); }
+  .setting-table tbody td:nth-child(7)::before { content: var(--label-7); }
+  .setting-table tbody td:nth-child(8)::before { content: var(--label-8); }
+}
+
+/* 5-part timeline */
+.part-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+}
+
+.part-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  margin: 0;
+}
+
+.part-badge {
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-hi);
+  border: 1px solid var(--lavender);
+  color: var(--lavender);
+  white-space: nowrap;
+}
+
+.part-body {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.part-body strong {
+  display: block;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+/* Footer */
+.page-footer {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.small-note {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 540px) {
+  .wrap {
+    padding: 14px 12px 44px;
+  }
+  .hero-inner {
+    padding: 18px 15px;
+  }
+  .section {
+    padding: 18px 14px;
+  }
+  .kv-table th,
+  .kv-table td {
+    display: block;
+    width: 100%;
+  }
+  .kv-table th {
+    border-bottom: none;
+    padding-bottom: 4px;
+    color: var(--gold);
+  }
+  .kv-table td {
+    padding-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .back-btn,
+  .toc-list a {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .topbar::after,
+  .sec-head::after {
+    background: Highlight;
+  }
+  .hero {
+    background: none;
+    border: 2px solid CanvasText;
+  }
+  .hero-inner,
+  .section,
+  .toc,
+  .card,
+  .callout,
+  .step-list li,
+  .part-list li,
+  .table-wrapper {
+    border: 1px solid CanvasText;
+  }
+  .back-btn {
+    border: 2px solid LinkText;
+    color: LinkText;
+  }
+  .std-tag {
+    border: 1px solid CanvasText;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back-btn" href="index.html">◀ 遊びに戻る</a>
+    <span class="topbar-tag">公式説明書｜P どぱガキ沼フィーバー</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-inner">
+      <span class="hero-kicker">架空のパチンコ台シリーズ 第2弾・羽根モノ</span>
+      <h1 id="page-title">P どぱガキ沼フィーバー 説明書</h1>
+      <p class="hero-lead">ひっぱって打ち分け、羽根で拾い、3段回転円盤「沼タワー」を沼ブレーキで狙い撃つプレイヤー介入型の無料Web羽根モノです。</p>
+      <div class="hero-badges">
+        <span class="pill-badge gold">設定1〜6 搭載（標準：設定3）</span>
+        <span class="pill-badge ember">連チャン継続率 80%固定・上限なし</span>
+        <span class="pill-badge mint">大当り演出 6.25秒</span>
+        <span class="pill-badge">無料フィクション台</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="toc" aria-label="目次">
+    <p class="toc-title">目次</p>
+    <ol class="toc-list">
+      <li><a href="#sec-1">① この台について</a></li>
+      <li><a href="#sec-2">② 遊び方</a></li>
+      <li><a href="#sec-3">③ スペック</a></li>
+      <li><a href="#sec-4">④ 連チャンの仕組み</a></li>
+      <li><a href="#sec-5">⑤ 設定1〜6</a></li>
+      <li><a href="#sec-6">⑥ 演出のみどころ</a></li>
+      <li><a href="#sec-7">⑦ 操作案内</a></li>
+      <li><a href="#sec-8">⑧ ご注意</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- ① この台について -->
+    <section class="section" id="sec-1" aria-labelledby="h-sec-1">
+      <div class="sec-head">
+        <span class="sec-num">①</span>
+        <h2 id="h-sec-1">この台について</h2>
+      </div>
+      <p>「<strong>P どぱガキ沼フィーバー</strong>」は、ブラウザ上で無料で遊べる「架空のパチンコ台シリーズ」第2弾の<strong>羽根モノ</strong>です。ハンドルを引っ張る強さの打ち分けと、3段回転円盤「沼タワー」への「沼ブレーキ」で、プレイヤー自身がタイミングを計って金のV穴を狙います。</p>
+      <p>盤面のキャラクター・装飾・リーチ演出は、<strong>すべて制作者本人のオリジナル素材のみ</strong>で構成しています。他社・他者IPの名称・イラスト・音源は一切使用していません。</p>
+      <div class="card-grid">
+        <div class="card">
+          <h3>オリジナルマスコット「どぱガキ」</h3>
+          <p>盤面の上で見守り、大当たり時にはダンスで盛り上げる本台オリジナルのキャラクターです。</p>
+        </div>
+        <div class="card">
+          <h3>100日3DSリメイクの自作モチーフ</h3>
+          <p>「金のまるへい」「くだもの」「オバケ」を、盤面のステッカー装飾として配置しています。</p>
+        </div>
+        <div class="card">
+          <h3>「もしも〜だったら」リーチカード（全8種）</h3>
+          <p>羽根に拾われた玉が沼タワーへ入るたびに、盤面上部のスリットへ一文カードが飛び出します。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 遊び方 -->
+    <section class="section" id="sec-2" aria-labelledby="h-sec-2">
+      <div class="sec-head">
+        <span class="sec-num">②</span>
+        <h2 id="h-sec-2">遊び方</h2>
+      </div>
+      <ol class="step-list">
+        <li>
+          <span class="step-label">STEP 1｜発射と打ち分け</span>
+          <h3>ハンドルを引っ張って離す（または <kbd>Space</kbd> 長押し→離す）</h3>
+          <p>画面下の「<strong>▽ ひっぱって発射</strong>」を下へドラッグして離すと、玉を1発（1玉）打ち出します。引っ張り量によって盤面での軌道が変わり、<strong>弱＝左／中＝中央／強＝右</strong>へ飛びます。</p>
+        </li>
+        <li>
+          <span class="step-label">STEP 2｜始動口と羽根開閉</span>
+          <h3>始動口に入れて羽根を開き、沼タワーへ</h3>
+          <p>玉がスタート口（始動口）に入ると中央の羽根が開閉します（通常時は設定3標準で<strong>0.50秒×2回</strong>、設定1〜6で0.44〜0.60秒）。開いている間に羽根へ拾われた玉が、中央の3段回転円盤「<strong>沼タワー</strong>」へ投入されます。</p>
+        </li>
+        <li>
+          <span class="step-label">STEP 3｜沼タワーと金のV穴</span>
+          <h3>3段回転円盤を突破して最下段の金のV穴を目指す</h3>
+          <p>沼タワーは上段・中段・下段の3段回転円盤です。各段の次段穴を通過すると下へ進み、最下段にある<strong>金のV穴（1つ）</strong>に入れば大当たりとなります。最下段まで到達すると「あとひとつ！」の表示とともにスローモーション（物理速度0.35倍）へ入ります。</p>
+        </li>
+        <li>
+          <span class="step-label">STEP 4｜沼ブレーキの使い方</span>
+          <h3>玉が沼タワーにある間だけ回転を遅くできる</h3>
+          <p>玉が沼タワーに入ると左下の「<strong>沼ブレーキ</strong>」ボタンが起動します。ボタンを押し続けている間（PCでは <kbd>B</kbd> または <kbd>Shift</kbd> 押し続け）だけ円盤の回転が遅くなり、次段穴や金のV穴を狙いやすくなります。使える時間は1回の沼チャレンジにつき合計上限があり（標準・設定3で<strong>1.20秒</strong>、設定1〜6で0.80〜1.60秒）、残量はボタン内のゲージで確認できます。</p>
+        </li>
+      </ol>
+      <div class="callout">
+        <span class="callout-title">玉がなくなっても無料で続けられます</span>
+        持ち玉は250玉からスタートします。一般入賞口に入ると+5玉払い出され、持ち玉が切れても「<strong>玉貸し +250</strong>」ボタンで何度でも無料で補充できます。
+      </div>
+    </section>
+
+    <!-- ③ スペック -->
+    <section class="section" id="sec-3" aria-labelledby="h-sec-3">
+      <div class="sec-head">
+        <span class="sec-num">③</span>
+        <h2 id="h-sec-3">スペック</h2>
+      </div>
+      <table class="kv-table">
+        <tbody>
+          <tr>
+            <th scope="row">タイプ</th>
+            <td>羽根モノ（3段回転円盤「沼タワー」＋連チャンゾーン搭載）</td>
+          </tr>
+          <tr>
+            <th scope="row">持ち玉・玉貸し</th>
+            <td>250玉スタート（発射1発＝1玉）／玉貸し +250玉（無料・回数無制限）</td>
+          </tr>
+          <tr>
+            <th scope="row">一般入賞口</th>
+            <td>+5玉払い出し</td>
+          </tr>
+          <tr>
+            <th scope="row">羽根開閉</th>
+            <td>通常時：始動口入賞で <strong>0.50秒×2回</strong>（設定1〜6で 0.44〜0.60秒）／連チャン中：Vチャレンジで自動開放</td>
+          </tr>
+          <tr>
+            <th scope="row">沼タワー</th>
+            <td>3段回転円盤（各段に穴が複数、金のV穴は最下段に1つ）</td>
+          </tr>
+          <tr>
+            <th scope="row">沼ブレーキ</th>
+            <td>1回の沼チャレンジにつき合計 <strong>1.20秒</strong>・回転倍率 <strong>0.25倍</strong>（設定3標準／設定1〜6で 0.80〜1.60秒・0.34〜0.15倍）</td>
+          </tr>
+          <tr>
+            <th scope="row">大当り</th>
+            <td><strong>5R</strong>（1R＝8個拾うか15秒で終了／拾った玉1個＝10玉払い出し）。終了後は連チャンゾーンへ突入し、連チャンで継続</td>
+          </tr>
+          <tr>
+            <th scope="row">連チャン</th>
+            <td>Vチャレンジごとに継続抽選 <strong>80%固定</strong>（全設定共通・連チャン上限なし）</td>
+          </tr>
+          <tr>
+            <th scope="row">V入賞率（モンテカルロ検証値）</th>
+            <td>ブレーキなしV率 <strong>5.98%</strong> → 狙いブレーキ <strong>13.05%</strong>（約2.18倍／標準・設定3相当）</td>
+          </tr>
+          <tr>
+            <th scope="row">区分</th>
+            <td>無料フィクション台（架空のパチンコ台シリーズ 第2弾）</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small-note">※設定1〜6ごとの12,000試行実測V率は「<a href="#sec-5">⑤ 設定1〜6</a>」の表をご覧ください。</p>
+    </section>
+
+    <!-- ④ 連チャンの仕組み -->
+    <section class="section" id="sec-4" aria-labelledby="h-sec-4">
+      <div class="sec-head">
+        <span class="sec-num">④</span>
+        <h2 id="h-sec-4">連チャンの仕組み</h2>
+      </div>
+      <p>大当り（5R）が終了すると、自動的に「<strong>連チャンゾーン</strong>」へ突入します。連チャンゾーンでは、羽根が自動開放されて玉を沼タワーへ導く「<strong>Vチャレンジ</strong>」が1回ごとに発生し、金のV穴に入賞すれば再び5R大当りが始まります。</p>
+      <div class="callout gold">
+        <span class="callout-title">継続率80%固定（全設定共通・上限なし）</span>
+        Vチャレンジ1回ごとに<strong>継続率80%固定</strong>で抽選を行います（全設定共通）。連チャン回数の上限はありません（従来の最大10Rキャップは撤廃）。80%を引き続ける限り連チャンが継続し、継続するたびに5R大当りの出玉が加算されます。
+      </div>
+      <ul>
+        <li><strong>継続判定は抽選が正、盤面演出で結果を表現</strong>：80%の継続抽選に当選したVチャレンジでは、沼タワー内のアシスト強化によって玉が金のV穴へ導かれます。終了（20%）のチャレンジでは、V穴の縁かすめなどのニアミス演出で外れて連チャン終了となります。</li>
+        <li><strong>介入操作の気持ちよさを維持</strong>：連チャン中のVチャレンジでも、発射・引っ張り・沼ブレーキの操作感は通常時と同じまま楽しめます。</li>
+        <li><strong>常時表示バーと終了リザルト</strong>：連チャン中は盤面上部に常時表示バーが現れ、現在の<strong>連チャン回数</strong>と<strong>累計獲得出玉</strong>をリアルタイムで表示します。連チャン終了時にはリザルトパネルで最終的な連チャン回数と累計獲得出玉を確認でき、「通常遊技へ戻る」からそのまま遊技を再開できます。</li>
+      </ul>
+      <p class="small-note">※実装検証シミュレーションでは、全設定で実測継続率 78.7〜80.4% を確認しています。</p>
+    </section>
+
+    <!-- ⑤ 設定1〜6 -->
+    <section class="section" id="sec-5" aria-labelledby="h-sec-5">
+      <div class="sec-head">
+        <span class="sec-num">⑤</span>
+        <h2 id="h-sec-5">設定1〜6</h2>
+      </div>
+      <p>本台の設定1〜6は、裏の当選確率テーブルを変えるのではなく、羽根モノらしく<strong>5つの物理パラメータ</strong>を段階化しています。設定は画面下の「設定 1〜6」ボタンからいつでも変更でき、選んだ設定はブラウザに保存されます。デフォルトは現行スペックと一致する<strong>設定3</strong>です。</p>
+      <p><strong>連チャン継続率（80%固定）は設定1〜6すべて共通</strong>です。設定は通常時のV入賞の狙いやすさ・羽根の拾いやすさに連動します。</p>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="setting-table-caption">
+        <table class="setting-table">
+          <caption id="setting-table-caption">設定1〜6 物理パラメータ・実測V率一覧（実測V率は各12,000試行）</caption>
+          <thead>
+            <tr>
+              <th scope="col">設定</th>
+              <th scope="col">沼ブレーキ総量</th>
+              <th scope="col">ブレーキ時回転倍率</th>
+              <th scope="col">円盤回転速度倍率<br>（上/中/下 rad/s）</th>
+              <th scope="col">次段穴・V穴半幅</th>
+              <th scope="col">羽根開放時間<br>（×2回）</th>
+              <th scope="col">実測V率<br>（ブレーキなし）</th>
+              <th scope="col">実測V率<br>（狙いブレーキ）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">設定1</th>
+              <td>0.80秒</td>
+              <td>0.34倍</td>
+              <td>1.12倍<span class="sub-val">(2.46 / 3.02 / 3.47)</span></td>
+              <td>0.230 rad</td>
+              <td>0.44秒</td>
+              <td>4.50%<span class="sub-val">最下段 12.63%</span></td>
+              <td><strong>8.97%</strong><span class="sub-val">最下段 19.68%</span></td>
+            </tr>
+            <tr>
+              <th scope="row">設定2</th>
+              <td>1.00秒</td>
+              <td>0.29倍</td>
+              <td>1.06倍<span class="sub-val">(2.33 / 2.86 / 3.29)</span></td>
+              <td>0.245 rad</td>
+              <td>0.47秒</td>
+              <td>5.22%<span class="sub-val">最下段 14.14%</span></td>
+              <td><strong>10.97%</strong><span class="sub-val">最下段 21.85%</span></td>
+            </tr>
+            <tr class="is-default">
+              <th scope="row">設定3<span class="std-tag">標準・現行</span></th>
+              <td>1.20秒</td>
+              <td>0.25倍</td>
+              <td>1.00倍<span class="sub-val">(2.20 / 2.70 / 3.10)</span></td>
+              <td>0.260 rad</td>
+              <td>0.50秒</td>
+              <td>5.86%<span class="sub-val">最下段 15.29%</span></td>
+              <td><strong>13.18%</strong><span class="sub-val">最下段 24.29%</span></td>
+            </tr>
+            <tr>
+              <th scope="row">設定4</th>
+              <td>1.35秒</td>
+              <td>0.21倍</td>
+              <td>0.94倍<span class="sub-val">(2.07 / 2.54 / 2.91)</span></td>
+              <td>0.280 rad</td>
+              <td>0.53秒</td>
+              <td>6.08%<span class="sub-val">最下段 15.82%</span></td>
+              <td><strong>14.28%</strong><span class="sub-val">最下段 25.66%</span></td>
+            </tr>
+            <tr>
+              <th scope="row">設定5</th>
+              <td>1.50秒</td>
+              <td>0.18倍</td>
+              <td>0.88倍<span class="sub-val">(1.94 / 2.38 / 2.73)</span></td>
+              <td>0.300 rad</td>
+              <td>0.56秒</td>
+              <td>7.32%<span class="sub-val">最下段 17.33%</span></td>
+              <td><strong>15.93%</strong><span class="sub-val">最下段 27.40%</span></td>
+            </tr>
+            <tr>
+              <th scope="row">設定6</th>
+              <td>1.60秒</td>
+              <td>0.15倍</td>
+              <td>0.82倍<span class="sub-val">(1.80 / 2.21 / 2.54)</span></td>
+              <td>0.320 rad</td>
+              <td>0.60秒</td>
+              <td>7.78%<span class="sub-val">最下段 18.52%</span></td>
+              <td><strong>16.57%</strong><span class="sub-val">最下段 28.14%</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">※設定を切り替えた際、沼タワーに玉がなければブレーキ残量は即座に新設定の上限へ反映されます。玉がタワー内にある場合は新上限でクランプされ、次回の沼チャレンジから新上限が適用されます。</p>
+    </section>
+
+    <!-- ⑥ 演出のみどころ -->
+    <section class="section" id="sec-6" aria-labelledby="h-sec-6">
+      <div class="sec-head">
+        <span class="sec-num">⑥</span>
+        <h2 id="h-sec-6">演出のみどころ</h2>
+      </div>
+      <p>初当たりで金のV穴に入賞してから1Rが始まるまでの大当り見せ場は、溜めと余韻を重視した<strong>5パート構成・合計6.25秒</strong>（控えめ設定／視差効果オフ時は<strong>5.40秒</strong>）で展開します。</p>
+      <ol class="part-list">
+        <li>
+          <span class="part-badge">Part 1</span>
+          <div class="part-body">
+            <strong>V確定の「間」・静止の溜め（0〜520ms）</strong>
+            450msのヒットストップで盤面を一瞬ピタリと止め、低音鼓動で「来るぞ…！」の間を作ります。
+          </div>
+        </li>
+        <li>
+          <span class="part-badge">Part 2</span>
+          <div class="part-body">
+            <strong>横切り巨大カットイン「V入賞!」（520〜2,120ms）</strong>
+            残像3枚と衝撃波を伴う斜め帯カットインが中央で見得を切ります。
+          </div>
+        </li>
+        <li>
+          <span class="part-badge">Part 3</span>
+          <div class="part-body">
+            <strong>Z軸急接近＋クラック衝撃（1,620〜3,420ms）</strong>
+            金のVエンブレムが奥でのタメから急接近して画面へ衝突し、クラックの余韻を残します。
+          </div>
+        </li>
+        <li>
+          <span class="part-badge">Part 4</span>
+          <div class="part-body">
+            <strong>侵略と開放（2,450〜4,400ms）</strong>
+            シャッター閉鎖と鎖ロックによる静寂から、中央の金・虹色の光漏れを経て吹き飛び開放。2.25秒のロングファンファーレが始まります。
+          </div>
+        </li>
+        <li>
+          <span class="part-badge">Part 5</span>
+          <div class="part-body">
+            <strong>スラムタイポ「FEVER!」（3,900〜6,250ms）</strong>
+            ロゴの叩きつけから2段の火花と飛来物、光の余韻を経てちょうど6.25秒で1R開始（羽根開放＆フィーバーBGM）へつながります。
+          </div>
+        </li>
+      </ol>
+      <div class="card-grid">
+        <div class="card">
+          <h3>最下段スローモーション</h3>
+          <p>玉が下段に到達すると「あとひとつ！」が表示され、物理速度0.35倍の緊張感あふれる勝負になります。</p>
+        </div>
+        <div class="card">
+          <h3>筐体虹色フレーム＆どぱガキ</h3>
+          <p>V確定からフィーバー中は画面外周の虹色フレームが点灯し、どぱガキがダンスします。</p>
+        </div>
+        <div class="card">
+          <h3>ハマり冷却＆差玉・捲り演出</h3>
+          <p>盤面上のステータス帯にハマり（沼数・発数）と差玉を表示。ハマり具合に応じた冷却演出や、マイナスからの捲り演出も備えています。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑦ 操作案内 -->
+    <section class="section" id="sec-7" aria-labelledby="h-sec-7">
+      <div class="sec-head">
+        <span class="sec-num">⑦</span>
+        <h2 id="h-sec-7">操作案内</h2>
+      </div>
+      <table class="kv-table">
+        <tbody>
+          <tr>
+            <th scope="row">▽ ひっぱって発射</th>
+            <td>下へドラッグして離すと発射。引っ張り量で「弱・左／中・中央／強・右」へ打ち分け。キーボードは <kbd>Space</kbd> 長押し→離す。</td>
+          </tr>
+          <tr>
+            <th scope="row">沼ブレーキ</th>
+            <td>玉が沼タワーにある間だけ有効。押し続ける間は円盤がゆっくり回転。キーボードは <kbd>B</kbd> または <kbd>Shift</kbd> 押し続け。</td>
+          </tr>
+          <tr>
+            <th scope="row">玉貸し +250</th>
+            <td>持ち玉を250玉補充します（無料・回数無制限）。</td>
+          </tr>
+          <tr>
+            <th scope="row">遊び方</th>
+            <td>台ページ下部の簡易「遊び方」セクションへ移動します。</td>
+          </tr>
+          <tr>
+            <th scope="row">音 ON（ミュート切替）</th>
+            <td>効果音・BGMのON／OFFを切り替えます。</td>
+          </tr>
+          <tr>
+            <th scope="row">音量（小 / 中 / 大）</th>
+            <td>出力音量を3段階で切り替えられます（初期値：<strong>中</strong>）。</td>
+          </tr>
+          <tr>
+            <th scope="row">演出（控えめ / 通常 / 派手）</th>
+            <td>演出の派手さを3段階で切り替えられます（初期値：<strong>通常</strong>）。「<strong>控えめ</strong>」にすると激しいカットイン・シェイク・強い光演出が抑制されます。</td>
+          </tr>
+          <tr>
+            <th scope="row">設定（1〜6）</th>
+            <td>通常時の物理パラメータを6段階で切り替えます（初期値：<strong>設定3</strong>／ブラウザに保存）。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ⑧ ご注意 -->
+    <section class="section" id="sec-8" aria-labelledby="h-sec-8">
+      <div class="sec-head">
+        <span class="sec-num">⑧</span>
+        <h2 id="h-sec-8">ご注意</h2>
+      </div>
+      <div class="callout warn">
+        <span class="callout-title">光・点滅演出について</span>
+        大当り時などに画面全体のフラッシュや光の演出があります。安全配慮として、大当りシーケンス内の全画面フラッシュは2回（間隔1.45秒）・1秒3回リミッターを設け、虹色フレームのパルス周期も0.55秒以上（約1.8Hz以下）に抑えていますが、強い光や動きが苦手な方は操作エリアの<strong>演出</strong>を「<strong>控えめ</strong>」に設定するか、端末の「視差効果を減らす（<code>prefers-reduced-motion</code>）」をご利用ください。
+      </div>
+      <div class="callout">
+        <span class="callout-title">音量について</span>
+        効果音・ファンファーレ・BGMはブラウザ内の合成音（Web Audio API）で再生されます。初期音量は「<strong>中</strong>」です。再生環境に合わせて「<strong>音量：小 / 中 / 大</strong>」または「<strong>音 ON</strong>」ボタン（ミュート）で調整してください。
+      </div>
+      <p class="small-note">本ページおよび「P どぱガキ沼フィーバー」は無料で遊べるフィクションのWebゲームです。実在の賭博・換金とは一切関係ありません。登場キャラクター・モチーフはすべてオリジナルです。</p>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <a class="back-btn" href="index.html">◀ 遊びに戻る</a>
+    <p>P どぱガキ沼フィーバー（架空のパチンコ台シリーズ 第2弾）</p>
+  </footer>
+</div>
+</body>
+</html>

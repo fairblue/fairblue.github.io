@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>説明書｜P AIアニメ覚醒 100DAYS（架空のパチンコ台シリーズ 第3弾）</title>
+<meta name="description" content="Webパチンコ『P AIアニメ覚醒 100DAYS』の公式説明書。遊び方、機種スペック、継続率80%固定の覚醒RUSH、設定1〜6、演出のみどころ、操作案内、安全上の注意をまとめています。">
+<style>
+:root {
+  color-scheme: dark;
+  --bg-void: #06070d;
+  --bg-panel: #101423;
+  --bg-card: #161b2f;
+  --bg-elevated: #1c223b;
+  --border-dim: rgba(255, 255, 255, 0.16);
+  --border-hi: rgba(255, 255, 255, 0.34);
+  --text-main: #f4f7ff;
+  --text-sub: #b8c3de;
+  --accent-gold: #ffd23f;
+  --accent-crimson: #ff3b5c;
+  --accent-cyan: #2ae8ff;
+  --accent-mint: #34f5a8;
+  --accent-violet: #c77dff;
+  --rainbow: linear-gradient(90deg, #ff1e42 0%, #ffd23f 25%, #00ff88 50%, #00e1ff 75%, #ff2ef5 100%);
+  --f-ui: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  --f-display: "Hiragino Kaku Gothic StdN", "Hiragino Sans", "Yu Gothic", "BIZ UDPGothic", "Noto Sans CJK JP", system-ui, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(124, 58, 237, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 86% 6%, rgba(0, 225, 255, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 50% 0%, #151a31 0%, var(--bg-void) 55%);
+  color: var(--text-main);
+  font-family: var(--f-ui);
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--accent-cyan);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-gold);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 16px 16px 56px;
+}
+
+/* ===== 冒頭ナビ & ヘッダー ===== */
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #251540 0%, #192647 100%);
+  border: 1.5px solid var(--accent-gold);
+  color: #fff6cc;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.back-btn:hover {
+  background: linear-gradient(135deg, #351d5c 0%, #203766 100%);
+  color: #ffffff;
+}
+
+.series-tag {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-sub);
+}
+
+.hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 24px 22px 22px;
+  background: linear-gradient(155deg, #17122e 0%, #12172a 55%, #1c1022 100%);
+  border: 1.5px solid var(--border-hi);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: var(--rainbow);
+}
+
+.hero-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #ffe999;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 210, 63, 0.14);
+  border: 1px solid rgba(255, 210, 63, 0.55);
+  margin-bottom: 10px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-family: var(--f-display);
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.hero-lead {
+  margin: 0 0 14px;
+  color: var(--text-sub);
+  font-size: 14.5px;
+}
+
+.badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border-hi);
+  color: var(--text-main);
+}
+
+.badge.gold {
+  background: rgba(255, 210, 63, 0.16);
+  border-color: rgba(255, 210, 63, 0.65);
+  color: #fff0ad;
+}
+
+.badge.crimson {
+  background: rgba(255, 59, 92, 0.18);
+  border-color: rgba(255, 59, 92, 0.65);
+  color: #ffd0d9;
+}
+
+.badge.cyan {
+  background: rgba(42, 232, 255, 0.14);
+  border-color: rgba(42, 232, 255, 0.55);
+  color: #c7f8ff;
+}
+
+/* ===== 目次 ===== */
+.toc {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+}
+
+.toc-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--accent-gold);
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px 14px;
+}
+
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.toc a:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(42, 232, 255, 0.1);
+}
+
+.toc-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 210, 63, 0.18);
+  border: 1px solid rgba(255, 210, 63, 0.5);
+  color: var(--accent-gold);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+/* ===== セクションカード ===== */
+.sec {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 18px;
+  padding: 22px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.sec h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid transparent;
+  border-image: var(--rainbow) 1;
+  font-family: var(--f-display);
+  font-size: clamp(18px, 3.6vw, 22px);
+  font-weight: 900;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.sec-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ff1e42 0%, #ffd23f 100%);
+  color: #090b12;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.sec h3 {
+  margin: 18px 0 8px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #ffe899;
+}
+
+.sec p {
+  margin: 0 0 12px;
+}
+
+.sec p:last-child {
+  margin-bottom: 0;
+}
+
+.sec ul, .sec ol {
+  margin: 0 0 12px;
+  padding-left: 1.4em;
+}
+
+.sec li {
+  margin-bottom: 6px;
+}
+
+.sec li:last-child {
+  margin-bottom: 0;
+}
+
+/* ===== ステップリスト ===== */
+.flow-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.flow-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-left: 4px solid var(--accent-cyan);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.flow-item strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+/* ===== 色序列バー ===== */
+.tier-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+}
+
+.tier-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 900;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.t-white { background: #e8eef7; color: #090b12; }
+.t-blue  { background: #00b7ff; color: #060912; }
+.t-green { background: #00e67a; color: #060912; }
+.t-red   { background: #ff1e42; color: #ffffff; }
+.t-gold  { background: #ffd23f; color: #090b12; }
+.t-rain  { background: var(--rainbow); color: #090b12; }
+
+.tier-arrow {
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ===== 注目ボックス・注意ボックス ===== */
+.callout {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hi);
+  border-left: 4px solid var(--accent-gold);
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin: 14px 0;
+}
+
+.callout.info {
+  border-left-color: var(--accent-cyan);
+}
+
+.callout.warn {
+  background: rgba(255, 59, 92, 0.1);
+  border-color: rgba(255, 59, 92, 0.45);
+  border-left: 4px solid var(--accent-crimson);
+}
+
+.callout-title {
+  display: block;
+  font-weight: 900;
+  font-size: 14px;
+  margin-bottom: 4px;
+  color: #fff3b8;
+}
+
+.callout.info .callout-title {
+  color: #b7f5ff;
+}
+
+.callout.warn .callout-title {
+  color: #ffc2cd;
+}
+
+/* ===== ハイライト統計カード ===== */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.stat-k {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-sub);
+  margin-bottom: 4px;
+}
+
+.stat-v {
+  display: block;
+  font-family: var(--f-display);
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--accent-gold);
+  line-height: 1.2;
+}
+
+.stat-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--text-sub);
+  margin-top: 3px;
+}
+
+/* ===== レスポンシブデータテーブル ===== */
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-card);
+  container-type: inline-size;
+  margin: 12px 0 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-sub);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-dim);
+}
+
+thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #1d2440;
+  color: #ffe999;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1.5px solid var(--border-hi);
+  white-space: nowrap;
+}
+
+tbody th,
+tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-dim);
+  vertical-align: top;
+  text-align: left;
+  font-size: 14px;
+}
+
+tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--bg-card);
+  color: #ffffff;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+tbody tr:last-child th,
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tr.is-default th,
+tr.is-default td {
+  background: rgba(255, 210, 63, 0.13);
+}
+
+tr.is-default th {
+  background: #2c2820;
+  color: #fff2aa;
+}
+
+.default-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  background: var(--accent-gold);
+  color: #0d0f18;
+  vertical-align: middle;
+}
+
+/* 設定表：狭いコンテナではカード形式に展開 */
+.setting-table {
+  --col-2: "通常時 大当り確率";
+  --col-3: "覚醒RUSH突入率（現行）";
+  --col-4: "覚醒RUSH継続率（現行）";
+  --col-5: "備考";
+}
+
+@container (width < 560px) {
+  .setting-table,
+  .setting-table thead,
+  .setting-table tbody,
+  .setting-table tr,
+  .setting-table th,
+  .setting-table td {
+    display: block;
+  }
+
+  .setting-table thead {
+    display: none;
+  }
+
+  .setting-table tbody {
+    padding: 10px;
+  }
+
+  .setting-table tbody tr {
+    margin-block-end: 12px;
+    border: 1px solid var(--border-hi);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg-panel);
+  }
+
+  .setting-table tbody tr:last-child {
+    margin-block-end: 0;
+  }
+
+  .setting-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #202744;
+    border-bottom: 1px solid var(--border-hi);
+    padding: 8px 12px;
+  }
+
+  .setting-table tbody tr.is-default th {
+    background: #362e1c;
+  }
+
+  .setting-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  .setting-table tbody td::before {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-sub);
+    flex-shrink: 0;
+  }
+
+  .setting-table tbody td:nth-child(2)::before { content: var(--col-2); }
+  .setting-table tbody td:nth-child(3)::before { content: var(--col-3); }
+  .setting-table tbody td:nth-child(4)::before { content: var(--col-4); }
+  .setting-table tbody td:nth-child(5)::before { content: var(--col-5); }
+
+  /* 2列の仕様表は縦積みに */
+  .kv-table,
+  .kv-table tbody,
+  .kv-table tr,
+  .kv-table th,
+  .kv-table td {
+    display: block;
+  }
+
+  .kv-table tbody th {
+    position: static;
+    background: var(--bg-elevated);
+    border-bottom: none;
+    padding: 8px 12px 4px;
+    font-size: 12.5px;
+    color: #ffe999;
+    white-space: normal;
+  }
+
+  .kv-table tbody td {
+    padding: 4px 12px 10px;
+  }
+}
+
+/* ===== 演出カードグリッド ===== */
+.fx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.fx-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: 14px;
+  padding: 14px 15px;
+}
+
+.fx-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #ffffff;
+}
+
+.fx-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-sub);
+}
+
+.stage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.stage-chips li {
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(42, 232, 255, 0.12);
+  border: 1px solid rgba(42, 232, 255, 0.42);
+  color: #d6f9ff;
+}
+
+/* ===== 操作案内キー表示 ===== */
+kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-hi);
+  background: var(--bg-elevated);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* ===== フッター ===== */
+.foot {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-dim);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+/* ===== Forced Colors Mode 対応 ===== */
+@media (forced-colors: active) {
+  .hero,
+  .toc,
+  .sec,
+  .flow-item,
+  .callout,
+  .stat-card,
+  .fx-card,
+  .table-wrapper,
+  .back-btn,
+  .badge,
+  .tier-pill {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .hero::before {
+    background: Highlight;
+  }
+
+  .sec h2 {
+    border-image: none;
+    border-bottom: 2px solid CanvasText;
+  }
+
+  .sec-num,
+  .default-tag {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (max-width: 520px) {
+  .wrap {
+    padding: 12px 12px 44px;
+  }
+
+  .hero {
+    padding: 20px 16px 18px;
+  }
+
+  .sec {
+    padding: 18px 14px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <a class="back-btn" href="index.html">◀ 遊びに戻る</a>
+    <span class="series-tag">架空のパチンコ台シリーズ 第3弾</span>
+  </div>
+
+  <header class="hero">
+    <span class="hero-kicker">OFFICIAL MANUAL</span>
+    <h1>P AIアニメ覚醒 100DAYS 説明書</h1>
+    <p class="hero-lead">左打ちで銀玉を弾き、先読み・3DSステージリーチ・役物落下・継続率80%固定の「覚醒RUSH」まで楽しめる無料フィクション台のガイドです。</p>
+    <ul class="badge-list">
+      <li class="badge gold">設定1〜6搭載（初期：設定4）</li>
+      <li class="badge crimson">100%覚醒RUSH突入・継続率80%固定</li>
+      <li class="badge cyan">無料・ブラウザ完結・他者IP不使用</li>
+    </ul>
+  </header>
+
+  <nav class="toc" aria-label="目次">
+    <p class="toc-title">もくじ</p>
+    <ol>
+      <li><a href="#sec-1"><span class="toc-num">1</span>この台について</a></li>
+      <li><a href="#sec-2"><span class="toc-num">2</span>遊び方</a></li>
+      <li><a href="#sec-3"><span class="toc-num">3</span>スペック</a></li>
+      <li><a href="#sec-4"><span class="toc-num">4</span>連チャン（覚醒RUSH）の仕組み</a></li>
+      <li><a href="#sec-5"><span class="toc-num">5</span>設定1〜6</a></li>
+      <li><a href="#sec-6"><span class="toc-num">6</span>演出のみどころ</a></li>
+      <li><a href="#sec-7"><span class="toc-num">7</span>操作案内</a></li>
+      <li><a href="#sec-8"><span class="toc-num">8</span>ご注意（点滅・音量）</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- ① この台について -->
+    <section class="sec" id="sec-1" aria-labelledby="h-sec-1">
+      <h2 id="h-sec-1"><span class="sec-num" aria-hidden="true">1</span>この台について</h2>
+      <p><strong>『P AIアニメ覚醒 100DAYS』</strong>は、ブラウザ上でそのまま遊べる現代デジパチ型の無料フィクション台です（「架空のパチンコ台シリーズ」第3弾）。</p>
+      <p>作者本人の制作シリーズである<strong>「100日3DSリメイク」のオマージュ題材</strong>をリーチステージとして収録し、オリジナルAIアニメ世界観<strong>「覚醒」</strong>と掛け合わせて作られています。</p>
+      <ul>
+        <li><strong>オリジナルキャラクター</strong>：案内役マスコット「どぱガキ」と相棒「金のまるへい」が盤面の演出を盛り上げます。</li>
+        <li><strong>もしもシリーズ連動モチーフ</strong>：「もしも〜だったら」カードがチャンスアップや保留変化の合図として登場します。</li>
+        <li><strong>完全オリジナル構成</strong>：現代デジパチのゲームフローや演出の迫力だけを参考に構成しており、<strong>他者IPの名称・画像・音源・キャラクターは一切使用していません</strong>。</li>
+      </ul>
+      <div class="callout info">
+        <span class="callout-title">無料フィクション台です</span>
+        本ページおよび台ページは無料で遊べるフィクションのWebゲームです。実在の賭博・換金とは一切関係ありません。
+      </div>
+    </section>
+
+    <!-- ② 遊び方 -->
+    <section class="sec" id="sec-2" aria-labelledby="h-sec-2">
+      <h2 id="h-sec-2"><span class="sec-num" aria-hidden="true">2</span>遊び方</h2>
+      <ol class="flow-list">
+        <li class="flow-item">
+          <strong>1. 左打ちで玉を発射する</strong>
+          盤面右下の「左打ち」ハンドルをクリックすると発射ON/OFFを切り替えられます（長押ししている間だけ発射することも可能）。約0.6秒間隔で銀玉が盤面左を落下し、釘で跳ねて中央のヘソ（スタートチャッカー）へ向かいます。
+        </li>
+        <li class="flow-item">
+          <strong>2. ヘソ入賞で保留点灯＆先読み抽選</strong>
+          銀玉がヘソに入ると保留ランプが<strong>最大4つ</strong>まで点灯します。入賞したフレームで<strong>先読み抽選</strong>が行われ、保留色変化・先バレ・「もしも」カードなどの期待度演出の起点になります。
+        </li>
+        <li class="flow-item">
+          <strong>3. 3図柄デジタル変動＆リーチ発展</strong>
+          中央の3図柄デジタルが変動し、ハズレまたはリーチへ発展します。リーチは「ノーマル → スーパー（100日3DSステージ）→ 覚醒SP（最上位）」と発展し、疑似連（×1→×3）や色序列エスカレーションで期待度が高まります。
+        </li>
+        <li class="flow-item">
+          <strong>4. 当落ボタン押下→大当り＆覚醒RUSH</strong>
+          リーチ終盤の当落ボタン（<code>PUSH</code>）を押してジャッジ！大当り確定後はラウンド（10R／6R／4R）を消化し、そのまま<strong>100%「覚醒RUSH」</strong>へ突入します。
+        </li>
+      </ol>
+      <p>持ち玉は<strong>500玉スタート</strong>です。持ち玉が0になっても、盤面下の「玉貸し +500」ボタン（無料・無制限）ですぐに補充して遊び続けられます。</p>
+      <div class="tier-bar" aria-label="期待度の色序列">
+        <span class="tier-pill t-white">白</span><span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-pill t-blue">青</span><span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-pill t-green">緑</span><span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-pill t-red">赤</span><span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-pill t-gold">金</span><span class="tier-arrow" aria-hidden="true">▶</span>
+        <span class="tier-pill t-rain">虹</span>
+      </div>
+    </section>
+
+    <!-- ③ スペック -->
+    <section class="sec" id="sec-3" aria-labelledby="h-sec-3">
+      <h2 id="h-sec-3"><span class="sec-num" aria-hidden="true">3</span>スペック</h2>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-k">通常時 大当り確率</span>
+          <span class="stat-v">1 / 119.8</span>
+          <span class="stat-sub">デフォルト設定4（設定1〜6：1/132〜1/108）</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-k">覚醒RUSH 突入率</span>
+          <span class="stat-v">100%</span>
+          <span class="stat-sub">全設定共通・大当り後は必ず突入</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-k">覚醒RUSH 継続率</span>
+          <span class="stat-v">80%固定</span>
+          <span class="stat-sub">変動ごとに継続抽選（平均約5連）</span>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="spec-cap" class="table-wrapper">
+        <table class="kv-table">
+          <caption id="spec-cap">P AIアニメ覚醒 100DAYS 現行スペック一覧（Webフィクション台）</caption>
+          <tbody>
+            <tr>
+              <th scope="row">機種名</th>
+              <td>P AIアニメ覚醒 100DAYS（架空のパチンコ台シリーズ 第3弾）</td>
+            </tr>
+            <tr>
+              <th scope="row">タイプ</th>
+              <td>現代デジパチ（左打ち・100%突入＆継続率80%固定 覚醒RUSH搭載）</td>
+            </tr>
+            <tr>
+              <th scope="row">通常時 大当り確率</th>
+              <td>設定1：1/132 〜 設定6：1/108（デフォルト設定4：<strong>1/119.8</strong>）</td>
+            </tr>
+            <tr>
+              <th scope="row">覚醒RUSH 突入率</th>
+              <td><strong>100%</strong>（全設定共通。大当り後は必ず覚醒RUSHへ突入）</td>
+            </tr>
+            <tr>
+              <th scope="row">覚醒RUSH 継続率</th>
+              <td><strong>80%固定</strong>（全設定共通。変動ごとの継続抽選／平均約5連チャン、20%でRUSH終了）</td>
+            </tr>
+            <tr>
+              <th scope="row">ラウンド・払出</th>
+              <td><strong>10R / 6R / 4R</strong>（1R＝8カウント×15玉＝120玉。振分：10R 20%・6R 45%・4R 35%）</td>
+            </tr>
+            <tr>
+              <th scope="row">時短</th>
+              <td>なし（従来の通常大当り後・時短100回は廃止済み）</td>
+            </tr>
+            <tr>
+              <th scope="row">保留・発射</th>
+              <td>ヘソ保留 最大4 ／ 発射間隔 約0.6秒 ／ 持ち玉500玉スタート（無料玉貸し +500）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ④ 連チャン（覚醒RUSH）の仕組み -->
+    <section class="sec" id="sec-4" aria-labelledby="h-sec-4">
+      <h2 id="h-sec-4"><span class="sec-num" aria-hidden="true">4</span>連チャン（覚醒RUSH）の仕組み</h2>
+      <p>大当り後の連チャン体験を存分に楽しめるよう、現行バージョンは<strong>「100%突入・継続率80%固定」</strong>のシンプルな連チャンモデルを採用しています。</p>
+      <ul>
+        <li><strong>大当り後は必ず覚醒RUSHに突入</strong>：どの図柄・どの設定で大当りを引いても、ラウンド消化後は必ず「覚醒RUSH」へ入ります（突入率100%）。</li>
+        <li><strong>変動ごとに継続抽選80%固定</strong>：覚醒RUSH中は1変動ごとに継続率<strong>80%固定</strong>の抽選を実施。80%を引けば継続＝次の大当り（+1連）となり、当選ラウンド（10R／6R／4R）の出玉がそのまま加算されます（平均約5連チャン）。20%を引くと覚醒RUSH終了です。</li>
+        <li><strong>連チャン数・累計獲得出玉の常時表示＆突破演出</strong>：RUSH中は画面上部の専用HUDに「連チャン回数」と「累計獲得出玉」を常時表示します。さらに累計獲得出玉が<strong>1500 / 3000 / 6000 / 9999+</strong>を突破する瞬間には、上乗せ増殖演出が連動して発生します。</li>
+        <li><strong>終了リザルト</strong>：覚醒RUSHが終了するとリザルトパネルが表示され、今回の「連チャン回数」と「累計獲得出玉」を確認できます。自己最高連チャンを更新した場合は記録更新バッジ（<code>★ MAX CHAIN NEW RECORD ★</code>）が点灯します。確認後は「通常モードへ戻る」ボタン（または <kbd>Enter</kbd> / <kbd>Space</kbd>）で通常モードへ復帰します。</li>
+      </ul>
+
+      <div class="callout">
+        <span class="callout-title">現行仕様への改定について（時短100回は廃止済み）</span>
+        公開初期〜設定追加直後の仕様にあった「覚醒RUSH中 1/31.5・継続率約77%」「設定連動のRUSH突入率（52%〜58%）」「通常大当り後の時短100回」は、すべて現行の<strong>100%突入・継続率80%固定モデル</strong>へ置き換えた際に廃止されています。覚醒RUSH終了後は時短を挟まず、通常モードへ直接戻ります。
+      </div>
+    </section>
+
+    <!-- ⑤ 設定1〜6 -->
+    <section class="sec" id="sec-5" aria-labelledby="h-sec-5">
+      <h2 id="h-sec-5"><span class="sec-num" aria-hidden="true">5</span>設定1〜6</h2>
+      <p>盤面下の設定パネル「設定（1〜6）」から、いつでも設定を切り替えられます（デフォルトは<strong>設定4</strong>）。設定を変えると即座に抽選へ反映され、画面上部のバッジや機種スペック表示も連動して切り替わります。</p>
+      <p>現行の継続率80%固定モデルでは、<strong>設定1〜6の差が効くのは「通常時の大当り確率」のみ</strong>です。覚醒RUSH突入率（100%）と継続率（80%固定）は全設定共通です。</p>
+
+      <div tabindex="0" role="region" aria-labelledby="setting-cap" class="table-wrapper">
+        <table class="setting-table">
+          <caption id="setting-cap">設定1〜6 スペック表（現行：継続率80%固定モデル）</caption>
+          <thead>
+            <tr>
+              <th scope="col">設定</th>
+              <th scope="col">通常時 大当り確率</th>
+              <th scope="col">覚醒RUSH突入率（現行）</th>
+              <th scope="col">覚醒RUSH継続率（現行）</th>
+              <th scope="col">備考</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">設定 1</th>
+              <td>1 / 132（約0.7576%）</td>
+              <td>100%</td>
+              <td>80%固定</td>
+              <td>旧仕様の突入率：52.0%（廃止）</td>
+            </tr>
+            <tr>
+              <th scope="row">設定 2</th>
+              <td>1 / 128（約0.7813%）</td>
+              <td>100%</td>
+              <td>80%固定</td>
+              <td>旧仕様の突入率：53.0%（廃止）</td>
+            </tr>
+            <tr>
+              <th scope="row">設定 3</th>
+              <td>1 / 124（約0.8065%）</td>
+              <td>100%</td>
+              <td>80%固定</td>
+              <td>旧仕様の突入率：54.0%（廃止）</td>
+            </tr>
+            <tr class="is-default">
+              <th scope="row">設定 4<span class="default-tag">デフォルト</span></th>
+              <td><strong>1 / 119.8</strong>（約0.8347%）</td>
+              <td><strong>100%</strong></td>
+              <td><strong>80%固定</strong></td>
+              <td>基準スペック（旧仕様の突入率：55.0%・廃止）</td>
+            </tr>
+            <tr>
+              <th scope="row">設定 5</th>
+              <td>1 / 114（約0.8772%）</td>
+              <td>100%</td>
+              <td>80%固定</td>
+              <td>旧仕様の突入率：56.5%（廃止）</td>
+            </tr>
+            <tr>
+              <th scope="row">設定 6</th>
+              <td>1 / 108（約0.9259%）</td>
+              <td>100%</td>
+              <td>80%固定</td>
+              <td>最上位設定（旧仕様の突入率：58.0%・廃止）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout info">
+        <span class="callout-title">設定と旧仕様のRUSH突入率（52.0%〜58.0%）について</span>
+        設定1〜6追加直後のバージョンでは、設定ごとにRUSH突入率も 52.0%（設定1）〜58.0%（設定6）、デフォルト設定4で55.0%と変化していました。その後の連チャン80%固定アップデートで全設定100%突入へ統一されたため、現在は通常時の当たりやすさ（1/132〜1/108）の違いとして楽しめます。
+      </div>
+    </section>
+
+    <!-- ⑥ 演出のみどころ -->
+    <section class="sec" id="sec-6" aria-labelledby="h-sec-6">
+      <h2 id="h-sec-6"><span class="sec-num" aria-hidden="true">6</span>演出のみどころ</h2>
+      <div class="fx-grid">
+        <article class="fx-card">
+          <h3>100日3DS 自作ステージリーチ＆覚醒SP</h3>
+          <p>ノーマルリーチから「100日3DS」オマージュの自作6ステージ、さらに最上位「覚醒SP」へ発展。疑似連（×1→×3）や「もしも〜だったら」カードが重なるたびに色序列が上昇します。</p>
+          <ul class="stage-chips" aria-label="搭載リーチステージ">
+            <li>ポチャつり</li>
+            <li>ビートキャッチ</li>
+            <li>ためぎり</li>
+            <li>うそつき証言</li>
+            <li>かべぬけペイント</li>
+            <li>なげっこキャリー</li>
+          </ul>
+        </article>
+
+        <article class="fx-card">
+          <h3>先バレ＆レバブル</h3>
+          <p><strong>先バレ</strong>は入賞時・変動開始時に0.1秒の赤フラッシュ＋60Hz級サブドロップ＋高周波金属音とともに保留が燃える赤へ変化。<strong>レバブル</strong>は変動開始直前に盤面全体が微振動＋モーター音でチャンスを知らせます。</p>
+        </article>
+
+        <article class="fx-card">
+          <h3>巨大エンブレム落下（4段構成・4.6秒）</h3>
+          <p>当落ボタン押下後の無音・暗転から、巨大エンブレム役物がバウンド落下。アップデートにより直撃大当りの見せ場を1.65秒から<strong>4.6秒（溜め→告知→役物落下＆ファンファーレ→余韻の4段構成）</strong>へ延長し、余韻までしっかり味わえます。</p>
+        </article>
+
+        <article class="fx-card">
+          <h3>復活・昇格（6.4秒）</h3>
+          <p>ハズレ停止後に低確率で逆転発生。絶望停止からグリッチ予兆・ガラス粉砕を経て、虹色Vフラッシュと役物落下で昇格します。こちらも3.81秒から<strong>6.4秒</strong>へ尺を延長しています。</p>
+        </article>
+
+        <article class="fx-card">
+          <h3>上乗せ増殖演出</h3>
+          <p>プレミアム当選時や、覚醒RUSH中の累計獲得出玉が<strong>1500 → 3000 → 6000 → 9999+</strong>を突破する瞬間に発動。数字が段階的に跳ね上がる増殖演出と専用効果音で連チャンの加速感を盛り上げます。</p>
+        </article>
+
+        <article class="fx-card">
+          <h3>巨大カットイン</h3>
+          <p>激アツ時に画面外から画面幅120%超の斜め帯と、オリジナルSVGシルエット（覚醒の瞳・爪痕・翼）が急減速スライド。0.2秒のヒットストップ・残像・衝撃波リングが画面を横切ります。</p>
+        </article>
+
+        <article class="fx-card">
+          <h3>重低音・3種BGM（Web Audio合成）</h3>
+          <p>サチュレーション付き重低音バスとコンプレッサーで音圧を設計。<strong>通常BGM</strong>（疑似連でピッチが半音ずつ上昇）、サブドローン付きの<strong>覚醒RUSH専用BGM</strong>、<strong>大当り中ラウド版BGM</strong>の3種をリアルタイム合成で鳴らします。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ⑦ 操作案内 -->
+    <section class="sec" id="sec-7" aria-labelledby="h-sec-7">
+      <h2 id="h-sec-7"><span class="sec-num" aria-hidden="true">7</span>操作案内</h2>
+
+      <h3>盤面・キーボード操作</h3>
+      <ul>
+        <li><strong>左打ちハンドル（盤面右下）</strong>：クリックで発射ON/OFFを固定切替。長押しすると押している間だけ発射します。キーボードは <kbd>Space</kbd> でON/OFF切替。</li>
+        <li><strong>当落ボタン（PUSH）／リザルト確認</strong>：画面のボタンをクリック、または <kbd>Enter</kbd> / <kbd>Space</kbd> で決定します。</li>
+        <li><strong>補助ボタン（盤面下）</strong>：
+          <ul>
+            <li><strong>玉貸し +500</strong>：無料で持ち玉を500玉補充（無制限）。</li>
+            <li><strong>遊び方</strong>：台ページ内の簡易ガイドへ移動。</li>
+            <li><strong>音 ON / 音 OFF</strong>：音声のミュートをワンクリックで切替。</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>設定パネルと保存</h3>
+      <div tabindex="0" role="region" aria-labelledby="ctrl-cap" class="table-wrapper">
+        <table class="kv-table">
+          <caption id="ctrl-cap">設定パネルの項目と初期値</caption>
+          <tbody>
+            <tr>
+              <th scope="row">音量</th>
+              <td>小 ／ <strong>中（初期値）</strong> ／ 大</td>
+            </tr>
+            <tr>
+              <th scope="row">低音の強さ</th>
+              <td>OFF ／ <strong>弱（初期値）</strong> ／ 強</td>
+            </tr>
+            <tr>
+              <th scope="row">演出の派手さ</th>
+              <td>控えめ ／ <strong>通常（初期値）</strong> ／ 派手</td>
+            </tr>
+            <tr>
+              <th scope="row">設定（1〜6）</th>
+              <td>1 ／ 2 ／ 3 ／ <strong>4（初期値）</strong> ／ 5 ／ 6</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>上記4つの設定および自己ベスト（最高持ち玉・累計大当たり・最大連チャン）は、ブラウザの <code>localStorage</code> に自動保存されます。同じブラウザで再度開くと前回の設定と記録が引き継がれます。</p>
+    </section>
+
+    <!-- ⑧ ご注意（点滅・音量） -->
+    <section class="sec" id="sec-8" aria-labelledby="h-sec-8">
+      <h2 id="h-sec-8"><span class="sec-num" aria-hidden="true">8</span>ご注意（点滅・音量）</h2>
+      <div class="callout warn">
+        <span class="callout-title">光の点滅・映像演出に関するご注意</span>
+        強い全画面フラッシュのパルスは約1.8Hz以下（560msリミッター／1秒あたり3回以下）に制限していますが、強い光や点滅が苦手な方・体調に不安がある方は、あらかじめ設定パネルで「演出の派手さ」を<strong>「控えめ」</strong>にしてお楽しみください。
+      </div>
+      <ul>
+        <li><strong>「控えめ」およびOS設定との連動</strong>：演出の派手さ「控えめ」、またはOSの「視差効果を減らす（<code>prefers-reduced-motion: reduce</code>）」が有効な場合、フラッシュ・シェイク・色収差・全画面ウォッシュ・飛来物・ガラス粉砕・Vフラッシュが自動停止します。</li>
+        <li><strong>音量・重低音に関するご注意</strong>：音はハンドル操作などのユーザー操作を起点に再生が始まります。初期設定は「音量：中／低音の強さ：弱」ですが、ヘッドホン・イヤホンをご使用の際や静かな環境では、プレイ前に端末の音量や盤面の「音 ON / 音 OFF」ボタンをご確認ください。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <a class="back-btn" href="index.html">◀ 遊びに戻る</a>
+    <span>P AIアニメ覚醒 100DAYS（架空のパチンコ台シリーズ 第3弾・無料フィクション台）</span>
+  </footer>
+</div>
+</body>
+</html>
