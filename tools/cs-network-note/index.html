@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ネットワーク計算ノート — 数値を入れると途中式と図が出るCS初学者向けツール</title>
+<meta name="description" content="TCP Seq/ACK、CIDR、RTT/RTO、スライディングウィンドウ、Dijkstra、DNS解決の流れ。同じ分野で躓いた大学生が作った、数値を入れると途中式と図が返る無料の学習ツール。">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ネットワーク計算ノート">
+<meta property="og:title" content="ネットワーク計算ノート — 数値を入れると途中式と図が出る道具">
+<meta property="og:description" content="読む教材ではなく、手元の数値を入れて途中式・シーケンス図・躓きポイントを確認できるCS初学者向け無料ツール（全6単元・オフライン動作）。">
+<meta property="og:image" content="og.png">
+<meta property="og:locale" content="ja_JP">
+
+<!-- X / Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ネットワーク計算ノート — 数値を入れると途中式と図が出る道具">
+<meta name="twitter:description" content="Seq/ACK（2色シーケンス図つき）・CIDR・RTT/RTO・ウィンドウ・Dijkstra・DNS解決。CS初学者の躓きに寄り添う無料ツール。">
+<meta name="twitter:image" content="og.png">
+
+<style>
+:root{
+  --bg-paper:#FFFFFF;
+  --bg-subtle:#F7F7F7;
+  --ink-primary:#0D0D0D;
+  --ink-secondary:#595959;
+  --ink-black:#000000;
+  --hairline:rgba(0,0,0,0.12);
+  --space-section:48px;
+  --space-block:32px;
+  --space-inner:20px;
+  --space-gap:12px;
+  --radius-pill:9999px;
+  --radius-card:6px;
+  --border-width:1px;
+  --font-sans:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (min-width:768px){
+  :root{--space-section:64px;--space-inner:24px;--space-gap:16px}
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg-paper);color:var(--ink-primary);
+  font-family:var(--font-sans);font-size:17px;line-height:1.65;font-weight:400;
+}
+h1,h2,h3,h4,th,strong,b,legend{font-weight:600}
+h1{font-size:27px;line-height:1.30;margin:0}
+h2{font-size:24px;line-height:1.35;margin:0}
+h3{font-size:21px;line-height:1.40;margin:0}
+h4{font-size:19px;line-height:1.45;font-weight:500;margin:0}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:2px solid var(--ink-black);outline-offset:2px}
+
+/* header */
+.site-header{padding:32px 0 20px}
+.site-header p{margin-top:8px}
+
+/* unit tabs (sticky) */
+.unitbar{position:sticky;top:0;z-index:10;background:var(--bg-paper);border-bottom:var(--border-width) solid var(--hairline)}
+.unitbar-inner{max-width:760px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.unitbar-inner::-webkit-scrollbar{display:none}
+
+/* pills */
+.pill,.btn{
+  appearance:none;-webkit-appearance:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 18px;border-radius:var(--radius-pill);
+  border:var(--border-width) solid var(--hairline);background:var(--bg-paper);color:var(--ink-primary);
+  font-family:var(--font-sans);font-size:15px;line-height:1.3;font-weight:500;white-space:nowrap;cursor:pointer;
+  text-decoration:none;
+}
+.pill:hover,.btn-secondary:hover{background:var(--bg-subtle)}
+.pill[aria-selected="true"],.pill[aria-pressed="true"]{background:var(--ink-black);color:#FFFFFF;border-color:var(--ink-black)}
+.btn-primary{background:var(--ink-black);color:#FFFFFF;border-color:var(--ink-black)}
+.btn-primary:hover{background:#262626}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.btn-row{display:flex;flex-wrap:wrap;gap:var(--space-gap);margin-top:var(--space-gap)}
+
+/* unit panels */
+main{padding-bottom:var(--space-section)}
+.unit{padding-top:var(--space-block)}
+.unit[hidden]{display:none}
+.unit > * + *{margin-top:var(--space-block)}
+.memo{border-left:2px solid var(--ink-primary);padding-left:16px}
+.memo-label{font-size:15px;line-height:1.55;color:var(--ink-secondary);margin-bottom:4px}
+.why{padding-top:var(--space-block);border-top:var(--border-width) solid var(--hairline)}
+.why summary{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;list-style:none}
+.why summary::-webkit-details-marker{display:none}
+.why summary::after{content:"＋";margin-left:auto;font-size:19px;color:var(--ink-secondary)}
+.why[open] summary::after{content:"−"}
+.why[open] summary{margin-bottom:8px}
+@media (max-width:767px){
+  .site-header{padding:24px 0 20px}
+  .unit{padding-top:24px}
+  .unit > * + *{margin-top:24px}
+  .why{padding-top:20px}
+  #seq-modes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  #seq-modes > .pill{flex:none}
+}
+
+/* cards */
+.card{border:var(--border-width) solid var(--hairline);border-radius:var(--radius-card);padding:var(--space-inner)}
+.card > * + *{margin-top:16px}
+.card h3{font-size:21px}
+.lead{font-size:15px;line-height:1.55;color:var(--ink-secondary)}
+
+/* fields */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--space-gap)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.wide{grid-column:1 / -1}
+.field label,.field .label{font-size:15px;line-height:1.55;color:var(--ink-secondary);font-weight:500}
+input[type="text"]{
+  width:100%;min-height:44px;padding:0 16px;border-radius:var(--radius-pill);
+  border:var(--border-width) solid var(--hairline);background:var(--bg-paper);color:var(--ink-primary);
+  font-family:var(--font-mono);font-size:16px;font-variant-numeric:tabular-nums;
+}
+textarea{
+  width:100%;min-height:180px;padding:12px 16px;border-radius:var(--radius-card);
+  border:var(--border-width) solid var(--hairline);background:var(--bg-paper);color:var(--ink-primary);
+  font-family:var(--font-mono);font-size:16px;line-height:1.6;resize:vertical;
+}
+input[type="text"]:hover,textarea:hover{border-color:rgba(0,0,0,0.3)}
+.mode-group{display:none}
+.mode-group.active{display:block}
+
+/* output */
+.error{border-left:2px solid var(--ink-primary);padding:4px 0 4px 12px;font-size:15px;line-height:1.55;font-weight:500}
+.error[hidden]{display:none}
+.out-title{font-size:15px;line-height:1.55;color:var(--ink-secondary);font-weight:500;border-top:var(--border-width) solid var(--hairline);padding-top:16px}
+.steps{list-style:none;margin:0;padding:0;font-family:var(--font-mono);font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+.steps li{padding:4px 0;overflow-wrap:anywhere}
+.steps li.ans{margin-top:8px;padding:10px 14px;background:var(--bg-subtle);border-radius:var(--radius-card);font-weight:600;font-size:16px}
+.steps li.note{color:var(--ink-secondary);padding-left:1.5em}
+.steps li.warn{border-left:2px solid var(--ink-primary);padding-left:10px;font-weight:500}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:var(--border-width) solid var(--hairline);border-radius:var(--radius-card)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55}
+th,td{padding:8px 12px;border-bottom:var(--border-width) solid var(--hairline);text-align:left;vertical-align:top;white-space:nowrap}
+th{background:var(--bg-subtle);font-weight:500}
+tr:last-child td{border-bottom:none}
+td{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+td.upd{font-weight:600}
+td.done{color:var(--ink-secondary)}
+td .sub{display:block;color:var(--ink-secondary);font-size:13px}
+td.reason{font-family:var(--font-sans);white-space:normal;min-width:16em}
+
+/* figures */
+.figure{border:var(--border-width) solid var(--hairline);border-radius:var(--radius-card);padding:12px;overflow:hidden}
+.figure svg{display:block;width:100%;height:auto}
+.figure-caption{font-size:15px;line-height:1.55;color:var(--ink-secondary);margin-top:8px}
+
+/* CIDR bits */
+.bits{font-family:var(--font-mono);font-size:15px;line-height:1.8;font-variant-numeric:tabular-nums}
+.bits-row + .bits-row{margin-top:8px}
+.bits-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px}
+.bits-row .k{width:100%;font-family:var(--font-sans);color:var(--ink-secondary);font-size:13px}
+.oct{display:inline-block;white-space:nowrap}
+.oct .n{font-weight:600}
+.oct .hbit{font-weight:400;color:var(--ink-secondary)}
+.oct .cut{display:inline-block;width:1px;height:1em;background:var(--ink-primary);margin:0 2px;vertical-align:-2px}
+details.helper{border:var(--border-width) solid var(--hairline);border-radius:var(--radius-card);padding:0 var(--space-inner)}
+details.helper[open]{padding-bottom:var(--space-inner)}
+details.helper summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+details.helper > * + *{margin-top:12px}
+
+/* window legend */
+.legend{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;line-height:1.55}
+.legend li{display:flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:20px;height:16px;border-radius:2px}
+.sw-acked{border:1px dashed var(--ink-secondary);background:var(--bg-paper)}
+.sw-unacked{border:1px solid var(--hairline);background:#E5E5E5}
+.sw-avail{border:2px solid var(--ink-black);background:var(--bg-paper)}
+.sw-out{border:1px solid var(--hairline);background:var(--bg-paper)}
+
+/* DNS */
+.dns-figure svg{max-width:440px;margin:0 auto}
+.dns-status{font-family:var(--font-mono);font-size:15px;color:var(--ink-secondary)}
+.dns-explain h4{margin-bottom:6px}
+.dns-explain dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0;font-size:15px;line-height:1.55}
+.dns-explain dt{color:var(--ink-secondary)}
+.dns-explain dd{margin:0}
+.dns-summary{list-style:none;margin:0;padding:12px 16px;background:var(--bg-subtle);border-radius:var(--radius-card);font-size:15px;line-height:1.7}
+
+/* examples */
+.q + .q{border-top:var(--border-width) solid var(--hairline);padding-top:16px}
+.q > * + *{margin-top:12px}
+.q-text{font-size:17px}
+.choices{border:none;margin:0;padding:0}
+.choices legend{font-size:15px;color:var(--ink-secondary);font-weight:500;padding:0;margin-bottom:6px}
+.choice{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}
+.choice input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--ink-black)}
+.reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows 200ms ease-out}
+.reveal[data-open="true"]{grid-template-rows:1fr}
+.reveal-inner{overflow:hidden;min-height:0}
+.reveal-inner > .steps{padding-top:4px}
+
+/* fake door */
+.fakedoor{margin-top:var(--space-section)}
+.fakedoor ul{margin:0;padding-left:1.3em}
+.fakedoor li + li{margin-top:4px}
+.small{font-size:15px;line-height:1.55;color:var(--ink-secondary)}
+.status{min-height:1.55em}
+
+/* footer */
+.site-footer{border-top:var(--border-width) solid var(--hairline);padding:24px 0 48px;font-size:15px;line-height:1.55;color:var(--ink-secondary)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <h1>ネットワーク計算ノート</h1>
+    <p>同じ授業で躓いた大学生が作った、数値を入れると途中式が出る道具。</p>
+  </div>
+</header>
+
+<nav class="unitbar" aria-label="単元">
+  <div class="unitbar-inner" role="tablist" aria-label="単元を選ぶ">
+    <button class="pill" type="button" role="tab" id="tab-seq" data-unit="seq" aria-controls="panel-seq" aria-selected="true" tabindex="0">Seq/ACK</button>
+    <button class="pill" type="button" role="tab" id="tab-cidr" data-unit="cidr" aria-controls="panel-cidr" aria-selected="false" tabindex="-1">CIDR</button>
+    <button class="pill" type="button" role="tab" id="tab-rtt" data-unit="rtt" aria-controls="panel-rtt" aria-selected="false" tabindex="-1">RTT/RTO</button>
+    <button class="pill" type="button" role="tab" id="tab-window" data-unit="window" aria-controls="panel-window" aria-selected="false" tabindex="-1">ウィンドウ</button>
+    <button class="pill" type="button" role="tab" id="tab-dijkstra" data-unit="dijkstra" aria-controls="panel-dijkstra" aria-selected="false" tabindex="-1">Dijkstra</button>
+    <button class="pill" type="button" role="tab" id="tab-dns" data-unit="dns" aria-controls="panel-dns" aria-selected="false" tabindex="-1">DNS</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ 単元1：TCP Seq / ACK ============ -->
+<section class="unit" id="panel-seq" role="tabpanel" aria-labelledby="tab-seq">
+  <h2>TCP Seq / ACK</h2>
+  <div class="memo">
+    <p class="memo-label">自分が引っかかったところ</p>
+    <p>最初の頃は「Seq番号＝何個目のパケットか」と勘違いしていたし、型Bでは「全セグメント同じサイズ」と思い込んで途中から数字が合わなくなった。ロス時に後続が届いてもACKが進まないのも直感と逆で、何度も間違えた。</p>
+  </div>
+  <details class="why">
+    <summary><h3>なぜ躓くか</h3></summary>
+    <p>Seq# は「何個目」ではなく、そのセグメントの<strong>先頭データバイトの番号</strong>。ACK# は「届いた最後の番号」ではなく、<strong>次に受け取りたいバイトの番号</strong>（＝受け取ったSeq# ＋ データサイズ）。約束事はこの2つだけだが、頭の中だけで追うと、サイズ違いや送信側・受信側の向きが混ざる。</p>
+  </details>
+  <div class="card" id="seq-bench">
+    <h3>一緒に考えるステップ</h3>
+    <div class="pill-row" role="group" aria-label="問題の型" id="seq-modes"></div>
+    <div id="seq-fields"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button" id="seq-run">途中式と図を更新する</button>
+      <button class="btn btn-secondary" type="button" id="seq-reset">プリセットに戻す</button>
+    </div>
+    <p class="error" role="alert" id="seq-error" hidden></p>
+    <p class="out-title">途中式</p>
+    <ol class="steps" id="seq-steps"></ol>
+    <div class="figure">
+      <div id="seq-diagram"></div>
+      <p class="figure-caption">送信側と受信側の縦線は時間の流れ（上から下）。青い矢印がデータ、赤い矢印がACK。</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>自作例題で確認</h3>
+    <p class="lead">まず自分のメモで解いてから、答えを開いてください。</p>
+    <div class="q">
+      <p class="q-text">問1　Seg1 のサイズは 500 バイト。Seg1 への ACK は 1800、続く Seg2 への ACK は 2300 だった。Seg1 の Seq と Seg3 の Seq は？</p>
+      <button class="btn btn-primary reveal-btn" type="button" aria-expanded="false" aria-controls="ans-seq-1">答えと途中式を開く</button>
+      <div class="reveal" id="ans-seq-1" data-open="false" inert><div class="reveal-inner"><ol class="steps" data-example="seq1"></ol></div></div>
+    </div>
+    <div class="q">
+      <p class="q-text">問2　Seq=4000 から 1000 バイトずつ 3 個送り、2 個目がロスした。Seg1 への ACK と、Seg3 が届いたときに返る ACK は？</p>
+      <button class="btn btn-primary reveal-btn" type="button" aria-expanded="false" aria-controls="ans-seq-2">答えと途中式を開く</button>
+      <div class="reveal" id="ans-seq-2" data-open="false" inert><div class="reveal-inner"><ol class="steps" data-example="seq2"></ol></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 単元2：CIDR ============ -->
+<section class="unit" id="panel-cidr" role="tabpanel" aria-labelledby="tab-cidr" hidden>
+  <h2>CIDR・IPアドレス</h2>
+  <div class="memo">
+    <p class="memo-label">自分が引っかかったところ</p>
+    <p><span class="mono">/25</span> のサブネットマスクをうっかり <span class="mono">255.255.255.25</span> と見間違えたり、ホスト数で両端の2個（ネットワークとブロードキャスト）を引き忘れたりした。<span class="mono">/23</span> のように第3オクテットをまたぐと、急に頭が真っ白になる。</p>
+  </div>
+  <details class="why">
+    <summary><h3>なぜ躓くか</h3></summary>
+    <p><span class="mono">/n</span> は「32ビットのうち上位nビットがネットワーク部」という2進数の区切りなのに、10進数（0〜255）だけで覚えようとするからズレる。ブロックサイズ（区切りの幅）と「両端の2個はホストに使えない」という原則を並べて見れば、機械的に解ける。ブロードキャストアドレスは、そのネットワーク全員宛ての特別な最後の番号のこと。</p>
+  </details>
+  <div class="card" id="cidr-bench">
+    <h3>一緒に考えるステップ</h3>
+    <div class="fields" id="cidr-fields">
+      <div class="field wide">
+        <label for="cidr-net">ネットワーク（CIDR表記）</label>
+        <input type="text" id="cidr-net" inputmode="text" autocomplete="off" spellcheck="false" data-preset="172.16.4.0/26" value="172.16.4.0/26">
+      </div>
+      <div class="field wide">
+        <span class="label" id="cidr-prefix-label">プレフィックスだけ差し替える</span>
+        <div class="pill-row" role="group" aria-labelledby="cidr-prefix-label">
+          <button class="btn btn-secondary" type="button" data-prefix="23">/23</button>
+          <button class="btn btn-secondary" type="button" data-prefix="25">/25</button>
+          <button class="btn btn-secondary" type="button" data-prefix="26">/26</button>
+          <button class="btn btn-secondary" type="button" data-prefix="27">/27</button>
+        </div>
+      </div>
+      <div class="field wide">
+        <label for="cidr-ips">所属を調べるIP（任意・カンマ区切りで複数可）</label>
+        <input type="text" id="cidr-ips" inputmode="text" autocomplete="off" spellcheck="false" data-preset="172.16.4.50, 172.16.4.70" value="172.16.4.50, 172.16.4.70">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button" id="cidr-run">途中式と範囲を更新する</button>
+      <button class="btn btn-secondary" type="button" id="cidr-reset">プリセットに戻す</button>
+    </div>
+    <p class="error" role="alert" id="cidr-error" hidden></p>
+    <p class="out-title">32ビットで見る（太字がネットワーク部）</p>
+    <div class="bits" id="cidr-bits"></div>
+    <p class="out-title">途中式</p>
+    <ol class="steps" id="cidr-steps"></ol>
+    <div id="cidr-member"></div>
+    <details class="helper">
+      <summary>IPアドレス ⇔ 2進数 の変換（補助）</summary>
+      <div class="fields" id="bin-fields">
+        <div class="field">
+          <label for="bin-ip">IPアドレス → 2進数</label>
+          <input type="text" id="bin-ip" inputmode="decimal" autocomplete="off" data-preset="203.0.113.45" value="203.0.113.45">
+        </div>
+        <div class="field">
+          <label for="bin-bits">2進数（32ビット）→ IPアドレス</label>
+          <input type="text" id="bin-bits" inputmode="numeric" autocomplete="off" data-preset="11000000 10101000 00000101 00101010" value="11000000 10101000 00000101 00101010">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" id="bin-run">変換の途中式を出す</button>
+      </div>
+      <p class="error" role="alert" id="bin-error" hidden></p>
+      <ol class="steps" id="bin-steps"></ol>
+    </details>
+  </div>
+  <div class="card">
+    <h3>自作例題で確認</h3>
+    <p class="lead">まず自分のメモで解いてから、答えを開いてください。</p>
+    <div class="q">
+      <p class="q-text">問1　<span class="mono">192.168.10.0/27</span> のサブネットマスクと、割り当てられるホスト数は？ また <span class="mono">192.168.10.30</span> と <span class="mono">192.168.10.33</span> は、このネットワークに入る？</p>
+      <button class="btn btn-primary reveal-btn" type="button" aria-expanded="false" aria-controls="ans-cidr-1">答えと途中式を開く</button>
+      <div class="reveal" id="ans-cidr-1" data-open="false" inert><div class="reveal-inner"><ol class="steps" data-example="cidr1"></ol></div></div>
+    </div>
+    <div class="q">
+      <p class="q-text">問2　<span class="mono">192.168.1.64/26</span> の範囲（ネットワークアドレス〜ブロードキャストアドレス）と、ホストに使える範囲は？</p>
+      <button class="btn btn-primary reveal-btn" type="button" aria-expanded="false" aria-controls="ans-cidr-2">答えと途中式を開く</button>
+      <div class="reveal" id="ans-cidr-2" data-open="false" inert><div class="reveal-inner"><ol class="steps" data-example="cidr2"></ol></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 単元3：RTT / RTO ============ -->
+<section class="unit" id="panel-rtt" role="tabpanel" aria-labelledby="tab-rtt" hidden>
+  <h2>RTT・RTO</h2>
+  <div class="memo">
+    <p class="memo-label">自分が引っかかったところ</p>
+    <p><span class="mono">DevRTT</span> の式に入れる <span class="mono">EstimatedRTT</span> に、うっかり今さっき計算した更新後の値を入れて、何度も答えがズレた。SampleRTTが2個あるのに、1回だけ計算して止めてしまったこともある。</p>
+  </div>
+  <details class="why">
+    <summary><h3>なぜ躓くか</h3></summary>
+    <p>教科書は <span class="mono">EstimatedRTT</span> の式を先に書くので、流れで新しい Est を次の DevRTT に入れがち。正しくは、<strong>更新前の Est</strong> と今回の Sample の差を取る。「①前のEstでDevを更新 → ②Estを更新 → ③RTOを計算」の順で追えば迷わない。EWMAは、過去の平均と今回の実測を混ぜて新しい予測値を作る計算のこと。</p>
+  </details>
+  <div class="card" id="rtt-bench">
+    <h3>一緒に考えるステップ</h3>
+    <div class="pill-row" role="group" aria-label="計算のしかた" id="rtt-modes">
+      <button class="pill" type="button" data-mode="1" aria-pressed="true">初期値を自分で入れる</button>
+      <button class="pill" type="button" data-mode="2" aria-pressed="false">サンプル列・標準の初期値</button>
+    </div>
+    <div class="mode-group active" data-mode="1">
+      <div class="fields">
+        <div class="field"><label for="rtt1-est">初期 EstimatedRTT [ms]</label><input type="text" id="rtt1-est" inputmode="decimal" autocomplete="off" data-preset="100" value="100"></div>
+        <div class="field"><label for="rtt1-dev">初期 DevRTT [ms]（空欄ならEstだけ計算）</label><input type="text" id="rtt1-dev" inputmode="decimal" autocomplete="off" data-preset="10" value="10"></div>
+        <div class="field"><label for="rtt1-alpha">α</label><input type="text" id="rtt1-alpha" inputmode="decimal" autocomplete="off" data-preset="0.125" value="0.125"></div>
+        <div class="field"><label for="rtt1-beta">β</label><input type="text" id="rtt1-beta" inputmode="decimal" autocomplete="off" data-preset="0.25" value="0.25"></div>
+        <div class="field wide"><label for="rtt1-samples">SampleRTT [ms]（カンマ区切り）</label><input type="text" id="rtt1-samples" inputmode="text" autocomplete="off" data-preset="120, 95" value="120, 95"></div>
+      </div>
+    </div>
+    <div class="mode-group" data-mode="2">
+      <div class="fields">
+        <div class="field wide"><label for="rtt2-samples">SampleRTT [ms]（カンマ区切り）</label><input type="text" id="rtt2-samples" inputmode="text" autocomplete="off" data-preset="12, 15, 9, 11, 18, 14" value="12, 15, 9, 11, 18, 14"></div>
+        <div class="field"><label for="rtt2-alpha">α</label><input type="text" id="rtt2-alpha" inputmode="decimal" autocomplete="off" data-preset="0.125" value="0.125"></div>
+        <div class="field"><label for="rtt2-beta">β</label><input type="text" id="rtt2-beta" inputmode="decimal" autocomplete="off" data-preset="0.25" value="0.25"></div>
+      </div>
+      <p class="small" style="margin-top:12px">最初のサンプルでは Est(t1) = Sample(t1)、Dev(t1) = Sample(t1) / 2 として始める。</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button" id="rtt-run">途中式と表を更新する</button>
+      <button class="btn btn-secondary" type="button" id="rtt-reset">プリセットに戻す</button>
+    </div>
+    <p class="error" role="alert" id="rtt-error" hidden></p>
+    <p class="out-title">途中式</p>
+    <ol class="steps" id="rtt-steps"></ol>
+    <div class="table-wrap" id="rtt-table"></div>
+  </div>
+  <div class="card">
+    <h3>自作例題で確認</h3>
+    <p class="lead">まず自分のメモで解いてから、答えを開いてください（α = 0.125、β = 0.25）。</p>
+    <div class="q">
+      <p class="q-text">問1　EstimatedRTT が 88 ms のところに、SampleRTT が 104 ms、72 ms の順で届いた。2回更新した後の EstimatedRTT は？</p>
+      <button class="btn btn-primary reveal-btn" type="button" aria-expanded="false" aria-controls="ans-rtt-1">答えと途中式を開く</button>
+      <div class="reveal" id="ans-rtt-1" data-open="false" inert><div class="reveal-inner"><ol class="steps" data-example="rtt1"></ol></div></div>
+    </div>
+    <div class="q">
+      <p class="q-text">問2　DevRTT = 8 ms、EstimatedRTT = 90 ms のところに SampleRTT = 110 ms が届いた。新しい DevRTT・EstimatedRTT・RTO は？</p>
+      <button class="btn btn-primary reveal-btn" type="button" aria-expanded="false" aria-controls="ans-rtt-2">答えと途中式を開く</button>
+      <div class="reveal" id="ans-rtt-2" data-open="false" inert><div class="reveal-inner"><ol class="steps" data-example="rtt2"></ol></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 単元4：スライディングウィンドウ ============ -->
+<section class="unit" id="panel-window" role="tabpanel" aria-labelledby="tab-window" hidden>
+  <h2>スライディングウィンドウ</h2>
+  <div class="memo">
+    <p class="memo-label">自分が引っかかったところ</p>
+    <p>「送信済み」の数だけ見て、ウィンドウサイズからそのまま引いてしまった。もうACKが返ってきた分は枠が空いているのに、引き戻すのを忘れる。</p>
+  </div>
+  <details class="why">
+    <summary><h3>なぜ躓くか</h3></summary>
+    <p>ウィンドウが制限しているのは「これまでに送った総数」ではなく、<strong>送ったけれどまだACKが返っていない数（未ACK）</strong>。先に未ACKを出してから引く、の2ステップに分ければ間違えない。</p>
+  </details>
+  <div class="card" id="window-bench">
+    <h3>一緒に考えるステップ</h3>
+    <div class="fields">
+      <div class="field"><label for="win-w">ウィンドウサイズ W（個）</label><input type="text" id="win-w" inputmode="numeric" autocomplete="off" data-preset="12" value="12"></div>
+      <div class="field"><label for="win-sent">送信済みセグメント数</label><input type="text" id="win-sent" inputmode="numeric" autocomplete="off" data-preset="7" value="7"></div>
+      <div class="field"><label for="win-acked">ACK受信済みセグメント数</label><input type="text" id="win-acked" inputmode="numeric" autocomplete="off" data-preset="3" value="3"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button" id="win-run">途中式と帯を更新する</button>
+      <button class="btn btn-secondary" type="button" id="win-reset">プリセットに戻す</button>
+    </div>
+    <p class="error" role="alert" id="win-error" hidden></p>
+    <p class="out-title">途中式</p>
+    <ol class="steps" id="win-steps"></ol>
+    <div class="figure">
+      <div id="win-band"></div>
+      <ul class="legend" id="win-legend"></ul>
+      <p class="figure-caption" id="win-caption">左から古い番号順。ACKが返るたびに、ウィンドウの枠が右へずれる。</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>自作例題で確認</h3>
+    <p class="lead">まず自分のメモで解いてから、答えを開いてください。</p>
+    <div class="q">
+      <p class="q-text">問1　ウィンドウサイズが 8 個。これまでに 6 個送り、そのうち 3 個分の ACK が返ってきた。あと何個送れる？</p>
+      <button class="btn btn-primary reveal-btn" type="button" aria-expanded="false" aria-controls="ans-win-1">答えと途中式を開く</button>
+      <div class="reveal" id="ans-win-1" data-open="false" inert><div class="reveal-inner"><ol class="steps" data-example="win1"></ol></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 単元5：Dijkstra ============ -->
+<section class="unit" id="panel-dijkstra" role="tabpanel" aria-labelledby="tab-dijkstra" hidden>
+  <h2>Dijkstra（最小コスト経路）</h2>
+  <div class="memo">
+    <p class="memo-label">自分が引っかかったところ</p>
+    <p>表を書かずに図だけを目で追って、直接つながっている辺の方が近そうに見えて、迂回ルートを見落とした。途中で暫定距離が安くなる更新（緩和）も拾い漏らしやすい。</p>
+  </div>
+  <details class="why">
+    <summary><h3>なぜ躓くか</h3></summary>
+    <p>人の目は、辺の数が多い迂回を無意識に高く見積もってしまう。Dijkstraは「未確定の中で一番小さいノードを1つ確定 → その隣を全部見直して、安くなれば書き換える」の繰り返し。この表づくりに落とすのが、一番速くて確実。</p>
+  </details>
+  <div class="card" id="dijkstra-bench">
+    <h3>一緒に考えるステップ</h3>
+    <div class="pill-row" role="group" aria-label="グラフのプリセット" id="dj-presets">
+      <button class="pill" type="button" data-preset="p4" aria-pressed="true">4ノード版</button>
+      <button class="pill" type="button" data-preset="p6" aria-pressed="false">6ノード版</button>
+    </div>
+    <div class="fields">
+      <div class="field wide">
+        <label for="dj-edges">リンク一覧（1行に1本、「A B 2」の形。向きなし）</label>
+        <textarea id="dj-edges" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+      <div class="field"><label for="dj-src">始点ノード</label><input type="text" id="dj-src" inputmode="text" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="dj-dst">終点ノード</label><input type="text" id="dj-dst" inputmode="text" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button" id="dj-run">ステップ表を更新する</button>
+      <button class="btn btn-secondary" type="button" id="dj-reset">プリセットに戻す</button>
+    </div>
+    <p class="error" role="alert" id="dj-error" hidden></p>
+    <p class="out-title">ステップ表（N' = 確定済みの集合、D(v) = 今の最小コスト、p(v) = 直前のノード）</p>
+    <div class="table-wrap" id="dj-table"></div>
+    <p class="out-title">各ステップで何が起きたか</p>
+    <ol class="steps" id="dj-steps"></ol>
+  </div>
+  <div class="card">
+    <h3>自作例題で確認</h3>
+    <p class="lead">まず自分のメモで表を書いてから、答えを開いてください。</p>
+    <div class="q">
+      <p class="q-text">問1　リンクのコストが A-B 2、A-C 5、B-C 1、B-D 4、C-D 2 のグラフで、A から D への最小コスト経路とコストは？</p>
+      <button class="btn btn-primary reveal-btn" type="button" aria-expanded="false" aria-controls="ans-dj-1">答えと途中式を開く</button>
+      <div class="reveal" id="ans-dj-1" data-open="false" inert><div class="reveal-inner"><ol class="steps" data-example="dj1"></ol></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 単元6：DNS ============ -->
+<section class="unit" id="panel-dns" role="tabpanel" aria-labelledby="tab-dns" hidden>
+  <h2>DNS解決の流れ</h2>
+  <div class="memo">
+    <p class="memo-label">自分が引っかかったところ</p>
+    <p>問題文が「最初にX、次にY」と聞いているのに、つい最終的な権威DNSを選んでしまった。RootサーバがIPアドレスまで調べて返してくれると誤解していたこともある。</p>
+  </div>
+  <details class="why">
+    <summary><h3>なぜ躓くか</h3></summary>
+    <p>クライアントから見ると、1回聞けばIPアドレスが返ってくる（<strong>再帰問い合わせ</strong>）。そのせいで、裏側でローカルDNSが「Root → TLD → 権威」の順に紹介をもらいに行っている（<strong>反復問い合わせ</strong>）構造が見えなくなる。</p>
+  </details>
+  <div class="card" id="dns-bench">
+    <h3>一緒に考えるステップ</h3>
+    <div class="fields" id="dns-fields">
+      <div class="field wide">
+        <label for="dns-domain">調べたいドメイン名</label>
+        <input type="text" id="dns-domain" inputmode="url" autocomplete="off" spellcheck="false" data-preset="www.example.co.jp" value="www.example.co.jp">
+      </div>
+    </div>
+    <div class="pill-row" role="group" aria-label="ドメインのプリセット">
+      <button class="btn btn-secondary" type="button" data-domain="www.google.com">www.google.com</button>
+      <button class="btn btn-secondary" type="button" data-domain="www.example.co.jp">www.example.co.jp</button>
+    </div>
+    <div class="pill-row" role="group" aria-label="キャッシュの条件" id="dns-cache">
+      <button class="pill" type="button" data-cache="none" aria-pressed="true">キャッシュなし（フル解決）</button>
+      <button class="pill" type="button" data-cache="tld" aria-pressed="false">TLDのNSキャッシュあり（Root省略）</button>
+    </div>
+    <p class="error" role="alert" id="dns-error" hidden></p>
+    <div class="figure dns-figure">
+      <div id="dns-diagram"></div>
+    </div>
+    <p class="dns-status" id="dns-status" aria-live="polite"></p>
+    <div class="dns-explain" id="dns-explain" aria-live="polite"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" type="button" id="dns-prev">前のステップ</button>
+      <button class="btn btn-primary" type="button" id="dns-next">次のステップへ進む</button>
+      <button class="btn btn-secondary" type="button" id="dns-reset">最初に戻す</button>
+    </div>
+    <ul class="dns-summary" id="dns-summary"></ul>
+  </div>
+  <div class="card">
+    <h3>自作例題で確認</h3>
+    <p class="lead">まず自分で選んでから、答えを開いてください。</p>
+    <div class="q">
+      <p class="q-text">問1　ローカルDNSにキャッシュが何もない状態で <span class="mono">www.example.co.jp</span> を問い合わせた。ローカルDNSが最初に問い合わせるサーバX と、2番目に問い合わせるサーバY の組み合わせは？</p>
+      <fieldset class="choices" id="dns-quiz">
+        <legend>選択肢</legend>
+      </fieldset>
+      <button class="btn btn-primary reveal-btn" type="button" aria-expanded="false" aria-controls="ans-dns-1">答えと途中式を開く</button>
+      <div class="reveal" id="ans-dns-1" data-open="false" inert><div class="reveal-inner"><ol class="steps" data-example="dns1"></ol></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Fake Door ============ -->
+<section class="card fakedoor" aria-labelledby="pro-title">
+  <h3 id="pro-title">Pro版（月額500円・制作検討中）</h3>
+  <p>このページの6単元はこれからも無料で使えます。もし「データリンク層（CSMA/CA・ARP）や暗号の計算ツールも欲しい」「数値が毎回変わる練習ドリルで反復したい」という声が集まれば、続きをまとめてPro版（月額500円予定）として作るつもりです。今はまだ準備中なので課金は一切発生しません。</p>
+  <ul>
+    <li>追加単元ソルバー（最長プレフィックス一致・ルーティング表／HTTPキャッシュ判定／CSMA/CA／公開鍵・DH鍵共有など）</li>
+    <li>数値をランダムに入れ替える無限類題ドリル</li>
+    <li>間違えた問題だけ残せるブラウザ内チェックリスト</li>
+  </ul>
+  <div class="btn-row">
+    <!-- Fake Door申込の受信先（運用者指定の正規アドレス） -->
+    <a class="btn btn-primary" id="pro-mail" href="mailto:velvet-orbit-317@muse.ai">先行案内をメールで送る</a>
+    <button class="btn btn-secondary" type="button" id="pro-copy">宛先とテンプレ文をコピーする</button>
+  </div>
+  <p class="small status" id="pro-status" aria-live="polite"></p>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>計算はすべてこのページの中で行い、外部には何も送りません。保存すればオフラインでも使えます。答えは自分の手計算でも確かめてから使ってください。</p>
+  </div>
+</footer>
+
+<script>
+'use strict';
+/* ================================================================
+   共通ヘルパー（DOMに依存しない）
+   ================================================================ */
+class InputError extends Error {}
+
+/* 全角英数・記号を半角に、全角スペースと読点を整える */
+function norm(v) {
+  return String(v == null ? '' : v)
+    .replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/　/g, ' ')
+    .replace(/、/g, ',')
+    .trim();
+}
+
+/* 表示用：整数はそのまま、小数は最大4桁で末尾の0を落とす */
+function fmt(x) {
+  if (x === Infinity) return '∞';
+  if (Number.isInteger(x)) return String(x);
+  const r = Math.round(x * 1e4) / 1e4;
+  return String(Object.is(r, -0) ? 0 : r);
+}
+/* 正確な値（最大4桁）＋小数第2位の目安 */
+function fmt2(x) {
+  const exact = fmt(x);
+  const dec = exact.includes('.') ? exact.split('.')[1].length : 0;
+  return dec <= 2 ? exact : `${exact}（≈${x.toFixed(2)}）`;
+}
+
+function toInt(raw, label, min, max) {
+  const v = norm(raw);
+  if (v === '') throw new InputError(`${label}が空欄です。${min}〜${max} の整数を入れてください。`);
+  if (!/^-?\d+$/.test(v)) throw new InputError(`${label}は ${min}〜${max} の整数で入れてください（「${v}」は整数ではありません）。`);
+  const n = Number(v);
+  if (n < min || n > max) throw new InputError(`${label}は ${min}〜${max} の整数で入れてください。`);
+  return n;
+}
+function toNum(raw, label, min, max, opts) {
+  const v = norm(raw);
+  if (v === '') {
+    if (opts && opts.allowEmpty) return null;
+    throw new InputError(`${label}が空欄です。数値を入れてください。`);
+  }
+  if (!/^\d+(\.\d+)?$/.test(v) && !/^\.\d+$/.test(v)) throw new InputError(`${label}は 0 以上の数値で入れてください（例：0.125）。`);
+  const n = Number(v);
+  if (opts && opts.exclusive) {
+    if (n <= min || n >= max) throw new InputError(`${label}は ${min} より大きく ${max} より小さい数で入れてください。`);
+  } else if (n < min || n > max) {
+    throw new InputError(`${label}は ${min}〜${max} の範囲で入れてください。`);
+  }
+  return n;
+}
+function splitList(raw) {
+  return norm(raw).split(/[,\s]+/).filter(s => s !== '');
+}
+
+const MAX_SEQ = 4294967295;
+const MAX_SIZE = 100000;
+
+/* ================================================================
+   単元1：TCP Seq / ACK ソルバー
+   戻り値：{ steps:[文字列 or {t, ans|note|warn}], diagram:{who, events}, answer }
+   ================================================================ */
+const WHO_HOST = ['送信側', 'Host A', '受信側', 'Host B'];
+const WHO_CS = ['クライアント', '', 'サーバ', ''];
+const segLabel = (i, seq, len) => `Seg ${i} | Seq=${seq}, len=${len}`;
+
+/* 型A：最後のSeq = 最初のSeq + (個数 − 1) × サイズ */
+function seqA(first, size, n) {
+  const seqs = Array.from({ length: n }, (_, i) => first + i * size);
+  const last = seqs[n - 1];
+  const ack = last + size;
+  let list;
+  if (n <= 8) {
+    list = seqs.map((s, i) => `Seg${i + 1}=${s}`).join(', ');
+  } else {
+    list = seqs.slice(0, 3).map((s, i) => `Seg${i + 1}=${s}`).join(', ') + ', …, ' +
+      `Seg${n - 1}=${seqs[n - 2]}, Seg${n}=${seqs[n - 1]}` +
+      `（Seg4〜Seg${n - 2} も ${size} ずつ増える）`;
+  }
+  const steps = [
+    '① 最後のSeq = 最初のSeq + (個数 − 1) × サイズ',
+    `② = ${first} + (${n} − 1) × ${size} = ${first} + ${(n - 1) * size} = ${last}`,
+    `③ 各セグメントのSeq：${list}`,
+    `④ 全部届いた後の ACK = 最後のSeq + サイズ = ${last} + ${size} = ${ack}`,
+    { t: `答え：最後のSeq = ${last}（全部届いた後の ACK = ${ack}）`, ans: true }
+  ];
+  const ev = [];
+  if (n <= 3) {
+    seqs.forEach((s, i) => ev.push({ kind: 'seg', label: segLabel(i + 1, s, size) }));
+  } else {
+    ev.push({ kind: 'seg', label: segLabel(1, seqs[0], size) });
+    ev.push({ kind: 'seg', label: segLabel(2, seqs[1], size) });
+    ev.push({ kind: 'gap', label: n === 4 ? `Seg 3 は省略（${size} ずつ増える）` : `Seg 3〜Seg ${n - 1} は省略（${size} ずつ増える）` });
+    ev.push({ kind: 'seg', label: segLabel(n, last, size) });
+  }
+  ev.push({ kind: 'ack', label: `ACK=${ack}（全部届いた後）` });
+  return { steps, diagram: { who: WHO_HOST, events: ev }, answer: { last, ack } };
+}
+
+/* 型B：ACK から Seq を逆算 */
+function seqB(size1, ack1, ack2) {
+  if (ack1 - size1 < 0) throw new InputError('ACK1 は Seg1 のサイズ以上にしてください（このままだと Seg1 の Seq が負になります）。');
+  if (ack2 <= ack1) throw new InputError('ACK2 は ACK1 より大きくしてください（Seg2 のぶん先に進むはずです）。');
+  const seq1 = ack1 - size1;
+  const size2 = ack2 - ack1;
+  const seq3 = ack2;
+  const steps = [
+    `① Seg1 の Seq = ACK1 − Seg1 のサイズ = ${ack1} − ${size1} = ${seq1}`,
+    `② Seg2 の Seq = ACK1 = ${ack1}（ACK は次に欲しいバイト ＝ 次のセグメントの先頭）`,
+    `③ Seg2 のサイズ = ACK2 − ACK1 = ${ack2} − ${ack1} = ${size2}`,
+    size2 !== size1
+      ? { t: `注意：Seg2 のサイズ ${size2} は Seg1 の ${size1} と違う。全部同じサイズとは限らない`, warn: true }
+      : { t: `今回は Seg2 も Seg1 と同じ ${size1}。いつも同じとは限らないので、毎回 ACK の差で確かめる`, note: true },
+    `④ Seg3 の Seq = ACK2 = ${seq3}`,
+    { t: `答え：Seg1 の Seq = ${seq1}、Seg3 の Seq = ${seq3}（Seg2 のサイズ = ${size2}）`, ans: true }
+  ];
+  const ev = [
+    { kind: 'seg', label: segLabel(1, seq1, size1) },
+    { kind: 'ack', label: `ACK=${ack1}` },
+    { kind: 'seg', label: segLabel(2, ack1, size2) },
+    { kind: 'ack', label: `ACK=${ack2}` },
+    { kind: 'seg', label: `Seg 3 | Seq=${seq3}, len=?` }
+  ];
+  return { steps, diagram: { who: WHO_HOST, events: ev }, answer: { seq1, size2, seq3 } };
+}
+
+/* 型C：Seq と ACK からサイズを逆算 */
+function seqC(size1, seq2, ack2) {
+  if (seq2 - size1 < 0) throw new InputError('Seg2 の Seq は Seg1 のサイズ以上にしてください（このままだと Seg1 の Seq が負になります）。');
+  if (ack2 <= seq2) throw new InputError('ACK2 は Seg2 の Seq より大きくしてください（このままだとサイズが 0 以下になります）。');
+  const seq1 = seq2 - size1;
+  const size2 = ack2 - seq2;
+  const steps = [
+    `① Seg1 の Seq = Seg2 の Seq − Seg1 のサイズ = ${seq2} − ${size1} = ${seq1}`,
+    { t: `検算：ACK1 = ${seq1} + ${size1} = ${seq2}。Seg2 の Seq と一致する`, note: true },
+    `② Seg2 のサイズ = ACK2 − Seg2 の Seq = ${ack2} − ${seq2} = ${size2}`,
+    { t: `答え：Seg1 の Seq = ${seq1}、Seg2 のサイズ = ${size2}`, ans: true }
+  ];
+  const ev = [
+    { kind: 'seg', label: segLabel(1, seq1, size1) },
+    { kind: 'ack', label: `ACK=${seq2}` },
+    { kind: 'seg', label: segLabel(2, seq2, size2) },
+    { kind: 'ack', label: `ACK=${ack2}` }
+  ];
+  return { steps, diagram: { who: WHO_HOST, events: ev }, answer: { seq1, size2 } };
+}
+
+/* 型D：応答パケット（キャプチャ風） */
+function seqD(mySeq, peerSeq, peerSize) {
+  const ack = peerSeq + peerSize;
+  const steps = [
+    `① 応答の Seq = ${mySeq}（不変）。応答する側自身の番号なので、相手の値が変わっても影響されない`,
+    `② 応答の ACK = 相手の Seq + 相手のサイズ = ${peerSeq} + ${peerSize} = ${ack}`,
+    { t: `答え：応答の Seq = ${mySeq}、応答の ACK = ${ack}`, ans: true }
+  ];
+  const ev = [
+    { kind: 'seg', label: `要求 | Seq=${peerSeq}, len=${peerSize}` },
+    { kind: 'ack', label: `応答 | Seq=${mySeq}（不変）, ACK=${ack}` }
+  ];
+  return { steps, diagram: { who: WHO_CS, events: ev }, answer: { seq: mySeq, ack } };
+}
+
+/* 型E：不揃い分割（Seq は累積で進む） */
+function seqE(first, sizes) {
+  const seqs = [];
+  let cur = first;
+  const body = [];
+  sizes.forEach((sz, i) => {
+    seqs.push(cur);
+    if (i === 0) body.push(`Seg1 の Seq = 最初の Seq = ${cur}`);
+    else body.push(`Seg${i + 1} の Seq = Seg${i} の Seq + Seg${i} のサイズ = ${seqs[i - 1]} + ${sizes[i - 1]} = ${cur}`);
+    cur += sz;
+  });
+  const lastSeq = seqs[seqs.length - 1];
+  const lastSize = sizes[sizes.length - 1];
+  const total = sizes.reduce((a, b) => a + b, 0);
+  const steps = [`① 分割の合計 = ${sizes.join(' + ')} = ${total} バイト`, ...body,
+    `② 全部届いた後の ACK = 最後の Seq + 最後のサイズ = ${lastSeq} + ${lastSize} = ${cur}`,
+    { t: `答え：各Seq = ${seqs.join(', ')}、全部届いた後の ACK = ${cur}`, ans: true }];
+  const ev = seqs.map((s, i) => ({ kind: 'seg', label: segLabel(i + 1, s, sizes[i]) }));
+  ev.push({ kind: 'ack', label: `ACK=${cur}（全部届いた後）` });
+  return { steps, diagram: { who: WHO_HOST, events: ev }, answer: { seqs, ack: cur } };
+}
+
+/* 重複ACK（ロス時） */
+function seqDup(first, size, n, lost) {
+  if (lost > n) throw new InputError(`ロスするセグメント番号は 1〜${n}（送信個数以下）で入れてください。`);
+  const seqs = Array.from({ length: n }, (_, i) => first + i * size);
+  const want = seqs[lost - 1];
+  const steps = [`① 各セグメントの Seq：${seqs.map((s, i) => `Seg${i + 1}=${s}`).join(', ')}`];
+  const ev = [];
+  let lastNormalAck = null;
+  let dupCount = 0;
+  for (let i = 1; i <= n; i++) {
+    const s = seqs[i - 1];
+    if (i < lost) {
+      const a = s + size;
+      lastNormalAck = a;
+      steps.push(`Seg${i} 到着 → ACK = ${s} + ${size} = ${a}`);
+      ev.push({ kind: 'seg', label: segLabel(i, s, size) });
+      ev.push({ kind: 'ack', label: `ACK=${a}` });
+    } else if (i === lost) {
+      steps.push(`Seg${i} がロス → 受信側が次に欲しいのは Seg${i} の先頭 ${want}`);
+      ev.push({ kind: 'lost', label: segLabel(i, s, size) });
+    } else {
+      dupCount++;
+      steps.push(`Seg${i} 到着（バッファに保持）→ まだ ${want} が欠けているので ACK = ${want}（重複ACK）`);
+      ev.push({ kind: 'seg', label: segLabel(i, s, size), note: 'バッファに保持' });
+      ev.push({ kind: 'ack', label: `ACK=${want} (重複ACK)` });
+    }
+  }
+  if (dupCount === 0) {
+    steps.push({ t: 'ロスしたのが最後のセグメントなので、後続が届かず重複ACKは出ない（送信側はタイムアウトで再送する）', note: true });
+  }
+  if (dupCount >= 3) {
+    steps.push({ t: '重複ACKが3回届くと、送信側はタイムアウトを待たずに再送する（高速再転送）', note: true });
+  }
+  const before = lastNormalAck === null ? 'ロス前の ACK はなし（Seg1 がロス）' : `ロス前の最後の ACK = ${lastNormalAck}`;
+  const after = dupCount > 0 ? `、後続が届いたときの ACK = ${want}（重複ACK × ${dupCount}回）` : '';
+  steps.push({ t: `答え：${before}${after}`, ans: true });
+  return { steps, diagram: { who: WHO_HOST, events: ev }, answer: { lastNormalAck, dupAck: dupCount > 0 ? want : null, dupCount } };
+}
+
+/* モード定義（入力欄・プリセット・バリデーション） */
+const SEQ_MODES = [
+  { id: 'A', name: '型A：最後のSeq', fields: [
+      { k: 'first', l: '最初のSeq', p: '3000' },
+      { k: 'size', l: '1個のサイズ（バイト）', p: '1000' },
+      { k: 'n', l: 'セグメント個数（1〜20）', p: '8' }],
+    solve: v => seqA(toInt(v.first, '最初のSeq', 0, MAX_SEQ), toInt(v.size, '1個のサイズ', 1, MAX_SIZE), toInt(v.n, 'セグメント個数', 1, 20)) },
+  { id: 'B', name: '型B：ACKからSeq逆算', fields: [
+      { k: 'size1', l: 'Seg1 のサイズ', p: '1000' },
+      { k: 'ack1', l: 'ACK1（Seg1 への ACK）', p: '2200' },
+      { k: 'ack2', l: 'ACK2（Seg2 への ACK）', p: '3000' }],
+    solve: v => seqB(toInt(v.size1, 'Seg1 のサイズ', 1, MAX_SIZE), toInt(v.ack1, 'ACK1', 0, MAX_SEQ), toInt(v.ack2, 'ACK2', 0, MAX_SEQ)) },
+  { id: 'C', name: '型C：サイズを逆算', fields: [
+      { k: 'size1', l: 'Seg1 のサイズ', p: '800' },
+      { k: 'seq2', l: 'Seg2 の Seq', p: '1100' },
+      { k: 'ack2', l: 'ACK2（Seg2 への ACK）', p: '1800' }],
+    solve: v => seqC(toInt(v.size1, 'Seg1 のサイズ', 1, MAX_SIZE), toInt(v.seq2, 'Seg2 の Seq', 0, MAX_SEQ), toInt(v.ack2, 'ACK2', 0, MAX_SEQ)) },
+  { id: 'D', name: '型D：応答パケット', fields: [
+      { k: 'mySeq', l: '元の応答側 Seq', p: '3500' },
+      { k: 'peerSeq', l: '変更後の相手 Seq', p: '4200' },
+      { k: 'peerSize', l: '変更後の相手サイズ', p: '800' }],
+    solve: v => seqD(toInt(v.mySeq, '元の応答側 Seq', 0, MAX_SEQ), toInt(v.peerSeq, '変更後の相手 Seq', 0, MAX_SEQ), toInt(v.peerSize, '変更後の相手サイズ', 1, MAX_SIZE)) },
+  { id: 'E', name: '型E：不揃い分割', fields: [
+      { k: 'first', l: '最初のSeq', p: '60' },
+      { k: 'sizes', l: '各セグメントのサイズ（カンマ区切り・8個まで）', p: '500, 1000, 1000', text: true, wide: true }],
+    solve: v => {
+      const first = toInt(v.first, '最初のSeq', 0, MAX_SEQ);
+      const list = splitList(v.sizes);
+      if (list.length === 0) throw new InputError('各セグメントのサイズを、カンマ区切りで1個以上入れてください（例：500, 1000, 1000）。');
+      if (list.length > 8) throw new InputError('各セグメントのサイズは8個までにしてください。');
+      const sizes = list.map((s, i) => toInt(s, `${i + 1}個目のサイズ`, 1, MAX_SIZE));
+      return seqE(first, sizes);
+    } },
+  { id: 'DUP', name: '重複ACK', fields: [
+      { k: 'first', l: '最初のSeq', p: '2000' },
+      { k: 'size', l: '1個のサイズ', p: '1000' },
+      { k: 'n', l: '送信個数（2〜6）', p: '3' },
+      { k: 'lost', l: 'ロスするセグメント番号', p: '2' }],
+    solve: v => {
+      const n = toInt(v.n, '送信個数', 2, 6);
+      return seqDup(toInt(v.first, '最初のSeq', 0, MAX_SEQ), toInt(v.size, '1個のサイズ', 1, MAX_SIZE), n, toInt(v.lost, 'ロスするセグメント番号', 1, n));
+    } }
+];
+
+/* ================================================================
+   単元2：CIDR・IPアドレス ソルバー
+   ================================================================ */
+function parseIP(raw, label) {
+  const v = norm(raw);
+  const m = v.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  const bad = () => new InputError(`${label}「${v}」は、192.168.10.30 のように 0〜255 の数を4つ「.」でつないで入れてください。`);
+  if (!m) throw bad();
+  const o = m.slice(1, 5).map(Number);
+  if (o.some(x => x > 255)) throw bad();
+  return ((o[0] << 24) | (o[1] << 16) | (o[2] << 8) | o[3]) >>> 0;
+}
+function ipStr(n) {
+  return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+}
+function octets(n) {
+  return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+}
+const bin8 = o => o.toString(2).padStart(8, '0');
+const WEIGHTS = [128, 64, 32, 16, 8, 4, 2, 1];
+function weightSum(o) {
+  const parts = WEIGHTS.filter(w => o & w);
+  return parts.length ? parts.join(' + ') : '0';
+}
+const OCT_NAME = ['第1', '第2', '第3', '第4'];
+
+function parseCIDR(raw) {
+  const v = norm(raw).replace(/\s+/g, '');
+  const m = v.match(/^([\d.]+)\/(\d{1,2})$/);
+  if (!m) throw new InputError('ネットワークは 192.168.10.0/27 のように「IPアドレス/プレフィックス長」の形で入れてください。');
+  const ip = parseIP(m[1], 'ネットワークのIPアドレス');
+  const p = Number(m[2]);
+  if (p < 8 || p > 32) throw new InputError('「/」の後ろのプレフィックスは 8〜32 の整数で入れてください（例：192.168.10.0/27）。');
+  return { ip, p };
+}
+
+/* CIDR の計算（Python の ipaddress.ip_network(strict=False) と同じ結果） */
+function cidrSolve(ip, p, targets) {
+  const mask = (0xFFFFFFFF << (32 - p)) >>> 0;
+  const net = (ip & mask) >>> 0;
+  const bc = (net | (~mask >>> 0)) >>> 0;
+  const hb = 32 - p;
+  const steps = [];
+  const io = octets(ip);
+  const mo = octets(mask);
+
+  steps.push(`① /${p} → 上位 ${p} ビットがネットワーク部、下位 ${hb} ビットがホスト部`);
+
+  // ② マスクと ③ ブロックサイズ
+  const r = p % 8;
+  if (p === 32) {
+    steps.push('② 32ビットすべてがネットワーク部 → サブネットマスク = 255.255.255.255');
+    steps.push('③ ホスト部が無いので、区画はこのアドレス1つだけ');
+  } else if (r === 0) {
+    const k = p / 8; // ホスト部が始まるオクテット（0始まり）
+    const full = k === 1 ? `${OCT_NAME[0]}オクテット` : `${OCT_NAME[0]}〜${OCT_NAME[k - 1]}オクテット`;
+    steps.push(`② /${p} はオクテットの境目ちょうど。${full}が 255、残りは 0 → サブネットマスク = ${ipStr(mask)}`);
+    steps.push(`③ ${OCT_NAME[k]}オクテットから後ろは全部ホスト部。${OCT_NAME[k]}オクテットは 0〜255 の256個で1区画`);
+  } else {
+    const k = Math.floor(p / 8); // 区切りがあるオクテット
+    const block = 2 ** (8 - r);
+    steps.push(`② 区切りがあるのは${OCT_NAME[k]}オクテット。その中の上位 ${r} ビットが1 → ブロックサイズ = 2^(8 − ${r}) = ${block} → 256 − ${block} = ${mo[k]} → サブネットマスク = ${ipStr(mask)}`);
+    const marks = [];
+    for (let x = 0; x < 256 && marks.length < 6; x += block) marks.push(x);
+    const more = 256 / block > 6 ? ', …' : '';
+    const q = Math.floor(io[k] / block);
+    steps.push(`③ ${OCT_NAME[k]}オクテットを ${block} ずつ区切る：${marks.join(', ')}${more}。このIPの${OCT_NAME[k]}オクテットは ${io[k]} → ${io[k]} ÷ ${block} = ${q} 余り ${io[k] % block} → 区画の先頭は ${q} × ${block} = ${q * block}`);
+  }
+  if (ip !== net) {
+    steps.push({ t: `入力した ${ipStr(ip)} はネットワークアドレスではないので、これを含むネットワーク ${ipStr(net)}/${p} として計算した`, note: true });
+  }
+
+  // ④ 範囲
+  steps.push(`④ ネットワークアドレス（範囲の先頭）= ${ipStr(net)}、ブロードキャストアドレス（範囲の最後）= ${ipStr(bc)}`);
+
+  // ⑤ ホスト数
+  let hostCount, first, last;
+  if (p <= 30) {
+    hostCount = 2 ** hb - 2;
+    first = net + 1;
+    last = bc - 1;
+    steps.push(`⑤ ホスト部 h = 32 − ${p} = ${hb} ビット → 2^${hb} − 2 = ${2 ** hb} − 2 = ${hostCount} 台（両端のネットワークとブロードキャストは使えない）`);
+    steps.push(`　ホストに使える範囲 = ${ipStr(first)} 〜 ${ipStr(last)}`);
+  } else if (p === 31) {
+    hostCount = 2;
+    first = net;
+    last = bc;
+    steps.push('⑤ /31 は 2^1 − 2 = 0 になるが、2点間リンク用の例外として両方のアドレスをホストに使う扱い（Python の ipaddress と同じ）');
+  } else {
+    hostCount = 1;
+    first = net;
+    last = net;
+    steps.push('⑤ /32 はアドレス1つだけを指す例外（1台ぶん）');
+  }
+
+  // ⑥ 所属判定
+  const member = targets.map(t => {
+    const inside = ((t & mask) >>> 0) === net;
+    const isHost = inside && t !== net && t !== bc;
+    let reason;
+    if (!inside) reason = `範囲 ${ipStr(net)}〜${ipStr(bc)} の外（このIPが入るのは ${ipStr((t & mask) >>> 0)}/${p}）`;
+    else if (t === net) reason = 'ネットワークアドレス（範囲の先頭）なのでホストには使えない';
+    else if (t === bc) reason = 'ブロードキャストアドレス（範囲の最後）なのでホストには使えない';
+    else reason = `範囲 ${ipStr(net)}〜${ipStr(bc)} の中`;
+    return { ip: ipStr(t), inside, isHost, reason };
+  });
+  member.forEach(m => {
+    steps.push(`⑥ ${m.ip}：範囲内 ${m.inside ? 'True' : 'False'}／ホストとして使える ${m.isHost ? 'True' : 'False'} — ${m.reason}`);
+  });
+
+  steps.push({ t: `答え：マスク ${ipStr(mask)}／ネットワーク ${ipStr(net)}／ブロードキャスト ${ipStr(bc)}／ホスト ${hostCount} 台（${ipStr(first)}〜${ipStr(last)}）`, ans: true });
+
+  return { steps, mask, net, bc, hostCount, first, last, member, ip, p };
+}
+
+/* IP ⇔ 2進数 */
+function ipToBinSteps(raw) {
+  const n = parseIP(raw, 'IPアドレス');
+  const o = octets(n);
+  const steps = o.map((x, i) => `${OCT_NAME[i]}オクテット ${x} = ${weightSum(x)} → ${bin8(x)}`);
+  steps.push({ t: `答え：${o.map(bin8).join(' ')}`, ans: true });
+  return { steps, bits: o.map(bin8).join(' ') };
+}
+function binToIpSteps(raw) {
+  const b = norm(raw).replace(/[\s.]/g, '');
+  if (!/^[01]{32}$/.test(b)) throw new InputError('2進数は 0 と 1 だけで32桁入れてください（8桁ごとの空白や「.」はあってもよい）。');
+  const parts = [0, 8, 16, 24].map(i => b.slice(i, i + 8));
+  const o = parts.map(s => parseInt(s, 2));
+  const steps = parts.map((s, i) => `${s} = ${weightSum(o[i])} = ${o[i]}`);
+  steps.push({ t: `答え：${o.join('.')}`, ans: true });
+  return { steps, ip: o.join('.') };
+}
+
+/* ================================================================
+   単元3：RTT・RTO ソルバー（EWMA）
+   手順：① 前Est で Dev を更新 → ② Est を更新 → ③ RTO = Est + 4 × Dev
+   ================================================================ */
+function rttRow(t, sample, prevEst, prevDev, a, b) {
+  const row = { t, sample, prevEst, prevDev };
+  if (prevDev !== null) {
+    row.dev = (1 - b) * prevDev + b * Math.abs(sample - prevEst); // Est は更新前の値を使う
+    row.devF = `${fmt(1 - b)}×${fmt(prevDev)} + ${fmt(b)}×|${fmt(sample)} − ${fmt(prevEst)}|`;
+  } else {
+    row.dev = null;
+  }
+  row.est = (1 - a) * prevEst + a * sample;
+  row.estF = `${fmt(1 - a)}×${fmt(prevEst)} + ${fmt(a)}×${fmt(sample)}`;
+  row.rto = row.dev !== null ? row.est + 4 * row.dev : null;
+  return row;
+}
+
+/* モード1：初期値を自分で入れる */
+function rttMode1(est0, dev0, a, b, samples) {
+  const rows = [];
+  let est = est0;
+  let dev = dev0;
+  samples.forEach((s, i) => {
+    const r = rttRow(`t${i + 1}`, s, est, dev, a, b);
+    rows.push(r);
+    est = r.est;
+    dev = r.dev;
+  });
+  const steps = [];
+  steps.push(`初期値：Est = ${fmt(est0)}${dev0 !== null ? `、Dev = ${fmt(dev0)}` : '（Dev は空欄なので Est だけ計算）'}、α = ${fmt(a)}、β = ${fmt(b)}`);
+  rows.forEach((r, i) => {
+    if (r.dev !== null) {
+      steps.push(`サンプル${i + 1}（${fmt(r.sample)}）① Dev = ${r.devF} = ${fmt2(r.dev)}　※中の Est は更新前の ${fmt(r.prevEst)}`);
+      steps.push(`　② Est = ${r.estF} = ${fmt2(r.est)}`);
+      steps.push(`　③ RTO = Est + 4×Dev = ${fmt(r.est)} + 4×${fmt(r.dev)} = ${fmt2(r.rto)}`);
+    } else {
+      steps.push(`サンプル${i + 1}（${fmt(r.sample)}）Est = ${r.estF} = ${fmt2(r.est)}`);
+    }
+  });
+  if (samples.length >= 2) steps.push({ t: `サンプルが ${samples.length} 個あるので、${samples.length} 回くり返した。1回で止めない`, note: true });
+  const lastR = rows[rows.length - 1];
+  steps.push({ t: lastR.dev !== null
+    ? `答え：EstimatedRTT = ${fmt2(lastR.est)}、DevRTT = ${fmt2(lastR.dev)}、RTO = ${fmt2(lastR.rto)}`
+    : `答え：EstimatedRTT = ${fmt2(lastR.est)}`, ans: true });
+  return { steps, rows };
+}
+
+/* モード2：サンプル列・標準の初期値（Est(t1)=Sample(t1)、Dev(t1)=Sample(t1)/2） */
+function rttMode2(samples, a, b) {
+  const s1 = samples[0];
+  const rows = [{ t: 't1', sample: s1, prevEst: null, prevDev: null, est: s1, dev: s1 / 2, rto: s1 + 4 * (s1 / 2),
+    estF: `Sample(t1) = ${fmt(s1)}`, devF: `Sample(t1) / 2 = ${fmt(s1)} / 2` }];
+  let est = s1;
+  let dev = s1 / 2;
+  for (let i = 1; i < samples.length; i++) {
+    const r = rttRow(`t${i + 1}`, samples[i], est, dev, a, b);
+    rows.push(r);
+    est = r.est;
+    dev = r.dev;
+  }
+  const steps = [];
+  steps.push(`t1：Est = Sample(t1) = ${fmt(s1)}、Dev = Sample(t1) / 2 = ${fmt(s1 / 2)}、RTO = ${fmt(s1)} + 4×${fmt(s1 / 2)} = ${fmt2(rows[0].rto)}`);
+  rows.slice(1).forEach(r => {
+    steps.push(`${r.t}：① Dev = ${r.devF} = ${fmt2(r.dev)} → ② Est = ${r.estF} = ${fmt2(r.est)} → ③ RTO = ${fmt2(r.rto)}`);
+  });
+  const lastR = rows[rows.length - 1];
+  steps.push({ t: `答え（${lastR.t}）：EstimatedRTT = ${fmt2(lastR.est)}、DevRTT = ${fmt2(lastR.dev)}、RTO = ${fmt2(lastR.rto)}`, ans: true });
+  return { steps, rows };
+}
+
+function parseSamples(raw) {
+  const list = splitList(raw);
+  if (list.length === 0) throw new InputError('SampleRTT を1個以上、カンマ区切りで入れてください（例：104, 72）。');
+  if (list.length > 50) throw new InputError('SampleRTT は50個までにしてください。');
+  return list.map((s, i) => toNum(s, `${i + 1}個目の SampleRTT`, 0, 1e7));
+}
+
+/* ================================================================
+   単元4：スライディングウィンドウ
+   ================================================================ */
+function windowSolve(W, sent, acked) {
+  if (acked > sent) throw new InputError('ACK済みは送信済み以下にしてください。');
+  const unacked = sent - acked;
+  const avail = W - unacked;
+  const steps = [
+    `Step 1：未ACK（フライト中）= 送信済み − ACK済み = ${sent} − ${acked} = ${unacked} 個`,
+    `Step 2：あと送れる個数 = ウィンドウサイズ − 未ACK = ${W} − ${unacked} = ${avail} 個`
+  ];
+  if (avail < 0) {
+    steps.push({ t: `注意：未ACK（${unacked}）がウィンドウサイズ（${W}）を超えている。この状態では新しく送れない（あと送れるのは 0 個）`, warn: true });
+  }
+  steps.push({ t: `答え：あと ${Math.max(avail, 0)} 個送れる`, ans: true });
+  return { steps, W, sent, acked, unacked, avail };
+}
+
+/* ================================================================
+   単元5：Dijkstra（無向グラフ・N' / D(v) / p(v) のステップ表）
+   ================================================================ */
+const NODE_RE = /^[A-Za-z0-9_]{1,8}$/;
+function parseGraph(raw) {
+  const lines = String(raw).split(/\r?\n/);
+  const edges = [];
+  lines.forEach((line0, i) => {
+    const line = norm(line0);
+    if (!line) return;
+    const parts = line.split(/\s+/);
+    if (parts.length !== 3) throw new InputError(`${i + 1}行目は「A B 2」の形（ノード名・ノード名・コスト）で入れてください。`);
+    const [a, b, c] = parts;
+    if (!NODE_RE.test(a) || !NODE_RE.test(b)) throw new InputError(`${i + 1}行目のノード名は英数字8文字までで入れてください。`);
+    if (a === b) throw new InputError(`${i + 1}行目は同じノード同士になっています。違う2つのノードを入れてください。`);
+    if (!/^\d+(\.\d+)?$/.test(c)) throw new InputError(`${i + 1}行目のコストは 0 以上の数で入れてください。`);
+    edges.push([a, b, Number(c)]);
+  });
+  if (edges.length === 0) throw new InputError('リンクを1行以上入れてください（例：A B 2）。');
+  if (edges.length > 40) throw new InputError('リンクは40行までにしてください。');
+  const graph = {};
+  edges.forEach(([a, b, c]) => {
+    (graph[a] = graph[a] || []).push([b, c]);
+    (graph[b] = graph[b] || []).push([a, c]);
+  });
+  const nodes = Object.keys(graph).sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+  if (nodes.length > 12) throw new InputError('ノードは12個までにしてください。');
+  return { graph, nodes, edges };
+}
+
+function dijkstraSolve(graph, nodes, src, dst) {
+  if (!graph[src]) throw new InputError(`始点「${src}」がリンク一覧にありません。リンクに出てくるノード名を入れてください。`);
+  if (!graph[dst]) throw new InputError(`終点「${dst}」がリンク一覧にありません。リンクに出てくるノード名を入れてください。`);
+  const dist = {};
+  const prev = {};
+  const done = new Set();
+  nodes.forEach(n => { dist[n] = Infinity; });
+  dist[src] = 0;
+  const steps = [];
+  for (let k = 0; ; k++) {
+    // 未確定の中で距離が最小のノード（同点なら名前順。Python の heapq と同じ順になる）
+    let u = null;
+    for (const n of nodes) {
+      if (done.has(n) || dist[n] === Infinity) continue;
+      if (u === null || dist[n] < dist[u] || (dist[n] === dist[u] && n < u)) u = n;
+    }
+    if (u === null) break;
+    done.add(u);
+    const updates = [];
+    for (const [v, c] of graph[u]) {
+      if (done.has(v)) continue;
+      const nd = dist[u] + c;
+      if (nd < dist[v]) {
+        updates.push({ v, old: dist[v], nd, c });
+        dist[v] = nd;
+        prev[v] = u;
+      }
+    }
+    steps.push({ k, u, du: dist[u], done: Array.from(done), dist: Object.assign({}, dist), prev: Object.assign({}, prev), updates });
+  }
+
+  const memo = steps.map(s => {
+    const head = `Step ${s.k}：${s.u}(${fmt(s.du)}) を確定`;
+    if (!s.updates.length) return `${head} → 更新なし（どの隣もこれ以上安くならない）`;
+    return `${head} → ` + s.updates.map(x => `${s.u}経由で ${x.v} が ${fmt(x.old)} → ${fmt(x.nd)}(${fmt(s.du)}+${fmt(x.c)})`).join('、') + ' に更新';
+  });
+
+  const order = steps.map(s => `${s.u}(${fmt(s.du)})`).join(' → ');
+  const tail = [];
+  tail.push(`確定順：${order}`);
+  const unreachable = nodes.filter(n => dist[n] === Infinity);
+  if (unreachable.length) tail.push({ t: `${unreachable.join('、')} には始点からつながる道がないので、∞ のまま`, note: true });
+
+  let path = null;
+  const cost = dist[dst];
+  if (cost === Infinity) {
+    tail.push({ t: `答え：${src} から ${dst} へは辿り着けない`, ans: true });
+  } else {
+    const chain = [dst];
+    let cur = dst;
+    while (cur !== src) {
+      cur = prev[cur];
+      chain.push(cur);
+    }
+    path = chain.slice().reverse();
+    if (chain.length > 1) {
+      tail.push(`経路：終点から p(v) を逆にたどる：${chain.slice(0, -1).map(n => `p(${n}) = ${prev[n]}`).join('、')}`);
+      tail.push(`　${chain.join(' ← ')} → ${path.join('-')}`);
+    }
+    tail.push({ t: `答え：最小コスト経路 ${path.join('-')}、コスト ${fmt(cost)}`, ans: true });
+  }
+  return { steps, memo, tail, order, path, cost, dist, prev, src, dst, nodes };
+}
+
+/* ================================================================
+   単元6：DNS解決の流れ（ステップ列を組み立てる）
+   レーン：0 クライアント / 1 ローカルDNS / 2 Root / 3 TLD / 4 権威
+   ================================================================ */
+const SLD_JP = ['co', 'ne', 'or', 'ac', 'go', 'ed', 'gr', 'lg', 'ad'];
+const SLD_UK = ['co', 'ac', 'org', 'gov', 'ltd', 'plc', 'net', 'me'];
+function parseDomain(raw) {
+  const v = norm(raw).toLowerCase().replace(/\.$/, '');
+  const labels = v.split('.');
+  if (labels.length < 2 || labels.some(l => !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(l))) {
+    throw new InputError('ドメイン名は www.example.co.jp のように、英数字とハイフンを「.」でつないで入れてください。');
+  }
+  const tld = labels[labels.length - 1];
+  const sld = labels[labels.length - 2];
+  let n = 2;
+  if (labels.length >= 3 && ((tld === 'jp' && SLD_JP.includes(sld)) || (tld === 'uk' && SLD_UK.includes(sld)))) n = 3;
+  const zone = labels.slice(-n).join('.');
+  return { domain: v, tld, zone };
+}
+
+function dnsPlan(domain, cache) {
+  const { domain: d, tld, zone } = parseDomain(domain);
+  const lanes = [
+    { name: 'クライアント', sub: '（PC・スマホ）' },
+    { name: 'ローカルDNS', sub: '（ISPなどの窓口）' },
+    { name: 'Root DNS', sub: '' },
+    { name: `${tld} DNSサーバ`, sub: `（TLD：.${tld}）` },
+    { name: '権威DNS', sub: `（${zone}）` }
+  ];
+  const tldName = lanes[3].name;
+  const steps = [];
+  steps.push({ from: 0, to: 1, kind: 'query', section: '再帰問い合わせ',
+    text: `クライアントが、いつも使うローカルDNSに「${d} のIPアドレスは？」と1回だけ聞く。あとは答えが返るまで待つだけ。`,
+    ret: '問い合わせ（答えは最後のステップで返る）' });
+  if (cache === 'none') {
+    steps.push({ from: 1, to: 2, kind: 'query', section: '反復問い合わせ',
+      text: `キャッシュが何もないので、ローカルDNSはまず一番上の Root DNS に「${d} を知っている？」と聞く。`,
+      ret: '問い合わせ（返事は次のステップ）' });
+    steps.push({ from: 2, to: 1, kind: 'referral', section: '反復問い合わせ',
+      text: `Root は IPアドレスまでは調べない。「.${tld} のことは ${tldName}に聞いて」と紹介するだけ。`,
+      ret: `次のサーバの紹介（${tldName}の場所）` });
+  }
+  steps.push({ from: 1, to: 3, kind: 'query', section: '反復問い合わせ',
+    text: cache === 'none'
+      ? `紹介された ${tldName}に、同じことを聞く。`
+      : `.${tld} の NS レコード（${tldName}の場所）をキャッシュしているので、Root は飛ばして ${tldName}に直接聞く。`,
+    ret: '問い合わせ（返事は次のステップ）' });
+  steps.push({ from: 3, to: 1, kind: 'referral', section: '反復問い合わせ',
+    text: `${tldName}も IPアドレスは持っていない。「${zone} の権威DNSはここ」と紹介する。`,
+    ret: `次のサーバの紹介（${zone} の権威DNSの場所）` });
+  steps.push({ from: 1, to: 4, kind: 'query', section: '反復問い合わせ',
+    text: `紹介された権威DNSに聞く。${zone} の正式な情報を持っているのはここ。`,
+    ret: '問い合わせ（返事は次のステップ）' });
+  steps.push({ from: 4, to: 1, kind: 'answer', section: '反復問い合わせ',
+    text: `権威DNSが ${d} の IPアドレス（Aレコード）を返す。ここで初めてIPアドレスが出てくる。`,
+    ret: 'IPアドレス' });
+  steps.push({ from: 1, to: 0, kind: 'answer', section: '再帰問い合わせ（の答え）',
+    text: 'ローカルDNSがクライアントにIPアドレスを返す。途中で知った TLD や権威DNSの場所も、TTL の間キャッシュしておく。',
+    ret: 'IPアドレス' });
+
+  const asked = steps.filter(s => s.from === 1 && s.kind === 'query').map(s => s.to);
+  return { lanes, steps, asked, tld, zone, domain: d };
+}
+
+/* ================================================================
+   Dijkstra プリセット・自作例題（答えはすべてソルバーで計算する）
+   ================================================================ */
+const DJ_PRESETS = {
+  p4: { edges: 'A B 3\nA C 5\nB C 1\nB D 4\nC D 2', src: 'A', dst: 'D' },
+  p6: { edges: 'A B 4\nA C 1\nB C 2\nB D 5\nC D 8\nC E 10\nD E 2\nD F 6\nE F 3', src: 'A', dst: 'F' }
+};
+/* DNS 例題の選択肢（レーン番号の組：[最初X, 2番目Y]） */
+const DNS_CHOICES = [
+  { key: 'a', pair: [4, 2] },
+  { key: 'b', pair: [2, 4] },
+  { key: 'c', pair: [2, 3] },
+  { key: 'd', pair: [3, 2] }
+];
+function dnsQuiz() {
+  const plan = dnsPlan('www.example.co.jp', 'none');
+  const name = i => plan.lanes[i].name + (i === 4 ? `（${plan.zone}）` : '');
+  const choices = DNS_CHOICES.map(c => ({ key: c.key, pair: c.pair, label: `(${c.key}) X = ${name(c.pair[0])}、Y = ${name(c.pair[1])}` }));
+  const correct = choices.find(c => c.pair[0] === plan.asked[0] && c.pair[1] === plan.asked[1]);
+  const steps = [
+    `ローカルDNSが問い合わせる順：${plan.asked.map((l, i) => `${i + 1}番目 ${name(l)}`).join(' → ')}`,
+    `最初に聞く先 X = ${name(plan.asked[0])}、次に聞く先 Y = ${name(plan.asked[1])}`,
+    { t: `「最終的にIPアドレスを返す」サーバなら ${name(plan.asked[plan.asked.length - 1])} だが、聞かれているのは2番目なので違う`, note: true },
+    { t: `答え：${correct.label}`, ans: true }
+  ];
+  return { choices, correct, steps };
+}
+function buildExamples() {
+  const ip = s => parseIP(s, 'IP');
+  const g = parseGraph('A B 2\nA C 5\nB C 1\nB D 4\nC D 2');
+  const dj = dijkstraSolve(g.graph, g.nodes, 'A', 'D');
+  return {
+    seq1: seqB(500, 1800, 2300).steps,
+    seq2: seqDup(4000, 1000, 3, 2).steps,
+    cidr1: cidrSolve(ip('192.168.10.0'), 27, [ip('192.168.10.30'), ip('192.168.10.33')]).steps,
+    cidr2: cidrSolve(ip('192.168.1.64'), 26, []).steps,
+    rtt1: rttMode1(88, null, 0.125, 0.25, [104, 72]).steps,
+    rtt2: rttMode1(90, 8, 0.125, 0.25, [110]).steps,
+    win1: windowSolve(8, 6, 3).steps,
+    dj1: [...dj.memo, ...dj.tail],
+    dns1: dnsQuiz().steps
+  };
+}
+
+/* ================================================================
+   ここから下は画面（DOM）の処理
+   ================================================================ */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const SANS = 'system-ui, -apple-system, Hiragino Sans, Yu Gothic UI, Noto Sans JP, sans-serif';
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+function sv(tag, attrs, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+function renderSteps(ol, steps) {
+  ol.replaceChildren(...steps.map(s => {
+    if (typeof s === 'string') return h('li', { text: s });
+    return h('li', { class: s.ans ? 'ans' : s.warn ? 'warn' : s.note ? 'note' : null, text: s.t });
+  }));
+}
+function showError(el, err) {
+  if (err) {
+    el.textContent = err.message;
+    el.hidden = false;
+  } else {
+    el.textContent = '';
+    el.hidden = true;
+  }
+}
+/* 入力中の自動更新（打ち終わりを少し待つ） */
+function live(root, fn) {
+  let timer = null;
+  root.addEventListener('input', e => {
+    if (!e.target.matches('input[type="text"], textarea')) return;
+    clearTimeout(timer);
+    timer = setTimeout(fn, 300);
+  });
+}
+/* 実行してエラーなら表示。InputError 以外はバグとして投げ直す */
+function guard(errEl, fn) {
+  try {
+    fn();
+    showError(errEl, null);
+    return true;
+  } catch (err) {
+    if (err instanceof InputError) {
+      showError(errEl, err);
+      return false;
+    }
+    throw err;
+  }
+}
+function resetInputs(root) {
+  $$('input[data-preset], textarea[data-preset]', root).forEach(i => { i.value = i.dataset.preset; });
+}
+
+/* ---------------- 単元1：TCP Seq/ACK 画面 ---------------- */
+const seqState = { mode: 'A', last: null };
+
+function buildSeqUI() {
+  const modes = $('#seq-modes');
+  const fieldsHost = $('#seq-fields');
+  SEQ_MODES.forEach(m => {
+    modes.append(h('button', { class: 'pill', type: 'button', 'data-mode': m.id, 'aria-pressed': m.id === seqState.mode ? 'true' : 'false' }, m.name));
+    const group = h('div', { class: 'mode-group' + (m.id === seqState.mode ? ' active' : ''), 'data-mode': m.id });
+    const grid = h('div', { class: 'fields' });
+    m.fields.forEach(f => {
+      const id = `seq-${m.id}-${f.k}`;
+      grid.append(h('div', { class: 'field' + (f.wide ? ' wide' : '') },
+        h('label', { for: id }, f.l),
+        h('input', { type: 'text', id, inputmode: f.text ? 'text' : 'numeric', autocomplete: 'off', spellcheck: 'false', 'data-key': f.k, 'data-preset': f.p, value: f.p })));
+    });
+    group.append(grid);
+    fieldsHost.append(group);
+  });
+  modes.addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]');
+    if (!b) return;
+    seqState.mode = b.dataset.mode;
+    $$('button', modes).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    $$('.mode-group', fieldsHost).forEach(g => g.classList.toggle('active', g.dataset.mode === seqState.mode));
+    runSeq();
+  });
+  $('#seq-run').addEventListener('click', runSeq);
+  $('#seq-reset').addEventListener('click', () => {
+    resetInputs($(`#seq-fields .mode-group[data-mode="${seqState.mode}"]`));
+    runSeq();
+  });
+  live(fieldsHost, runSeq);
+}
+function runSeq() {
+  const mode = SEQ_MODES.find(m => m.id === seqState.mode);
+  const group = $(`#seq-fields .mode-group[data-mode="${mode.id}"]`);
+  const v = {};
+  $$('input', group).forEach(i => { v[i.dataset.key] = i.value; });
+  guard($('#seq-error'), () => {
+    const res = mode.solve(v);
+    seqState.last = res;
+    renderSteps($('#seq-steps'), res.steps);
+    drawSeqDiagram($('#seq-diagram'), res.diagram);
+  });
+}
+
+/* SVG シーケンス図：画面の中で有彩色を使うのはこの図だけ（青＝セグメント、赤＝ACK） */
+const C_SEG = '#1D4ED8';
+const C_ACK = '#B91C1C';
+const C_INK = '#0D0D0D';
+const C_SUB = '#595959';
+
+function drawSeqDiagram(host, dg) {
+  const narrow = (host.clientWidth || 600) < 520;
+  const W = narrow ? 400 : 560;
+  const L = narrow ? 48 : 68;
+  const R = W - L; // 左右対称（モバイル W=400, L=48 → R=352 で従来どおり）
+  const mid = (L + R) / 2;
+  const ox = mid - 200; // 凡例の横ずらし量（モバイルは0）
+  const FS = 14;
+  const svg = sv('svg', { role: 'img', 'aria-label': 'TCP Seq/ACK シーケンス図' });
+  const defs = sv('defs');
+  const mk = (id, color) => {
+    const m = sv('marker', { id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '10', markerHeight: '10', markerUnits: 'userSpaceOnUse', orient: 'auto' });
+    m.append(sv('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }));
+    return m;
+  };
+  defs.append(mk('tcp-m-seg', C_SEG), mk('tcp-m-ack', C_ACK), mk('tcp-m-ink', C_INK));
+  svg.append(defs);
+
+  // 凡例（線のサンプルだけ青・赤、文字は墨色）
+  const ly = 18;
+  const lg = sv('g', { 'font-family': SANS, 'font-size': '13', fill: C_INK });
+  lg.append(sv('line', { x1: ox + 8, y1: ly, x2: ox + 32, y2: ly, stroke: C_SEG, 'stroke-width': 2, 'marker-end': 'url(#tcp-m-seg)' }));
+  lg.append(sv('text', { x: ox + 38, y: ly + 4 }, 'データセグメント'));
+  const x2 = mid - 42;
+  lg.append(sv('line', { x1: x2 + 24, y1: ly, x2: x2, y2: ly, stroke: C_ACK, 'stroke-width': 2, 'marker-end': 'url(#tcp-m-ack)' }));
+  lg.append(sv('text', { x: x2 + 30, y: ly + 4 }, 'ACK'));
+  const x3 = mid + 48;
+  lg.append(sv('line', { x1: x3, y1: ly, x2: x3 + 22, y2: ly, stroke: C_SEG, 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+  lg.append(sv('path', { d: `M${x3 + 20},${ly - 4} l8,8 M${x3 + 28},${ly - 4} l-8,8`, stroke: C_SEG, 'stroke-width': 2 }));
+  lg.append(sv('text', { x: x3 + 34, y: ly + 4 }, 'ロス'));
+  svg.append(lg);
+
+  // 参加者の見出し
+  const who = dg.who;
+  const head = sv('g', { 'font-family': SANS, 'font-size': FS, fill: C_INK, 'text-anchor': 'middle' });
+  head.append(sv('text', { x: L, y: 54, 'font-weight': '600' }, who[0]));
+  if (who[1]) head.append(sv('text', { x: L, y: 72, fill: C_SUB, 'font-size': '13' }, who[1]));
+  head.append(sv('text', { x: R, y: 54, 'font-weight': '600' }, who[2]));
+  if (who[3]) head.append(sv('text', { x: R, y: 72, fill: C_SUB, 'font-size': '13' }, who[3]));
+  svg.append(head);
+
+  const top = 82;
+  let y = 96;
+  const body = sv('g', { 'font-family': MONO, 'font-size': FS });
+  dg.events.forEach(ev => {
+    if (ev.kind === 'gap') {
+      body.append(sv('text', { x: mid, y: y + 14, 'text-anchor': 'middle', fill: C_INK, 'font-size': '18' }, '⋮'));
+      body.append(sv('text', { x: mid, y: y + 34, 'text-anchor': 'middle', fill: C_SUB, 'font-family': SANS, 'font-size': '13' }, ev.label));
+      y += 48;
+      return;
+    }
+    const y1 = y + 22;
+    const y2 = y1 + 24;
+    if (ev.kind === 'seg' || ev.kind === 'lost') {
+      body.append(sv('text', { x: mid, y: y1 - 7, 'text-anchor': 'middle', fill: C_SEG }, ev.label));
+      if (ev.kind === 'seg') {
+        body.append(sv('line', { x1: L, y1, x2: R - 1, y2, stroke: C_SEG, 'stroke-width': 2, 'marker-end': 'url(#tcp-m-seg)' }));
+        if (ev.note) {
+          // 右軸の外側は余白が L 分しかないので、幅に関係なく矢印の下・右軸揃えで置く
+          body.append(sv('text', { x: R, y: y2 + 18, 'text-anchor': 'end', fill: C_INK, 'font-family': SANS, 'font-size': '13' }, ev.note));
+          y += 18;
+        }
+      } else {
+        // ロス：受信側まで届かず途中で止まる青破線＋×印
+        const ex = mid + 12;
+        const ey = y1 + 24 * (ex - L) / (R - L);
+        body.append(sv('line', { x1: L, y1, x2: ex, y2: ey, stroke: C_SEG, 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+        body.append(sv('path', { d: `M${ex - 6},${ey - 6} l12,12 M${ex + 6},${ey - 6} l-12,12`, stroke: C_SEG, 'stroke-width': 2.5 }));
+        body.append(sv('text', { x: ex + 12, y: ey + 5, fill: C_SEG, 'font-family': SANS, 'font-size': '13' }, 'ロス'));
+      }
+    } else if (ev.kind === 'ack') {
+      body.append(sv('text', { x: mid, y: y1 - 7, 'text-anchor': 'middle', fill: C_ACK }, ev.label));
+      body.append(sv('line', { x1: R, y1, x2: L + 1, y2, stroke: C_ACK, 'stroke-width': 2, 'marker-end': 'url(#tcp-m-ack)' }));
+    }
+    y += 56;
+  });
+  const H = y + 16;
+  // ライフライン（墨色 1.5px）と時間の向き
+  const tx = narrow ? 14 : 24;
+  svg.append(sv('line', { x1: L, y1: top, x2: L, y2: H - 6, stroke: C_INK, 'stroke-width': 1.5 }));
+  svg.append(sv('line', { x1: R, y1: top, x2: R, y2: H - 6, stroke: C_INK, 'stroke-width': 1.5 }));
+  svg.append(sv('line', { x1: tx, y1: top + 6, x2: tx, y2: top + 58, stroke: C_INK, 'stroke-width': 1, 'marker-end': 'url(#tcp-m-ink)' }));
+  const tg = sv('g', { 'font-family': SANS, 'font-size': '13', fill: C_INK, 'text-anchor': 'middle' });
+  tg.append(sv('text', { x: tx, y: top + 78 }, '時'));
+  tg.append(sv('text', { x: tx, y: top + 94 }, '間'));
+  svg.append(tg);
+  svg.append(body);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  host.replaceChildren(svg);
+}
+
+/* ---------------- 単元2：CIDR 画面 ---------------- */
+function renderBits(host, res) {
+  const rowFor = (title, n) => {
+    const o = octets(n);
+    const row = h('div', { class: 'bits-row' }, h('span', { class: 'k' }, title));
+    o.forEach((x, oi) => {
+      const oct = h('span', { class: 'oct' });
+      bin8(x).split('').forEach((bit, bi) => {
+        const pos = oi * 8 + bi;
+        if (pos === res.p && pos !== 0) oct.append(h('span', { class: 'cut', 'aria-hidden': 'true' }));
+        oct.append(h('span', { class: pos < res.p ? 'n' : 'hbit' }, bit));
+      });
+      if (oi < 3) oct.append(h('span', { class: 'hbit', 'aria-hidden': 'true' }, '.'));
+      row.append(oct);
+    });
+    row.append(h('span', { class: 'k' }, `= ${ipStr(n)}`));
+    return row;
+  };
+  host.replaceChildren(
+    rowFor('入力したIP', res.ip),
+    rowFor('サブネットマスク', res.mask),
+    rowFor('ネットワークアドレス（IP AND マスク）', res.net)
+  );
+}
+function renderMember(host, member) {
+  if (!member.length) {
+    host.replaceChildren();
+    return;
+  }
+  const table = h('table', null,
+    h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'IP'), h('th', { scope: 'col' }, '範囲内'), h('th', { scope: 'col' }, 'ホストに使える'), h('th', { scope: 'col' }, '理由'))),
+    h('tbody', null, member.map(m => h('tr', null,
+      h('td', null, m.ip), h('td', null, m.inside ? 'True' : 'False'), h('td', null, m.isHost ? 'True' : 'False'),
+      h('td', { class: 'reason' }, m.reason)))));
+  host.replaceChildren(h('p', { class: 'out-title' }, '所属判定'), h('div', { class: 'table-wrap', style: 'margin-top:16px' }, table));
+}
+function runCidr() {
+  guard($('#cidr-error'), () => {
+    const { ip, p } = parseCIDR($('#cidr-net').value);
+    const list = splitList($('#cidr-ips').value);
+    if (list.length > 10) throw new InputError('所属を調べるIPは10個までにしてください。');
+    const targets = list.map(s => parseIP(s, '所属を調べるIP'));
+    const res = cidrSolve(ip, p, targets);
+    renderBits($('#cidr-bits'), res);
+    renderSteps($('#cidr-steps'), res.steps);
+    renderMember($('#cidr-member'), res.member);
+  });
+}
+function runBin() {
+  guard($('#bin-error'), () => {
+    const a = ipToBinSteps($('#bin-ip').value);
+    const b = binToIpSteps($('#bin-bits').value);
+    renderSteps($('#bin-steps'), [
+      { t: 'IPアドレス → 2進数（重み 128, 64, 32, 16, 8, 4, 2, 1 の足し算）', note: true }, ...a.steps,
+      { t: '2進数 → IPアドレス（8ビットずつ区切る）', note: true }, ...b.steps
+    ]);
+  });
+}
+function buildCidrUI() {
+  $('#cidr-run').addEventListener('click', runCidr);
+  $('#cidr-reset').addEventListener('click', () => {
+    resetInputs($('#cidr-bench'));
+    runCidr();
+    runBin();
+  });
+  $$('#cidr-bench button[data-prefix]').forEach(b => b.addEventListener('click', () => {
+    const input = $('#cidr-net');
+    const base = norm(input.value).split('/')[0] || '192.168.10.0';
+    input.value = `${base}/${b.dataset.prefix}`;
+    runCidr();
+  }));
+  $('#bin-run').addEventListener('click', runBin);
+  live($('#cidr-fields'), runCidr);
+  live($('#bin-fields'), runBin);
+}
+
+/* ---------------- 単元3：RTT/RTO 画面 ---------------- */
+const rttState = { mode: '1' };
+function renderRttTable(host, rows) {
+  const cell = (main, sub) => h('td', null, main, sub ? h('span', { class: 'sub' }, sub) : null);
+  const table = h('table', null,
+    h('thead', null, h('tr', null,
+      ['ステップ', 'SampleRTT', '使用した前Est', 'DevRTT（式＋値）', 'EstimatedRTT（式＋値）', 'RTO = Est + 4×Dev'].map(t => h('th', { scope: 'col' }, t)))),
+    h('tbody', null, rows.map(r => h('tr', null,
+      h('td', null, r.t),
+      h('td', null, fmt(r.sample)),
+      h('td', null, r.prevEst === null ? '—（初期値）' : fmt(r.prevEst)),
+      r.dev !== null ? cell(fmt2(r.dev), r.devF) : h('td', null, '—'),
+      cell(fmt2(r.est), r.estF),
+      r.rto !== null ? cell(fmt2(r.rto), `${fmt(r.est)} + 4×${fmt(r.dev)}`) : h('td', null, '—')))));
+  host.replaceChildren(table);
+}
+function runRtt() {
+  guard($('#rtt-error'), () => {
+    let res;
+    if (rttState.mode === '1') {
+      const est = toNum($('#rtt1-est').value, '初期 EstimatedRTT', 0, 1e7);
+      const dev = toNum($('#rtt1-dev').value, '初期 DevRTT', 0, 1e7, { allowEmpty: true });
+      const a = toNum($('#rtt1-alpha').value, 'α', 0, 1, { exclusive: true });
+      const b = toNum($('#rtt1-beta').value, 'β', 0, 1, { exclusive: true });
+      res = rttMode1(est, dev, a, b, parseSamples($('#rtt1-samples').value));
+    } else {
+      const samples = parseSamples($('#rtt2-samples').value);
+      const a = toNum($('#rtt2-alpha').value, 'α', 0, 1, { exclusive: true });
+      const b = toNum($('#rtt2-beta').value, 'β', 0, 1, { exclusive: true });
+      res = rttMode2(samples, a, b);
+    }
+    renderSteps($('#rtt-steps'), res.steps);
+    renderRttTable($('#rtt-table'), res.rows);
+  });
+}
+function buildRttUI() {
+  const modes = $('#rtt-modes');
+  modes.addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]');
+    if (!b) return;
+    rttState.mode = b.dataset.mode;
+    $$('button', modes).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    $$('#rtt-bench .mode-group').forEach(g => g.classList.toggle('active', g.dataset.mode === rttState.mode));
+    runRtt();
+  });
+  $('#rtt-run').addEventListener('click', runRtt);
+  $('#rtt-reset').addEventListener('click', () => {
+    resetInputs($(`#rtt-bench .mode-group[data-mode="${rttState.mode}"]`));
+    runRtt();
+  });
+  live($('#rtt-bench'), runRtt);
+}
+
+/* ---------------- 単元4：スライディングウィンドウ 画面（無彩色の帯） ---------------- */
+function drawWindowBand(host, res) {
+  const { W, acked, unacked } = res;
+  const availN = Math.max(res.avail, 0);
+  const inWin = Math.max(W, unacked);
+  const cells = acked + inWin + 2;
+  const useCells = cells <= 24;
+  const VW = 560;
+  const x0 = 10;
+  const usable = 540;
+  const svg = sv('svg', { viewBox: `0 0 ${VW} 128`, role: 'img', 'aria-label': `ウィンドウの帯：確認済 ${acked} 個、未ACK ${unacked} 個、あと送れる ${availN} 個` });
+  const style = {
+    acked: { fill: '#FFFFFF', stroke: C_SUB, 'stroke-width': 1, 'stroke-dasharray': '3 3' },
+    unacked: { fill: '#E5E5E5', stroke: 'rgba(0,0,0,0.12)', 'stroke-width': 1 },
+    avail: { fill: '#FFFFFF', stroke: '#000000', 'stroke-width': 2 },
+    out: { fill: '#FFFFFF', stroke: 'rgba(0,0,0,0.12)', 'stroke-width': 1 }
+  };
+  const groups = [['acked', acked], ['unacked', unacked], ['avail', availN], ['out', cells - acked - unacked - availN]];
+  let xOf;
+  if (useCells) {
+    const unitW = usable / cells;
+    xOf = i => x0 + i * unitW;
+    let i = 0;
+    groups.forEach(([type, n]) => {
+      for (let j = 0; j < n; j++, i++) {
+        svg.append(sv('rect', Object.assign({ x: xOf(i) + 2, y: 52, width: Math.max(unitW - 4, 2), height: 40, rx: 2 }, style[type])));
+      }
+    });
+  } else {
+    // 24マスを超えるときは比率バーにする（枠の外は全体の1割ぶん）
+    const outW = usable * 0.1;
+    const unitW = (usable - outW) / (acked + inWin);
+    xOf = i => x0 + i * unitW;
+    let i = 0;
+    groups.forEach(([type, n]) => {
+      if (type === 'out') {
+        svg.append(sv('rect', Object.assign({ x: xOf(i) + 2, y: 52, width: Math.max(x0 + usable - xOf(i) - 4, 2), height: 40, rx: 2 }, style.out)));
+        return;
+      }
+      if (n <= 0) return;
+      svg.append(sv('rect', Object.assign({ x: xOf(i) + 2, y: 52, width: Math.max(n * unitW - 4, 2), height: 40, rx: 2 }, style[type])));
+      i += n;
+    });
+  }
+  // ウィンドウの括弧線
+  const xa = xOf(acked) + 1;
+  const xb = xOf(acked + W) - 1;
+  const cx = Math.min(Math.max((xa + xb) / 2, 90), VW - 90);
+  svg.append(sv('path', { d: `M${xa},46 V34 H${xb} V46`, fill: 'none', stroke: C_INK, 'stroke-width': 1.5 }));
+  svg.append(sv('text', { x: cx, y: 24, 'text-anchor': 'middle', 'font-family': SANS, 'font-size': '20', fill: C_INK }, `ウィンドウ W = ${W}`));
+  svg.append(sv('text', { x: x0, y: 118, 'font-family': SANS, 'font-size': '18', fill: C_SUB }, '← 古い番号'));
+  svg.append(sv('text', { x: x0 + usable, y: 118, 'text-anchor': 'end', 'font-family': SANS, 'font-size': '18', fill: C_SUB }, 'ACKが返ると枠は右へ →'));
+  host.replaceChildren(svg);
+
+  $('#win-legend').replaceChildren(
+    h('li', null, h('span', { class: 'sw sw-acked', 'aria-hidden': 'true' }), `確認済（ACK済み）${acked} 個`),
+    h('li', null, h('span', { class: 'sw sw-unacked', 'aria-hidden': 'true' }), `未ACK ${unacked} 個`),
+    h('li', null, h('span', { class: 'sw sw-avail', 'aria-hidden': 'true' }), `あと送れる ${availN} 個`),
+    h('li', null, h('span', { class: 'sw sw-out', 'aria-hidden': 'true' }), 'まだ送れない（枠の外）')
+  );
+  $('#win-caption').textContent = useCells
+    ? '左から古い番号順。ACKが返るたびに、ウィンドウの枠が右へずれる。'
+    : '24マスを超えるので、マスの代わりに個数の比率で表示している。ACKが返るたびに、ウィンドウの枠が右へずれる。';
+}
+function runWindow() {
+  guard($('#win-error'), () => {
+    const W = toInt($('#win-w').value, 'ウィンドウサイズ', 1, 999);
+    const sent = toInt($('#win-sent').value, '送信済みセグメント数', 0, 9999);
+    const acked = toInt($('#win-acked').value, 'ACK受信済みセグメント数', 0, 9999);
+    const res = windowSolve(W, sent, acked);
+    renderSteps($('#win-steps'), res.steps);
+    drawWindowBand($('#win-band'), res);
+  });
+}
+function buildWindowUI() {
+  $('#win-run').addEventListener('click', runWindow);
+  $('#win-reset').addEventListener('click', () => {
+    resetInputs($('#window-bench'));
+    runWindow();
+  });
+  live($('#window-bench'), runWindow);
+}
+
+/* ---------------- 単元5：Dijkstra 画面 ---------------- */
+const djState = { preset: 'p4' };
+function applyDjPreset(key) {
+  const p = DJ_PRESETS[key];
+  $('#dj-edges').value = p.edges;
+  $('#dj-src').value = p.src;
+  $('#dj-dst').value = p.dst;
+}
+function renderDjTable(host, res) {
+  const cols = res.nodes.filter(n => n !== res.src);
+  const thead = h('thead', null, h('tr', null,
+    h('th', { scope: 'col' }, 'Step'), h('th', { scope: 'col' }, "確定集合 N'"), h('th', { scope: 'col' }, '今回確定'),
+    cols.map(v => h('th', { scope: 'col' }, `D(${v}), p(${v})`))));
+  const tbody = h('tbody', null, res.steps.map(s => {
+    const upd = new Set(s.updates.map(x => x.v));
+    const before = new Set(s.done.filter(n => n !== s.u));
+    return h('tr', null,
+      h('td', null, String(s.k)),
+      h('td', null, `{${s.done.join(', ')}}`),
+      h('td', null, `${s.u}(${fmt(s.du)})`),
+      cols.map(v => {
+        if (before.has(v)) return h('td', { class: 'done', title: '確定済み' }, '—');
+        const d = s.dist[v];
+        const txt = d === Infinity ? '∞' : `${fmt(d)}, ${s.prev[v]}`;
+        if (v === s.u) return h('td', { class: 'upd' }, `${txt} ✓確定`);
+        if (upd.has(v)) return h('td', { class: 'upd' }, `${txt} [更新]`);
+        return h('td', null, txt);
+      }));
+  }));
+  host.replaceChildren(h('table', null, thead, tbody));
+}
+function runDj() {
+  guard($('#dj-error'), () => {
+    const g = parseGraph($('#dj-edges').value);
+    const src = norm($('#dj-src').value);
+    const dst = norm($('#dj-dst').value);
+    if (!src || !dst) throw new InputError('始点と終点のノード名を入れてください（例：A と D）。');
+    const res = dijkstraSolve(g.graph, g.nodes, src, dst);
+    renderDjTable($('#dj-table'), res);
+    renderSteps($('#dj-steps'), [...res.memo, ...res.tail]);
+  });
+}
+function buildDjUI() {
+  applyDjPreset(djState.preset);
+  const box = $('#dj-presets');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-preset]');
+    if (!b) return;
+    djState.preset = b.dataset.preset;
+    $$('button', box).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    applyDjPreset(djState.preset);
+    runDj();
+  });
+  $('#dj-run').addEventListener('click', runDj);
+  $('#dj-reset').addEventListener('click', () => {
+    applyDjPreset(djState.preset);
+    runDj();
+  });
+  live($('#dijkstra-bench'), runDj);
+}
+
+/* ---------------- 単元6：DNS 画面（無彩色・今のステップの矢印だけ 2px 黒） ---------------- */
+const dnsState = { cache: 'none', step: 0, plan: null };
+function drawDns(host, plan, idx) {
+  const svg = sv('svg', { viewBox: '0 0 340 344', role: 'img', 'aria-label': `DNS解決の図：Step ${idx + 1}` });
+  const defs = sv('defs');
+  const mk = (id, color, size) => {
+    const m = sv('marker', { id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: size, markerHeight: size, markerUnits: 'userSpaceOnUse', orient: 'auto' });
+    m.append(sv('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }));
+    return m;
+  };
+  defs.append(mk('dns-m-on', '#000000', '10'), mk('dns-m-off', C_SUB, '7'));
+  svg.append(defs);
+  const cur = plan.steps[idx];
+  const by = i => 8 + i * 68;
+  const cy = i => by(i) + 26;
+  plan.lanes.forEach((lane, i) => {
+    const active = i === cur.from || i === cur.to;
+    const skipped = dnsState.cache === 'tld' && i === 2;
+    svg.append(sv('rect', { x: 8, y: by(i), width: 196, height: 52, rx: 6, fill: '#FFFFFF',
+      stroke: active ? '#000000' : 'rgba(0,0,0,0.12)', 'stroke-width': active ? 2 : 1, 'stroke-dasharray': skipped ? '4 4' : 'none' }));
+    svg.append(sv('text', { x: 20, y: by(i) + 22, 'font-family': SANS, 'font-size': '15', 'font-weight': active ? '600' : '500', fill: C_INK }, lane.name));
+    let sub = skipped ? '（今回は聞かない）' : lane.sub;
+    if (sub.length > 24) sub = sub.slice(0, 23) + '…';
+    if (sub) svg.append(sv('text', { x: 20, y: by(i) + 42, 'font-family': SANS, 'font-size': '13', fill: C_SUB }, sub));
+  });
+  plan.steps.slice(0, idx + 1).forEach((s, j) => {
+    const on = j === idx;
+    const x = 222 + j * 14;
+    const down = s.to > s.from;
+    const ys = cy(s.from) + (down ? 6 : -6);
+    const ye = cy(s.to) + (down ? -6 : 6);
+    svg.append(sv('path', { d: `M204,${ys} H${x} V${ye} H206`, fill: 'none',
+      stroke: on ? '#000000' : C_SUB, 'stroke-width': on ? 2 : 1, 'marker-end': on ? 'url(#dns-m-on)' : 'url(#dns-m-off)' }));
+  });
+  host.replaceChildren(svg);
+}
+function renderDns() {
+  const plan = dnsState.plan;
+  if (!plan) return;
+  const i = dnsState.step;
+  const s = plan.steps[i];
+  drawDns($('#dns-diagram'), plan, i);
+  $('#dns-status').textContent = `Step ${i + 1} / ${plan.steps.length}`;
+  $('#dns-explain').replaceChildren(
+    h('h4', null, `${plan.lanes[s.from].name} → ${plan.lanes[s.to].name}`),
+    h('p', null, s.text),
+    h('dl', null,
+      h('dt', null, '返ってきたもの'), h('dd', null, s.ret),
+      h('dt', null, '区間'), h('dd', null, s.section)));
+  $('#dns-prev').disabled = i === 0;
+  $('#dns-next').disabled = i === plan.steps.length - 1;
+}
+function rebuildDns() {
+  guard($('#dns-error'), () => {
+    const plan = dnsPlan($('#dns-domain').value, dnsState.cache);
+    dnsState.plan = plan;
+    dnsState.step = 0;
+    const full = dnsPlan($('#dns-domain').value, 'none');
+    const nm = i => full.lanes[i].name + (i === 4 ? `（${full.zone}）` : i === 3 ? '（TLD）' : '');
+    $('#dns-summary').replaceChildren(
+      h('li', null, `キャッシュなしのとき、最初に聞く先 ＝ ${nm(full.asked[0])}`),
+      h('li', null, `次に聞く先 ＝ ${nm(full.asked[1])}`),
+      h('li', null, `最終的にIPアドレスを返す先 ＝ ${nm(full.asked[2])}`));
+    renderDns();
+  });
+}
+function buildDnsUI() {
+  $('#dns-next').addEventListener('click', () => {
+    if (dnsState.plan && dnsState.step < dnsState.plan.steps.length - 1) {
+      dnsState.step++;
+      renderDns();
+    }
+  });
+  $('#dns-prev').addEventListener('click', () => {
+    if (dnsState.step > 0) {
+      dnsState.step--;
+      renderDns();
+    }
+  });
+  $('#dns-reset').addEventListener('click', () => {
+    dnsState.step = 0;
+    renderDns();
+  });
+  $$('#dns-bench button[data-domain]').forEach(b => b.addEventListener('click', () => {
+    $('#dns-domain').value = b.dataset.domain;
+    rebuildDns();
+  }));
+  const cache = $('#dns-cache');
+  cache.addEventListener('click', e => {
+    const b = e.target.closest('button[data-cache]');
+    if (!b) return;
+    dnsState.cache = b.dataset.cache;
+    $$('button', cache).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    rebuildDns();
+  });
+  live($('#dns-fields'), rebuildDns);
+
+  // 例題の選択肢
+  const quiz = dnsQuiz();
+  const fs = $('#dns-quiz');
+  quiz.choices.forEach(c => {
+    fs.append(h('label', { class: 'choice' }, h('input', { type: 'radio', name: 'dns-q1', value: c.key }), c.label));
+  });
+}
+
+/* ---------------- 例題の答え（開閉） ---------------- */
+function fillExamples() {
+  const ex = buildExamples();
+  $$('ol[data-example]').forEach(ol => renderSteps(ol, ex[ol.dataset.example]));
+}
+function setupReveals() {
+  $$('.reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const panel = document.getElementById(btn.getAttribute('aria-controls'));
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      if (open && panel.id === 'ans-dns-1') {
+        const q = dnsQuiz();
+        const picked = $('input[name="dns-q1"]:checked');
+        const head = picked
+          ? { t: `選んだ答え：(${picked.value}) → ${picked.value === q.correct.key ? '正解' : '不正解'}`, warn: true }
+          : { t: 'まだ選んでいない。先に選んでから開くと、正解かどうかも出る', note: true };
+        renderSteps($('ol', panel), [head, ...q.steps]);
+      }
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? '答えをたたむ' : '答えと途中式を開く';
+      panel.dataset.open = open ? 'true' : 'false';
+      if (open) panel.removeAttribute('inert');
+      else panel.setAttribute('inert', '');
+    });
+  });
+}
+
+/* ---------------- 単元タブとURLハッシュ ---------------- */
+const UNITS = ['seq', 'cidr', 'rtt', 'window', 'dijkstra', 'dns'];
+function selectUnit(key, opts) {
+  if (!UNITS.includes(key)) key = 'seq';
+  $$('[role="tab"]').forEach(t => {
+    const on = t.dataset.unit === key;
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    t.tabIndex = on ? 0 : -1;
+    if (on) {
+      t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (opts && opts.focus) t.focus();
+    }
+  });
+  UNITS.forEach(u => { $(`#panel-${u}`).hidden = u !== key; });
+  if (opts && opts.hash && location.hash !== `#${key}`) history.replaceState(null, '', `#${key}`);
+  if (key === 'seq' && seqState.last) drawSeqDiagram($('#seq-diagram'), seqState.last.diagram);
+}
+function setupTabs() {
+  const tabs = $$('[role="tab"]');
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectUnit(t.dataset.unit, { hash: true }));
+    t.addEventListener('keydown', e => {
+      let j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = tabs.length - 1;
+      if (j === null) return;
+      e.preventDefault();
+      selectUnit(tabs[j].dataset.unit, { hash: true, focus: true });
+    });
+  });
+  window.addEventListener('hashchange', () => selectUnit(location.hash.slice(1)));
+  selectUnit(location.hash.slice(1) || 'seq');
+}
+
+/* ---------------- Fake Door（メール申込・コピー） ---------------- */
+// Fake Door申込の受信先（運用者指定の正規アドレス）
+const PRO_TO = 'velvet-orbit-317@muse.ai';
+const PRO_SUBJECT = '【先行案内希望】ネットワーク計算ノート Pro版';
+const PRO_BODY = '公開通知を受け取りたいです。\n\n■ 特に欲しい単元・機能（任意）：\n\n■ 月額500円／買い切りならいくらくらいなら使いたいか（任意）：';
+function setupFakeDoor() {
+  $('#pro-mail').href = `mailto:${PRO_TO}?subject=${encodeURIComponent(PRO_SUBJECT)}&body=${encodeURIComponent(PRO_BODY)}`;
+  $('#pro-copy').addEventListener('click', async () => {
+    const text = `宛先：${PRO_TO}\n件名：${PRO_SUBJECT}\n\n${PRO_BODY}`;
+    const status = $('#pro-status');
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok) {
+      const ta = h('textarea', { style: 'position:fixed;left:-9999px;top:0', 'aria-hidden': 'true' });
+      ta.value = text;
+      document.body.append(ta);
+      ta.select();
+      try {
+        ok = document.execCommand('copy');
+      } catch (_) {
+        ok = false;
+      }
+      ta.remove();
+    }
+    status.textContent = ok
+      ? 'コピーしました（お使いのメールから送れます）'
+      : `コピーできませんでした。宛先 ${PRO_TO} に、件名「${PRO_SUBJECT}」で送ってください。`;
+  });
+}
+
+/* ---------------- 起動 ---------------- */
+function init() {
+  buildSeqUI();
+  buildCidrUI();
+  buildRttUI();
+  buildWindowUI();
+  buildDjUI();
+  buildDnsUI();
+  setupTabs();
+  // 開いた時点で全単元をプリセットで計算・描画しておく
+  runSeq();
+  runCidr();
+  runBin();
+  runRtt();
+  runWindow();
+  runDj();
+  rebuildDns();
+  fillExamples();
+  setupReveals();
+  setupFakeDoor();
+  // 幅が変わったらシーケンス図を描き直す（スマホ向けの狭い図との切り替え）
+  let lastNarrow = null;
+  let rt = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      const host = $('#seq-diagram');
+      const narrow = host.clientWidth < 520;
+      if (narrow !== lastNarrow && seqState.last && !$('#panel-seq').hidden) drawSeqDiagram(host, seqState.last.diagram);
+      lastNarrow = narrow;
+    }, 150);
+  });
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+}
+</script>
+</body>
+</html>
