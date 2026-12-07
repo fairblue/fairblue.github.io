@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P どぱガキ沼フィーバー｜架空のパチンコ台シリーズ 第2弾（羽根モノ・無料フィクション台）</title>
+<meta name="description" content="ひっぱって発射、羽根で拾って、1.2秒の沼ブレーキで3段円盤の金のV穴を狙う。架空のパチンコ台シリーズ第2弾の羽根モノ。無料で遊べるフィクションのゲームです。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZA2d5cMg/gHOcz+FKm4FK5mTIdgXGGzZ2y5GnYk2RKA=' https://gc.zgo.at; style-src 'sha256-c8qC3+7duaEgo3Q4RzQox0cB7bBJ8aAG0hk6aYGFntM='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ひっぱって狙う羽根モノ『P どぱガキ沼フィーバー』｜架空のパチンコ台シリーズ第2弾">
+<meta property="og:description" content="ハンドルをひっぱって発射、羽根で拾って、1.2秒の沼ブレーキで3段円盤の金のV穴を狙う。プレイヤーの腕で当てる羽根モノ。ブラウザで無料で遊べるフィクションの台です。">
+<meta property="og:url" content="https://fairblue.github.io/tools/架空のパチンコ台シリーズ-どぱガキ沼/">
+<meta property="og:image" content="https://fairblue.github.io/tools/架空のパチンコ台シリーズ-どぱガキ沼/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ひっぱって狙う羽根モノ『P どぱガキ沼フィーバー』">
+<meta name="twitter:description" content="羽根で拾って、沼ブレーキで金V穴を狙う。腕で当てる羽根モノ第2弾、無料公開中。">
+<meta name="twitter:image" content="https://fairblue.github.io/tools/架空のパチンコ台シリーズ-どぱガキ沼/og.png">
+<style>
+:root{
+  --paper:#F1F3F9; --ink:#111111; --c-blue:#1A53FF; --c-mint:#2EE8A5; --c-lavender:#C9A7FF;
+  --c-ember:#FF5533; --c-sunburst:#FFD426; --c-violet:#6D1EEB; --white:#FFFFFF;
+  --pill:1600px;
+  --f-ui: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  --f-display: "Hiragino Kaku Gothic StdN", "Hiragino Sans", "Yu Gothic", "BIZ UDPGothic", "Noto Sans CJK JP", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+*,*::before,*::after{box-shadow: none; text-shadow: none}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:var(--f-ui);font-size:14px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:480px;margin:0 auto;padding:8px 10px 28px}
+button,a{font-family:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #111111;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 上部ステッカー帯 */
+.top{display:flex;gap:8px;align-items:stretch;min-height:66px}
+.logo{flex:0 0 auto;background:var(--c-blue);border:1px solid var(--ink);border-radius:20px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px}
+.logo svg{display:block;width:112px;height:auto}
+.badge{background:var(--white);border:1px solid var(--ink);border-radius:var(--pill);font-size:9.5px;font-weight:800;line-height:1;padding:2px 7px;white-space:nowrap}
+.chips{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:center}
+.chip{border:1px solid var(--ink);border-radius:var(--pill);font-weight:800;font-size:11.5px;line-height:1.1;padding:5px 8px;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:center}
+.chip b{font-weight:900}
+.chip.big{grid-column:1 / -1;background:var(--c-mint);font-size:13.5px;padding:5px 12px;display:flex;align-items:baseline;justify-content:center;gap:6px}
+.chip.big b{font-size:19px;letter-spacing:-.03em}
+.chip.sun{background:var(--c-sunburst)}
+.chip.lav{background:var(--c-lavender)}
+
+/* ---------- 盤面 */
+.board{position:relative;margin:8px auto 0;
+  width:min(100%, calc((100vh - 294px) * 0.6667));
+  width:min(100%, calc((100svh - 294px) * 0.6667));
+  min-width:250px;border:1px solid var(--ink);border-radius:24px;overflow:hidden;background:var(--paper);container-type:inline-size}
+.slit-bar{padding:6px 10px;background:var(--paper);border-bottom:1px solid var(--ink)}
+.board.fever .slit-bar{background:var(--c-violet)}
+.stage{position:relative}
+#cv{display:block;width:100%;height:auto;aspect-ratio: 360 / 540;touch-action:manipulation}
+.ov{position:absolute;pointer-events:none}
+.slit{position:relative;height:30px;overflow:hidden;border-radius:14px}
+.slit-card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  border:1px solid var(--ink);border-radius:14px;background:var(--c-lavender);font-weight:800;font-size:clamp(10px,3.3cqw,13.5px);line-height:1.15;padding:0 10px;
+  transform:translateY(-110%);transition:transform .15s linear}
+.slit-card.on{transform:translateY(0)}
+.slit-card.bonus{background:var(--c-sunburst);font-family:var(--f-display);font-weight:900;letter-spacing:-.02em}
+.slit-card.idle{background:var(--paper);border-style:dashed;font-weight:600;color:var(--ink);transform:translateY(0)}
+.mascot{left:40.56%;top:19.63%;width:16.67%;height:auto;overflow:visible}
+.sticker{transform:rotate(var(--tilt,0deg));transform-origin:50% 50%}
+.st-ghost{left:1.6%;top:9.3%;width:13.4%;--tilt:-6deg}
+.st-fruit{left:83.4%;top:8.6%;width:12.8%;--tilt:6deg}
+.st-maru{left:1.2%;top:91.6%;width:10%;--tilt:5deg}
+.st-fever{left:81%;top:92.4%;width:10.6%;--tilt:-5deg}
+.nearmiss{left:50%;top:68.4%;transform:translateX(-50%);background:var(--c-ember);border:1px solid var(--ink);border-radius:var(--pill);
+  font-weight:900;font-size:clamp(10px,3.4cqw,14px);line-height:1;padding:4px 10px;white-space:nowrap;visibility:hidden}
+.nearmiss.on{visibility:visible}
+.emptymsg{left:8%;right:8%;top:84%;background:var(--c-mint);border:1px solid var(--ink);border-radius:16px;font-weight:800;font-size:clamp(10px,3.4cqw,13px);line-height:1.3;padding:6px 10px;text-align:center}
+.toast{left:50%;top:15%;transform:translateX(-50%);background:var(--white);border:1px solid var(--ink);border-radius:var(--pill);font-weight:800;font-size:clamp(10px,3.4cqw,13px);padding:4px 12px;white-space:nowrap;visibility:hidden}
+.toast.on{visibility:visible}
+.board.fever .toast{background:var(--c-sunburst)}
+
+/* マスコットの動き */
+#dopagaki .arm{transform-box:fill-box}
+#dopagaki .armL{transform-origin:100% 50%}
+#dopagaki .armR{transform-origin:0% 50%}
+#dopagaki.wave .armL{animation:waveL .25s ease-in-out infinite alternate}
+#dopagaki.wave .armR{animation:waveR .25s ease-in-out infinite alternate}
+#dopagaki.dance .armL{transform:rotate(70deg)}
+#dopagaki.dance .armR{transform:rotate(-70deg)}
+#dopagaki.dance .bodyg{animation:dance .5s ease-in-out infinite alternate;transform-box:view-box;transform-origin:50% 100%}
+@keyframes waveL{from{transform:rotate(10deg)}to{transform:rotate(75deg)}}
+@keyframes waveR{from{transform:rotate(-10deg)}to{transform:rotate(-75deg)}}
+@keyframes dance{from{transform:translateX(-3px) rotate(-6deg)}to{transform:translateX(3px) rotate(6deg)}}
+.sticker.pop{animation:pop .6s cubic-bezier(.3,.7,.4,1)}
+@keyframes pop{0%{transform:rotate(var(--tilt)) scale(.85)}55%{transform:rotate(var(--tilt)) scale(1.08)}100%{transform:rotate(var(--tilt)) scale(1)}}
+.st-fever{visibility:hidden}
+.board.fever .st-fever{visibility:visible}
+
+/* ---------- 主操作段（96px） */
+.controls{display:flex;gap:8px;margin-top:8px;height:96px}
+.brake{flex:0 0 49%;position:relative;border:1px solid var(--ink);border-radius:var(--pill);background:var(--paper);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;padding:8px 16px;text-align:left;user-select:none;-webkit-user-select:none;touch-action:none}
+.brake .bk-title{font-family:var(--f-display);font-weight:900;font-size:22px;line-height:.84;letter-spacing:-.04em}
+.brake .bk-gauge{display:block;width:100%;height:12px;border:1px solid var(--ink);border-radius:var(--pill);background:var(--white);overflow:hidden}
+.brake .bk-gauge i{display:block;height:100%;width:100%;background:var(--ink);border-right:1px solid var(--ink)}
+.brake .bk-tag{font-size:11px;font-weight:800;line-height:1;white-space:nowrap;border:1px dashed var(--ink);border-radius:var(--pill);padding:3px 8px}
+.brake[aria-disabled="true"]{cursor:default}
+.brake.live{background:var(--c-ember)}
+.brake.live .bk-tag{border-style:solid;background:var(--white)}
+.brake.held{background:var(--c-sunburst)}
+.brake.empty .bk-tag{background:var(--c-sunburst);border-style:solid}
+.handle{flex:1 1 auto;position:relative;border:1px solid var(--ink);border-radius:28px;background:var(--white);display:grid;grid-template-columns:1fr 20px;grid-template-rows:auto 1fr auto;column-gap:8px;padding:9px 10px 9px 12px;min-width:0;overflow:hidden;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none}
+.hd-label{grid-column:1;grid-row:1;font-weight:900;font-size:clamp(11px,3.1vw,13.5px);line-height:1.1;white-space:nowrap;min-width:0}
+.hd-bands{grid-column:1;grid-row:2;align-self:center;position:relative;display:block;height:14px;border:1px solid var(--ink);border-radius:var(--pill);overflow:hidden;background:var(--paper)}
+.hd-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c-blue)}
+.hd-tick{position:absolute;top:0;bottom:0;width:1px;background:var(--ink)}
+.hd-power{grid-column:1;grid-row:3;font-size:clamp(8.5px,2.3vw,10px);font-weight:800;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hd-track{grid-column:2;grid-row:1 / 4;position:relative;border:1px solid var(--ink);border-radius:var(--pill);background:var(--paper)}
+.hd-knob{position:absolute;left:2px;right:2px;top:2px;height:22px;border:1px solid var(--ink);border-radius:var(--pill);background:var(--c-blue)}
+.handle.pulling{background:var(--c-sunburst)}
+.handle.pulling .hd-bands{background:var(--white)}
+
+/* ---------- 補助段（36px） */
+.sub{display:flex;gap:6px;margin-top:8px;height:36px}
+.sub button{flex:1 1 0;border:1px solid var(--ink);border-radius:var(--pill);background:var(--paper);font-weight:800;font-size:13px;line-height:1;padding:0 8px;white-space:nowrap}
+.sub button.need{background:var(--c-mint);flex-grow:1.8}
+#mute[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+
+/* ---------- 下部セクション（色面リズム） */
+.sec{border:1px solid var(--ink);margin-top:16px;padding:18px 16px}
+.sec h2{font-family:var(--f-display);font-weight:900;font-size:26px;line-height:.84;letter-spacing:-.05em;margin:0 0 14px}
+.howto{background:var(--c-lavender);border-radius:28px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--white);border:1px solid var(--ink);border-radius:18px;padding:10px 8px;font-size:12px;line-height:1.4}
+.steps li:nth-child(2){transform:rotate(1.5deg)}
+.steps b{display:block;font-family:var(--f-display);font-weight:900;font-size:14px;white-space:nowrap;line-height:.9;letter-spacing:-.04em;margin-bottom:6px}
+.keys{margin:12px 0 0;font-size:12px;font-weight:600}
+kbd{font-family:var(--f-ui);font-weight:800;border:1px solid var(--ink);border-radius:6px;background:var(--white);padding:0 5px}
+.spec{background:var(--paper);border-radius:24px}
+.spec table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.spec th,.spec td{border:1px solid var(--ink);padding:6px 8px;text-align:left;vertical-align:top;line-height:1.4}
+.spec th{width:38%;background:var(--white);font-weight:800}
+.spec .note{font-size:12px;margin:10px 0 0}
+.door{background:var(--c-violet);color:var(--white);border-radius:32px}
+.door h2{color:var(--white)}
+.door p{margin:0 0 10px}
+.price{display:inline-block;background:var(--c-sunburst);color:var(--ink);border:1px solid var(--ink);border-radius:var(--pill);font-weight:900;padding:3px 12px;margin-bottom:10px}
+.pill-a{display:block;text-align:center;text-decoration:none;font-weight:900;border:1px solid var(--ink);border-radius:var(--pill);padding:12px 14px;margin-top:10px}
+.pill-a.main{background:var(--c-sunburst);color:var(--ink)}
+.pill-a.ghost{background:var(--white);color:var(--ink)}
+.series{background:var(--c-mint);border-radius:24px}
+.series p{margin:10px 0 0;font-size:12.5px}
+.record{font-weight:800}
+.board.fever{border-width:2px}
+
+@media (max-width:360px){
+  .logo{padding:4px 8px}
+  .logo svg{width:96px}
+  .badge{font-size:9px;padding:2px 6px}
+  .chip{font-size:10.5px;padding:4px 6px}
+  .chip.big{font-size:12.5px;padding:4px 10px}
+  .chip.big b{font-size:16px}
+  .brake .bk-title{font-size:19px}
+  .brake{padding:8px 14px}
+  .handle{padding:8px 8px 8px 12px;grid-template-columns:1fr}
+  .hd-track{display:none}
+  .hd-label{font-size:11.5px}
+}
+@media (prefers-reduced-motion: reduce){
+  #dopagaki .arm, #dopagaki .bodyg, .sticker.pop{animation:none !important}
+  #dopagaki.wave .armL{transform:rotate(60deg)}
+  #dopagaki.wave .armR{transform:rotate(-60deg)}
+  .slit-card{transition:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <svg viewBox="0 0 132 56" role="img" aria-label="P どぱガキ沼フィーバー">
+        <text x="2" y="25" font-family="Hiragino Kaku Gothic StdN, Hiragino Sans, Yu Gothic, BIZ UDPGothic, Noto Sans CJK JP, sans-serif" font-size="23" font-weight="900" letter-spacing="-1.2" fill="#FFFFFF" stroke="#111111" stroke-width="1.5" paint-order="stroke fill">P どぱガキ</text>
+        <text x="2" y="50" font-family="Hiragino Kaku Gothic StdN, Hiragino Sans, Yu Gothic, BIZ UDPGothic, Noto Sans CJK JP, sans-serif" font-size="21" font-weight="900" letter-spacing="-1.4" fill="#FFD426" stroke="#111111" stroke-width="1.5" paint-order="stroke fill">沼フィーバー</text>
+      </svg>
+      <span class="badge">無料フィクション台</span>
+    </div>
+    <div class="chips" aria-live="off">
+      <span class="chip big">持ち玉 <b id="cBalls">250</b></span>
+      <span class="chip sun">大当たり <b id="cBonus">0</b>回</span>
+      <span class="chip lav">最高 <b id="cMax">250</b></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="board" id="board" aria-label="盤面（羽根モノ）">
+      <div class="slit-bar">
+        <div class="slit" id="slit"><div class="slit-card idle" id="slitCard">羽根に拾われると「もしも」が出ます</div></div>
+      </div>
+      <div class="stage">
+        <canvas id="cv" width="360" height="540" aria-label="パチンコ盤面。右レーンから玉が上がり、中央の沼タワーの羽根が開くと玉を拾います。"></canvas>
+
+      <svg id="dopagaki" class="ov mascot" viewBox="0 0 60 60" aria-hidden="true">
+        <g class="bodyg">
+          <g class="arm armL"><rect x="5" y="42" width="15" height="6" rx="3" fill="#FFFFFF" stroke="#111111"/></g>
+          <g class="arm armR"><rect x="40" y="42" width="15" height="6" rx="3" fill="#FFFFFF" stroke="#111111"/></g>
+          <path d="M18 51 Q30 45 42 51 L43 60 L17 60 Z" fill="#FF5533" stroke="#111111"/>
+          <path d="M14 39 L7 34 L13 31 L9 25 L16 26 L17 20 L43 20 L44 26 L51 25 L47 31 L53 34 L46 39 Z" fill="#FFD426" stroke="#111111" stroke-linejoin="round"/>
+          <circle cx="30" cy="37" r="14" fill="#FFFFFF" stroke="#111111"/>
+          <path d="M16 31 Q16.5 18 30 18 Q43.5 18 44 31 Z" fill="#1A53FF" stroke="#111111"/>
+          <path d="M28 29.5 Q41 26 53 30.5 Q42 34 28 32 Z" fill="#1A53FF" stroke="#111111"/>
+          <circle cx="29" cy="24" r="3.4" fill="#FFD426" stroke="#111111"/>
+          <circle cx="25" cy="37" r="1.9" fill="#111111"/>
+          <circle cx="35" cy="37" r="1.9" fill="#111111"/>
+          <circle cx="20.5" cy="42" r="3" fill="#2EE8A5" stroke="#111111"/>
+          <circle cx="39.5" cy="42" r="3" fill="#FF5533" stroke="#111111"/>
+          <path d="M25.5 43.5 Q30 48.5 34.5 43.5 Z" fill="#111111"/>
+          <rect x="28.4" y="43.6" width="3" height="2" fill="#FFFFFF"/>
+        </g>
+      </svg>
+
+      <svg class="ov sticker st-ghost" viewBox="0 0 50 50" aria-hidden="true">
+        <defs><path id="pGhost" d="M11 41 Q9 11 25 10 Q41 11 39 41 L35 37 L31 41 L27 37 L23 41 L19 37 L15 41 Z"/></defs>
+        <use href="#pGhost" fill="none" stroke="#111111" stroke-width="8" stroke-linejoin="round"/>
+        <use href="#pGhost" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+        <use href="#pGhost" fill="#F1F3F9" stroke="#C9A7FF" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="20" cy="23" r="2.4" fill="#111111"/><circle cx="30" cy="23" r="2.4" fill="#111111"/>
+        <ellipse cx="25" cy="30" rx="3" ry="2.2" fill="#111111"/>
+      </svg>
+      <svg class="ov sticker st-fruit" viewBox="0 0 50 50" aria-hidden="true">
+        <defs><path id="pFruit" d="M25 16 Q36 10 41 20 Q45 33 35 41 Q30 44 25 41 Q20 44 15 41 Q5 33 9 20 Q14 10 25 16 Z"/></defs>
+        <use href="#pFruit" fill="none" stroke="#111111" stroke-width="8" stroke-linejoin="round"/>
+        <use href="#pFruit" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+        <use href="#pFruit" fill="#FF5533" stroke="#111111" stroke-width="1"/>
+        <path d="M25 16 Q25 10 28 6" fill="none" stroke="#111111" stroke-width="1.6"/>
+        <path d="M27 9 Q35 3 39 9 Q32 13 27 9 Z" fill="#2EE8A5" stroke="#111111"/>
+        <ellipse cx="17" cy="24" rx="2.4" ry="4" fill="#FFFFFF"/>
+      </svg>
+      <svg class="ov sticker st-maru" viewBox="0 0 50 50" aria-hidden="true">
+        <defs><path id="pMaru" d="M25 7 Q31 7 33 12 L37 12 L37 15 Q43 21 42 30 Q41 43 25 43 Q9 43 8 30 Q7 21 13 15 L13 12 L17 12 Q19 7 25 7 Z"/></defs>
+        <use href="#pMaru" fill="none" stroke="#111111" stroke-width="8" stroke-linejoin="round"/>
+        <use href="#pMaru" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+        <use href="#pMaru" fill="#FFD426" stroke="#111111" stroke-width="1"/>
+        <path d="M13 15 L37 15" stroke="#111111" stroke-width="1"/>
+        <path d="M17 12 Q25 4 33 12 Z" fill="#1A53FF" stroke="#111111"/>
+        <circle cx="20" cy="26" r="2.2" fill="#111111"/><circle cx="30" cy="26" r="2.2" fill="#111111"/>
+        <path d="M21 33 L29 33" stroke="#111111" stroke-width="1.6"/>
+      </svg>
+      <svg class="ov sticker st-fever" viewBox="0 0 60 30" aria-hidden="true">
+        <rect x="3" y="3" width="54" height="24" rx="12" fill="#FFFFFF" stroke="#111111" stroke-width="1"/>
+        <rect x="6" y="6" width="48" height="18" rx="9" fill="#FFD426" stroke="#111111" stroke-width="1"/>
+        <text x="30" y="20" text-anchor="middle" font-size="12" font-weight="900" fill="#111111" font-family="Hiragino Sans, Noto Sans CJK JP, sans-serif">FEVER!</text>
+      </svg>
+
+      <div class="ov nearmiss" id="nearmiss">あとひとつ！</div>
+      <div class="ov toast" id="toast"></div>
+      <div class="ov emptymsg" id="emptyMsg" hidden>玉がなくなりました。無料補充（+250玉）ですぐ続けられます</div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="操作">
+      <button type="button" id="brake" class="brake" aria-disabled="true" aria-describedby="brakeTag">
+        <span class="bk-title">沼ブレーキ</span>
+        <span class="bk-gauge" aria-hidden="true"><i id="brakeFill"></i></span>
+        <span class="bk-tag" id="brakeTag">沼に入ると起動</span>
+      </button>
+      <button type="button" id="handle" class="handle" aria-label="ひっぱって発射。下へドラッグして離す。Space長押し→離すでも発射">
+        <span class="hd-label" aria-hidden="true">▽ ひっぱって発射</span>
+        <span class="hd-bands" id="bands" aria-hidden="true"><span class="hd-fill" id="powerFill"></span></span>
+        <span class="hd-power" id="powerLabel" aria-hidden="true">弱・左｜中・中央｜強・右</span>
+        <span class="hd-track" aria-hidden="true"><span class="hd-knob" id="knob"></span></span>
+      </button>
+    </section>
+    <div class="sub">
+      <button type="button" id="lend">玉貸し +250</button>
+      <button type="button" id="howtoBtn" aria-controls="howto">遊び方</button>
+      <button type="button" id="mute" aria-pressed="false">音 ON</button>
+    </div>
+    <p class="sr" id="sr" aria-live="polite"></p>
+  </main>
+
+  <section class="sec howto" id="howto" aria-labelledby="h-howto">
+    <h2 id="h-howto">遊び方</h2>
+    <ol class="steps">
+      <li><b>① ひっぱる</b>ハンドルを下へ引いて離す。弱は左、中は中央、強は右へ。</li>
+      <li><b>② 羽根で拾う</b>スタート口に入ると羽根が開閉。拾われた玉は沼タワーへ。</li>
+      <li><b>③ 沼ブレーキ</b>押す間だけ円盤がゆっくり。合計1.2秒で金のVを狙う。</li>
+    </ol>
+    <p class="keys">キーボード：ひっぱって発射は <kbd>Space</kbd> 長押し→離す／沼ブレーキは <kbd>B</kbd> または <kbd>Shift</kbd> 押し続け。最下段で「あとひとつ！」が出たら時間がゆっくりになります。</p>
+  </section>
+
+  <section class="sec spec" aria-labelledby="h-spec">
+    <h2 id="h-spec">機種スペック</h2>
+    <table>
+      <tbody>
+        <tr><th>タイプ</th><td>羽根モノ（3段回転円盤「沼タワー」搭載）</td></tr>
+        <tr><th>持ち玉</th><td>250玉スタート／発射1発＝1玉</td></tr>
+        <tr><th>玉貸し</th><td>+250玉（無料・回数無制限）</td></tr>
+        <tr><th>一般入賞口</th><td>5玉払い出し</td></tr>
+        <tr><th>羽根開閉</th><td>スタート口入賞で 0.5秒×2回</td></tr>
+        <tr><th>沼タワー</th><td>3段円盤・各段に穴が複数・金のV穴は最下段に1つ</td></tr>
+        <tr><th>沼ブレーキ</th><td>1回の沼チャレンジにつき合計1.2秒</td></tr>
+        <tr><th>大当たり</th><td>5R（V再入賞で+1R・最大10R）／1R＝8個拾うか15秒</td></tr>
+        <tr><th>払い出し</th><td>大当たり中に拾った玉1個＝10玉</td></tr>
+        <tr><th>区分</th><td>無料フィクション台（架空のパチンコ台シリーズ 第2弾）</td></tr>
+      </tbody>
+    </table>
+    <p class="note record" id="record">自己ベスト：最高持ち玉 250玉／大当たり累計 0回</p>
+  </section>
+
+  <section class="sec door" aria-labelledby="h-door">
+    <h2 id="h-door">架空のパチンコ台シリーズ Pro</h2>
+    <span class="price">月額¥500（税込）・現在準備中</span>
+    <p>新台の先行プレイ、台ごとの自己ベスト保存、もしもカードの追加パックを準備しています。</p>
+    <p>現在準備中のため、このページで支払いは発生しません。</p>
+    <a class="pill-a main" id="proLink" href="mailto:velvet-orbit-317@muse.ai">Pro版の先行案内をメールで申し込む</a>
+    <a class="pill-a ghost" id="reqLink" href="mailto:velvet-orbit-317@muse.ai">次の妄想台をメールでリクエストする</a>
+  </section>
+
+  <footer class="sec series" aria-labelledby="h-series">
+    <h2 id="h-series">シリーズの他の台もある</h2>
+    <a class="pill-a ghost" href="https://fairblue.github.io/tools/">架空のパチンコ台シリーズの他の台も遊ぶ</a>
+    <p>本ページは無料で遊べるフィクションのゲームです。実在の賭博・換金とは一切関係ありません。登場キャラクター・モチーフはすべてオリジナルです。</p>
+  </footer>
+</div>
+
+<script src="game-logic.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.HaneLogic;
+  var SPEC = L.SPEC, TW = L.TOWER;
+  var W = 360, H = 540;
+  var COL = {
+    paper: '#F1F3F9', ink: '#111111', blue: '#1A53FF', mint: '#2EE8A5', lav: '#C9A7FF',
+    ember: '#FF5533', sun: '#FFD426', violet: '#6D1EEB', white: '#FFFFFF',
+    dot: '#D8DCE8', dotFever: '#5B14D6', crescent: '#9AA6C2'
+  };
+
+  // ---------------------------------------------------------------- 設定・状態
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = !!(mq && mq.matches);
+  if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { reduced = e.matches; });
+
+  var machine = new L.Machine();
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
+  };
+  var rawRec = store.get('dopagaki-record', null);
+  var record = {
+    max: (rawRec && typeof rawRec === 'object' && Number.isFinite(rawRec.max) && rawRec.max >= 0) ? rawRec.max : SPEC.START_BALLS,
+    bonus: (rawRec && typeof rawRec === 'object' && Number.isFinite(rawRec.bonus) && rawRec.bonus >= 0) ? rawRec.bonus : 0
+  };
+  var muted = !!store.get('dopagaki-muted', false);
+
+  // ---------------------------------------------------------------- 盤面ジオメトリ（内部解像度 360×540）
+  var ARC = { x: 176, y: 210, r: 168 };          // 外周レール（上半分）
+  var RAIL_R = ARC.r - 5;                          // レール上の玉の中心軌道
+  var LANE_X = ARC.x + RAIL_R, LANE_BOTTOM = 524, LANE_TOP = ARC.y;
+  var RUBBER_A = -Math.PI + 0.35;                  // 返しゴムの位置（左上）
+  var G = 600, G_RAIL = 300, BR = 4.5, NR = 2.6, REST = 0.42;
+  var TOWER_BOX = { x1: 116, y1: 192, x2: 236, y2: 364 };
+  var STAGE_Y = [230, 284, 338], DISC_RX = 52, DISC_RY = 16, HOLE_K = 0.66;
+  var MASCOT = { x: 176, y: 143, r: 18 };
+  var ROOF = [[98, 188, 176, 163], [176, 163, 254, 188]];   // 山形の屋根：玉を外へ流す
+  // 羽根：閉＝下向き（タワー脇に沿う）、開＝外側の上へ跳ね上がって受け皿になる
+  var WINGS = [{ px: 111, py: 206, dir: -1 }, { px: 241, py: 206, dir: 1 }];
+  var ARM_LEN = 30, ARM_SWEEP = 2.35;
+  var CHUCKER = { x: 176, y: 452 };
+  var POCKETS = [{ x: 56, y: 442 }, { x: 296, y: 442 }];
+  var WALLS = [[8, 210, 8, 470], [8, 470, 70, 536], [330, 214, 330, 470], [330, 470, 282, 536], [330, 214, 346, 196]];
+  var NAILS = buildNails();
+
+  function buildNails() {
+    var n = [];
+    function ok(x, y) {
+      if (x < 18 || x > 320) return false;
+      if (y < 212 && Math.hypot(x - ARC.x, y - ARC.y) > ARC.r - 14) return false; // 外周レールの内側だけ
+      if (x < 68 && y < 155) return false;                                 // 返しゴム射線上の左上2本を除外
+      if (x > 92 && x < 260 && y < 386) return false;                      // 沼タワー・どぱガキ・羽根・あとひとつ帯
+      if (((x > 70 && x < 128) || (x > 224 && x < 282)) && y > 150 && y < 222) return false; // 羽根の受け口
+      if (x > 92 && x < 260 && y > 386 && y < 436) return false;           // 道釘を別に打つ
+      if (Math.abs(x - CHUCKER.x) < 30 && y > 420) return false;           // スタート口
+      for (var i = 0; i < POCKETS.length; i++) if (Math.abs(x - POCKETS[i].x) < 20 && y > 412) return false;
+      return true;
+    }
+    for (var r = 0, y = 92; y <= 424; y += 24, r++) {
+      for (var x = r % 2 ? 31 : 18; x <= 320; x += 26) if (ok(x, y)) n.push([x, y]);
+    }
+    // 道釘：タワー脇から落ちた玉をスタート口へ寄せる（途中に1か所だけ抜け穴）
+    for (var k = 0; k <= 6; k++) {
+      if (k === 3) continue;
+      var gx = 100 + k * 9, gy = 392 + k * 6.2;
+      n.push([gx, gy], [2 * ARC.x - gx, gy]);
+    }
+    // 命釘・入賞口の耳
+    n.push([164, 436], [188, 436]);
+    POCKETS.forEach(function (p) { n.push([p.x - 13, 430], [p.x + 13, 430]); });
+    return n;
+  }
+
+  // ---------------------------------------------------------------- Canvas
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var dpr = 1;
+  var staticLayer = { normal: null, fever: null };
+  function setupCanvas() {
+    dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    staticLayer.normal = renderStatic(false);
+    staticLayer.fever = renderStatic(true);
+  }
+  function makeLayer() {
+    var c = document.createElement('canvas');
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c: c, g: g };
+  }
+
+  function renderStatic(fever) {
+    var l = makeLayer(), g = l.g, i;
+    var field = fever ? COL.violet : COL.paper;
+    g.fillStyle = field; g.fillRect(0, 0, W, H);
+    // 手刷り台紙のドット（16px間隔・直径1.5px）
+    g.fillStyle = fever ? COL.dotFever : COL.dot;
+    for (var y = 8; y < H; y += 16) for (var x = 8; x < W; x += 16) { g.beginPath(); g.arc(x, y, 0.75, 0, Math.PI * 2); g.fill(); }
+    // 外周レール（帯）
+    g.lineWidth = 7; g.strokeStyle = COL.ink;
+    g.beginPath(); g.arc(ARC.x, ARC.y, ARC.r + 3.5, Math.PI, 0); g.stroke();
+    g.lineWidth = 5; g.strokeStyle = COL.blue;
+    g.beginPath(); g.arc(ARC.x, ARC.y, ARC.r + 3.5, Math.PI, 0); g.stroke();
+    // 左右の壁・下の斜面
+    g.lineCap = 'round';
+    WALLS.forEach(function (w, k) {
+      if (k === 4) return;
+      g.lineWidth = 4; g.strokeStyle = COL.ink;
+      g.beginPath(); g.moveTo(w[0], w[1]); g.lineTo(w[2], w[3]); g.stroke();
+      g.lineWidth = 2; g.strokeStyle = k >= 2 ? COL.blue : COL.lav;
+      g.beginPath(); g.moveTo(w[0], w[1]); g.lineTo(w[2], w[3]); g.stroke();
+    });
+    // 発射レーン（右端の透明レーン）
+    g.lineWidth = 1; g.strokeStyle = COL.ink;
+    g.fillStyle = fever ? '#7F3AF0' : COL.white;
+    g.beginPath(); g.rect(LANE_X - 8, LANE_TOP, 17, LANE_BOTTOM + 10 - LANE_TOP); g.fill(); g.stroke();
+    g.fillStyle = COL.blue; g.fillRect(LANE_X + 9, LANE_TOP, 2, LANE_BOTTOM + 10 - LANE_TOP);
+    // デフレクタ
+    var d = WALLS[4];
+    g.lineWidth = 4; g.strokeStyle = COL.ink; g.beginPath(); g.moveTo(d[0], d[1]); g.lineTo(d[2], d[3]); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = COL.blue; g.beginPath(); g.moveTo(d[0], d[1]); g.lineTo(d[2], d[3]); g.stroke();
+    // 返しゴム
+    var rx = ARC.x + (ARC.r - 1) * Math.cos(RUBBER_A), ry = ARC.y + (ARC.r - 1) * Math.sin(RUBBER_A);
+    g.save(); g.translate(rx, ry); g.rotate(RUBBER_A + Math.PI / 2);
+    g.fillStyle = COL.ember; g.strokeStyle = COL.ink; g.lineWidth = 1;
+    roundRect(g, -10, -3, 20, 6, 3); g.fill(); g.stroke(); g.restore();
+    // 一般入賞口
+    POCKETS.forEach(function (p) {
+      g.fillStyle = COL.mint; g.strokeStyle = COL.ink; g.lineWidth = 1;
+      roundRect(g, p.x - 12, p.y - 4, 24, 15, 5); g.fill(); g.stroke();
+      g.fillStyle = COL.ink; g.font = '900 10px ' + 'system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('+5', p.x, p.y + 4);
+    });
+    // スタート口
+    g.fillStyle = COL.blue; g.strokeStyle = COL.ink; g.lineWidth = 1;
+    roundRect(g, CHUCKER.x - 13, CHUCKER.y - 4, 26, 16, 6); g.fill(); g.stroke();
+    g.fillStyle = COL.white; g.font = '900 8px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('START', CHUCKER.x, CHUCKER.y + 4.5);
+    // アウト口
+    g.fillStyle = COL.ink;
+    roundRect(g, ARC.x - 26, 524, 52, 20, 10); g.fill();
+    g.fillStyle = fever ? COL.white : COL.ink; g.font = '800 8px system-ui, sans-serif';
+    g.fillText('OUT', ARC.x, 517);
+    // 釘（Sunburst 丸ステッカー＋1px黒縁）
+    g.fillStyle = COL.sun; g.strokeStyle = COL.ink; g.lineWidth = 1;
+    for (i = 0; i < NAILS.length; i++) { g.beginPath(); g.arc(NAILS[i][0], NAILS[i][1], NR, 0, Math.PI * 2); g.fill(); g.stroke(); }
+    return l.c;
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r);
+    g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x + w - r, y + h, r);
+    g.lineTo(x + r, y + h); g.arcTo(x, y + h, x, y + h - r, r);
+    g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r); g.closePath();
+  }
+
+  // ---------------------------------------------------------------- サウンド（Web Audio 合成音のみ）
+  var AC = null, master = null, lastPin = 0;
+  function audio() {
+    if (!AC) {
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      AC = new Ctor();
+      master = AC.createGain(); master.gain.value = 0.45; master.connect(AC.destination);
+    }
+    if (AC.state === 'suspended') {
+      var resumed = AC.resume();
+      if (resumed && typeof resumed.catch === 'function') resumed.catch(function () {});
+    }
+    return AC;
+  }
+  function tone(freq, dur, type, vol, at, slideTo) {
+    if (muted) return;
+    var ac = audio(); if (!ac) return;
+    var t = ac.currentTime + (at || 0);
+    var o = ac.createOscillator(), gn = ac.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    gn.gain.setValueAtTime(0.0001, t);
+    gn.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.008);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gn); gn.connect(master);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  var SFX = {
+    shot: function () { tone(160, 0.14, 'triangle', 0.3, 0, 70); tone(1400, 0.04, 'square', 0.05); },
+    rubber: function () { tone(420, 0.09, 'sine', 0.12, 0, 260); },
+    pin: function () {
+      var now = performance.now(); if (now - lastPin < 38) return; lastPin = now;
+      tone(2300 + Math.random() * 700, 0.03, 'square', 0.035);
+    },
+    wingOpen: function () { tone(660, 0.07, 'square', 0.1); tone(990, 0.08, 'square', 0.1, 0.06); },
+    wingClose: function () { tone(520, 0.06, 'triangle', 0.08, 0, 380); },
+    start: function () { tone(1320, 0.06, 'square', 0.09); tone(1760, 0.06, 'square', 0.07, 0.05); },
+    prize: function () { [784, 988, 1175].forEach(function (f, i) { tone(f, 0.08, 'square', 0.08, i * 0.06); }); },
+    catchBall: function () { tone(523, 0.08, 'square', 0.1); tone(784, 0.1, 'square', 0.09, 0.07); },
+    pay10: function () { [1047, 1319, 1568, 2093].forEach(function (f, i) { tone(f, 0.07, 'square', 0.07, i * 0.045); }); },
+    drop: function () { tone(360, 0.1, 'triangle', 0.16, 0, 200); },
+    out: function () { tone(240, 0.28, 'sawtooth', 0.06, 0, 90); },
+    near: function () { tone(880, 0.12, 'square', 0.09); tone(880, 0.12, 'square', 0.09, 0.18); tone(1175, 0.2, 'square', 0.09, 0.36); },
+    brakeEmpty: function () { tone(300, 0.12, 'square', 0.08); tone(220, 0.16, 'square', 0.08, 0.1); },
+    lend: function () { [523, 659, 784].forEach(function (f, i) { tone(f, 0.07, 'triangle', 0.12, i * 0.05); }); },
+    v: function () { tone(1568, 0.12, 'square', 0.12); tone(2093, 0.3, 'square', 0.12, 0.1); },
+    round: function () { tone(784, 0.1, 'square', 0.1); tone(1047, 0.16, 'square', 0.1, 0.1); },
+    fanfare: function () {
+      var mel = [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .28], [784, .66, .12], [1047, .78, .5]];
+      mel.forEach(function (n) { tone(n[0], n[2], 'square', 0.11, n[1]); tone(n[0] / 2, n[2], 'triangle', 0.12, n[1]); });
+      [262, 330, 392].forEach(function (f) { tone(f, 1.0, 'sawtooth', 0.03, 0.36); });
+    }
+  };
+
+  // ---------------------------------------------------------------- 玉（盤面上）
+  var balls = [];      // {state:'lane'|'rail'|'field'|'ghost', x,y,vx,vy,v,th,age}
+  var popups = [];     // {x,y,text,t,bg}
+
+  function boardBallCount() { return balls.length; }
+
+  function spawnShot(power) {
+    balls.push({ state: 'lane', x: LANE_X, y: LANE_BOTTOM, v: L.launchSpeed(power), vx: 0, vy: 0, age: 0 });
+  }
+
+  function kick(b) {
+    // 返しゴム：速く着いた玉ほど強く右へ跳ね返る（弱・左／中・中央／強・右）
+    // レール終端の速さ ≒ 300（弱）〜 650（強）。中帯（0.40〜0.75）が屋根〜羽根の範囲に落ちるよう対応づける
+    var k = Math.max(130, 210 + (b.v - 427) * 1.2) * (0.96 + Math.random() * 0.08);
+    var ang = -0.95;
+    b.state = 'field';
+    b.x = ARC.x + RAIL_R * Math.cos(RUBBER_A); b.y = ARC.y + RAIL_R * Math.sin(RUBBER_A);
+    b.vx = k * Math.cos(ang); b.vy = k * Math.sin(ang);
+    SFX.rubber();
+  }
+
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+
+  function collideCircle(b, cx, cy, cr, rest, sound) {
+    var dx = b.x - cx, dy = b.y - cy, min = cr + BR, d2 = dx * dx + dy * dy;
+    if (d2 >= min * min) return false;
+    var d = Math.sqrt(d2) || 0.001, nx = dx / d, ny = dy / d;
+    if (d2 === 0) { nx = 0; ny = -1; }
+    b.x = cx + nx * min; b.y = cy + ny * min;
+    var vn = b.vx * nx + b.vy * ny;
+    if (vn < 0) {
+      b.vx -= (1 + rest) * vn * nx; b.vy -= (1 + rest) * vn * ny;
+      b.vx *= 0.99; b.vy *= 0.99;
+      b.vx += (Math.random() - 0.5) * 6;          // 釘の上で止まらないよう微小なゆらぎ
+      if (sound && -vn > 90) SFX.pin();
+    }
+    return true;
+  }
+  function collideSeg(b, x1, y1, x2, y2, rest) {
+    var ex = x2 - x1, ey = y2 - y1, l2 = ex * ex + ey * ey;
+    var t = ((b.x - x1) * ex + (b.y - y1) * ey) / l2;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    return collideCircle(b, x1 + ex * t, y1 + ey * t, 1.5, rest, false);
+  }
+  function collideRect(b, r) {
+    var cx = Math.max(r.x1, Math.min(b.x, r.x2)), cy = Math.max(r.y1, Math.min(b.y, r.y2));
+    if (cx === b.x && cy === b.y) { b.y = r.y1 - BR; b.vy = -Math.abs(b.vy) * 0.3; return; }
+    collideCircle(b, cx, cy, 0, 0.35, false);
+  }
+  function collideArc(b) {
+    if (b.y >= ARC.y) return;
+    var dx = b.x - ARC.x, dy = b.y - ARC.y, d = Math.sqrt(dx * dx + dy * dy), lim = ARC.r - BR;
+    if (d <= lim) return;
+    var nx = dx / d, ny = dy / d;
+    b.x = ARC.x + nx * lim; b.y = ARC.y + ny * lim;
+    var vn = b.vx * nx + b.vy * ny;
+    if (vn > 0) { b.vx -= 1.5 * vn * nx; b.vy -= 1.5 * vn * ny; }
+  }
+
+  // 羽根の腕：アニメーション中の角度
+  var wingT = 0; // 0 = 閉, 1 = 開
+  function armEnd(w) {
+    var a = Math.PI / 2 - w.dir * ARM_SWEEP * wingT;
+    return [w.px + ARM_LEN * Math.cos(a), w.py + ARM_LEN * Math.sin(a)];
+  }
+  function inCatchZone(b, w) {
+    var x0 = w.dir < 0 ? w.px - 30 : w.px - 4, x1 = w.dir < 0 ? w.px + 4 : w.px + 30;
+    return b.x > x0 && b.x < x1 && b.y > w.py - 32 && b.y < w.py + 2;
+  }
+
+  function physics(dt) {
+    var steps = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / steps;
+    for (var s = 0; s < steps; s++) {
+      var open = machine.isWingOpen();
+      for (var i = balls.length - 1; i >= 0; i--) {
+        var b = balls[i];
+        b.age += h;
+        if (b.state === 'lane') {
+          b.v -= G_RAIL * h; b.y -= b.v * h;
+          if (b.y <= LANE_TOP) { b.y = LANE_TOP; b.state = 'rail'; b.th = 0; }
+          continue;
+        }
+        if (b.state === 'rail') {
+          b.v += G_RAIL * (-Math.cos(b.th)) * h;
+          b.v *= 1 - 0.15 * h;
+          b.th -= b.v / RAIL_R * h;
+          b.x = ARC.x + RAIL_R * Math.cos(b.th); b.y = ARC.y + RAIL_R * Math.sin(b.th);
+          if (b.th <= RUBBER_A) kick(b);
+          else if (b.v <= 15) { balls.splice(i, 1); machine.onOut(); }
+          continue;
+        }
+        if (b.state === 'ghost') {
+          b.vy += G * h; b.y += b.vy * h;
+          if (b.y > H + 10) balls.splice(i, 1);
+          continue;
+        }
+        // field
+        b.vy += G * h;
+        // 止まった玉は小さく揺らす（釘や屋根の上で動かなくならないように）
+        if (Math.abs(b.vx) + Math.abs(b.vy) < 25) b.still = (b.still || 0) + h; else b.still = 0;
+        if (b.still > 0.8) { b.vx += (Math.random() < 0.5 ? -1 : 1) * 70; b.vy -= 40; b.still = 0; }
+        var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+        if (sp > 900) { b.vx *= 900 / sp; b.vy *= 900 / sp; }
+        b.x += b.vx * h; b.y += b.vy * h;
+
+        collideArc(b);
+        for (var k = 0; k < WALLS.length; k++) collideSeg(b, WALLS[k][0], WALLS[k][1], WALLS[k][2], WALLS[k][3], 0.35);
+        for (k = 0; k < ROOF.length; k++) collideSeg(b, ROOF[k][0], ROOF[k][1], ROOF[k][2], ROOF[k][3], 0.3);
+        collideCircle(b, MASCOT.x, MASCOT.y, MASCOT.r, 0.5, false);
+        collideRect(b, TOWER_BOX);
+        for (k = 0; k < WINGS.length; k++) {
+          var e = armEnd(WINGS[k]);
+          collideSeg(b, WINGS[k].px, WINGS[k].py, e[0], e[1], 0.25);
+        }
+        if (b.y > 80 && b.y < 446) {
+          for (k = 0; k < NAILS.length; k++) {
+            var nx = NAILS[k][0] - b.x, ny = NAILS[k][1] - b.y;
+            if (nx > 8 || nx < -8 || ny > 8 || ny < -8) continue;
+            collideCircle(b, NAILS[k][0], NAILS[k][1], NR, REST, true);
+          }
+        }
+
+        // センサー
+        var gone = false;
+        if (open) {
+          for (k = 0; k < WINGS.length && !gone; k++) {
+            if (inCatchZone(b, WINGS[k])) {
+              var res = machine.onCatch();
+              if (res.accepted) { gone = true; onCaught(res, b); open = machine.isWingOpen(); }
+            }
+          }
+        }
+        if (!gone && b.vy > 0 && b.y > 447 && b.y < 458 && Math.abs(b.x - CHUCKER.x) < 9) {
+          gone = true; machine.onStart(); SFX.start();
+        }
+        if (!gone && b.y > 437 && b.y < 448) {
+          for (k = 0; k < POCKETS.length; k++) {
+            if (Math.abs(b.x - POCKETS[k].x) < 10) {
+              gone = true; var paid = machine.onGeneral();
+              popup(POCKETS[k].x, POCKETS[k].y - 12, '+' + paid, COL.mint); SFX.prize();
+              break;
+            }
+          }
+        }
+        if (!gone && (b.y > 536 || b.age > 25 || (b.x > 333 && b.y > 214))) { gone = true; machine.onOut(); }
+        if (gone) balls.splice(i, 1);
+      }
+    }
+  }
+
+  function popup(x, y, text, bg) { popups.push({ x: x, y: y, text: text, t: 0, bg: bg || COL.white }); }
+
+  // ---------------------------------------------------------------- 羽根で拾った・沼タワーのイベント
+  var moshimoText = '';
+  function onCaught(res, b) {
+    if (res.paid > 0) { popup(b.x, b.y - 10, '+' + res.paid, COL.sun); SFX.pay10(); }
+    else SFX.catchBall();
+    if (res.newChallenge && res.moshimo) {
+      moshimoText = res.moshimo;
+      if (machine.state === 'normal') announce('リーチ：' + res.moshimo);
+    }
+  }
+
+  function handleEvents(ev) {
+    for (var i = 0; i < ev.length; i++) {
+      var e = ev[i];
+      switch (e.type) {
+        case 'wing-open': SFX.wingOpen(); break;
+        case 'wing-close': SFX.wingClose(); break;
+        case 'tower-drop': SFX.drop(); break;
+        case 'tower-out':
+          balls.push({ state: 'ghost', x: ARC.x, y: TOWER_BOX.y2 + 2, vx: 0, vy: 60, age: 0 });
+          SFX.out();
+          break;
+        case 'near-miss':
+          SFX.near();
+          if (machine.state === 'normal') announce('あとひとつ！');
+          break;
+        case 'v':
+          popup(ARC.x, STAGE_Y[2] - 4, 'V!', COL.sun); SFX.v();
+          break;
+        case 'brake-empty':
+          SFX.brakeEmpty(); brakeEmptyAt = performance.now(); announce('ブレーキ使い切り！');
+          break;
+        case 'bonus-start': startFever(); break;
+        case 'round-start': SFX.round(); announce('ラウンド ' + e.round + ' / ' + e.rounds); break;
+        case 'round-add': showToast('V再入賞！ +1R（全' + e.rounds + 'R）'); SFX.v(); break;
+        case 'round-max': showToast('最大10R到達！'); break;
+        case 'bonus-end': endFever(e); break;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- 大当たりオーケストレーション
+  var boardEl = document.getElementById('board');
+  var mascotEl = document.getElementById('dopagaki');
+  var stickers = Array.prototype.slice.call(document.querySelectorAll('.sticker'));
+  function startFever() {
+    boardEl.classList.add('fever');
+    mascotEl.classList.remove('wave'); mascotEl.classList.add('dance');
+    if (!reduced) stickers.forEach(function (s) { s.classList.remove('pop'); void s.getBoundingClientRect(); s.classList.add('pop'); });
+    SFX.fanfare();
+    showToast('V入賞！ 大当たり ' + SPEC.BONUS_ROUNDS + 'R');
+    announce('V入賞、大当たり開始');
+  }
+  function endFever(e) {
+    boardEl.classList.remove('fever');
+    mascotEl.classList.remove('dance');
+    showToast('大当たり終了 ' + e.rounds + 'R・+' + e.totalPaid + '玉');
+    announce('大当たり終了。' + e.totalPaid + '玉獲得');
+  }
+
+  // ---------------------------------------------------------------- HUD
+  var el = function (id) { return document.getElementById(id); };
+  var cBalls = el('cBalls'), cBonus = el('cBonus'), cMax = el('cMax');
+  var slitCard = el('slitCard'), nearEl = el('nearmiss'), toastEl = el('toast'), emptyEl = el('emptyMsg');
+  var brakeBtn = el('brake'), brakeFill = el('brakeFill'), brakeTag = el('brakeTag');
+  var lendBtn = el('lend'), muteBtn = el('mute'), srEl = el('sr'), recordEl = el('record');
+  var handleBtn = el('handle'), knob = el('knob'), powerFill = el('powerFill'), powerLabel = el('powerLabel'), bandsEl = el('bands');
+  var brakeEmptyAt = -1e9, toastTimer = 0;
+  var shown = {};
+
+  function setText(node, key, text) { if (shown[key] !== text) { shown[key] = text; node.textContent = text; } }
+  function announce(t) { srEl.textContent = ''; setTimeout(function () { srEl.textContent = t; }, 30); }
+  function showToast(t) {
+    toastEl.textContent = t; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 1800);
+  }
+
+  // パワー帯の目盛り（game-logic.js の POWER_BANDS から）
+  L.POWER_BANDS.slice(0, -1).forEach(function (bnd) {
+    var t = document.createElement('span'); t.className = 'hd-tick'; t.style.left = (bnd.max * 100) + '%'; bandsEl.appendChild(t);
+  });
+
+  function updateHud() {
+    var snap = machine.snapshot();
+    setText(cBalls, 'balls', String(snap.balls));
+    setText(cBonus, 'bonus', String(snap.bonusCount));
+    var best = Math.max(record.max, snap.maxBalls);
+    setText(cMax, 'max', String(best));
+    if (best > record.max || machine.bonusCount > (shown.savedBonus || 0)) {
+      record.bonus += machine.bonusCount - (shown.savedBonus || 0);
+      shown.savedBonus = machine.bonusCount;
+      record.max = best; store.set('dopagaki-record', record);
+    }
+    setText(recordEl, 'record', '自己ベスト：最高持ち玉 ' + record.max + '玉／大当たり累計 ' + record.bonus + '回');
+
+    // スリット（もしもカード／ラウンド帯）
+    var mode, text;
+    if (snap.state === 'bonus') {
+      mode = 'bonus';
+      if (snap.phase === 'opening') text = 'FEVER! 大当たり ' + snap.rounds + 'R スタート';
+      else if (snap.phase === 'round') text = 'ROUND ' + snap.round + '/' + snap.rounds + '｜' + snap.catches + '/' + SPEC.ROUND_MAX_CATCH + '個｜あと' + Math.ceil(snap.roundTimeLeft) + '秒';
+      else text = 'ROUND ' + snap.round + '/' + snap.rounds + ' 終了｜次へ';
+    } else if (snap.towerBalls > 0 && moshimoText) { mode = 'moshimo'; text = moshimoText; }
+    else { mode = 'idle'; text = '羽根に拾われると「もしも」が出ます'; }
+    if (shown.slitMode !== mode) {
+      shown.slitMode = mode;
+      slitCard.className = 'slit-card ' + mode;
+      if (mode !== 'idle') {
+        if (reduced) slitCard.classList.add('on');
+        else { void slitCard.offsetWidth; requestAnimationFrame(function () { slitCard.classList.add('on'); }); }
+      }
+    }
+    setText(slitCard, 'slit', text);
+
+    // ニアミス
+    nearEl.classList.toggle('on', machine.slowMo());
+
+    // マスコット
+    var waving = snap.state === 'normal' && snap.wingOpen;
+    mascotEl.classList.toggle('wave', waving);
+
+    // 沼ブレーキ
+    var avail = machine.brakeAvailable();
+    var inTower = snap.towerBalls > 0;
+    brakeBtn.setAttribute('aria-disabled', avail ? 'false' : 'true');
+    brakeBtn.classList.toggle('live', avail);
+    brakeBtn.classList.toggle('held', avail && snap.braking);
+    var emptyNow = inTower && snap.brakeLeft <= 0;
+    brakeBtn.classList.toggle('empty', emptyNow || performance.now() - brakeEmptyAt < 1200);
+    brakeFill.style.width = (snap.brakeLeft / SPEC.BRAKE_BUDGET * 100).toFixed(1) + '%';
+    var tag = emptyNow || performance.now() - brakeEmptyAt < 1200 ? 'ブレーキ使い切り！'
+      : avail ? (snap.braking ? '減速中 残り' + snap.brakeLeft.toFixed(1) + '秒' : '押して減速 残り' + snap.brakeLeft.toFixed(1) + '秒')
+      : '沼に入ると起動';
+    setText(brakeTag, 'tag', tag);
+
+    // 玉切れ
+    var out = snap.balls <= 0;
+    emptyEl.hidden = !(out && boardBallCount() === 0);
+    lendBtn.classList.toggle('need', out);
+    setText(lendBtn, 'lend', out ? '玉貸し +250（無料）' : '玉貸し +250');
+  }
+
+  // ---------------------------------------------------------------- 描画
+  function drawBall(x, y) {
+    ctx.beginPath(); ctx.arc(x, y, BR, 0, Math.PI * 2);
+    ctx.fillStyle = COL.white; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = COL.ink; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, BR - 1.8, 0.15 * Math.PI, 0.6 * Math.PI);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = COL.crescent; ctx.stroke();
+  }
+  function ellipse(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); }
+
+  function drawTower(fever) {
+    var t = machine.tower, b = TOWER_BOX;
+    // フレーム
+    ctx.fillStyle = COL.white; ctx.strokeStyle = COL.ink; ctx.lineWidth = 1;
+    roundRect(ctx, b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = fever ? COL.sun : COL.lav;
+    roundRect(ctx, b.x1 + 5, b.y1 + 4, b.x2 - b.x1 - 10, 14, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = COL.ink; ctx.font = '900 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('沼タワー', ARC.x, b.y1 + 11.5);
+    // 屋根
+    ctx.fillStyle = COL.sun; ctx.beginPath();
+    ctx.moveTo(ROOF[0][0], ROOF[0][1]); ctx.lineTo(ROOF[0][2], ROOF[0][3]); ctx.lineTo(ROOF[1][0], ROOF[1][1]); ctx.lineTo(ROOF[1][2], ROOF[1][3]);
+    ctx.lineTo(ROOF[1][2], ROOF[1][3] + 4); ctx.lineTo(ROOF[0][0], ROOF[0][1] + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    var near = machine.slowMo();
+    var discFill = [COL.blue, COL.lav, COL.paper];
+    var discSide = [COL.violet, COL.crescent, COL.ember];
+    for (var s = 0; s < 3; s++) {
+      var cy = STAGE_Y[s];
+      var srx = s === 2 ? DISC_RX + (near ? 3 : 1.5) : DISC_RX;
+      var sry = s === 2 ? DISC_RY + (near ? 3 : 1.5) : DISC_RY;
+      ctx.beginPath();
+      ctx.moveTo(ARC.x - srx, cy);
+      ctx.lineTo(ARC.x - srx, cy + 5);
+      ctx.ellipse(ARC.x, cy + 5, srx, sry, 0, Math.PI, 0, true);
+      ctx.lineTo(ARC.x + srx, cy);
+      ctx.closePath();
+      ctx.fillStyle = discSide[s]; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = COL.ink; ctx.stroke();
+      ellipse(ARC.x, cy, DISC_RX, DISC_RY); ctx.fillStyle = discFill[s]; ctx.fill();
+      if (s === 2) {
+        ctx.lineWidth = near ? 6 : 3; ctx.strokeStyle = COL.ember; ctx.stroke();
+        ctx.lineWidth = 1; ctx.strokeStyle = COL.ink; ellipse(ARC.x, cy, DISC_RX + (near ? 3 : 1.5), DISC_RY + (near ? 3 : 1.5)); ctx.stroke();
+      } else { ctx.lineWidth = 1; ctx.strokeStyle = COL.ink; ctx.stroke(); }
+      var st = TW.stages[s];
+      for (var i = 0; i < st.holes; i++) {
+        var a = t.holeWorldAngle(s, i), hx = ARC.x + DISC_RX * HOLE_K * Math.cos(a), hy = cy + DISC_RY * HOLE_K * Math.sin(a);
+        var route = i === st.route, half = route ? TW.routeHalf : TW.holeHalf;
+        var hw = DISC_RX * HOLE_K * half * 1.25, hh = 3.6;
+        ellipse(hx, hy, hw, hh);
+        if (route && s === 2) {
+          ctx.fillStyle = COL.sun; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COL.ink; ctx.stroke();
+          ctx.fillStyle = COL.ink; ctx.font = '900 8px system-ui, sans-serif'; ctx.fillText('V', hx, hy + 0.5);
+        } else if (route) {
+          ctx.fillStyle = COL.paper; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.sun; ctx.stroke();
+          ctx.lineWidth = 1; ctx.strokeStyle = COL.ink; ellipse(hx, hy, hw + 1.6, hh + 1.6); ctx.stroke();
+        } else {
+          ctx.fillStyle = s === 2 ? COL.ink : COL.paper; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = COL.ink; ctx.stroke();
+        }
+      }
+    }
+    // タワー内の玉
+    for (var j = 0; j < t.balls.length; j++) {
+      var tb = t.balls[j], y0 = STAGE_Y[tb.stage];
+      var bx = ARC.x + DISC_RX * HOLE_K * Math.cos(tb.angle), by = y0 + DISC_RY * HOLE_K * Math.sin(tb.angle) - 3;
+      if (tb.falling > 0) by -= (tb.falling / TW.dropTime) * (STAGE_Y[1] - STAGE_Y[0]);
+      drawBall(bx, by);
+    }
+    // ブレーキ中は円盤の横に印
+    if (machine.tower.braking) {
+      ctx.fillStyle = COL.ember; ctx.strokeStyle = COL.ink; ctx.lineWidth = 1;
+      roundRect(ctx, b.x2 - 34, b.y2 - 16, 28, 11, 5.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = COL.ink; ctx.font = '900 7px system-ui, sans-serif'; ctx.fillText('SLOW', b.x2 - 20, b.y2 - 10.5);
+    }
+  }
+
+  function drawWings() {
+    var open = wingT > 0.5;
+    for (var k = 0; k < WINGS.length; k++) {
+      var w = WINGS[k], e = armEnd(w);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 9; ctx.strokeStyle = COL.ink;
+      ctx.beginPath(); ctx.moveTo(w.px, w.py); ctx.lineTo(e[0], e[1]); ctx.stroke();
+      ctx.lineWidth = 7; ctx.strokeStyle = open ? COL.ember : COL.lav;
+      ctx.beginPath(); ctx.moveTo(w.px, w.py); ctx.lineTo(e[0], e[1]); ctx.stroke();
+      ctx.beginPath(); ctx.arc(w.px, w.py, 3.2, 0, Math.PI * 2); ctx.fillStyle = COL.sun; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = COL.ink; ctx.stroke();
+    }
+  }
+
+  function drawPopups(dt) {
+    ctx.font = '900 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (var i = popups.length - 1; i >= 0; i--) {
+      var p = popups[i]; p.t += dt;
+      if (p.t > 0.9) { popups.splice(i, 1); continue; }
+      var y = p.y - (reduced ? 0 : p.t * 22);
+      var w = ctx.measureText(p.text).width + 12;
+      ctx.fillStyle = p.bg; ctx.strokeStyle = COL.ink; ctx.lineWidth = 1;
+      roundRect(ctx, p.x - w / 2, y - 8, w, 16, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = COL.ink; ctx.fillText(p.text, p.x, y + 0.5);
+    }
+  }
+
+  function draw(dt) {
+    var fever = machine.state === 'bonus';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(fever ? staticLayer.fever : staticLayer.normal, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawTower(fever);
+    drawWings();
+    for (var i = 0; i < balls.length; i++) drawBall(balls[i].x, balls[i].y);
+    drawPopups(dt);
+  }
+
+  // ---------------------------------------------------------------- 発射操作（ハンドル／Space）
+  var charge = null; // {mode:'drag'|'hold', startY, start, pull, moved, pointerId, src}
+  var PULL_PX = 90;
+
+  function currentPower() {
+    if (!charge) return 0;
+    if (charge.moved) return charge.pull;
+    return clamp01((performance.now() - charge.start) / 1200);
+  }
+  function beginCharge(src, y, pid) {
+    audio();
+    charge = { src: src, startY: y || 0, start: performance.now(), pull: 0, moved: false, pointerId: pid };
+    handleBtn.classList.add('pulling');
+  }
+  function endCharge(fire) {
+    if (!charge) return;
+    var p = currentPower();
+    charge = null;
+    handleBtn.classList.remove('pulling');
+    if (fire) tryFire(p);
+  }
+  function tryFire(p) {
+    if (p < L.LAUNCH_MIN_POWER) { showToast('もう少しひっぱって発射'); return; }
+    if (boardBallCount() >= SPEC.MAX_BALLS_ON_BOARD) { showToast('盤面の玉がいっぱい（最大' + SPEC.MAX_BALLS_ON_BOARD + '個）'); return; }
+    if (!machine.fire()) { showToast('玉がありません。玉貸し +250（無料）'); announce('玉がなくなりました。無料補充（+250玉）ですぐ続けられます'); return; }
+    spawnShot(p); SFX.shot();
+  }
+  function renderHandle() {
+    var p = currentPower();
+    var trackH = knob.parentNode.clientHeight - knob.offsetHeight - 4;
+    knob.style.transform = 'translateY(' + (p * Math.max(0, trackH)).toFixed(1) + 'px)';
+    powerFill.style.width = (p * 100).toFixed(1) + '%';
+    var label = charge ? (p < L.LAUNCH_MIN_POWER ? 'もっと引く' : L.powerBand(p).label + ' ' + Math.round(p * 100) + '%') : '弱・左｜中・中央｜強・右';
+    setText(powerLabel, 'power', label);
+  }
+
+  handleBtn.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    try { handleBtn.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    beginCharge('pointer', e.clientY, e.pointerId);
+  });
+  handleBtn.addEventListener('pointermove', function (e) {
+    if (!charge || charge.src !== 'pointer' || charge.pointerId !== e.pointerId) return;
+    var dy = e.clientY - charge.startY;
+    if (Math.abs(dy) > 6) charge.moved = true;
+    charge.pull = clamp01(dy / PULL_PX);
+  });
+  handleBtn.addEventListener('pointerup', function (e) {
+    if (charge && charge.src === 'pointer' && charge.pointerId === e.pointerId) endCharge(true);
+  });
+  ['pointercancel', 'lostpointercapture'].forEach(function (t) {
+    handleBtn.addEventListener(t, function (e) {
+      if (charge && charge.src === 'pointer' && (e.pointerId == null || charge.pointerId === e.pointerId)) endCharge(false);
+    });
+  });
+  handleBtn.addEventListener('click', function (e) {
+    // キーボードの Enter で押された場合のみ（ポインタは pointerup で処理済み）
+    if (e.detail === 0 && !charge) tryFire(0.58);
+  });
+  handleBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // ---------------------------------------------------------------- 沼ブレーキ
+  var brakeSources = { pointer: false, key: false };
+  function applyBrake() { machine.setBrake(brakeSources.pointer || brakeSources.key); }
+  brakeBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); audio();
+    try { brakeBtn.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    brakeSources.pointer = true; applyBrake();
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+    brakeBtn.addEventListener(t, function () { brakeSources.pointer = false; applyBrake(); });
+  });
+  brakeBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // ---------------------------------------------------------------- キーボード
+  function isTextTarget(t) { return t && (t.tagName === 'A' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); }
+  function isOtherButton(t) {
+    var btn = t && t.closest ? t.closest('button') : (t && t.tagName === 'BUTTON' ? t : null);
+    return !!(btn && btn !== handleBtn);
+  }
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.key === ' ') {
+      if (isTextTarget(e.target) || isOtherButton(e.target)) return;
+      e.preventDefault();
+      if (!e.repeat && !charge) beginCharge('key');
+    } else if (e.code === 'KeyB' || e.key === 'Shift') {
+      if (isTextTarget(e.target) && e.key !== 'Shift') return;
+      brakeSources.key = true; applyBrake(); audio();
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Space' || e.key === ' ') {
+      if (charge && charge.src === 'key') {
+        e.preventDefault();
+        endCharge(true);
+        return;
+      }
+      if (isTextTarget(e.target) || isOtherButton(e.target)) return;
+      e.preventDefault();
+    } else if (e.code === 'KeyB' || e.key === 'Shift') {
+      brakeSources.key = false; applyBrake();
+    }
+  });
+  function releaseAll() { brakeSources.pointer = brakeSources.key = false; applyBrake(); if (charge) endCharge(false); }
+  window.addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) releaseAll(); });
+
+  // ---------------------------------------------------------------- 補助ボタン
+  lendBtn.addEventListener('click', function () {
+    machine.lend(); SFX.lend();
+    showToast('+' + SPEC.LEND_BALLS + '玉（無料）'); announce('持ち玉 ' + machine.balls + '玉');
+  });
+  el('howtoBtn').addEventListener('click', function () {
+    var target = el('howto');
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true });
+  });
+  function renderMute() {
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    muteBtn.textContent = muted ? '音 OFF' : '音 ON';
+    muteBtn.setAttribute('aria-label', muted ? '音を出す（現在ミュート）' : '音を消す（現在オン）');
+  }
+  muteBtn.addEventListener('click', function () { muted = !muted; store.set('dopagaki-muted', muted); renderMute(); if (!muted) SFX.lend(); });
+  renderMute();
+
+  // Fake Door の mailto（game-logic.js の文言定義を使う）
+  el('proLink').href = L.buildMailto('pro');
+  el('reqLink').href = L.buildMailto('request');
+
+  // ---------------------------------------------------------------- メインループ
+  var last = performance.now();
+  function frame(now) {
+    var real = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    var sim = real * machine.timeScale();          // 最下段到達時は 0.35 倍スロー
+    physics(sim);
+    handleEvents(machine.update(sim));
+    var target = machine.isWingOpen() ? 1 : 0;
+    wingT = reduced ? target : wingT + (target - wingT) * Math.min(1, real * 18);
+    draw(real);
+    renderHandle();
+    updateHud();
+    requestAnimationFrame(frame);
+  }
+
+  setupCanvas();
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if ((window.devicePixelRatio || 1) !== dpr) setupCanvas(); }, 150);
+  });
+  updateHud();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
