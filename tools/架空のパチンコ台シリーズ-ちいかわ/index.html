@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qxGsJlgVzDqCiVUuvuBytmuiZXwt7/vFkBbLoijenjw=' https://gc.zgo.at; style-src 'sha256-zZ2aNjbB05Bq13OxJECFP3oI4ZzdvMRpPy90BqYVQzU='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kD3OBmQ1SZ4am0fKdZHBEXC4xw3RSz/qQkvMDY0JCVA=' https://gc.zgo.at; style-src 'sha256-lTeBjiQomH+ku4U2f+rV/tJjzyCd7SniAPhrTxVgy98='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#ffe3f0">
 <title>P ちいかわ なんか小さくてかわいいやつ 99ver.（妄想機種）｜架空のパチンコ台シリーズ</title>
 <meta property="og:type" content="website">
@@ -54,7 +54,7 @@ header.top h1 small { font-size: 12px; font-weight: normal; color: var(--sub); }
 #s-state.lit { text-shadow: 0 0 6px #ff7fb0, 0 0 14px rgba(255, 127, 176, .8); }
 .stat:nth-child(n+5) { border-top: 1px solid rgba(255, 255, 255, .10); }
 .stat.wide { grid-column: span 2; }
-.board-wrap { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 18px rgba(200, 90, 140, .18); background: #fdf2f8; }
+.board-wrap { position: relative; z-index: 1; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 18px rgba(200, 90, 140, .18); background: #fdf2f8; }
 canvas#board { display: block; width: 100%; aspect-ratio: 360 / 540; touch-action: manipulation; }
 .telop {
   position: absolute; left: 50%; top: 7.5%; transform: translateX(-50%); width: max-content; max-width: 86%;
@@ -107,7 +107,7 @@ canvas#board { display: block; width: 100%; aspect-ratio: 360 / 540; touch-actio
   background: linear-gradient(180deg, #ffd86a, #e0a21c); color: #4a2a00; border: 1px solid #b07a0c; font-weight: bold;
   box-shadow: inset 0 2px 1px rgba(255, 255, 255, .55), 0 4px 10px rgba(200, 140, 20, .4);
 }
-.custom { margin: 6px 0; }
+.custom { position: relative; z-index: 30; margin: 6px 0; }
 .custom-panel { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .custom-panel[hidden] { display: none; }
 .crow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
@@ -158,6 +158,90 @@ footer.bottom a { color: var(--pink-d); }
 .sheet-fig { margin: 0; }
 .sheet-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
 .sheet-fig figcaption { font-size: 12px; color: var(--sub); margin-top: 4px; }
+/* 筐体FXレイヤー（盤面より上・設定パネルより下、通常時は完全非表示） */
+#cabinetFx {
+  position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden;
+  --cab-min: 0.62; --cab-max: 0.92; --cab-w: 8px; --cab-wash-min: 0.45; --cab-wash-max: 0.78;
+}
+#cabinetFx .cab-wash, #cabinetFx .cab-frame, #cabinetFx .cab-frame-ring, #cabinetFx .cab-flyers {
+  position: absolute; inset: 0; pointer-events: none;
+}
+#cabinetFx .cab-frame {
+  opacity: 0; visibility: hidden; transition: opacity .26s ease;
+}
+#cabinetFx .cab-frame-ring {
+  padding: var(--cab-w);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  background: conic-gradient(from 0deg, #ff3d81, #ffc93c, #f6ff5c, #49f2a1, #3ec8ff, #9b6bff, #ff3d81);
+}
+#cabinetFx .cab-wash {
+  opacity: 0; visibility: hidden; transition: opacity .32s ease;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0) 14%, rgba(255, 78, 154, .22) 44%, rgba(255, 206, 56, .28) 66%, rgba(62, 204, 255, .30) 84%, rgba(164, 86, 255, .36) 100%),
+    conic-gradient(from 0deg at 50% 44%, rgba(255, 64, 136, .20), rgba(255, 202, 54, .20), rgba(74, 240, 162, .20), rgba(62, 198, 255, .20), rgba(168, 92, 255, .20), rgba(255, 64, 136, .20));
+}
+/* 強度設定（low=静的弱発光・点滅/ウォッシュ無効、normal=中、high=全開） */
+#cabinetFx.fx-normal { --cab-min: 0.58; --cab-max: 0.88; --cab-wash-min: 0.42; --cab-wash-max: 0.72; }
+#cabinetFx.fx-high { --cab-min: 0.72; --cab-max: 1; --cab-wash-min: 0.62; --cab-wash-max: 0.96; }
+#cabinetFx.fx-low { --cab-min: 0.32; --cab-max: 0.32; --cab-w: 5px; }
+/* リーチ開始：単色寄りの発光フレーム */
+#cabinetFx.fx-reach .cab-frame {
+  visibility: visible; opacity: var(--cab-max);
+  box-shadow: inset 0 0 24px 5px rgba(255, 196, 60, .65), inset 0 0 56px 10px rgba(255, 118, 174, .38);
+}
+#cabinetFx.fx-reach .cab-frame-ring {
+  padding: 6px;
+  background: linear-gradient(135deg, #ffd84a, #ff7fb0 50%, #ffd84a);
+}
+/* RUSH中：虹色フレーム持続パルス */
+#cabinetFx.fx-rush .cab-frame {
+  visibility: visible; opacity: var(--cab-max); --cab-w: 7px;
+  box-shadow: inset 0 0 26px 5px rgba(255, 78, 154, .65), inset 0 0 58px 10px rgba(72, 212, 255, .44), inset 0 0 92px 6px rgba(255, 212, 64, .32);
+}
+/* 大当たり中：虹色フレーム強化 */
+#cabinetFx.fx-bonus .cab-frame {
+  visibility: visible; opacity: var(--cab-max); --cab-w: 9px;
+  box-shadow: inset 0 0 32px 7px rgba(255, 68, 148, .78), inset 0 0 72px 14px rgba(255, 212, 58, .54), inset 0 0 112px 8px rgba(64, 206, 255, .40);
+}
+/* プレミアム：虹色フレーム最大＋虹色ウォッシュ全開 */
+#cabinetFx.fx-premium .cab-frame {
+  visibility: visible; opacity: var(--cab-max); --cab-w: 12px;
+  box-shadow: inset 0 0 40px 10px rgba(255, 58, 144, .88), inset 0 0 88px 18px rgba(255, 214, 54, .64), inset 0 0 140px 12px rgba(66, 204, 255, .48);
+}
+#cabinetFx.fx-premium:not(.fx-low) .cab-wash {
+  visibility: visible; opacity: var(--cab-wash-max);
+}
+#cabinetFx.fx-low .cab-frame {
+  opacity: 0.32;
+  box-shadow: inset 0 0 18px 3px rgba(255, 165, 110, .42);
+}
+#cabinetFx.fx-low .cab-wash { display: none; }
+/* 飛来物 */
+.cab-flyer {
+  position: fixed; left: 0; top: 0; pointer-events: none; will-change: transform, opacity;
+  filter: drop-shadow(0 0 8px rgba(255, 224, 110, .82));
+}
+.cab-flyer.big {
+  filter: drop-shadow(0 0 18px rgba(255, 108, 194, .92)) drop-shadow(0 0 34px rgba(255, 218, 72, .82));
+}
+/* 動きは prefers-reduced-motion: no-preference のみオプトイン。パルスは最大約1.72Hz（<=2Hz、3Hz上限厳守） */
+@keyframes cab-hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+@keyframes cab-pulse { 0%, 100% { opacity: var(--cab-min); } 50% { opacity: var(--cab-max); } }
+@keyframes cab-wash-pulse { 0%, 100% { opacity: var(--cab-wash-min); } 50% { opacity: var(--cab-wash-max); } }
+@media (prefers-reduced-motion: no-preference) {
+  #cabinetFx.fx-reach:not(.fx-low) .cab-frame { animation: cab-pulse 1.0s ease-in-out infinite; }
+  #cabinetFx.fx-rush:not(.fx-low) .cab-frame { animation: cab-pulse 0.9s ease-in-out infinite, cab-hue 3.2s linear infinite; }
+  #cabinetFx.fx-bonus:not(.fx-low) .cab-frame { animation: cab-pulse 0.72s ease-in-out infinite, cab-hue 2.2s linear infinite; }
+  #cabinetFx.fx-premium:not(.fx-low) .cab-frame { animation: cab-pulse 0.58s ease-in-out infinite, cab-hue 1.6s linear infinite; }
+  #cabinetFx.fx-premium:not(.fx-low) .cab-wash { animation: cab-wash-pulse 0.7s ease-in-out infinite, cab-hue 2.4s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cabinetFx { --cab-min: 0.32; --cab-max: 0.32; }
+  #cabinetFx .cab-wash { display: none; }
+}
 </style>
 </head>
 <body>
@@ -274,6 +358,12 @@ footer.bottom a { color: var(--pink-d); }
   <p>無料・課金なし・換金なし。玉はお金や景品と交換できません。</p>
   <p><a href="https://fairblue.github.io/" target="_blank" rel="noopener noreferrer">ポートフォリオ</a>｜Webゲーム・ツールの制作依頼はポートフォリオからご相談ください。</p>
 </footer>
+
+<div id="cabinetFx" class="fx-normal" aria-hidden="true">
+  <div class="cab-wash"></div>
+  <div class="cab-frame"><div class="cab-frame-ring"></div></div>
+  <div class="cab-flyers" id="cab-flyers"></div>
+</div>
 
 <script src="game-logic.js"></script>
 <script>
@@ -458,32 +548,67 @@ footer.bottom a { color: var(--pink-d); }
   try { var savedSet = JSON.parse(localStorage.getItem('chiikawaPachiSettings') || 'null'); if (savedSet) { for (var sk in SET) if (savedSet[sk] !== undefined) SET[sk] = savedSet[sk]; } } catch (e) {}
   function saveSettings() { try { localStorage.setItem('chiikawaPachiSettings', JSON.stringify(SET)); } catch (e) {} }
   function fxMul() { return SET.fx === 'low' ? 0.45 : SET.fx === 'high' ? 1.8 : 1; }
-  var BASS_GAIN = [0, 0.55, 1.15];
-  var AC = null, master = null, bassBus = null, muted = false;
+  var BASS_GAIN = [0, 0.65, 1.35];
+  var AC = null, mixBus = null, comp = null, master = null, limiter = null, bassBus = null, muted = false;
+  var subDrone = null; // { osc, lfo, lfoGain, gain, out, freq, bass }
+  // 音量カーブ：初期値45は扱いやすい大きさを保ちつつ、上限側(100)で明確に大きく鳴らす
+  function volGain() {
+    if (muted || SET.vol <= 0) return 0;
+    var x = Math.max(0, Math.min(100, SET.vol)) / 100;
+    return x * (1 + 0.85 * Math.pow(x, 1.6));
+  }
+  // WaveShaper用の軽いソフトサチュレーションカーブ（歪みすぎず低域に太さを出す）
+  function makeSatCurve(drive) {
+    var n = 1024, curve = new Float32Array(n), norm = Math.tanh(drive);
+    for (var i = 0; i < n; i++) {
+      var x = (i * 2) / (n - 1) - 1;
+      curve[i] = Math.tanh(x * drive) / norm;
+    }
+    return curve;
+  }
   function unlockAudio() {
     if (!AC) {
       var C = window.AudioContext || window.webkitAudioContext;
       if (!C) return;
       AC = new C();
+      // 合流バス → DynamicsCompressor（masterの手前）→ master → 安全リミッター → destination
+      mixBus = AC.createGain();
+      mixBus.gain.value = 1.25;
+      comp = AC.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 18;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.14;
       master = AC.createGain();
-      master.gain.value = muted ? 0 : SET.vol / 100;
-      master.connect(AC.destination);
-      // 低域バス：bassBus → lowpass 260Hz → master
+      master.gain.value = volGain();
+      limiter = AC.createDynamicsCompressor();
+      limiter.threshold.value = -1.5;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.001;
+      limiter.release.value = 0.08;
+      mixBus.connect(comp); comp.connect(master); master.connect(limiter); limiter.connect(AC.destination);
+      // 低域バス：bassBus → WaveShaper（軽いサチュレーション）→ lowpass 260Hz → mixBus
       bassBus = AC.createGain();
       bassBus.gain.value = BASS_GAIN[SET.bass] || 0;
+      var shaper = AC.createWaveShaper();
+      shaper.curve = makeSatCurve(2.2);
+      shaper.oversample = '2x';
       var lp = AC.createBiquadFilter();
       lp.type = 'lowpass'; lp.frequency.value = 260;
-      bassBus.connect(lp); lp.connect(master);
+      bassBus.connect(shaper); shaper.connect(lp); lp.connect(mixBus);
     }
     if (AC.state !== 'running') AC.resume();
   }
   function applyAudio() {
-    if (master) master.gain.value = muted ? 0 : SET.vol / 100;
+    if (master) master.gain.value = volGain();
     if (bassBus) bassBus.gain.value = BASS_GAIN[SET.bass] || 0;
+    syncSubDrone();
   }
   ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlockAudio, { passive: true }); });
   function tone(freq, dur, type, vol, when) {
-    if (!AC || muted || AC.state !== 'running') return;
+    if (!AC || !mixBus || muted || AC.state !== 'running') return;
     var t = AC.currentTime + (when || 0);
     var o = AC.createOscillator(), g = AC.createGain();
     o.type = type || 'sine';
@@ -491,25 +616,97 @@ footer.bottom a { color: var(--pink-d); }
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(mixBus);
     o.start(t); o.stop(t + dur + 0.03);
   }
-  // 重低音：sine を f0→f1 へ下げ、triangle の1オクターブ下を薄く重ねて低域バスへ送る
+  // 低域バスへ送るルート音ベース（BGMラウド版用）
+  function bassNote(freq, dur, type, vol, when) {
+    if (!AC || !bassBus || muted || SET.bass === 0 || AC.state !== 'running') return;
+    var t = AC.currentTime + (when || 0);
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.35), t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(bassBus);
+    o.start(t); o.stop(t + dur + 0.04);
+  }
+  // 重低音：主サイン＋わずかにデチューンした副サインの2層化＋1オクターブ下三角波。減衰を長めに低域バスへ送る
   function bassDrop(f0, f1, dur, vol) {
     if (!AC || muted || !bassBus || SET.bass === 0 || AC.state !== 'running') return;
-    var t = AC.currentTime;
-    [['sine', 1, vol], ['triangle', 0.5, vol * 0.35]].forEach(function (v) {
+    var t = AC.currentTime, d = dur * 1.35;
+    [['sine', 1, 0, vol], ['sine', 1, 9, vol * 0.65], ['triangle', 0.5, -5, vol * 0.35]].forEach(function (v) {
       var o = AC.createOscillator(), g = AC.createGain();
       o.type = v[0];
+      o.detune.setValueAtTime(v[2], t);
       o.frequency.setValueAtTime(f0 * v[1], t);
-      o.frequency.exponentialRampToValueAtTime(Math.max(1, f1 * v[1]), t + dur);
+      o.frequency.exponentialRampToValueAtTime(Math.max(1, f1 * v[1]), t + d);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v[2]), t + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v[3]), t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(g); g.connect(bassBus);
-      o.start(t); o.stop(t + dur + 0.05);
+      o.start(t); o.stop(t + d + 0.06);
     });
   }
+  // サブドローン：大当たり中・RUSH中に38〜50Hzのサイン波を0.15Hz LFOでうねらせ、終了時に確実に停止
+  function droneLevels() {
+    if (SET.bass === 2) return { base: 0.46, depth: 0.18 };
+    if (SET.bass === 1) return { base: 0.20, depth: 0.08 };
+    return { base: 0, depth: 0 };
+  }
+  function stopSubDrone() {
+    if (!subDrone) return;
+    var d = subDrone; subDrone = null;
+    try {
+      var t = AC ? AC.currentTime : 0;
+      if (AC && d.out) {
+        d.out.gain.cancelScheduledValues(t);
+        d.out.gain.setValueAtTime(Math.max(0.0001, d.out.gain.value), t);
+        d.out.gain.linearRampToValueAtTime(0.0001, t + 0.08);
+      }
+      d.osc.stop(t + 0.1);
+      d.lfo.stop(t + 0.1);
+      setTimeout(function () {
+        try { d.osc.disconnect(); d.lfo.disconnect(); d.lfoGain.disconnect(); d.gain.disconnect(); d.out.disconnect(); } catch (e) {}
+      }, 160);
+    } catch (e) {}
+  }
+  function syncSubDrone() {
+    var active = !!(bonus || machine.state === 'st');
+    if (!active || !AC || !bassBus || muted || document.hidden || SET.bass === 0 || AC.state !== 'running') {
+      stopSubDrone();
+      return;
+    }
+    var lv = droneLevels();
+    var freq = bonus && bonus.premium ? 40 : bonus ? 43 : 46; // 38〜50Hz帯
+    var t = AC.currentTime;
+    if (!subDrone) {
+      var osc = AC.createOscillator(), lfo = AC.createOscillator();
+      var lfoGain = AC.createGain(), gain = AC.createGain(), out = AC.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+      lfo.type = 'sine'; lfo.frequency.setValueAtTime(0.15, t);
+      lfoGain.gain.setValueAtTime(lv.depth, t);
+      gain.gain.setValueAtTime(lv.base, t);
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.linearRampToValueAtTime(1, t + 0.35);
+      lfo.connect(lfoGain); lfoGain.connect(gain.gain);
+      osc.connect(gain); gain.connect(out); out.connect(bassBus);
+      osc.start(t); lfo.start(t);
+      subDrone = { osc: osc, lfo: lfo, lfoGain: lfoGain, gain: gain, out: out, freq: freq, bass: SET.bass };
+    } else {
+      if (subDrone.freq !== freq) {
+        subDrone.freq = freq;
+        subDrone.osc.frequency.setTargetAtTime(freq, t, 0.15);
+      }
+      if (subDrone.bass !== SET.bass) {
+        subDrone.bass = SET.bass;
+        subDrone.gain.gain.setTargetAtTime(lv.base, t, 0.08);
+        subDrone.lfoGain.gain.setTargetAtTime(lv.depth, t, 0.08);
+      }
+    }
+  }
+  document.addEventListener('visibilitychange', syncSubDrone);
   var SFX = {
     gate: function () { bassDrop(84, 52, 0.16, 0.4); tone(1180, 0.05, 'square', 0.03); },
     heso: function () { tone(1320, 0.07, 'square', 0.05); tone(1760, 0.09, 'square', 0.04, 0.05); },
@@ -528,13 +725,29 @@ footer.bottom a { color: var(--pink-d); }
       [880, 1109, 1319, 1760].slice(0, { red: 2, gold: 3, rainbow: 4 }[tier]).forEach(function (f, i) { tone(f, 0.12, 'sine', 0.09, i * 0.07); });
     },
     riser: function () {
-      if (!AC || muted || AC.state !== 'running') return;
+      if (!AC || !mixBus || muted || AC.state !== 'running') return;
       var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
       o.type = 'triangle';
       o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.35);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.28); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
-      o.connect(g); g.connect(master);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.28); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+      o.connect(g); g.connect(mixBus);
       o.start(t); o.stop(t + 0.4);
+      // リーチ開始時のサブのうねりを重ねる
+      if (bassBus && SET.bass > 0) {
+        var sub = AC.createOscillator(), subG = AC.createGain();
+        var lfo = AC.createOscillator(), lfoG = AC.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(48, t); sub.frequency.exponentialRampToValueAtTime(76, t + 0.44);
+        subG.gain.setValueAtTime(0.0001, t);
+        subG.gain.exponentialRampToValueAtTime(0.36, t + 0.14);
+        subG.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+        lfo.type = 'sine'; lfo.frequency.setValueAtTime(5.5, t);
+        lfoG.gain.setValueAtTime(0.14, t);
+        lfo.connect(lfoG); lfoG.connect(subG.gain);
+        sub.connect(subG); subG.connect(bassBus);
+        sub.start(t); sub.stop(t + 0.52);
+        lfo.start(t); lfo.stop(t + 0.52);
+      }
     },
     fanfare: function (premium) { // 告知音2連 → 和音アルペジオ
       bassDrop(120, 36, 0.8, 0.9);
@@ -546,10 +759,12 @@ footer.bottom a { color: var(--pink-d); }
       if (premium) [2637, 3136, 2637, 3520, 3136, 4186].forEach(function (f, i) { tone(f, 0.1, 'sine', 0.04, end + 0.1 + i * 0.08); });
     }
   };
-  // BGM：五音音階の短いループ（状態でテンポと音色を変える）
+  // BGM：五音音階の短いループ（通常時は現行のまま、大当たり中・RUSH中はラウド版に切替）
   var bgmStep = 0, bgmNext = 0;
   var BGM_NORMAL = [523, 0, 659, 784, 0, 659, 587, 0, 523, 0, 440, 523, 0, 587, 659, 0];
   var BGM_RUSH = [659, 784, 880, 784, 1047, 880, 784, 659, 587, 659, 784, 659, 880, 784, 659, 587];
+  var BGM_RUSH_ARP = [1319, 1568, 1760, 2093, 2093, 1760, 1568, 1319, 1175, 1319, 1568, 1760, 1760, 1568, 1319, 1175];
+  var BGM_RUSH_ROOT = [65.41, 73.42, 55.00, 65.41];
   function bgm(now) {
     if (!AC || muted || document.hidden) return;
     var rush = machine.state === 'st' || !!bonus;
@@ -560,13 +775,263 @@ footer.bottom a { color: var(--pink-d); }
     }
     if (now < bgmNext) return;
     bgmNext = now + interval;
+    var step = bgmStep % 16;
     var seq = rush ? BGM_RUSH : BGM_NORMAL;
-    var f = seq[bgmStep % seq.length];
-    if (f) tone(f, rush ? 0.12 : 0.2, rush ? 'square' : 'triangle', rush ? 0.025 : 0.03);
-    if (bgmStep % 4 === 0) tone(rush ? 131 : 110, 0.18, 'sine', 0.05);
-    if (bgmStep % 8 === 0 && SET.bass > 0) bassDrop(rush ? 73 : 55, rush ? 73 : 55, 0.22, 0.20);
+    var f = seq[step];
+    if (rush) {
+      if (f) {
+        tone(f, 0.13, 'square', 0.055);
+        tone(f * 2, 0.11, 'triangle', 0.032); // メロディのオクターブ重ね
+        if (bonus) tone(f * 0.5, 0.14, 'sawtooth', 0.022);
+      }
+      var arp = BGM_RUSH_ARP[step];
+      if (arp) tone(arp, 0.085, 'sine', 0.028, 0.02); // オクターブ上のきらめきアルペジオ
+      if (step % 4 === 0) {
+        var root = BGM_RUSH_ROOT[(step / 4) % BGM_RUSH_ROOT.length];
+        tone(root * 2, 0.24, 'triangle', 0.075);
+        if (SET.bass > 0) bassNote(root, 0.42, 'sine', 0.52); // 小節頭のルート音サブベースライン
+      }
+      if (step % 8 === 0 && SET.bass > 0) bassDrop(78, 44, 0.24, 0.38);
+    } else {
+      if (f) tone(f, 0.2, 'triangle', 0.03);
+      if (bgmStep % 4 === 0) tone(110, 0.18, 'sine', 0.05);
+      if (bgmStep % 8 === 0 && SET.bass > 0) bassDrop(55, 55, 0.22, 0.20);
+    }
     bgmStep++;
   }
+
+  // ================================================================ 筐体FXレイヤー（画面外・全画面演出）
+  var cabEl = document.getElementById('cabinetFx');
+  var cabFlyersEl = document.getElementById('cab-flyers');
+  var cabOverride = null;       // null | 'reach' | 'rush' | 'bonus' | 'premium'
+  var cabTierNow = 'off';
+  var cabFlyerCount = 0;
+  var cabActiveAnims = [];
+  var cabNextPremiumAt = 0;
+  var premiumShakeUntil = 0;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var CAB_PALETTE_REACH = ['#ffd84a', '#ff7fb0', '#fff1a8', '#ff9ec7'];
+  var CAB_PALETTE_RAINBOW = ['#ff3d81', '#ffc93c', '#54f0a8', '#3ec8ff', '#a874ff', '#ff7fb0', '#fff066'];
+
+  function makeSvgEl(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    for (var k in attrs) el.setAttribute(k, String(attrs[k]));
+    return el;
+  }
+  function createFlyerNode(kind, col, col2, size, big) {
+    var svg = makeSvgEl('svg', { width: size, height: size, viewBox: '0 0 100 100', 'aria-hidden': 'true' });
+    svg.setAttribute('class', big ? 'cab-flyer big' : 'cab-flyer');
+    if (kind === 'star') {
+      var pts = [];
+      for (var i = 0; i < 10; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? 20 : 46;
+        pts.push((50 + Math.cos(a) * rad).toFixed(1) + ',' + (50 + Math.sin(a) * rad).toFixed(1));
+      }
+      svg.appendChild(makeSvgEl('polygon', { points: pts.join(' '), fill: col, stroke: '#ffffff', 'stroke-width': '4', 'stroke-linejoin': 'round' }));
+      svg.appendChild(makeSvgEl('circle', { cx: '50', cy: '50', r: '10', fill: '#ffffff', opacity: '0.78' }));
+    } else if (kind === 'heart') {
+      svg.appendChild(makeSvgEl('path', {
+        d: 'M50 86 C20 66 8 48 12 30 C16 14 34 10 46 22 L50 27 L54 22 C66 10 84 14 88 30 C92 48 80 66 50 86 Z',
+        fill: col, stroke: '#ffffff', 'stroke-width': '4', 'stroke-linejoin': 'round'
+      }));
+      svg.appendChild(makeSvgEl('ellipse', { cx: '34', cy: '33', rx: '7', ry: '4.5', transform: 'rotate(-28 34 33)', fill: '#ffffff', opacity: '0.75' }));
+    } else if (kind === 'ring') {
+      svg.appendChild(makeSvgEl('circle', { cx: '50', cy: '50', r: '36', fill: 'none', stroke: col, 'stroke-width': '10' }));
+      svg.appendChild(makeSvgEl('circle', { cx: '50', cy: '50', r: '36', fill: 'none', stroke: '#ffffff', 'stroke-width': '3', opacity: '0.85' }));
+      svg.appendChild(makeSvgEl('circle', { cx: '50', cy: '50', r: '20', fill: 'none', stroke: col2, 'stroke-width': '4', opacity: '0.8' }));
+    } else { // ミニ星役物（外リング＋8芒光芒＋立体星）
+      svg.appendChild(makeSvgEl('circle', { cx: '50', cy: '50', r: '44', fill: 'none', stroke: col2, 'stroke-width': '6', opacity: '0.9' }));
+      var rays = [];
+      for (var j = 0; j < 16; j++) {
+        var ang = j * Math.PI / 8, rr0 = j % 2 ? 22 : 44;
+        rays.push((50 + Math.cos(ang) * rr0).toFixed(1) + ',' + (50 + Math.sin(ang) * rr0).toFixed(1));
+      }
+      svg.appendChild(makeSvgEl('polygon', { points: rays.join(' '), fill: col2, opacity: '0.55' }));
+      var st = [];
+      for (var m = 0; m < 10; m++) {
+        var sa = -Math.PI / 2 + m * Math.PI / 5, sr = m % 2 ? 17 : 38;
+        st.push((50 + Math.cos(sa) * sr).toFixed(1) + ',' + (50 + Math.sin(sa) * sr).toFixed(1));
+      }
+      svg.appendChild(makeSvgEl('polygon', { points: st.join(' '), fill: col, stroke: '#ffffff', 'stroke-width': '4.5', 'stroke-linejoin': 'round' }));
+      svg.appendChild(makeSvgEl('circle', { cx: '50', cy: '50', r: '9', fill: '#ffffff' }));
+    }
+    return svg;
+  }
+  function clearCabinetFlyers() {
+    while (cabActiveAnims.length) {
+      var item = cabActiveAnims.pop();
+      if (item.timer) clearTimeout(item.timer);
+      if (item.anim) { try { item.anim.cancel(); } catch (e) {} }
+      if (item.el && item.el.parentNode) item.el.parentNode.removeChild(item.el);
+    }
+    cabFlyerCount = 0;
+  }
+  function spawnFlyer(opts) {
+    if (calm || SET.fx === 'low' || !cabFlyersEl) return;
+    if (cabFlyerCount >= 44) return;
+    var vw = window.innerWidth || 480, vh = window.innerHeight || 800;
+    var rect = canvas ? canvas.getBoundingClientRect() : null;
+    var bx = rect && rect.width ? rect.left + rect.width * 0.5 : vw * 0.5;
+    var by = rect && rect.height ? rect.top + rect.height * 0.45 : vh * 0.45;
+    var size = opts.size || 40;
+    var pal = opts.palette || CAB_PALETTE_RAINBOW;
+    var col = pal[Math.floor(Math.random() * pal.length)];
+    var col2 = pal[Math.floor(Math.random() * pal.length)];
+    var el = createFlyerNode(opts.kind || 'star', col, col2, size, !!opts.big);
+    var edge = opts.edge != null ? opts.edge : Math.floor(Math.random() * 4); // 0:左, 1:右, 2:上, 3:下
+    var pad = size + 36, sx, sy, ex, ey;
+    if (opts.mode === 'cross') {
+      if (edge === 0) { sx = -pad; sy = vh * (0.12 + Math.random() * 0.72); ex = vw + pad; ey = vh * (0.12 + Math.random() * 0.72); }
+      else if (edge === 1) { sx = vw + pad; sy = vh * (0.12 + Math.random() * 0.72); ex = -pad; ey = vh * (0.12 + Math.random() * 0.72); }
+      else if (edge === 2) { sx = vw * (0.1 + Math.random() * 0.8); sy = -pad; ex = vw * (0.1 + Math.random() * 0.8); ey = vh + pad; }
+      else { sx = vw * (0.1 + Math.random() * 0.8); sy = vh + pad; ex = vw * (0.1 + Math.random() * 0.8); ey = -pad; }
+    } else { // 画面外から盤面方向へ飛び込む
+      if (edge === 0) { sx = -pad; sy = Math.random() * vh; }
+      else if (edge === 1) { sx = vw + pad; sy = Math.random() * vh; }
+      else if (edge === 2) { sx = Math.random() * vw; sy = -pad; }
+      else { sx = Math.random() * vw; sy = vh + pad; }
+      var tx = bx + (Math.random() - 0.5) * 180, ty = by + (Math.random() - 0.5) * 200;
+      ex = sx + (tx - sx) * 1.35; ey = sy + (ty - sy) * 1.35;
+    }
+    var rot0 = (Math.random() - 0.5) * 60;
+    var rot1 = rot0 + (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 260);
+    var dur = opts.dur || (900 + Math.random() * 450);
+    var delay = opts.delay || 0;
+    var sc0 = opts.big ? 0.75 : 0.6;
+    var scMid = opts.big ? 1.15 : 1.05;
+    cabFlyersEl.appendChild(el);
+    cabFlyerCount++;
+    var entry = { el: el, anim: null, timer: null, done: false };
+    function cleanup() {
+      if (entry.done) return;
+      entry.done = true;
+      if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+      if (el.parentNode) el.parentNode.removeChild(el);
+      cabFlyerCount = Math.max(0, cabFlyerCount - 1);
+      var idx = cabActiveAnims.indexOf(entry);
+      if (idx >= 0) cabActiveAnims.splice(idx, 1);
+    }
+    cabActiveAnims.push(entry);
+    if (el.animate) {
+      var mx = (sx + ex) * 0.5, my = (sy + ey) * 0.5;
+      var anim = el.animate([
+        { transform: 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0) rotate(' + rot0.toFixed(1) + 'deg) scale(' + sc0 + ')', opacity: 0 },
+        { transform: 'translate3d(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px,0) rotate(' + ((rot0 + rot1) * 0.5).toFixed(1) + 'deg) scale(' + scMid + ')', opacity: opts.big ? 0.96 : 0.9, offset: 0.45 },
+        { transform: 'translate3d(' + ex.toFixed(1) + 'px,' + ey.toFixed(1) + 'px,0) rotate(' + rot1.toFixed(1) + 'deg) scale(' + (opts.big ? 0.9 : 0.45) + ')', opacity: 0 }
+      ], { duration: dur, delay: delay, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'both' });
+      entry.anim = anim;
+      anim.onfinish = cleanup;
+      anim.oncancel = cleanup;
+    }
+    entry.timer = setTimeout(cleanup, dur + delay + 250);
+  }
+  function cabBurstReach() {
+    if (calm || SET.fx === 'low') return;
+    var n = SET.fx === 'high' ? 4 : 3;
+    var kinds = ['star', 'ring', 'heart'];
+    for (var i = 0; i < n; i++) {
+      spawnFlyer({
+        kind: kinds[i % kinds.length], palette: CAB_PALETTE_REACH,
+        size: 28 + Math.random() * 14, mode: 'inward', edge: i % 3,
+        dur: 780 + Math.random() * 280, delay: i * 95
+      });
+    }
+  }
+  function cabBurstBonus() {
+    if (calm || SET.fx === 'low') return;
+    var n = Math.max(6, Math.round(12 * fxMul()));
+    var kinds = ['star', 'heart', 'ring', 'gimmick'];
+    for (var i = 0; i < n; i++) {
+      spawnFlyer({
+        kind: kinds[i % kinds.length], palette: CAB_PALETTE_RAINBOW,
+        size: 36 + Math.random() * 34, mode: i % 3 === 0 ? 'cross' : 'inward', edge: i % 4,
+        dur: 860 + Math.random() * 420, delay: Math.random() * 360
+      });
+    }
+  }
+  function cabBurstRound() {
+    if (calm || SET.fx === 'low') return;
+    var n = Math.max(2, Math.round(4 * fxMul()));
+    var kinds = ['star', 'heart', 'ring', 'gimmick'];
+    for (var i = 0; i < n; i++) {
+      spawnFlyer({
+        kind: kinds[i % kinds.length], palette: CAB_PALETTE_RAINBOW,
+        size: 32 + Math.random() * 22, mode: 'inward', edge: i % 2,
+        dur: 820 + Math.random() * 320, delay: i * 70
+      });
+    }
+  }
+  function cabBurstPremium() {
+    if (calm || SET.fx === 'low') return;
+    var bigN = SET.fx === 'high' ? 5 : 3;
+    var bigKinds = ['gimmick', 'star', 'ring', 'heart'];
+    for (var b = 0; b < bigN; b++) {
+      spawnFlyer({
+        kind: bigKinds[b % bigKinds.length], palette: CAB_PALETTE_RAINBOW,
+        size: 120 + Math.random() * 68, mode: 'cross', edge: b % 2, big: true,
+        dur: 1050 + Math.random() * 350, delay: b * 140
+      });
+    }
+    var subN = Math.max(6, Math.round(10 * fxMul()));
+    for (var i = 0; i < subN; i++) {
+      spawnFlyer({
+        kind: bigKinds[i % bigKinds.length], palette: CAB_PALETTE_RAINBOW,
+        size: 36 + Math.random() * 32, mode: i % 2 ? 'cross' : 'inward', edge: i % 4,
+        dur: 840 + Math.random() * 380, delay: Math.random() * 400
+      });
+    }
+    premiumShakeUntil = clock + 560;
+  }
+  function applyCabinetTier(tier) {
+    if (!cabEl) return;
+    var fxCls = 'fx-' + (SET.fx === 'low' || SET.fx === 'high' ? SET.fx : 'normal');
+    cabEl.className = tier && tier !== 'off' ? fxCls + ' fx-' + tier : fxCls;
+  }
+  function updateCabinetFX(now) {
+    var target = cabOverride;
+    if (!target) {
+      if (bonus && bonus.premium) target = 'premium';
+      else if (bonus) target = 'bonus';
+      else if (machine.state === 'st') target = 'rush';
+      else if (spin && spin.plan.reach && now - spin.start >= spin.tl.reachStart) target = 'reach';
+      else target = 'off';
+    }
+    if (target !== cabTierNow) {
+      cabTierNow = target;
+      applyCabinetTier(target);
+      if (target === 'off') clearCabinetFlyers();
+    }
+    if (target === 'premium' && !calm && SET.fx !== 'low' && now >= cabNextPremiumAt) {
+      cabNextPremiumAt = now + (SET.fx === 'high' ? 1300 : 1700);
+      spawnFlyer({
+        kind: Math.random() < 0.5 ? 'gimmick' : 'star', palette: CAB_PALETTE_RAINBOW,
+        size: 125 + Math.random() * 55, mode: 'cross', edge: Math.random() < 0.5 ? 0 : 1, big: true,
+        dur: 1100 + Math.random() * 300
+      });
+    }
+  }
+  // 検証用フック（自動テスト・スクリーンショット用。UIには出さない）
+  window.__cabinetFX = {
+    tier: function (name) {
+      if (!name || name === 'off' || name === 'none') { window.__cabinetFX.stop(); return; }
+      if (name !== 'reach' && name !== 'bonus' && name !== 'premium' && name !== 'rush') return;
+      cabOverride = name;
+      cabTierNow = name;
+      applyCabinetTier(name);
+      if (name === 'reach') cabBurstReach();
+      else if (name === 'bonus') cabBurstBonus();
+      else if (name === 'premium') { cabBurstPremium(); cabNextPremiumAt = clock + 1500; }
+      else if (name === 'rush') cabBurstRound();
+    },
+    stop: function () {
+      cabOverride = null;
+      cabTierNow = 'off';
+      premiumShakeUntil = 0;
+      clearCabinetFlyers();
+      applyCabinetTier('off');
+      syncSubDrone();
+    }
+  };
 
   // ================================================================ 盤面と入賞
   board.onHeso = function () {
@@ -887,7 +1352,7 @@ footer.bottom a { color: var(--pink-d); }
       if (ev.telop) showTelop(ev.telop.text, ev.telop.pct, ev.telop.ms);
       ev.sfx.forEach(function (k) { SFX[k](); });
     }
-    if (p.reach && !spin.riserPlayed && t >= spin.tl.reachStart) { spin.riserPlayed = true; SFX.riser(); bassDrop(92, 42, 0.5, 0.55); }
+    if (p.reach && !spin.riserPlayed && t >= spin.tl.reachStart) { spin.riserPlayed = true; SFX.riser(); bassDrop(92, 42, 0.5, 0.55); cabBurstReach(); }
     if (t >= p.duration) {
       var res = machine.endSpin();
       spin = null;
@@ -903,7 +1368,9 @@ footer.bottom a { color: var(--pink-d); }
   function startBonus(now, plan) {
     bonus = { phase: 'intro', phaseStart: now, rounds: plan.rounds, round: 0, symbol: plan.symbols[0], next: plan.next, premium: plan.premium, fromST: plan.stateAtStart === 'st', count: 0, slashed: false };
     parts = []; partsAt = now; burst(60);
+    if (plan.premium) { cabBurstPremium(); cabNextPremiumAt = now + 1500; } else { cabBurstBonus(); }
     SFX.fanfare(plan.premium);
+    syncSubDrone();
     if (SET.vib && navigator.vibrate) navigator.vibrate(plan.premium ? [70, 50, 140] : 70);
     say((plan.premium ? '7揃い！ プレミアム大当たり（10R＋RUSH確定）' : '大当たり！ ' + plan.rounds + 'R') + (auto ? '｜大当たり中はAUTO発射を止めます' : ''));
   }
@@ -911,7 +1378,7 @@ footer.bottom a { color: var(--pink-d); }
     if (!bonus) { board.attackerOpen = false; return; }
     var dt = now - bonus.phaseStart;
     if (bonus.phase === 'intro' && dt > 2200) {
-      bonus.phase = 'round'; bonus.phaseStart = now; board.attackerOpen = true; SFX.round(); bassDrop(100, 44, 0.35, 0.55);
+      bonus.phase = 'round'; bonus.phaseStart = now; board.attackerOpen = true; SFX.round(); bassDrop(100, 44, 0.35, 0.55); cabBurstRound();
     } else if (bonus.phase === 'round') {
       var ms = roundMs();
       var c = Math.min(10, Math.floor(dt / ms * 10));
@@ -923,7 +1390,7 @@ footer.bottom a { color: var(--pink-d); }
         if (r.done) {
           bonus.phase = 'ending'; board.attackerOpen = false; SFX.win();
           if (bonus.premium) bassDrop(140, 32, 1.0, 1.0); else bassDrop(110, 40, 0.6, 0.6);
-        } else { SFX.round(); bassDrop(100, 44, 0.35, 0.55); }
+        } else { SFX.round(); bassDrop(100, 44, 0.35, 0.55); cabBurstRound(); }
       }
     } else if (bonus.phase === 'ending' && dt > 2400) {
       var wasChain = machine.chain;
@@ -931,6 +1398,7 @@ footer.bottom a { color: var(--pink-d); }
       if (machine.state === 'st') say('RUSH中（ST ' + machine.stLeft + '回）｜連チャン ' + wasChain + '回');
       else say('時短中（' + machine.jitanLeft + '回）｜ここで当てると連チャン');
       bonus = null;
+      syncSubDrone();
     }
   }
 
@@ -1300,7 +1768,7 @@ footer.bottom a { color: var(--pink-d); }
       var zoom = calm ? 1 : dt < 220 ? 0.6 + 0.45 * dt / 220 : dt < 360 ? 1.05 - 0.05 * (dt - 220) / 140 : 1;
       // プレミアム／7図柄は二段階昇格：銀白の仮タイトル → 850msから斜め斬撃 → 1000msで金タイトル
       var promo = bonus.premium === true || bonus.symbol === 7, silver = promo && dt < 1000;
-      if (promo && !silver && !bonus.slashed) { bonus.slashed = true; burst(46); }
+      if (promo && !silver && !bonus.slashed) { bonus.slashed = true; burst(46); cabBurstPremium(); }
       c.save(); c.translate(cx, r.y + 140); c.scale(zoom, zoom);
       glow(c, 0, 0, 70, silver ? '#dfe6ee' : '#ffc93c', 0.55);
       if (silver) drawBonusTitleSilver(c, '大当たり', 30);
@@ -1542,9 +2010,18 @@ footer.bottom a { color: var(--pink-d); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (staticLayer) ctx.drawImage(staticLayer, 0, 0);
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
-    if (bonus && bonus.phase === 'intro' && !calm && SET.fx !== 'low') { // 大当たり直後の盤面シェイク
-      var shk = Math.max(0, 1 - (now - bonus.phaseStart) / 420); if (shk > 0) ctx.translate((Math.random() - 0.5) * 2 * (bonus.premium ? 5 : 2.5) * shk, (Math.random() - 0.5) * 2 * (bonus.premium ? 5 : 2.5) * shk);
+    var shakeAmt = 0;
+    if (!calm && SET.fx !== 'low') { // 大当たり直後・プレミアム時の盤面シェイク連動
+      if (bonus && bonus.phase === 'intro') {
+        var shk = Math.max(0, 1 - (now - bonus.phaseStart) / 420);
+        if (shk > 0) shakeAmt = Math.max(shakeAmt, (bonus.premium ? 6 : 2.8) * shk);
+      }
+      if (now < premiumShakeUntil) {
+        var pshk = Math.max(0, (premiumShakeUntil - now) / 560);
+        shakeAmt = Math.max(shakeAmt, 6 * pshk);
+      }
     }
+    if (shakeAmt > 0) ctx.translate((Math.random() - 0.5) * 2 * shakeAmt, (Math.random() - 0.5) * 2 * shakeAmt);
     drawLCD(now);
     drawDynamic(now);
     drawLamps(now);
@@ -1678,6 +2155,8 @@ footer.bottom a { color: var(--pink-d); }
   function applySettings() {
     FIRE_MS = SET.fireFast ? 170 : 250;
     applyAudio();
+    applyCabinetTier(cabTierNow);
+    if (SET.fx === 'low') clearCabinetFlyers();
   }
   var SEG_KEYS = {
     'set-bass': { get: function () { return String(SET.bass); }, set: function (v) { SET.bass = Number(v); } },
@@ -1720,6 +2199,8 @@ footer.bottom a { color: var(--pink-d); }
   function setMode(mode) {
     machine.setMode(mode);
     spin = null; bonus = null; board.attackerOpen = false; relNow = null;
+    cabOverride = null; cabTierNow = 'off'; premiumShakeUntil = 0;
+    clearCabinetFlyers(); applyCabinetTier('off'); syncSubDrone();
     board.balls = []; // machine.lastSymbols は machine.setMode で消える
     hideTelop();
     document.getElementById('mode-honkaku').setAttribute('aria-pressed', mode === 'honkaku' ? 'true' : 'false');
@@ -1732,7 +2213,7 @@ footer.bottom a { color: var(--pink-d); }
   var muteBtn = document.getElementById('mute');
   muteBtn.addEventListener('click', function () {
     muted = !muted; unlockAudio();
-    if (master) master.gain.value = muted ? 0 : SET.vol / 100;
+    applyAudio();
     muteBtn.setAttribute('aria-pressed', muted ? 'false' : 'true'); // 押された状態＝音が出ている
     muteBtn.textContent = muted ? '音 OFF' : '音 ON';
   });
@@ -1785,6 +2266,8 @@ footer.bottom a { color: var(--pink-d); }
     updateDensapo(now);
     updateSpin(now);
     updateBonus(now);
+    syncSubDrone();
+    updateCabinetFX(now);
     bgm(now);
     render(now);
     updateStats(now);
