@@ -41,50 +41,43 @@
     return rest === undefined ? keys[keys.length - 1] : rest;
   }
 
-  // ---------------------------------------------------------------- スペック（設計書§1）
+  // ---------------------------------------------------------------- スペック（継続率80%固定 連チャンモデル）
+  var RUSH_CONTINUE_RATE = 0.80; // RUSH中の継続率（全モード・全設定共通で80%固定）
   var SPECS = {
     honkaku: {
       id: 'honkaku', label: '本格モード',
-      pNormal: 1 / 99.9, pST: 1 / 49.9, stSpins: 60, jitanSpins: 50
+      pNormal: 1 / 99.9, pRush: RUSH_CONTINUE_RATE, pST: RUSH_CONTINUE_RATE, stSpins: 1, jitanSpins: 0
     },
-    // Vチャレンジ：設計書に数値がないため独自に決めた値（README参照）
+    // Vチャレンジ：設計書に数値がないため独自に決めた値（README参照）。RUSH継続率は80%固定
     vchallenge: {
       id: 'vchallenge', label: 'Vチャレンジ',
-      pNormal: 1 / 9.9, pST: 1 / 9.9, stSpins: 10, jitanSpins: 10
+      pNormal: 1 / 9.9, pRush: RUSH_CONTINUE_RATE, pST: RUSH_CONTINUE_RATE, stSpins: 1, jitanSpins: 0
     }
   };
 
-  var ALLOC_INITIAL = [ // 初当たり・時短中の当たり
+  var ALLOC_INITIAL = [ // 初当たり（全設定共通：必ずRUSH突入。ラウンド振り分けは出玉量の違い）
     { w: 0.5, rounds: 10, next: 'st' },
-    { w: 0.3, rounds: 5, next: 'jitan' },
-    { w: 0.2, rounds: 3, next: 'jitan' }
+    { w: 0.3, rounds: 5, next: 'st' },
+    { w: 0.2, rounds: 3, next: 'st' }
   ];
-  var ALLOC_RUSH = [ // RUSH（ST）中の当たり。すべてST再突入
+  var ALLOC_RUSH = [ // RUSH中の継続当たり。すべてRUSH継続
     { w: 0.6, rounds: 10, next: 'st' },
     { w: 0.4, rounds: 5, next: 'st' }
   ];
   // ---------------------------------------------------------------- 設定1〜6（実機の「設定」に相当）
-  // pMul: 通常時（時短中も含む）の大当たり確率に掛ける倍率。設定4＝現行スペックそのまま（デフォルト）。
-  // rush10: 初当たり・時短中当たりの「10R＋RUSH」振り分け。残りは 5R時短:3R時短 = 3:2 で配分する。
-  // RUSH（ST）中の確率・振り分け・ST回数は全設定共通（継続率は変えない）。
+  // pMul: 通常時（初当たり）の大当たり確率に掛ける倍率。設定4＝現行スペックそのまま（デフォルト）。
+  // 設定が効くのは初当たり確率のみ。RUSH突入100%・RUSH継続率80%・ラウンド振り分けは全設定共通で固定。
   var SETTINGS = {
-    1: { pMul: 0.80, rush10: 0.46 },
-    2: { pMul: 0.88, rush10: 0.47 },
-    3: { pMul: 0.95, rush10: 0.48 },
-    4: { pMul: 1.00, rush10: 0.50 },
-    5: { pMul: 1.08, rush10: 0.52 },
-    6: { pMul: 1.16, rush10: 0.54 }
+    1: { pMul: 0.80 },
+    2: { pMul: 0.88 },
+    3: { pMul: 0.95 },
+    4: { pMul: 1.00 },
+    5: { pMul: 1.08 },
+    6: { pMul: 1.16 }
   };
   var DEFAULT_SETTING = 4;
   function allocInitialFor(setting) {
-    var s = SETTINGS[setting] || SETTINGS[DEFAULT_SETTING];
-    if (s.rush10 === ALLOC_INITIAL[0].w) return ALLOC_INITIAL; // 設定4は現行の表をそのまま使う
-    var rest = 1 - s.rush10;
-    return [
-      { w: s.rush10, rounds: 10, next: 'st' },
-      { w: rest * 0.6, rounds: 5, next: 'jitan' },
-      { w: rest * 0.4, rounds: 3, next: 'jitan' }
-    ];
+    return ALLOC_INITIAL;
   }
 
   var BALLS_PER_ROUND = 100;   // 賞球10玉×10カウント
@@ -104,9 +97,9 @@
     { n: 6, name: '杖', motif: 'wand' },
     { n: 7, name: 'ほめられリボン', motif: 'ribbon' }
   ];
-  var SYM_RUSH_10R = { 1: 3, 3: 3, 5: 3, 7: 1 }; // 7は10R+RUSHのときだけ
+  var SYM_RUSH_10R = { 1: 3, 3: 3, 5: 3, 7: 1 }; // 7は10Rプレミアムのときだけ
   var SYM_RUSH_5R = { 1: 1, 3: 1, 5: 1 };
-  var SYM_JITAN = { 2: 1, 4: 1, 6: 1 };
+  var SYM_INITIAL_LOW = { 2: 1, 4: 1, 6: 1 };    // 初当たり5R/3R用（どの図柄でもRUSH突入）
 
   // ---------------------------------------------------------------- 演出カタログ（設計書§2）
   // R: 表示する信頼度（設計書の目安値）。fHit: 当たり時にその演出が選ばれる割合。
@@ -211,16 +204,53 @@
     return (p * fh) / (p * fh + (1 - p) * fm);
   }
 
+  // RUSH中（継続率80%など高継続率で通常逆算が成立しない状態）の演出テーブル。
+  // 当たり側は通常時と同じ fHit を使い、ハズレ側（終了側）は強い演出ほど出にくい重みにして期待度の序列を保つ。
+  var RUSH_HOLD_MISS = { blue: 0.22, green: 0.18, red: 0.11, gold: 0.04, rainbow: 0.004 };
+  var RUSH_REACH_MISS_TOTAL = 0.75; // 終了時のリーチ発生率（残り25%はリーチなし終了）
+  var RUSH_GROUP_MISS = 0.02;
+  function buildRushHoldTable(items, p) {
+    var hit = {}, miss = {}, sumHit = 0, sumMiss = 0, i;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      hit[it.id] = it.fHit; sumHit += it.fHit;
+      if (it.R == null) continue;
+      var w = RUSH_HOLD_MISS[it.id] || 0;
+      miss[it.id] = w; sumMiss += w;
+    }
+    return { p: p, hit: hit, miss: miss, missRest: 1 - sumMiss, hitSum: sumHit, feasible: sumMiss <= 1, rush: true };
+  }
+  function buildRushReachTable(items, p) {
+    var hit = {}, miss = {}, sumHit = 0, rawSum = 0, i;
+    for (i = 0; i < items.length; i++) {
+      hit[items[i].id] = items[i].fHit; sumHit += items[i].fHit;
+      rawSum += items[i].fHit * (1 - items[i].R);
+    }
+    var sumMiss = 0;
+    for (i = 0; i < items.length; i++) {
+      var w = RUSH_REACH_MISS_TOTAL * (items[i].fHit * (1 - items[i].R)) / rawSum;
+      miss[items[i].id] = w; sumMiss += w;
+    }
+    return { p: p, hit: hit, miss: miss, missRest: 1 - sumMiss, hitSum: sumHit, feasible: sumMiss <= 1, rush: true };
+  }
+  function buildRushGroupTable(p) {
+    return { p: p, hit: { gun: GROUP.fHit }, miss: { gun: RUSH_GROUP_MISS }, missRest: 1 - RUSH_GROUP_MISS, hitSum: GROUP.fHit, feasible: true, rush: true };
+  }
+
   var tableCache = {};
   function tablesFor(p) {
     var key = p.toFixed(12);
     if (!tableCache[key]) {
       var holdItems = HOLD_COLORS.map(function (h) { return { id: h.id, R: h.R, fHit: h.fHit }; });
       var reachItems = REACHES.map(function (r) { return { id: r.id, R: r.R, fHit: r.fHit }; });
+      var hold = buildTable(holdItems, p);
+      var reach = buildTable(reachItems, p);
+      var group = buildTable([{ id: 'gun', R: GROUP.R, fHit: GROUP.fHit }], p);
+      var useRush = !hold.feasible || !reach.feasible || !group.feasible;
       tableCache[key] = {
-        hold: buildTable(holdItems, p),          // 余り = white
-        reach: buildTable(reachItems, p),        // 余り（ハズレ時）= リーチなし
-        group: buildTable([{ id: 'gun', R: GROUP.R, fHit: GROUP.fHit }], p) // 余り = 予告なし
+        hold: useRush ? buildRushHoldTable(holdItems, p) : hold,
+        reach: useRush ? buildRushReachTable(reachItems, p) : reach,
+        group: useRush ? buildRushGroupTable(p) : group
       };
     }
     return tableCache[key];
@@ -285,7 +315,7 @@
     this.lent = 0;          // 無料で補充した回数
   }
   Machine.prototype.resetState = function () {
-    this.state = 'normal';  // normal | st | jitan
+    this.state = 'normal';  // normal | st（RUSH中・継続率80%固定）
     this.stLeft = 0;
     this.jitanLeft = 0;
     this.holds = [];
@@ -295,6 +325,7 @@
     this.chain = 0;
     this.lastChain = 0;
     this.chainOut = 0;
+    this.lastChainOut = 0;
     this.spinsSinceHit = 0;
     this.lastSymbols = null; // 直前の変動で止まった図柄（待機画面の表示用）
   };
@@ -303,7 +334,7 @@
     this.spec = SPECS[mode];
     this.resetState();
   };
-  // 設定変更（1〜6）。保留や状態はそのまま、次の判定から新しい確率を使う
+  // 設定変更（1〜6）。保留や状態はそのまま、次の判定から新しい初当たり確率を使う（RUSH継続率は80%固定）
   Machine.prototype.setSetting = function (n) {
     n = Math.round(Number(n));
     if (!SETTINGS[n]) n = DEFAULT_SETTING;
@@ -312,12 +343,12 @@
     return n;
   };
   Machine.prototype.probFor = function (state) {
-    if (state === 'st') return this.spec.pST;
+    if (state === 'st') return this.spec.pRush;
     var mul = SETTINGS[this.setting].pMul;
     return mul === 1 ? this.spec.pNormal : this.spec.pNormal * mul;
   };
   Machine.prototype.prob = function () { return this.probFor(this.state); };
-  Machine.prototype.densapo = function () { return this.state === 'st' || this.state === 'jitan'; };
+  Machine.prototype.densapo = function () { return this.state === 'st'; };
 
   // 玉を1発打つ（持ち玉を1減らす）
   Machine.prototype.fire = function () {
@@ -357,8 +388,7 @@
     var p = this.probFor(stateAtStart);
     var hit = hold.u < p;
 
-    if (stateAtStart === 'st') this.stLeft -= 1;
-    if (stateAtStart === 'jitan') this.jitanLeft -= 1;
+    if (stateAtStart === 'st') this.stLeft = Math.max(0, this.stLeft - 1);
     this.totalSpins += 1;
     this.spinsSinceHit += 1;
 
@@ -372,7 +402,9 @@
       var alloc = pickAlloc(rng, stateAtStart === 'st' ? ALLOC_RUSH : this.allocInitial);
       plan.rounds = alloc.rounds;
       plan.next = alloc.next;
-      var symTable = alloc.next === 'st' ? (alloc.rounds === 10 ? SYM_RUSH_10R : SYM_RUSH_5R) : SYM_JITAN;
+      var symTable = stateAtStart === 'st'
+        ? (alloc.rounds === 10 ? SYM_RUSH_10R : SYM_RUSH_5R)
+        : (alloc.rounds === 10 ? SYM_RUSH_10R : SYM_INITIAL_LOW);
       var s = +weightedPick(rng, symTable);
       plan.symbols = [s, s, s];
       plan.premium = s === 7;
@@ -433,17 +465,28 @@
     }
     var ended = null;
     if (this.state === 'st' && this.stLeft <= 0) ended = 'st';
-    if (this.state === 'jitan' && this.jitanLeft <= 0) ended = 'jitan';
     if (ended) this.backToNormal();
     this.phase = 'idle';
-    return { hit: false, ended: ended };
+    return {
+      hit: false, ended: ended,
+      lastChain: ended ? this.lastChain : 0,
+      lastChainOut: ended ? this.lastChainOut : 0
+    };
   };
 
   Machine.prototype.backToNormal = function () {
     this.state = 'normal';
     this.stLeft = 0; this.jitanLeft = 0;
     this.lastChain = this.chain;
+    this.lastChainOut = this.chainOut;
     this.chain = 0;
+    // RUSH終了で通常へ戻るとき、残保留の事前判定色も通常確率基準へ合わせる（乱数 u 自体は不変）
+    if (this.holds.length) {
+      var pNormal = this.probFor('normal');
+      for (var i = 0; i < this.holds.length; i++) {
+        this.holds[i].color = pickHoldColor(this.rng, this.holds[i].u < pNormal, pNormal);
+      }
+    }
   };
 
   // 1ラウンド消化（約100個）
@@ -456,13 +499,12 @@
     return { round: this.bonus.round, rounds: this.bonus.rounds, done: this.bonus.round >= this.bonus.rounds };
   };
 
-  // 大当たり終了：RUSH（ST）または時短へ
+  // 大当たり終了：必ずRUSH（継続率80%固定）へ突入・継続
   Machine.prototype.endBonus = function () {
     if (this.phase !== 'bonus') return null;
     while (this.bonus.round < this.bonus.rounds) this.completeRound();
-    var next = this.bonus.next;
-    if (next === 'st') { this.state = 'st'; this.stLeft = this.spec.stSpins; }
-    else { this.state = 'jitan'; this.jitanLeft = this.spec.jitanSpins; }
+    this.state = 'st';
+    this.stLeft = this.spec.stSpins;
     this.bonus = null;
     this.phase = 'idle';
     return { state: this.state };
@@ -486,16 +528,25 @@
   function spinEvents(plan, tl) {
     var ev = [];
     var hc = findById(HOLD_COLORS, plan.holdColor);
+    var tables = tablesFor(plan.p);
+    var sure = !!plan.kakutei;
     if (plan.kakutei) {
       // 確定演出の変動では先読みテロップを出さない（t=0 のテロップは確定演出の1つだけ）
       var k = findById(KAKUTEI, plan.kakutei);
       ev.push({ at: 0, key: 'kakutei', sfx: ['kakutei'], telop: { text: k.name + '｜大当たり確定演出', pct: 100, ms: 1600 } });
     } else {
       var pre = [];
-      if (hc && hc.R != null) pre.push({ text: hc.label + '（' + hc.scene + '）', pct: Math.round(hc.R * 100) });
-      if (plan.group) pre.push({ text: GROUP.name, pct: Math.round(GROUP.R * 100) });
+      if (hc && hc.R != null) {
+        var hPct = Math.round((tables.hold.rush ? reliabilityOf(tables.hold, hc.id, 'white') : hc.R) * 100);
+        pre.push({ text: hc.label + '（' + hc.scene + '）', pct: hPct });
+      }
+      if (plan.group) {
+        var gPct = Math.round((tables.group.rush ? reliabilityOf(tables.group, 'gun') : GROUP.R) * 100);
+        pre.push({ text: GROUP.name, pct: gPct });
+      }
       if (pre.length) {
         var best = pre.reduce(function (a, b) { return a.pct >= b.pct ? a : b; });
+        if (best.pct >= 100) sure = true;
         ev.push({ at: 0, key: 'pre', sfx: ['telop'], telop: { text: best.text, pct: best.pct, ms: 2200 } });
       }
     }
@@ -503,9 +554,10 @@
     ev.push({ at: tl.r, key: 'r', sfx: ['stop'] });
     if (plan.reach) {
       var rc = findById(REACHES, plan.reach);
-      // 確定演出のあとのリーチは信頼度を下げずに「確定」のまま表示する
+      var rPct = Math.round((tables.reach.rush ? reliabilityOf(tables.reach, rc.id, 'none') : rc.R) * 100);
+      // 確定演出（またはRUSH中虹保留など確定扱い）のあとのリーチは信頼度を下げずに「確定」のまま表示する
       ev.push({ at: tl.reachStart, key: 'reach', sfx: ['reach'],
-        telop: { text: rc.tier + '「' + rc.name + '」', pct: plan.kakutei ? 100 : Math.round(rc.R * 100), ms: 2800 } });
+        telop: { text: rc.tier + '「' + rc.name + '」', pct: sure ? 100 : rPct, ms: 2800 } });
       var span = (tl.resultAt - tl.reachStart) / rc.steps.length;
       for (var s = 1; s < rc.steps.length; s++) ev.push({ at: tl.reachStart + span * s, key: 'step' + s, sfx: ['step'] });
       if (plan.revival) {
@@ -544,6 +596,7 @@
     mulberry32: mulberry32,
     weightedPick: weightedPick,
     SPECS: SPECS,
+    RUSH_CONTINUE_RATE: RUSH_CONTINUE_RATE,
     ALLOC_INITIAL: ALLOC_INITIAL,
     ALLOC_RUSH: ALLOC_RUSH,
     SETTINGS: SETTINGS,

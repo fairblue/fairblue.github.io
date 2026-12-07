@@ -5,10 +5,11 @@
  *  - 抽選・状態遷移・先読みティア・演出プランの決定をDOM非依存の純粋ロジックとして提供する。
  *  - 外部依存なし、ES2019範囲、UMD風エクスポート（ブラウザ: window.PachiLogic / Node: module.exports）。
  *  - 先読みティア（0〜5）ごとに条件付き当選確率を単調増加させつつ、
- *    全確率の公式により加重平均が仕様値（通常 1/119.8、覚醒RUSH 1/31.5）へ厳密一致するよう設計。
- *  - 独自設定：RUSHはST46回転（1 - (1 - 1/31.5)^46 ≒ 77.3%、設計書の継続率約77%相当に対応）。
- *  - 設定1〜6（2026-12-07追加）：通常時確率と覚醒RUSH突入率を段階化。デフォルト設定4＝現行スペック（SPEC）と完全一致。
- *    RUSH中確率（1/31.5）・ST46回転・時短100回転は全設定共通。setSetting(n) で抽選に反映される。
+ *    全確率の公式により加重平均が仕様値（通常 1/119.8、覚醒RUSH 継続率80%固定）へ厳密一致するよう設計。
+ *  - 連チャンモデル：大当りを引いたら100%「覚醒RUSH」に突入。RUSH中は変動ごとに継続率80%固定で継続抽選を行い、
+ *    継続＝次の大当り（+1連・ラウンド出玉加算）、20%でRUSH終了（リザルト表示後に通常復帰・時短なし）。
+ *  - 設定1〜6：通常時の大当り確率のみ段階化（設定1=1/132〜設定6=1/108、デフォルト設定4=1/119.8）。
+ *    覚醒RUSH突入率（100%）および継続率（80%固定）は全設定共通。setSetting(n) で抽選に反映される。
  */
 (function (root, factory) {
   var api = factory();
@@ -38,13 +39,12 @@
 
   var SPEC = Object.freeze({
     probNormal: 1 / 119.8,
-    probRush: 1 / 31.5,
-    rushEntryRate: 0.55,
-    jitanSpins: 100,
+    rushEntryRate: 1.0,        // 大当り時は100%「覚醒RUSH」突入
+    rushContinueRate: 0.80,    // 覚醒RUSH中は変動ごとに継続率80%固定（平均約5連）
+    jitanSpins: 0,             // 時短は廃止（100%突入・80%継続モデルに整理）
     payoutPerRound: COUNTS_PER_ROUND * BALLS_PER_COUNT, // 120玉
     countsPerRound: COUNTS_PER_ROUND,
-    ballsPerCount: BALLS_PER_COUNT,
-    rushStSpins: 46 // 独自設定：ST46回転で継続率約77.3%（RUSH中大当たりは全てRUSH継続）
+    ballsPerCount: BALLS_PER_COUNT
   });
 
   // ---------------------------------------------------------------- 図柄・先読み分布テーブル
@@ -67,31 +67,31 @@
     return result;
   }
 
-  // 通常・時短時（合計 = 1/119.8 ≒ 0.0083472）
+  // 通常時（合計 = 1/119.8 ≒ 0.0083472）
   // Tier 0: ~0.24%, Tier 1: 1.0%, Tier 2: 3.5%, Tier 3: 12%, Tier 4: 32%, Tier 5: 100%
   var HIT_PROB_BY_TIER_NORMAL = buildConditionalHitProbs(
     SPEC.probNormal,
     [0, 0.01, 0.035, 0.12, 0.32, 1.0]
   );
 
-  // 覚醒RUSH時（合計 = 1/31.5 ≒ 0.0317460）
-  // Tier 0: ~1.66%, Tier 1: 4.0%, Tier 2: 12%, Tier 3: 35%, Tier 4: 70%, Tier 5: 100%
+  // 覚醒RUSH時（変動ごとの継続抽選：加重平均 = 厳密に 0.80 = 80%固定）
+  // Tier 0: ~78.01%, Tier 1: 88%, Tier 2: 93%, Tier 3: 97%, Tier 4: 99%, Tier 5: 100%
   var HIT_PROB_BY_TIER_RUSH = buildConditionalHitProbs(
-    SPEC.probRush,
-    [0, 0.04, 0.12, 0.35, 0.70, 1.0]
+    SPEC.rushContinueRate,
+    [0, 0.88, 0.93, 0.97, 0.99, 1.0]
   );
 
   // ---------------------------------------------------------------- 設定1〜6
-  // 通常時（時短中含む）の大当り確率と覚醒RUSH突入率を段階化。設定4＝現行スペック。
+  // 設定が効くのは通常時の大当り確率のみ。RUSH突入率(100%)・継続率(80%固定)は全設定共通。
   var DEFAULT_SETTING = 4;
   var SETTINGS = Object.freeze([
     null,
-    Object.freeze({ setting: 1, denom: 132,   probNormal: 1 / 132,   probRush: SPEC.probRush, rushEntryRate: 0.52 }),
-    Object.freeze({ setting: 2, denom: 128,   probNormal: 1 / 128,   probRush: SPEC.probRush, rushEntryRate: 0.53 }),
-    Object.freeze({ setting: 3, denom: 124,   probNormal: 1 / 124,   probRush: SPEC.probRush, rushEntryRate: 0.54 }),
-    Object.freeze({ setting: 4, denom: 119.8, probNormal: SPEC.probNormal, probRush: SPEC.probRush, rushEntryRate: SPEC.rushEntryRate }),
-    Object.freeze({ setting: 5, denom: 114,   probNormal: 1 / 114,   probRush: SPEC.probRush, rushEntryRate: 0.565 }),
-    Object.freeze({ setting: 6, denom: 108,   probNormal: 1 / 108,   probRush: SPEC.probRush, rushEntryRate: 0.58 })
+    Object.freeze({ setting: 1, denom: 132,   probNormal: 1 / 132,   rushEntryRate: SPEC.rushEntryRate, rushContinueRate: SPEC.rushContinueRate }),
+    Object.freeze({ setting: 2, denom: 128,   probNormal: 1 / 128,   rushEntryRate: SPEC.rushEntryRate, rushContinueRate: SPEC.rushContinueRate }),
+    Object.freeze({ setting: 3, denom: 124,   probNormal: 1 / 124,   rushEntryRate: SPEC.rushEntryRate, rushContinueRate: SPEC.rushContinueRate }),
+    Object.freeze({ setting: 4, denom: 119.8, probNormal: SPEC.probNormal, rushEntryRate: SPEC.rushEntryRate, rushContinueRate: SPEC.rushContinueRate }),
+    Object.freeze({ setting: 5, denom: 114,   probNormal: 1 / 114,   rushEntryRate: SPEC.rushEntryRate, rushContinueRate: SPEC.rushContinueRate }),
+    Object.freeze({ setting: 6, denom: 108,   probNormal: 1 / 108,   rushEntryRate: SPEC.rushEntryRate, rushContinueRate: SPEC.rushContinueRate })
   ]);
 
   // 設定ごとの通常時ティア別条件付き確率（上位ティアは共通、Tier 0 で加重平均を各設定値へ厳密一致）
@@ -174,7 +174,7 @@
     var mode = params.mode;
     var rush = params.rush;
     var rounds = params.rounds;
-    var isFast = mode === 'rush' || mode === 'jitan';
+    var isFast = mode === 'rush';
 
     var reachTier = 0;
     var gijiRen = 0;
@@ -191,14 +191,16 @@
       } else if (tier >= 2) {
         reachTier = rReach < 0.60 ? 3 : rReach < 0.92 ? 2 : 1;
       } else if (isFast) {
-        reachTier = rReach < 0.50 ? 3 : rReach < 0.85 ? 2 : 1;
+        reachTier = rReach < 0.40 ? 3 : rReach < 0.80 ? 2 : 1;
       } else {
         reachTier = rReach < 0.55 ? 3 : rReach < 0.90 ? 2 : 1;
       }
 
-      // 疑似連（0〜3）
+      // 疑似連（0〜3：RUSH中はテンポ重視で控えめ）
       var rGiji = rand();
-      if (reachTier === 3) {
+      if (isFast) {
+        gijiRen = rGiji < 0.12 ? 2 : rGiji < 0.30 ? 1 : 0;
+      } else if (reachTier === 3) {
         gijiRen = rGiji < 0.40 ? 3 : rGiji < 0.78 ? 2 : rGiji < 0.93 ? 1 : 0;
       } else if (reachTier === 2) {
         gijiRen = rGiji < 0.20 ? 3 : rGiji < 0.55 ? 2 : rGiji < 0.80 ? 1 : 0;
@@ -235,41 +237,49 @@
       revival = false;
       premium = false;
 
-      // ハズレリーチ（全体で約8〜12%程度）
-      var missReachProb = MISS_REACH_PROB_BY_TIER[tier];
-      if (rand() < missReachProb) {
-        var rMissReach = rand();
-        if (tier >= 3) {
-          reachTier = rMissReach < 0.35 ? 3 : rMissReach < 0.80 ? 2 : 1;
-        } else if (tier === 2) {
-          reachTier = rMissReach < 0.18 ? 3 : rMissReach < 0.60 ? 2 : 1;
-        } else {
-          reachTier = rMissReach < 0.08 ? 3 : rMissReach < 0.42 ? 2 : 1;
-        }
+      if (mode === 'rush') {
+        // 覚醒RUSH終了（20%）時は必ず継続ジャッジ（リーチ）を経由して終了を演出する
+        reachTier = rand() < 0.35 ? 2 : 1;
+        gijiRen = 0;
+        sakibare = false;
+        zone = false;
       } else {
-        reachTier = 0;
-      }
-
-      // ハズレ時の疑似連（0〜3）
-      if (reachTier === 0) {
-        gijiRen = rand() < 0.015 ? 1 : 0;
-      } else {
-        var rMissGiji = rand();
-        if (reachTier === 3) {
-          gijiRen = rMissGiji < 0.15 ? 3 : rMissGiji < 0.55 ? 2 : rMissGiji < 0.85 ? 1 : 0;
-        } else if (reachTier === 2) {
-          gijiRen = rMissGiji < 0.05 ? 3 : rMissGiji < 0.25 ? 2 : rMissGiji < 0.60 ? 1 : 0;
+        // 通常時ハズレリーチ（全体で約8〜12%程度）
+        var missReachProb = MISS_REACH_PROB_BY_TIER[tier];
+        if (rand() < missReachProb) {
+          var rMissReach = rand();
+          if (tier >= 3) {
+            reachTier = rMissReach < 0.35 ? 3 : rMissReach < 0.80 ? 2 : 1;
+          } else if (tier === 2) {
+            reachTier = rMissReach < 0.18 ? 3 : rMissReach < 0.60 ? 2 : 1;
+          } else {
+            reachTier = rMissReach < 0.08 ? 3 : rMissReach < 0.42 ? 2 : 1;
+          }
         } else {
-          gijiRen = rMissGiji < 0.25 ? 1 : 0;
+          reachTier = 0;
         }
-      }
 
-      // ハズレ時の先バレ
-      sakibare = rand() < MISS_SAKIBARE_PROB_BY_TIER[tier];
+        // ハズレ時の疑似連（0〜3）
+        if (reachTier === 0) {
+          gijiRen = rand() < 0.015 ? 1 : 0;
+        } else {
+          var rMissGiji = rand();
+          if (reachTier === 3) {
+            gijiRen = rMissGiji < 0.15 ? 3 : rMissGiji < 0.55 ? 2 : rMissGiji < 0.85 ? 1 : 0;
+          } else if (reachTier === 2) {
+            gijiRen = rMissGiji < 0.05 ? 3 : rMissGiji < 0.25 ? 2 : rMissGiji < 0.60 ? 1 : 0;
+          } else {
+            gijiRen = rMissGiji < 0.25 ? 1 : 0;
+          }
+        }
 
-      // ハズレ時の特殊ゾーン（上位リーチ時のみ低確率）
-      if (reachTier >= 2) {
-        zone = rand() < (reachTier === 3 ? 0.22 : 0.08);
+        // ハズレ時の先バレ
+        sakibare = rand() < MISS_SAKIBARE_PROB_BY_TIER[tier];
+
+        // ハズレ時の特殊ゾーン（上位リーチ時のみ低確率）
+        if (reachTier >= 2) {
+          zone = rand() < (reachTier === 3 ? 0.22 : 0.08);
+        }
       }
     }
 
@@ -290,13 +300,15 @@
    */
   function createState() {
     return {
-      mode: 'normal', // 'normal' | 'rush' | 'jitan'
+      mode: 'normal', // 'normal' | 'rush'
       spins: 0,
       rushCount: 0,
       jitanLeft: 0,
-      rushLeft: 0,
       totalJackpots: 0,
-      chain: 0
+      chain: 0,
+      rushPayout: 0,
+      lastRushChain: 0,
+      lastRushPayout: 0
     };
   }
 
@@ -324,16 +336,15 @@
     var st = state || createState();
     var rand = normalizeRng(rng);
 
-    var prevMode = st.mode === 'rush' || st.mode === 'jitan' ? st.mode : 'normal';
-    var fastMode = prevMode === 'rush' || prevMode === 'jitan';
+    var prevMode = st.mode === 'rush' ? 'rush' : 'normal';
+    var fastMode = prevMode === 'rush';
 
     // 先読みティアの確定（未指定ならここで事前抽選）
     var tier = (holdTier === undefined || holdTier === null)
       ? drawHoldTier(rand)
       : clampTier(holdTier);
 
-    // モードと先読みティアに応じた大当たり抽選
-    var settingSpec = SETTINGS[currentSetting];
+    // モードと先読みティアに応じた抽選（通常時：設定別確率、RUSH中：継続率80%固定）
     var hitTable = prevMode === 'rush' ? HIT_PROB_BY_TIER_RUSH : HIT_PROB_BY_TIER_NORMAL_BY_SETTING[currentSetting];
     var hitProb = hitTable[tier];
     var hit = rand() < hitProb;
@@ -344,68 +355,44 @@
     var rounds = 0;
     var rush = false;
     var jitan = 0;
+    var rushEnded = false;
+    var rushSummary = null;
 
     if (hit) {
+      // 通常時・RUSH中ともに大当り時は必ず覚醒RUSH（突入率100%／継続率80%固定）
+      rush = true;
+      jitan = 0;
+      rounds = pickRounds(true, rand);
+      figure = pickFigure(true, rounds, rand);
+      var payout = rounds * SPEC.payoutPerRound;
+
       st.totalJackpots += 1;
-      if (prevMode === 'normal') {
-        st.chain = 1;
-      } else {
-        st.chain += 1;
-      }
+      st.rushCount += 1;
+      st.mode = 'rush';
+      st.jitanLeft = 0;
 
       if (prevMode === 'rush') {
-        // RUSH中の大当たりは全てRUSH継続（奇数図柄）
-        rush = true;
-        jitan = 0;
-        rounds = pickRounds(true, rand);
-        figure = pickFigure(true, rounds, rand);
-        st.mode = 'rush';
-        st.rushCount += 1;
-        st.rushLeft = SPEC.rushStSpins;
-        st.jitanLeft = 0;
+        st.chain = (st.chain || 0) + 1;
+        st.rushPayout = (st.rushPayout || 0) + payout;
       } else {
-        // 通常時・時短中の大当たり：設定別突入率（設定4＝55%）で奇数図柄→覚醒RUSH突入、残りは偶数図柄→通常＋時短100
-        rush = rand() < settingSpec.rushEntryRate;
-        if (rush) {
-          jitan = 0;
-          rounds = pickRounds(true, rand);
-          figure = pickFigure(true, rounds, rand);
-          st.mode = 'rush';
-          st.rushCount += 1;
-          st.rushLeft = SPEC.rushStSpins;
-          st.jitanLeft = 0;
-        } else {
-          jitan = SPEC.jitanSpins;
-          rounds = pickRounds(false, rand);
-          figure = pickFigure(false, rounds, rand);
-          st.mode = 'jitan';
-          st.jitanLeft = SPEC.jitanSpins;
-          st.rushLeft = 0;
-        }
+        st.chain = 1;
+        st.rushPayout = payout;
       }
     } else {
       // ハズレ時のモード更新
       if (prevMode === 'rush') {
-        // 手動で mode='rush' にされた場合も安全にSTカウントする
-        var currentRushLeft = typeof st.rushLeft === 'number' && st.rushLeft > 0
-          ? st.rushLeft
-          : SPEC.rushStSpins;
-        st.rushLeft = currentRushLeft - 1;
-        if (st.rushLeft <= 0) {
-          st.rushLeft = 0;
-          st.mode = 'normal';
-          st.chain = 0;
-        }
-      } else if (prevMode === 'jitan') {
-        var currentJitanLeft = typeof st.jitanLeft === 'number' && st.jitanLeft > 0
-          ? st.jitanLeft
-          : SPEC.jitanSpins;
-        st.jitanLeft = currentJitanLeft - 1;
-        if (st.jitanLeft <= 0) {
-          st.jitanLeft = 0;
-          st.mode = 'normal';
-          st.chain = 0;
-        }
+        // 20%を引いて覚醒RUSH終了 → リザルト情報を保存して通常モードへ復帰
+        rushEnded = true;
+        rushSummary = {
+          chain: st.chain || 0,
+          totalPayout: st.rushPayout || 0
+        };
+        st.lastRushChain = rushSummary.chain;
+        st.lastRushPayout = rushSummary.totalPayout;
+        st.mode = 'normal';
+        st.chain = 0;
+        st.rushPayout = 0;
+        st.jitanLeft = 0;
       }
     }
 
@@ -423,6 +410,8 @@
       rounds: rounds,
       rush: rush,
       jitan: jitan,
+      rushEnded: rushEnded,
+      rushSummary: rushSummary,
       reachTier: plan.reachTier,
       gijiRen: plan.gijiRen,
       sakibare: plan.sakibare,
@@ -431,13 +420,14 @@
       zone: plan.zone,
       payoutPerRound: SPEC.payoutPerRound,
       totalPayout: rounds * SPEC.payoutPerRound,
+      rushPayout: st.rushPayout,
+      chain: st.chain,
       holdTier: tier,
       setting: currentSetting,
       fastMode: fastMode,
       prevMode: prevMode,
       nextMode: st.mode,
       jitanLeft: st.jitanLeft,
-      rushLeft: st.rushLeft,
       state: st
     };
   }

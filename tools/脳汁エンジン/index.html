@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ドーパミン補充サイト（脳汁エンジン）</title>
 <meta name="description" content="疲れたときややる気が要るときに開いて、パチンコ級の演出でドーパミンを補充する無料サイト。先バレ・レバブル・役物落下・巨大カットイン・特殊ゾーンまで、通常回転やテストボタンでいつでも音・光・振動を浴びられます。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LPuZHDEJrGw/PmBL8R23jl92Qw1doTgymFgBPYCAR5M=' https://gc.zgo.at; style-src 'sha256-x+hRU8DVa2yBj2lH1Rsn/t4c5N/42lg+cutsyj8mrmw='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BM/+3PHdiDRTp0XAvELXA6f1X5GNle0ilEEgAi+ZwCM=' https://gc.zgo.at; style-src 'sha256-cF/i209N35SZpMeIzP0PUIOcwiv5FnZrFTIOCNg9TL0='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ドーパミン補充サイト（脳汁エンジン）">
 <meta property="og:description" content="疲れたときややる気が要るときに開いて、パチンコ級の演出でドーパミンを補充するサイト。通常回転やテストボタンから、先バレ・レバブル・役物落下などの演出をいつでも浴びられます。">
@@ -2372,6 +2372,243 @@
     border-color: #26355a;
   }
 
+  /* =========================================================================
+     連チャンモデル（継続率80%固定）：連チャン中常時HUD ＆ 終了リザルト
+  ========================================================================= */
+  #renchan-hud {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(35, 10, 48, 0.92), rgba(76, 20, 12, 0.92), rgba(35, 10, 48, 0.92));
+    border: 1.5px solid rgba(255, 210, 63, 0.85);
+    box-shadow: 0 0 18px rgba(255, 180, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+  }
+
+  #renchan-hud.active {
+    display: inline-flex;
+    animation: renchanHudIn 0.28s cubic-bezier(0.18, 1.25, 0.35, 1) forwards;
+  }
+
+  #renchan-hud.tier-rainbow {
+    border-color: rgba(0, 242, 255, 0.92);
+    background: linear-gradient(90deg, rgba(60, 10, 56, 0.94), rgba(16, 42, 74, 0.94), rgba(60, 10, 56, 0.94));
+    box-shadow: 0 0 22px rgba(255, 46, 245, 0.55), 0 0 36px rgba(0, 242, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  @keyframes renchanHudIn {
+    0%   { opacity: 0; transform: translateY(-6px) scale(0.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .rc-badge {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #09060d;
+    background: linear-gradient(90deg, #fff1a8, #ffd23f, #ff8c00);
+    box-shadow: 0 0 10px rgba(255, 210, 63, 0.65);
+    white-space: nowrap;
+  }
+
+  #renchan-hud.tier-rainbow .rc-badge {
+    color: #05050a;
+    background: linear-gradient(90deg, #ff5ee5, #ffd23f, #00f2ff);
+  }
+
+  .rc-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .rc-k {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: rgba(255, 238, 200, 0.8);
+  }
+
+  .rc-v {
+    font-size: 16px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #fff6cf;
+    text-shadow: 0 0 10px rgba(255, 210, 63, 0.85), 0 1px 0 #000;
+  }
+
+  .rc-v.rc-total {
+    color: #ffd23f;
+  }
+
+  .rc-v.pop {
+    animation: rcStatPop 0.42s cubic-bezier(0.15, 1.35, 0.35, 1);
+  }
+
+  @keyframes rcStatPop {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.42); color: #ffffff; text-shadow: 0 0 18px #ffd23f, 0 0 28px #ff2ef5; }
+    100% { transform: scale(1); }
+  }
+
+  .rc-sep {
+    width: 1px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  /* 連チャン終了リザルト表示（連チャン回数・累計獲得を大きく表示） */
+  #renchan-result {
+    position: absolute;
+    inset: 0;
+    z-index: 24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+    background: radial-gradient(ellipse at 50% 50%, rgba(5, 6, 14, 0.72), rgba(3, 4, 10, 0.88));
+  }
+
+  #renchan-result.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .rc-res-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: min(88%, 420px);
+    max-width: 92%;
+    padding: 22px 28px 20px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(16, 20, 32, 0.96), rgba(8, 10, 18, 0.98));
+    border: 1.5px solid rgba(150, 165, 195, 0.35);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.82);
+    transform: scale(0.94);
+    transition: transform 0.26s cubic-bezier(0.18, 1.2, 0.35, 1);
+  }
+
+  #renchan-result.show .rc-res-card {
+    transform: scale(1);
+  }
+
+  /* 1連（単発）＝冷たいリザルト */
+  #renchan-result.grade-cold .rc-res-card {
+    background: linear-gradient(180deg, rgba(14, 18, 28, 0.95), rgba(7, 9, 15, 0.97));
+    border-color: rgba(126, 139, 168, 0.36);
+  }
+  #renchan-result.grade-cold .rc-res-kicker { color: #8c9ab5; }
+  #renchan-result.grade-cold .rc-res-chain-val { color: #c7d1e3; text-shadow: 0 3px 0 #000; }
+  #renchan-result.grade-cold .rc-res-total-val { color: #d6deec; text-shadow: 0 3px 0 #000; }
+
+  /* 2〜4連＝ゴールド達成リザルト */
+  #renchan-result.grade-gold .rc-res-card {
+    background: linear-gradient(180deg, rgba(38, 22, 8, 0.96), rgba(14, 9, 6, 0.98));
+    border: 2px solid rgba(255, 210, 63, 0.85);
+    box-shadow: 0 0 36px rgba(255, 180, 0, 0.35), 0 18px 50px rgba(0, 0, 0, 0.85);
+  }
+  #renchan-result.grade-gold .rc-res-kicker { color: #ffd23f; }
+  #renchan-result.grade-gold .rc-res-chain-val {
+    color: #fff3b0;
+    text-shadow: 0 4px 0 #000, 0 0 22px rgba(255, 210, 63, 0.85);
+  }
+  #renchan-result.grade-gold .rc-res-total-val {
+    color: #ffd23f;
+    text-shadow: 0 4px 0 #000, 0 0 22px rgba(255, 160, 0, 0.85);
+  }
+
+  /* 5連以上＝虹オーバーリザルト */
+  #renchan-result.grade-rainbow .rc-res-card {
+    background: linear-gradient(160deg, rgba(44, 12, 54, 0.96), rgba(12, 24, 52, 0.97) 52%, rgba(44, 18, 12, 0.96));
+    border: 2px solid rgba(0, 242, 255, 0.9);
+    box-shadow: 0 0 42px rgba(255, 46, 245, 0.45), 0 0 60px rgba(0, 242, 255, 0.28), 0 18px 52px rgba(0, 0, 0, 0.88);
+  }
+  #renchan-result.grade-rainbow .rc-res-kicker { color: #00f2ff; }
+  #renchan-result.grade-rainbow .rc-res-chain-val {
+    background: linear-gradient(90deg, #ff5ee5, #ffd23f, #00ff9d, #00e5ff, #ff5ee5);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rainbowShift 1.4s linear infinite;
+    filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 16px rgba(255, 46, 245, 0.65));
+  }
+  #renchan-result.grade-rainbow .rc-res-total-val {
+    color: #ffe875;
+    text-shadow: 0 4px 0 #000, 0 0 24px rgba(255, 210, 63, 0.9), 0 0 42px rgba(255, 46, 245, 0.55);
+  }
+
+  .rc-res-kicker {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  .rc-res-title {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    color: #eef3ff;
+  }
+
+  .rc-res-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .rc-res-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(4, 6, 12, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .rc-res-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: rgba(210, 222, 242, 0.78);
+  }
+
+  .rc-res-chain-val,
+  .rc-res-total-val {
+    font-family: "Hiragino Kaku Gothic StdN", "Arial Black", "Impact", sans-serif;
+    font-size: clamp(28px, 4.2vw, 46px);
+    font-weight: 900;
+    line-height: 1.08;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .rc-res-sub {
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(210, 220, 238, 0.76);
+    text-align: center;
+  }
+
   /* 10-4：捲りの瞬間、冷えた画面を黄金→虹の光が一気に塗り替える（単発のスイープ） */
   #stage.makuri-burst::after {
     content: "";
@@ -2690,6 +2927,17 @@
     }
     #money-hud .mh-k { font-size: 8.5px; letter-spacing: 0.1em; }
     #money-hud .mh-v { font-size: 12.5px; }
+    #renchan-hud {
+      gap: 6px;
+      padding: 4px 10px;
+      flex-wrap: wrap;
+    }
+    .rc-badge { font-size: 9px; padding: 1.5px 6px; }
+    .rc-k { font-size: 9px; }
+    .rc-v { font-size: 13.5px; }
+    .rc-res-card { padding: 16px 16px 14px; }
+    .rc-res-grid { grid-template-columns: 1fr; gap: 8px; }
+    .rc-res-chain-val, .rc-res-total-val { font-size: 32px; }
     .tier-ladder {
       gap: 3px;
       padding: 4px 8px;
@@ -2822,12 +3070,12 @@
       <div class="setting-ctrl" role="group" aria-label="設定選択">
         <span class="setting-ctrl-label">設定</span>
         <div class="setting-btn-group" id="setting-btn-group">
-          <button type="button" class="setting-btn" data-setting="1" aria-pressed="false" title="設定1：1/50・RUSH継続56%">1</button>
-          <button type="button" class="setting-btn" data-setting="2" aria-pressed="false" title="設定2：1/47・RUSH継続57%">2</button>
-          <button type="button" class="setting-btn" data-setting="3" aria-pressed="false" title="設定3：1/44・RUSH継続59%">3</button>
-          <button type="button" class="setting-btn active" data-setting="4" aria-pressed="true" title="設定4：1/40・RUSH継続60%（標準）">4</button>
-          <button type="button" class="setting-btn" data-setting="5" aria-pressed="false" title="設定5：1/37・RUSH継続62%">5</button>
-          <button type="button" class="setting-btn" data-setting="6" aria-pressed="false" title="設定6：1/35・RUSH継続65%">6</button>
+          <button type="button" class="setting-btn" data-setting="1" aria-pressed="false" title="設定1：初当り1/50・天井140・連チャン継続率80%固定">1</button>
+          <button type="button" class="setting-btn" data-setting="2" aria-pressed="false" title="設定2：初当り1/47・天井135・連チャン継続率80%固定">2</button>
+          <button type="button" class="setting-btn" data-setting="3" aria-pressed="false" title="設定3：初当り1/44・天井128・連チャン継続率80%固定">3</button>
+          <button type="button" class="setting-btn active" data-setting="4" aria-pressed="true" title="設定4：初当り1/40・天井120・連チャン継続率80%固定（標準）">4</button>
+          <button type="button" class="setting-btn" data-setting="5" aria-pressed="false" title="設定5：初当り1/37・天井112・連チャン継続率80%固定">5</button>
+          <button type="button" class="setting-btn" data-setting="6" aria-pressed="false" title="設定6：初当り1/35・天井105・連チャン継続率80%固定">6</button>
         </div>
       </div>
 
@@ -2870,6 +3118,20 @@
                 <span class="mh-k">差玉</span>
                 <span class="mh-v" id="hud-diff">±0pt</span>
               </div>
+            </div>
+
+            <!-- 連チャン中 常時表示HUD（回数・累計獲得・継続率80%固定） -->
+            <div id="renchan-hud" aria-live="polite">
+              <span class="rc-badge" id="rc-hud-badge">連チャン継続80%</span>
+              <span class="rc-stat">
+                <span class="rc-k">連チャン</span>
+                <span class="rc-v" id="rc-hud-chain">1連</span>
+              </span>
+              <span class="rc-sep"></span>
+              <span class="rc-stat">
+                <span class="rc-k">累計獲得</span>
+                <span class="rc-v rc-total" id="rc-hud-total">1,500pt</span>
+              </span>
             </div>
 
             <!-- 厳密な色序列インジケータ: 白→青→緑→赤→金→虹 -->
@@ -3052,6 +3314,25 @@
         </div>
         <div id="payout-badge">+1500 UP!!</div>
 
+        <!-- Layer 3（前景）: 連チャン終了リザルト（連チャン回数・累計獲得を大きく表示） -->
+        <div id="renchan-result" class="grade-cold" aria-live="polite">
+          <div class="rc-res-card">
+            <div class="rc-res-kicker" id="rc-res-kicker">RENCHAN RESULT</div>
+            <div class="rc-res-title" id="rc-res-title">連チャン終了</div>
+            <div class="rc-res-grid">
+              <div class="rc-res-box">
+                <span class="rc-res-label">連チャン回数</span>
+                <span class="rc-res-chain-val" id="rc-res-chain">1連</span>
+              </div>
+              <div class="rc-res-box">
+                <span class="rc-res-label">累計獲得</span>
+                <span class="rc-res-total-val" id="rc-res-total">1,500pt</span>
+              </div>
+            </div>
+            <div class="rc-res-sub" id="rc-res-sub">継続率80%固定・連チャンモード終了</div>
+          </div>
+        </div>
+
         <!-- Layer 3（前景）: 当落ボタン / 長押し / 連打オーバーレイ -->
         <div id="judge-overlay">
           <div class="judge-hint" id="judge-hint">PUSH TO IMPACT</div>
@@ -3100,7 +3381,7 @@
         </div>
         <div class="setting-spec-bar" id="setting-spec-bar">
           <span class="setting-spec-badge" id="setting-spec-badge">設定4（標準）</span>
-          <span class="setting-spec-detail" id="setting-spec-detail">1/40 ・ RUSH突入45% / 継続60%</span>
+          <span class="setting-spec-detail" id="setting-spec-detail">1/40 ・ 天井120 ・ 連チャン継続率80%固定</span>
         </div>
         <div class="btn-row">
           <button id="btn-spin" class="ui-btn primary-spin" type="button">
@@ -3243,8 +3524,8 @@
 
         <button class="ui-btn test-btn accent-gold" id="test-sit-payout" type="button">
           <span class="btn-meta">
-            <span>5. RUSH（上乗せループ）</span>
-            <span class="btn-sub" id="rush-test-sub">継続率60%で1連ずつ抽選・即抜けあり（テストは残高に影響なし）</span>
+            <span>5. 連チャンRUSH（継続率80%固定）</span>
+            <span class="btn-sub" id="rush-test-sub">大当りから必ず突入・継続率80%固定で上乗せ増殖（テストは残高に影響なし）</span>
           </span>
           <span class="btn-key">Y</span>
         </button>
@@ -3522,17 +3803,19 @@
      第10節：圧縮確率バランス（DOM非依存の単一抽選器）＋ 設定1〜6スペック
      - 全入口（左打ちヘソ／通常回転ボタン／保留チャージ／オート）がここを通る
      - 結果は保留入賞時に確定し、保留色は結果から逆算（虹は当たり専用、赤でも外れる）
-     - 設定1(1/50)〜設定6(1/35)、デフォルトは現行スペックと一致する設定4(1/40)
+     - 設定1(1/50)〜設定6(1/35)、デフォルトは設定4(1/40)
+     - 大当り後は全設定共通で必ず連チャン突入、ラウンド継続率80%固定
   ========================================================================= */
   const SETTING_STORAGE_KEY = 'noji_engine_setting';
   const DEFAULT_SETTING = 4;
+  const RENCHAN_CONTINUE_RATE = 0.80; // 全設定共通：連チャン継続率80%固定
   const SETTING_SPECS = {
-    1: { level: 1, denom: 50, baseP: 1 / 50, ceiling: 140, rushEntryRate: 0.42, rushContinue: 0.56, label: '低設定' },
-    2: { level: 2, denom: 47, baseP: 1 / 47, ceiling: 135, rushEntryRate: 0.43, rushContinue: 0.57, label: 'やや辛' },
-    3: { level: 3, denom: 44, baseP: 1 / 44, ceiling: 128, rushEntryRate: 0.44, rushContinue: 0.59, label: '中間' },
-    4: { level: 4, denom: 40, baseP: 1 / 40, ceiling: 120, rushEntryRate: 0.45, rushContinue: 0.60, label: '標準' },
-    5: { level: 5, denom: 37, baseP: 1 / 37, ceiling: 112, rushEntryRate: 0.47, rushContinue: 0.62, label: '高設定' },
-    6: { level: 6, denom: 35, baseP: 1 / 35, ceiling: 105, rushEntryRate: 0.50, rushContinue: 0.65, label: '最高設定' }
+    1: { level: 1, denom: 50, baseP: 1 / 50, ceiling: 140, label: '低設定' },
+    2: { level: 2, denom: 47, baseP: 1 / 47, ceiling: 135, label: 'やや辛' },
+    3: { level: 3, denom: 44, baseP: 1 / 44, ceiling: 128, label: '中間' },
+    4: { level: 4, denom: 40, baseP: 1 / 40, ceiling: 120, label: '標準' },
+    5: { level: 5, denom: 37, baseP: 1 / 37, ceiling: 112, label: '高設定' },
+    6: { level: 6, denom: 35, baseP: 1 / 35, ceiling: 105, label: '最高設定' }
   };
 
   function loadSavedSetting() {
@@ -3550,24 +3833,30 @@
     ceiling: SETTING_SPECS[DEFAULT_SETTING].ceiling,
     spinCost: 25,
     startBalance: 10000,
-    normalPayout: 300,       // 通常大当り（RUSH非突入）
-    rushEntryRate: SETTING_SPECS[DEFAULT_SETTING].rushEntryRate,   // RUSH突入率
-    rushEntryPayout: 1000,   // RUSH突入ボーナス
-    rushHitPayout: 1000,     // RUSH中 1連ごとの上乗せ
-    rushContinue: SETTING_SPECS[DEFAULT_SETTING].rushContinue,     // RUSH継続率（初回で外れると即抜け）
+    rushEntryRate: 1.0,                 // 大当り時は必ず連チャン突入（100%固定）
+    rushEntryPayout: 1500,              // 初当り（1連目）の出玉
+    rushHitPayout: 1500,                // 連チャン継続時の基本出玉
+    rushSuperPayout: 3000,              // 上乗せ増殖ループの節目ボーナス（4, 7, 10連目…）
+    rushContinue: RENCHAN_CONTINUE_RATE,// 連チャン継続率80%固定（全設定共通）
     leadInMinHamari: 20,     // この回転数以上ハマってから引いた当たりは、寸止めを挟んでから出す
     leadInRate: 0.55,
     coldStart: 30,           // ハマり冷却が始まる回転数
     coldFull: 100            // 冷却が最大になる回転数
   };
 
+  // 連チャンラウンドごとの加算pt（累計：1500 → 3000 → 4500 → 7500 → 9000 → 10500 → 13500 → …）
+  function getRenchanRoundPayout(chain) {
+    if (chain >= 4 && (chain - 4) % 3 === 0) return NOJI_ODDS.rushSuperPayout;
+    return chain <= 1 ? NOJI_ODDS.rushEntryPayout : NOJI_ODDS.rushHitPayout;
+  }
+
   function applySettingToOdds(level) {
     const spec = SETTING_SPECS[level] || SETTING_SPECS[DEFAULT_SETTING];
     NOJI_ODDS.setting = spec.level;
     NOJI_ODDS.baseP = spec.baseP;
     NOJI_ODDS.ceiling = spec.ceiling;
-    NOJI_ODDS.rushEntryRate = spec.rushEntryRate;
-    NOJI_ODDS.rushContinue = spec.rushContinue;
+    NOJI_ODDS.rushEntryRate = 1.0;
+    NOJI_ODDS.rushContinue = RENCHAN_CONTINUE_RATE;
     return spec;
   }
 
@@ -3629,13 +3918,14 @@
       return this.rng() < 0.5 ? 1 : 2;
     }
 
-    // 大当り種別（通常 or RUSH）
+    // 大当り種別：必ず連チャン状態へ突入（従来の通常／RUSH振り分けは廃止）
     jackpotType() {
-      return this.rng() < NOJI_ODDS.rushEntryRate ? 'rush' : 'normal';
+      return 'rush';
     }
 
+    // 連チャン継続抽選：全設定共通 80% 固定
     rushContinues() {
-      return this.rng() < NOJI_ODDS.rushContinue;
+      return this.rng() < RENCHAN_CONTINUE_RATE;
     }
   }
 
@@ -8046,6 +8336,17 @@
       this.hudDiff = $('hud-diff');
       this.hudCost = $('hud-cost-fx');
       this.moneyHud = $('money-hud');
+      this.renchanHud = $('renchan-hud');
+      this.rcHudBadge = $('rc-hud-badge');
+      this.rcHudChain = $('rc-hud-chain');
+      this.rcHudTotal = $('rc-hud-total');
+      this.renchanResult = $('renchan-result');
+      this.rcResKicker = $('rc-res-kicker');
+      this.rcResTitle = $('rc-res-title');
+      this.rcResChain = $('rc-res-chain');
+      this.rcResTotal = $('rc-res-total');
+      this.rcResSub = $('rc-res-sub');
+      this.renchanState = { active: false, chain: 0, total: 0, test: false };
       this.settingSpecBadge = $('setting-spec-badge');
       this.settingSpecDetail = $('setting-spec-detail');
       this.rushTestSub = $('rush-test-sub');
@@ -8068,7 +8369,8 @@
       this._renderHud();
       this.setTierUI(0);
       const initSpec = SETTING_SPECS[this.setting];
-      this.log(`ドーパミン補充サイト（脳汁エンジン v4）READY — 設定${initSpec.level}（1/${initSpec.denom} / RUSH継続${Math.round(initSpec.rushContinue * 100)}%）`, 'log-gold');
+      const initContPct = Math.round(RENCHAN_CONTINUE_RATE * 100);
+      this.log(`ドーパミン補充サイト（脳汁エンジン v4）READY — 設定${initSpec.level}（初当り 1/${initSpec.denom} / 天井${initSpec.ceiling} / 連チャン継続率${initContPct}%固定）`, 'log-gold');
     }
 
     // -----------------------------------------------------------------------
@@ -8094,20 +8396,19 @@
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
 
-      const rushEntryPct = Math.round(spec.rushEntryRate * 100);
-      const rushContPct = Math.round(spec.rushContinue * 100);
+      const contPct = Math.round(RENCHAN_CONTINUE_RATE * 100);
       if (this.settingSpecBadge) {
         this.settingSpecBadge.textContent = `設定${spec.level}（${spec.label}）`;
       }
       if (this.settingSpecDetail) {
-        this.settingSpecDetail.textContent = `1/${spec.denom} ・ 天井${spec.ceiling} ・ RUSH突入${rushEntryPct}%/継続${rushContPct}%`;
+        this.settingSpecDetail.textContent = `1/${spec.denom} ・ 天井${spec.ceiling} ・ 連チャン継続率${contPct}%固定`;
       }
       if (this.rushTestSub) {
-        this.rushTestSub.textContent = `継続率${rushContPct}%で1連ずつ抽選・即抜けあり（テストは残高に影響なし）`;
+        this.rushTestSub.textContent = `大当りから必ず突入・継続率${contPct}%固定で上乗せ増殖（テストは残高に影響なし）`;
       }
 
       if (!silent) {
-        this.log(`【設定変更】設定${spec.level}（大当り 1/${spec.denom} / 天井${spec.ceiling}回転 / RUSH突入${rushEntryPct}% / 継続${rushContPct}%）`, spec.level >= 5 ? 'log-gold' : '');
+        this.log(`【設定変更】設定${spec.level}（初当り 1/${spec.denom} / 天井${spec.ceiling}回転 / 連チャン継続率${contPct}%固定）`, spec.level >= 5 ? 'log-gold' : '');
       }
     }
 
@@ -8312,10 +8613,70 @@
       };
     }
 
-    // 10-3：大当り後の精算（通常大当り＝少額で終了／RUSH突入→継続 or 即抜け）
+    // 連チャン中HUD更新（回数・累計獲得を常時表示）
+    _setRenchanHud(active, chain = 0, total = 0, { test = false, pop = false } = {}) {
+      this.renchanState = { active: !!active, chain, total, test: !!test };
+      if (!this.renchanHud) return;
+      this.renchanHud.classList.toggle('active', !!active);
+      this.renchanHud.classList.toggle('tier-rainbow', !!active && chain >= 4);
+      if (!active) return;
+      const contPct = Math.round(RENCHAN_CONTINUE_RATE * 100);
+      if (this.rcHudBadge) this.rcHudBadge.textContent = test ? `TEST 継続${contPct}%` : `連チャン継続${contPct}%`;
+      if (this.rcHudChain) this.rcHudChain.textContent = `${chain}連`;
+      if (this.rcHudTotal) this.rcHudTotal.textContent = this._fmtPt(total);
+      if (pop) {
+        [this.rcHudChain, this.rcHudTotal].forEach((el) => {
+          if (!el) return;
+          el.classList.remove('pop');
+          void el.offsetWidth;
+          el.classList.add('pop');
+        });
+      }
+    }
+
+    // 連チャン終了リザルト表示（連チャン回数・累計獲得を大きく見せる）
+    _showRenchanResult(chain, total, { test = false } = {}) {
+      if (!this.renchanResult) return;
+      const contPct = Math.round(RENCHAN_CONTINUE_RATE * 100);
+      const testSuffix = test ? '（テスト・残高変動なし）' : '';
+      let grade = 'grade-cold';
+      let kicker = 'RENCHAN RESULT';
+      let title = '連チャン終了（単発）';
+      let sub = `継続率${contPct}%固定・初回で終了${testSuffix}`;
+
+      if (chain >= 5) {
+        grade = 'grade-rainbow';
+        kicker = chain >= 10 ? '🌈 LEGENDARY OVERDRIVE 🌈' : '🌈 GREAT RENCHAN!! 🌈';
+        title = `${chain}連チャン達成！！`;
+        sub = `継続率${contPct}%固定・大連チャンフィニッシュ${testSuffix}`;
+      } else if (chain >= 2) {
+        grade = 'grade-gold';
+        kicker = '★ RENCHAN COMPLETE ★';
+        title = `${chain}連チャン達成！`;
+        sub = `継続率${contPct}%固定・獲得出玉確定${testSuffix}`;
+      }
+
+      if (this.rcResKicker) this.rcResKicker.textContent = kicker;
+      if (this.rcResTitle) this.rcResTitle.textContent = title;
+      if (this.rcResChain) this.rcResChain.textContent = `${chain}連`;
+      if (this.rcResTotal) this.rcResTotal.textContent = this._fmtPt(total);
+      if (this.rcResSub) this.rcResSub.textContent = sub;
+
+      this.renchanResult.classList.remove('grade-cold', 'grade-gold', 'grade-rainbow');
+      this.renchanResult.classList.add(grade, 'show');
+    }
+
+    _hideRenchanResult() {
+      if (this.renchanResult) {
+        this.renchanResult.classList.remove('show', 'grade-cold', 'grade-gold', 'grade-rainbow');
+      }
+    }
+
+    // 10-3：大当り後の精算（全大当り必ず連チャン突入 → 継続率80%固定ループ → リザルト）
     async _settleJackpot(myRunId, opts = {}) {
       const test = !!opts.test;
-      const type = opts.type || this.lottery.jackpotType();
+      const contPct = Math.round(RENCHAN_CONTINUE_RATE * 100);
+      const firstPayout = getRenchanRoundPayout(1);
       this._setSkipAvailable(false);
       // 確定見せ場からラウンド開始へ移る一呼吸の余韻
       await this.sleep(600, myRunId);
@@ -8329,34 +8690,27 @@
       this.visuals.pachinko.setAttacker(true);
       this.audio.playSong('joy', 0);
 
-      if (type === 'normal') {
-        this.setTierUI(4);
-        this.showCallout('ROUND BONUS', '通常大当り', 'アタッカー開放中…（RUSH非突入）', 'win-gold', '#ffd23f', 0.82);
-        this.setBanner('通常大当り — 右打ちでアタッカーへ');
-        this.log(`【通常大当り】+${NOJI_ODDS.normalPayout}pt（RUSH非突入）`, 'log-gold');
-        await this._credit(NOJI_ODDS.normalPayout, test);
-        await this.sleep(1400, myRunId);
-        this.visuals.pachinko.setAttacker(false);
-        this.audio.stopBgm();
-        this.visuals.setWarpStage(null);
-        this.visuals.setEscalation(0, 0, false);
-        this.visuals.setEdgePulse(null);
-        this.setTierUI(0);
-        this.showCallout('RESULT', '終了', `リザルト：終了（獲得 ${NOJI_ODDS.normalPayout}pt）`, 'loss-subtle', '#7e8ba8');
-        this.setBanner(`リザルト：終了（獲得 ${NOJI_ODDS.normalPayout}pt）`);
-        await this.sleep(1500, myRunId);
-        return { type, chain: 0, total: NOJI_ODDS.normalPayout };
-      }
-
-      // RUSH突入
+      // 必ず連チャン状態へ突入（1連目獲得）
+      this._setRenchanHud(true, 1, firstPayout, { test, pop: true });
       this.setTierUI(5);
-      this.showCallout('★ RUSH ENTRY ★', 'RUSH突入', `継続率${Math.round(NOJI_ODDS.rushContinue * 100)}% — 1回も当たらなければ即抜け`, 'mega-rainbow', '#00f2ff');
-      this.setBanner('🌈 RUSH突入！！ 右打ち開始 🌈');
-      this.log(`【RUSH突入】突入ボーナス +${NOJI_ODDS.rushEntryPayout}pt`, 'log-rain');
-      await this._credit(NOJI_ODDS.rushEntryPayout, test);
+      this.showCallout(
+        `★ 連チャン突入（継続率${contPct}%固定） ★`,
+        '連チャン突入',
+        `1連目 +${firstPayout.toLocaleString('ja-JP')}pt 獲得！ ラウンド継続抽選へ`,
+        'mega-rainbow',
+        '#00f2ff'
+      );
+      this.setBanner(`🌈 1連目（+${firstPayout.toLocaleString('ja-JP')}pt）→ 連チャン突入（継続率${contPct}%固定）！！ 🌈`);
+      this.log(`【連チャン突入】1連目 +${firstPayout.toLocaleString('ja-JP')}pt（継続率${contPct}%固定）`, 'log-rain');
+      await this._credit(firstPayout, test);
       await this.sleep(1500, myRunId);
-      const chain = await this.runPayoutLoop(myRunId, this.autoMode, { test });
-      const total = NOJI_ODDS.rushEntryPayout + chain * NOJI_ODDS.rushHitPayout;
+
+      // ラウンド継続抽選ループ（継続率80%固定）
+      const { chain, total } = await this.runPayoutLoop(myRunId, this.autoMode, {
+        test,
+        initialChain: 1,
+        initialTotal: firstPayout
+      });
 
       this.visuals.pachinko.setAttacker(false);
       this.visuals.setWarpStage(null);
@@ -8364,17 +8718,19 @@
       this.visuals.setEdgePulse(null);
       this.visuals.setOverdriveLevel(0);
       this.setTierUI(0);
-      if (chain === 0) {
-        this.showCallout('RESULT', 'RUSH即抜け', `リザルト：終了（獲得 ${total.toLocaleString('ja-JP')}pt）`, 'loss-subtle', '#7e8ba8');
-        this.setBanner('RUSH即抜け — 1回も当たらず終了…');
-        this.log('【RUSH即抜け】1回も当たらず終了', 'log-miss');
-      } else {
-        this.showCallout('RESULT', `RUSH ${chain}連 終了`, `リザルト：終了（獲得 ${total.toLocaleString('ja-JP')}pt）`, 'loss-subtle', '#7e8ba8');
-        this.setBanner(`リザルト：RUSH ${chain}連 終了（獲得 ${total.toLocaleString('ja-JP')}pt）`);
-        this.log(`【RUSH終了】${chain}連 / 獲得 ${total}pt`, 'log-gold');
-      }
-      await this.sleep(1700, myRunId);
-      return { type, chain, total };
+      this.hideCallout();
+
+      // 連チャン終了リザルト（連チャン回数と累計獲得を大きく表示）
+      this._showRenchanResult(chain, total, { test });
+      this.setBanner(`リザルト：${chain}連 終了（累計獲得 ${total.toLocaleString('ja-JP')}pt）`);
+      this.log(
+        `【連チャン終了】${chain}連 / 累計獲得 ${total.toLocaleString('ja-JP')}pt`,
+        chain >= 5 ? 'log-rain' : chain >= 2 ? 'log-gold' : 'log-miss'
+      );
+      await this.sleep(2400, myRunId);
+      this._hideRenchanResult();
+      this._setRenchanHud(false);
+      return { type: 'rush', chain, total };
     }
 
     // -----------------------------------------------------------------------
@@ -8530,6 +8886,8 @@
       this.visuals.retractYakumono();
       this._hideJudge();
       this.hideCallout();
+      this._hideRenchanResult();
+      this._setRenchanHud(false);
       this._clearFrameBreak();
       this._clearSituations();
       this.setPseudoUI(0);
@@ -9683,6 +10041,8 @@
       this._exitSpecialZone();
       this.setPseudoUI(0);
       this.hideCallout();
+      this._hideRenchanResult();
+      this._setRenchanHud(false);
 
       if (this.reserves.length > 0) {
         this.autoTimer = setTimeout(() => this.runNormalSpin(), 380);
@@ -10306,36 +10666,38 @@
       }
     }
 
-    // 8-5 ＋ 10-3：RUSH（継続率で1連ずつ抽選。上乗せ演出は既存の増殖ループを流用、金額は実額）
-    // 戻り値：RUSH中の当たり回数（0なら即抜け）
+    // 8-5 ＋ 10-3：連チャンRUSH（継続率80%固定でラウンドごとに継続抽選・上乗せ増殖積み上げ）
+    // 戻り値：{ chain: 最終連チャン回数（初当り含む1以上）, total: 累計獲得pt }
     async runPayoutLoop(myRunId, autoSim = false, opts = {}) {
       const test = !!opts.test;
       const crackSvg = $('fb-crack-svg');
-      let chain = 0;
-      let total = NOJI_ODDS.rushEntryPayout;
+      const contPct = Math.round(RENCHAN_CONTINUE_RATE * 100);
+      let chain = opts.initialChain || 1;
+      let total = opts.initialTotal || getRenchanRoundPayout(1);
 
       this.inRush = true;
+      this._setRenchanHud(true, chain, total, { test });
       this.visuals.pachinko.setRightShoot(true);
       this.visuals.setWarpStage(4);
       this.hideCallout();
       this.audio.playSong('cancan', 0);
-      this.log(`【RUSH】右打ち開始（継続率${Math.round(NOJI_ODDS.rushContinue * 100)}%）`, 'log-rain');
+      this.log(`【連チャンRUSH】右打ち開始（継続率${contPct}%固定）`, 'log-rain');
 
       try {
         for (;;) {
           this.checkAlive(myRunId);
-          // RUSH変動（短い高速変動）
-          this.setTierUI(chain >= 2 ? 5 : 4);
-          this.visuals.setEscalation(chain >= 2 ? 5 : 4, Math.min(3, chain), true);
-          this.visuals.setEdgePulse(chain >= 2 ? 'rainbow' : 'gold');
-          this.setBanner(`RUSH ${chain}連中 — 変動中…`);
+          // 連チャン継続ジャッジ変動（短い高速変動）
+          this.setTierUI(chain >= 3 ? 5 : 4);
+          this.visuals.setEscalation(chain >= 3 ? 5 : 4, Math.min(3, chain - 1), true);
+          this.visuals.setEdgePulse(chain >= 3 ? 'rainbow' : 'gold');
+          this.setBanner(`🔥 連チャン ${chain}連中（累計 ${total.toLocaleString('ja-JP')}pt） — 次ラウンド継続抽選中…`);
           this._startReelSpin(0, 42);
           this._startReelSpin(1, 46);
           this._startReelSpin(2, 44);
           await this.sleep(1150, myRunId);
 
           if (!this.lottery.rushContinues()) {
-            // RUSH終了（即抜け含む）：派手さを残さず冷たく止まる
+            // 20%を引いて連チャン終了：派手さを残さず止めてリザルトへ
             this.audio.stopBgm();
             this._stopReel(0, SYMBOLS[3], { style: 'limp' });
             await this.sleep(140, myRunId);
@@ -10349,65 +10711,77 @@
             break;
           }
 
+          // 80%継続成功：連チャン数+1＆ラウンド出玉を加算（1500→3000→4500→7500→…）
           chain++;
-          total += NOJI_ODDS.rushHitPayout;
-          const step = Math.min(4, chain - 1);
-          this._stopReel(0, SYMBOLS[6], true);
-          this._stopReel(1, SYMBOLS[6], true);
-          this._stopReel(2, SYMBOLS[6], true);
+          const roundPayout = getRenchanRoundPayout(chain);
+          const isSuper = roundPayout >= NOJI_ODDS.rushSuperPayout;
+          total += roundPayout;
+          const step = Math.min(4, chain - 2);
+          const keyShift = Math.min(8, chain - 1);
+          const hitSym = (isSuper || chain >= 5) ? SYMBOLS[7] : SYMBOLS[6];
 
-          // 上乗せ：ひび割れ閃光＋ガラス音＋ステップ上昇音、歓喜の歌へ切替（連チャンごとに半音キーアップ）
+          this._setRenchanHud(true, chain, total, { test, pop: true });
+          this._stopReel(0, hitSym, true);
+          this._stopReel(1, hitSym, true);
+          this._stopReel(2, hitSym, true);
+
+          // 上乗せ増殖演出：ひび割れ閃光＋ガラス音＋ステップ上昇音、歓喜の歌へ切替（連チャンごとに半音キーアップ）
           crackSvg.classList.add('show');
           this.audio.playGlassShatter();
-          this.audio.playPayoutStep(step);
-          this.audio.playKyuinBurst(2);
-          this.audio.playSong('joy', chain);
-          this.visuals.triggerFlash(step >= 3 ? '#ff2ef5' : '#ffd23f', 75, 0.82, true, step === 0);
+          this.audio.playPayoutStep(Math.min(8, chain - 2));
+          this.audio.playKyuinBurst(isSuper ? 3 : 2);
+          this.audio.playSong('joy', keyShift);
+          this.visuals.triggerFlash(isSuper || step >= 3 ? '#ff2ef5' : '#ffd23f', 75, 0.82, true, step === 0);
           this.visuals.triggerChromatic(420);
           this.visuals.setOverdriveLevel(step + 1);
 
-          const sizeScale = 1.0 + step * 0.13;
-          const styleCls = step >= 3 ? 'mega-rainbow' : step >= 2 ? 'win-red' : 'win-gold';
-          this.setTierUI(step >= 2 ? 5 : 4);
-          this.visuals.setEdgePulse(step >= 2 ? 'rainbow' : 'gold');
-          this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.5, 110 + step * 45, step >= 3 ? 5 : 4, step >= 2);
+          const sizeScale = 1.0 + step * 0.13 + (isSuper ? 0.08 : 0);
+          const styleCls = (isSuper || step >= 3) ? 'mega-rainbow' : step >= 2 ? 'win-red' : 'win-gold';
+          const kickerText = isSuper
+            ? '🌈 SUPER 上乗せ 🌈'
+            : step >= 3
+            ? '🌈 INFINITE OVERDRIVE 🌈'
+            : '⚡ 連チャン継続 ⚡';
+          this.setTierUI(isSuper || step >= 2 ? 5 : 4);
+          this.visuals.setEdgePulse(isSuper || step >= 2 ? 'rainbow' : 'gold');
+          this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.5, 110 + step * 45 + (isSuper ? 50 : 0), (isSuper || step >= 3) ? 5 : 4, isSuper || step >= 2);
 
           this.showCallout(
-            step >= 3 ? '🌈 INFINITE OVERDRIVE 🌈' : '⚡ RUSH HIT ⚡',
+            kickerText,
             `${chain}連`,
-            `+${NOJI_ODDS.rushHitPayout.toLocaleString('ja-JP')}pt 上乗せ → RUSH累計 ${total.toLocaleString('ja-JP')}pt`,
+            `+${roundPayout.toLocaleString('ja-JP')}pt 上乗せ → 累計 ${total.toLocaleString('ja-JP')}pt`,
             styleCls,
-            step >= 3 ? '#00f2ff' : '#ffd23f',
+            (isSuper || step >= 3) ? '#00f2ff' : '#ffd23f',
             sizeScale
           );
-          this.setBanner(`💥 RUSH ${chain}連！ +${NOJI_ODDS.rushHitPayout}pt 上乗せ 💥`);
-          this.log(`【RUSH ${chain}連】+${NOJI_ODDS.rushHitPayout}pt（累計 ${total}pt）`, step >= 3 ? 'log-rain' : 'log-gold');
+          this.setBanner(`💥 連チャン ${chain}連！ +${roundPayout.toLocaleString('ja-JP')}pt 上乗せ（累計 ${total.toLocaleString('ja-JP')}pt） 💥`);
+          this.log(`【連チャン ${chain}連】+${roundPayout.toLocaleString('ja-JP')}pt（累計 ${total.toLocaleString('ja-JP')}pt）`, (isSuper || step >= 3) ? 'log-rain' : 'log-gold');
 
           await this.sleep(160, myRunId);
           crackSvg.classList.remove('show');
-          const credit = this._credit(NOJI_ODDS.rushHitPayout, test);
+          const credit = this._credit(roundPayout, test);
 
-          // 次の変動へ：押下で即継続、または自動継続
+          // 次の継続抽選へ：押下で即継続、または自動継続
           const nextAuto = setTimeout(() => {
             if (this.judgeResolver && myRunId === this.runId) {
               this.judgeResolver({ mode: 'push', autoNext: true });
             }
           }, autoSim ? 900 : 1500);
           try {
-            await this.waitJudge({ grade: step >= 2 ? 'gekiatsu' : 'chance', mode: 'push', myRunId, autoSim: false });
+            await this.waitJudge({ grade: (isSuper || step >= 2) ? 'gekiatsu' : 'chance', mode: 'push', myRunId, autoSim: false });
           } finally {
             clearTimeout(nextAuto);
           }
           await credit;
           this.hideCallout();
-          this.audio.playSong('cancan', chain);
+          this.audio.playSong('cancan', keyShift);
         }
       } finally {
         this.inRush = false;
         this.visuals.pachinko.setRightShoot(false);
         this.visuals.setOverdriveLevel(0);
       }
-      return chain;
+      return { chain, total };
     }
 
     // -----------------------------------------------------------------------
@@ -10779,9 +11153,11 @@
       const myRunId = this.abortCurrent();
       this.isSpinning = true;
       try {
-        // テスト：RUSHを実抽選で1回流す（残高・ハマりには影響しない）
-        await this._settleJackpot(myRunId, { test: true, type: 'rush' });
+        // テスト：連チャン（開始→継続率80%抽選→終了リザルト）を実抽選で1回流す（残高・ハマりには影響しない）
+        await this._settleJackpot(myRunId, { test: true });
         this.hideCallout();
+        this._hideRenchanResult();
+        this._setRenchanHud(false);
         this.audio.stopBgm();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);

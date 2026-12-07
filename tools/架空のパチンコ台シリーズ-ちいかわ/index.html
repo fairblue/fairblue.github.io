@@ -4,17 +4,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jWIAJhAW9Nf/e4DH8HKYNhOq6ESqpXpf3gSCnlgBGw0=' https://gc.zgo.at; style-src 'sha256-docqsXgnSmNy6/4mWU3UdL1UrnKMvhkkeZiJyY7edik='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HvNfnjwAegxNQB2Q5tURZw0VBG1vT3A4ndWe7YWpCbg=' https://gc.zgo.at; style-src 'sha256-mZ884esgTUjn9yvxzXPJ2nUEp+kcbtv28WWyzWgxP6M='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#ffe3f0">
 <title>P ちいかわ なんか小さくてかわいいやつ 99ver.（妄想機種）｜架空のパチンコ台シリーズ</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="もしも『ちいかわ』がパチンコになったら｜架空のパチンコ台シリーズ">
-<meta property="og:description" content="甘デジ 1/99.9、RUSH継続率 約70%。草むしり検定リーチ、郎への入店チャレンジ、むちゃフェスSPリーチ。ブラウザで無料で打てる、非公式のファン妄想パチンコ台です。">
+<meta property="og:description" content="甘デジ 1/99.9、初当たり100%RUSH突入・継続率80%固定。草むしり検定リーチ、郎への入店チャレンジ、むちゃフェスSPリーチ。ブラウザで無料で打てる、非公式のファン妄想パチンコ台です。">
 <meta property="og:url" content="https://fairblue.github.io/tools/架空のパチンコ台シリーズ-ちいかわ/">
 <meta property="og:image" content="https://fairblue.github.io/tools/架空のパチンコ台シリーズ-ちいかわ/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="もしも『ちいかわ』がパチンコになったら｜架空のパチンコ台シリーズ">
-<meta name="twitter:description" content="甘デジ 1/99.9、RUSH継続率 約70%。ブラウザで無料で打てる、非公式のファン妄想パチンコ台です。">
+<meta name="twitter:description" content="甘デジ 1/99.9、初当たり100%RUSH突入・継続率80%固定。ブラウザで無料で打てる、非公式のファン妄想パチンコ台です。">
 <meta name="twitter:image" content="https://fairblue.github.io/tools/架空のパチンコ台シリーズ-ちいかわ/og.png">
 <style>
 :root {
@@ -414,17 +414,39 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
   100% { transform: translateX(-50%) skewX(-10deg) scale(1); opacity: 1; }
 }
 
-/* 第10節5. 単発・即抜けの冷淡リザルト幕 */
+/* 第10節5. RUSH終了リザルト幕（単発＝冷淡 / 2連以上＝達成ゴールド） */
 #cold-result {
-  position: absolute; left: 50%; top: 37%; transform: translate(-50%, -50%); width: 78%; z-index: 7;
+  position: absolute; left: 50%; top: 37%; transform: translate(-50%, -50%); width: 82%; z-index: 7;
   padding: 14px 12px; border-radius: 10px; text-align: center;
   background: rgba(14, 18, 28, .92); border: 1px solid rgba(140, 158, 188, .35);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .6); opacity: 0; visibility: hidden; transition: opacity 0.26s ease; pointer-events: none;
 }
 #cold-result.show { opacity: 1; visibility: visible; }
+#cold-result.is-chain {
+  background: linear-gradient(180deg, rgba(64, 14, 24, .95), rgba(26, 8, 18, .96));
+  border: 2px solid #ffd23f; box-shadow: 0 0 24px rgba(255, 200, 50, .45), 0 8px 24px rgba(0, 0, 0, .7);
+}
 .cold-kicker { font-size: 10px; letter-spacing: 0.22em; color: #7e8ea8; margin-bottom: 4px; }
-.cold-main { font-size: 18px; font-weight: 800; color: #c7d0df; letter-spacing: 0.06em; }
+#cold-result.is-chain .cold-kicker { color: #ffd23f; font-weight: 800; }
+.cold-main { font-size: 18px; font-weight: 800; color: #c7d0df; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+#cold-result.is-chain .cold-main { color: #fff5c0; text-shadow: 0 0 10px rgba(255, 200, 48, .55); }
 .cold-sub { font-size: 12px; color: #8c98ad; margin-top: 4px; }
+#cold-result.is-chain .cold-sub { color: #ffd9a8; }
+
+/* RUSH中 常時表示HUD（連チャン回数・累計獲得出玉・継続率80%） */
+#rush-hud {
+  position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 5;
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(58, 6, 16, .92), rgba(120, 14, 28, .92), rgba(58, 6, 16, .92));
+  border: 1.5px solid #ffd23f; box-shadow: 0 2px 12px rgba(0, 0, 0, .65), 0 0 12px rgba(255, 180, 40, .45);
+  color: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums;
+  opacity: 0; visibility: hidden; transition: opacity 0.24s ease; pointer-events: none;
+}
+#rush-hud.active { opacity: 1; visibility: visible; }
+#rush-hud .rh-tag { font-size: 10px; color: #ffe380; letter-spacing: 0.06em; padding: 1px 6px; border-radius: 999px; background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 210, 63, .55); }
+#rush-hud .rh-chain { font-size: 14px; color: #ffd84a; text-shadow: 0 0 8px rgba(255, 210, 60, .65); }
+#rush-hud .rh-sep { opacity: 0.45; }
+#rush-hud .rh-out { color: #fff5d6; }
 
 /* ================================================================ 第6・7・8節 全画面FXレイヤー (#nojiFx) */
 #nojiFx {
@@ -656,8 +678,14 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     <div class="telop" id="telop" hidden></div>
     <div id="board-overlay" aria-hidden="true">
       <div id="zone-bars">
-        <div class="zone-strip top"><span class="zone-marquee" id="zone-m-top">▲▲ 覚醒ZONE 滞在 // RUSH OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH OVERDRIVE </span></div>
-        <div class="zone-strip bottom"><span class="zone-marquee" id="zone-m-bot">▲▲ 覚醒ZONE 滞在 // RUSH OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH OVERDRIVE </span></div>
+        <div class="zone-strip top"><span class="zone-marquee" id="zone-m-top">▲▲ 覚醒ZONE 滞在 // RUSH 80% OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH 80% OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH 80% OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH 80% OVERDRIVE </span></div>
+        <div class="zone-strip bottom"><span class="zone-marquee" id="zone-m-bot">▲▲ 覚醒ZONE 滞在 // RUSH 80% OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH 80% OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH 80% OVERDRIVE ▲▲ 覚醒ZONE 滞在 // RUSH 80% OVERDRIVE </span></div>
+      </div>
+      <div id="rush-hud">
+        <span class="rh-tag">RUSH 80%</span>
+        <span class="rh-chain" id="rh-chain">0連</span>
+        <span class="rh-sep">｜</span>
+        <span class="rh-out" id="rh-out">累計 0個</span>
       </div>
       <div id="timer-layer">
         <div class="timer-stack" id="timer-left"></div>
@@ -677,8 +705,8 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       </div>
       <div id="noji-payout"></div>
       <div id="cold-result">
-        <div class="cold-kicker" id="cold-kicker">RESULT</div>
-        <div class="cold-main" id="cold-main">終了（獲得 0pt）</div>
+        <div class="cold-kicker" id="cold-kicker">RUSH RESULT</div>
+        <div class="cold-main" id="cold-main">0連｜累計獲得 0個</div>
         <div class="cold-sub" id="cold-sub"></div>
       </div>
     </div>
@@ -710,26 +738,25 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     <summary>妄想スペック</summary>
     <table>
       <tr><th>機種名</th><td>P ちいかわ なんか小さくてかわいいやつ 99ver.（妄想機種）</td></tr>
-      <tr><th>タイプ</th><td>デジパチ・甘デジ・ST機</td></tr>
-      <tr><th>大当たり確率</th><td>通常時 1/99.9／ST中 1/49.9</td></tr>
-      <tr><th>RUSH（ST）</th><td>60回（継続率 約70%）</td></tr>
-      <tr><th>RUSH突入率</th><td>50%（初当たり時）</td></tr>
-      <tr><th>時短</th><td>50回（RUSHに入らなかったとき）</td></tr>
-      <tr><th>初当たり</th><td>10R＋RUSH 50%／5R＋時短 30%／3R＋時短 20%</td></tr>
-      <tr><th>RUSH中</th><td>10R 60%／5R 40%（すべてRUSH継続）</td></tr>
+      <tr><th>タイプ</th><td>デジパチ・甘デジ・RUSH継続率80%固定機</td></tr>
+      <tr><th>大当たり確率</th><td>通常時 1/99.9／RUSH中 継続抽選80%（全設定固定）</td></tr>
+      <tr><th>RUSH</th><td>継続率 80%固定（変動ごとに継続抽選。80%で次の大当たりへ継続、20%で通常へ戻る）</td></tr>
+      <tr><th>RUSH突入率</th><td>100%（初当たり時は必ずRUSH突入）</td></tr>
+      <tr><th>初当たり</th><td>10R 50%／5R 30%／3R 20%（すべてRUSH突入）</td></tr>
+      <tr><th>RUSH中</th><td>10R 60%／5R 40%（継続率80%で連チャン継続）</td></tr>
       <tr><th>出玉</th><td>1R＝約100個（10R＝約1,000個）</td></tr>
       <tr><th>保留</th><td>最大4個</td></tr>
-      <tr><th>図柄</th><td>1 草／2 チャルメラ／3 さすまた／4 ごちそう／5 パジャマ／6 杖／7 ほめられリボン。奇数揃いでRUSH、偶数揃いで時短、7揃いはプレミアム（10R＋RUSH確定）</td></tr>
-      <tr><th>台の設定</th><td>設定1〜6をカスタム設定から変更可（デフォルト設定4が上記スペック。通常確率 0.80〜1.16倍・初当たり10R＋RUSH振分 46〜54%、RUSH中は全設定共通）</td></tr>
-      <tr><th>Vチャレンジ</th><td>大当たり確率 1/9.9、ST・時短は各10回。短時間で大当たりを体験するためのモードです</td></tr>
+      <tr><th>図柄</th><td>1 草／2 チャルメラ／3 さすまた／4 ごちそう／5 パジャマ／6 杖／7 ほめられリボン。どの図柄で当たってもRUSH突入。7揃いはプレミアム（10R確定）</td></tr>
+      <tr><th>台の設定</th><td>設定1〜6をカスタム設定から変更可（デフォルト設定4が上記スペック。設定が効くのは初当たり確率のみ：通常時 1/124.9〜1/86.1、継続率は全設定80%固定）</td></tr>
+      <tr><th>Vチャレンジ</th><td>初当たり確率 1/9.9（設定4基準）、RUSH継続率は本格モードと同じ80%固定。短時間で大当たりと連チャンを体験するためのモードです</td></tr>
     </table>
-    <p class="small">時短中の当たりは初当たりと同じ振り分けです。RUSH中の当たりは奇数図柄だけで揃います。</p>
+    <p class="small">初当たり後は必ずRUSHに突入し、RUSH中は変動ごとに80%で連チャン継続（平均約5連）、20%でリザルト表示後に通常へ戻ります。RUSH中の当たりは奇数図柄だけで揃います。</p>
   </details>
 
   <details>
     <summary>演出と信頼度（目安）</summary>
     <div id="efx"></div>
-    <p class="small">信頼度は、本格モードの通常時・RUSH中とVチャレンジのどれでも、表示どおりの当たりやすさになるよう調整しています。白保留は「その他すべて」の扱いのため信頼度を表示しません。大当たりのときは必ずリーチがかかります。</p>
+    <p class="small">通常時の信頼度は、本格モード（設定1〜6）とVチャレンジのどれでも表示どおりの当たりやすさになるよう調整しています。RUSH中は継続率80%固定に合わせて、各演出の実際の継続期待度を表示します。白保留は「その他すべて」の扱いのため信頼度を表示しません。大当たりのときは必ずリーチがかかります。</p>
   </details>
 
   <section class="fd" aria-labelledby="req-title">
@@ -1725,6 +1752,9 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
   var ncSubEl = document.getElementById('nc-sub');
   var boardOverlayEl = document.getElementById('board-overlay');
   var zoneBarsEl = document.getElementById('zone-bars');
+  var rushHudEl = document.getElementById('rush-hud');
+  var rhChainEl = document.getElementById('rh-chain');
+  var rhOutEl = document.getElementById('rh-out');
   var timerLeftEl = document.getElementById('timer-left');
   var timerRightEl = document.getElementById('timer-right');
   var battleLayerEl = document.getElementById('battle-layer');
@@ -1920,18 +1950,19 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     calloutUntil = 0;
   }
 
-  // 第10節5：単発・即抜けの冷淡リザルト幕
-  function showColdResult(kicker, mainText, subText, durMs) {
+  // 第10節5：RUSH終了リザルト幕（単発は冷淡、2連以上は達成表示で連チャン数・累計獲得出玉を明示）
+  function showColdResult(kicker, mainText, subText, durMs, isChain) {
     if (!coldResEl) return;
-    coldKickerEl.textContent = kicker || 'RESULT';
+    coldKickerEl.textContent = kicker || 'RUSH RESULT';
     coldMainEl.textContent = mainText || '';
     coldSubEl.textContent = subText || '';
+    coldResEl.classList.toggle('is-chain', !!isChain);
     coldResEl.classList.add('show');
-    coldResUntil = clock + (durMs || 2400);
+    coldResUntil = clock + (durMs || 3200);
   }
   function hideColdResult() {
     if (!coldResEl) return;
-    coldResEl.classList.remove('show');
+    coldResEl.classList.remove('show', 'is-chain');
     coldResUntil = 0;
   }
 
@@ -2298,21 +2329,35 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     triggerShake(4.5, 240);
   }
 
-  // 8-4. 特殊ゾーン（「覚醒ZONE」を既存RUSHの導入・滞在演出として統合）
+  // 8-4. 特殊ゾーン（「覚醒ZONE」を既存RUSHの導入・滞在演出として統合）＋RUSH常時HUD
+  var lastRushHudKey = '';
   function syncZoneBars() {
     if (!zoneBarsEl) return;
     var inZone = machine.state === 'st';
     zoneBarsEl.classList.toggle('active', inZone);
     zoneBarsEl.classList.toggle('gold-theme', inZone && machine.chain >= 3);
     if (document.body.classList.contains('zone-on') !== inZone) document.body.classList.toggle('zone-on', inZone);
+    if (rushHudEl) {
+      var showHud = inZone || (!!bonus && machine.chain >= 1);
+      rushHudEl.classList.toggle('active', showHud);
+      if (showHud) {
+        var liveOut = machine.chainOut + (bonus && bonus.phase === 'round' ? bonus.count * 10 : 0);
+        var key = machine.chain + ':' + liveOut;
+        if (key !== lastRushHudKey) {
+          lastRushHudKey = key;
+          if (rhChainEl) rhChainEl.textContent = machine.chain + '連';
+          if (rhOutEl) rhOutEl.textContent = '累計 ' + fmt(liveOut) + '個';
+        }
+      }
+    }
   }
   function triggerAwakeningZone(isContinue) {
     SFX.zoneEnter();
     if (!isContinue && !calm && SET.fx !== 'low') {
-      playInvasionRelease(true, '覚醒ZONE', 'RUSH突入!! 紅蓮・黄金の異空間へ!!');
+      playInvasionRelease(true, '覚醒ZONE', 'RUSH突入!! 継続率80% 紅蓮・黄金の異空間へ!!');
     } else {
       triggerFlash('#ffd23f', 160, 0.72);
-      showSlamCallout('AWAKENING ZONE', isContinue ? '覚醒ZONE継続!!' : '覚醒ZONE突入!!', 'ST ' + machine.spec.stSpins + '回 OVERDRIVE', 'mega-rainbow', 1700);
+      showSlamCallout('AWAKENING ZONE', isContinue ? '覚醒ZONE継続!!' : '覚醒ZONE突入!!', '継続率80% OVERDRIVE｜' + machine.chain + '連中', 'mega-rainbow', 1700);
     }
   }
 
@@ -2336,6 +2381,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     calloutUntil = 0; payoutUntil = 0; coldResUntil = 0;
     vbal = V_START; wasDeepMinus = false; makuriHeatUntil = 0;
     droughtLevel = 0; coldHeatReleaseUntil = 0;
+    lastRushHudKey = '';
     document.body.classList.remove('drought-1', 'drought-2', 'makuri-heat');
     syncZoneBars();
   }
@@ -2358,7 +2404,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     noise: function () { triggerNoiseErosion(clock); },
     makuri: function () { vbal = V_START - 2000; wasDeepMinus = true; addVirtualPayout(2500); },
     drought: function (lv) { droughtLevel = lv || 0; document.body.classList.toggle('drought-1', lv === 1); document.body.classList.toggle('drought-2', lv === 2); },
-    coldResult: function (pts) { showColdResult('NORMAL END', '終了（獲得 ' + fmt(pts || 300) + 'pt）', 'RUSH非突入…', 2500); },
+    coldResult: function (pts, chain) { var c = chain || 1; showColdResult('RUSH RESULT', c + '連｜累計獲得 ' + fmt(pts || 300) + '個', c <= 1 ? 'RUSH終了（単発）・通常へ戻ります' : 'RUSH終了・お疲れさまでした！', 2500, c >= 2); },
     reset: resetNojiFX
   };
 
@@ -2769,13 +2815,16 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       clearBeamBattle();
       if (res.hit) startBonus(now, p);
       else if (res.ended === 'st') {
-        if (machine.lastChain <= 1) {
+        var lc = res.lastChain || machine.lastChain || 1;
+        var lo = res.lastChainOut != null ? res.lastChainOut : machine.chainOut;
+        if (lc <= 1) {
           SFX.voidEnd();
-          showColdResult('RUSH END', '終了（獲得 ' + fmt(machine.chainOut) + 'pt）', 'RUSH即抜け', 2600);
-          say('RUSH終了。通常に戻りました');
-        } else say('RUSH終了。通常に戻りました（連チャン ' + machine.lastChain + '回）');
+          showColdResult('RUSH RESULT', lc + '連｜累計獲得 ' + fmt(lo) + '個', 'RUSH終了（単発）・通常へ戻ります', 3200, false);
+        } else {
+          showColdResult('RUSH RESULT', lc + '連｜累計獲得 ' + fmt(lo) + '個', 'RUSH終了・お疲れさまでした！', 3800, true);
+        }
+        say('RUSH終了｜' + lc + '連・累計獲得 ' + fmt(lo) + '個（通常に戻りました）');
       }
-      else if (res.ended === 'jitan') say('時短終了。通常に戻りました');
     }
   }
   // 中図柄の停止（tl.c）で、ニアミス・裏切りの余韻を出す
@@ -2802,9 +2851,9 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     bonus = { phase: 'hush', phaseStart: now, rounds: plan.rounds, round: 0, symbol: plan.symbols[0], next: plan.next, premium: plan.premium, fromST: plan.stateAtStart === 'st', count: 0, slashed: false, stacked: 0 };
     parts = []; partsAt = now;
     bgmMuteUntil = Math.max(bgmMuteUntil, now + BONUS_HUSH_MS); // 告知前の静寂
-    syncSubDrone(); // ST中からの当たりでも静寂中は一度落とす
+    syncSubDrone(); // RUSH中からの当たりでも静寂中は一度落とす
     if (SET.bass > 0) bassDrop(60, 34, BONUS_HUSH_MS / 1000, 0.25); // 足元で鳴る低い溜め
-    say((plan.premium ? '7揃い！ プレミアム大当たり（10R＋RUSH確定）' : '大当たり！ ' + plan.rounds + 'R') + (auto ? '｜大当たり中はAUTO発射を止めます' : ''));
+    say((plan.premium ? '7揃い！ プレミアム大当たり（10R＋RUSH確定）' : '大当たり！ ' + plan.rounds + 'R（RUSH確定）') + (auto ? '｜大当たり中はAUTO発射を止めます' : ''));
   }
   function revealBonus(now) { // 静寂明けの告知（従来の startBonus でやっていたこと）
     bonus.phase = 'intro'; bonus.phaseStart = now;
@@ -2846,7 +2895,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
         var r = machine.completeRound();
         bonus.round = r.round; bonus.count = 0; bonus.phaseStart = now;
         addVirtualPayout(machine.totalOut - outBefore);
-        showPayoutBoost('上乗せ +' + fmt(machine.chainOut) + 'pt', machine.chainOut >= 3000 ? 3 : machine.chainOut >= 1000 ? 2 : 1);
+        showPayoutBoost(machine.chain + '連目 上乗せ +' + fmt(machine.chainOut) + '個', machine.chainOut >= 3000 ? 3 : machine.chainOut >= 1000 ? 2 : 1);
         burst(14);
         if (r.done) {
           bonus.phase = 'ending'; board.attackerOpen = false; SFX.win();
@@ -2857,14 +2906,8 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       var wasChain = machine.chain, outBefore2 = machine.totalOut;
       machine.endBonus();
       if (machine.totalOut > outBefore2) addVirtualPayout(machine.totalOut - outBefore2);
-      if (machine.state === 'st') {
-        say('RUSH中（ST ' + machine.stLeft + '回）｜連チャン ' + wasChain + '回');
-        triggerAwakeningZone(bonus.fromST);
-      } else {
-        say('時短中（' + machine.jitanLeft + '回）｜ここで当てると連チャン');
-        SFX.voidEnd();
-        showColdResult('RESULT', '終了（獲得 ' + fmt(machine.chainOut) + 'pt）', 'RUSH非突入｜時短 ' + machine.jitanLeft + '回', 2600);
-      }
+      say('RUSH中（継続率80%）｜' + wasChain + '連・累計獲得 ' + fmt(machine.chainOut) + '個');
+      triggerAwakeningZone(bonus.fromST);
       bonus = null;
       syncSubDrone();
     }
@@ -2876,7 +2919,6 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     if (bonus && bonus.phase === 'hush') { g.addColorStop(0, '#140814'); g.addColorStop(1, '#2b0e24'); } // 静寂の溜め：暗転下地
     else if (bonus) { g.addColorStop(0, '#5a1240'); g.addColorStop(1, '#ff6fb5'); }
     else if (st === 'st') { g.addColorStop(0, '#2a0508'); g.addColorStop(0.65, '#7a1410'); g.addColorStop(1, '#a8501a'); } // 覚醒ZONE：紅蓮→黄金（白文字が読める暗さ）
-    else if (st === 'jitan') { g.addColorStop(0, '#0f3a32'); g.addColorStop(1, '#3aa88a'); }
     else { g.addColorStop(0, '#fff4fa'); g.addColorStop(1, '#d9f0ff'); }
     c.fillStyle = g; c.fillRect(r.x, r.y, r.w, r.h);
     if (st === 'st' || (bonus && bonus.phase !== 'hush')) { // RUSH・大当たり告知後のきらめき
@@ -3246,7 +3288,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       else if (bonus.premium) drawBonusTitle(c, 'プレミアム大当たり', 21);
       else drawBonusTitle(c, '大当たり', 30);
       c.restore();
-      text(c, bonus.rounds + 'R' + (bonus.next === 'st' ? '＋RUSH' : '＋時短'), cx, r.y + 170, 15, '#ffffff');
+      text(c, bonus.rounds + 'R＋RUSH', cx, r.y + 170, 15, '#ffffff');
       if (bonus.premium && !calm && !silver) { // 虹の帯が横断する
         var phase = (promo ? dt - 1000 : dt) % 1100;
         var bx = r.x - 90 + phase / 1100 * (r.w + 90), rg = c.createLinearGradient(bx, 0, bx + 90, 0);
@@ -3270,12 +3312,11 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
       text(c, '出玉 ' + fmt(machine.chainOut + bonus.count * 10) + '個', cx, r.y + 184, 15, '#ffe9a0');
       c.restore();
     } else {
-      var head = bonus.next === 'st' ? 'RUSH突入' : '時短' + machine.spec.jitanSpins + '回';
-      if (bonus.fromST) head = 'RUSH継続';
+      var head = bonus.fromST ? 'RUSH継続' : 'RUSH突入';
       text(c, head, cx, r.y + 70, 24, '#ffd84a');
-      text(c, bonus.next === 'st' ? 'ST ' + machine.spec.stSpins + '回・大当たり確率 1/' + (1 / machine.spec.pST).toFixed(1) : 'ここで当てれば連チャン', cx, r.y + 104, 12, '#ffffff', 'center', 200);
-      text(c, '連チャン ' + machine.chain + '回', cx, r.y + 140, 18, '#ffffff');
-      text(c, 'この連チャンの出玉 ' + fmt(machine.chainOut) + '個', cx, r.y + 168, 12, '#ffffff');
+      text(c, '継続率 80%（全設定共通）', cx, r.y + 104, 12, '#ffffff', 'center', 200);
+      text(c, '連チャン ' + machine.chain + '連', cx, r.y + 140, 18, '#ffffff');
+      text(c, '累計獲得出玉 ' + fmt(machine.chainOut) + '個', cx, r.y + 168, 12, '#ffffff');
     }
     if (!intro) drawParts(now);
   }
@@ -3313,7 +3354,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     glow(c, 0, 0, 70, '#ffc93c', 0.12 + 0.43 * (1 - fade));
     drawBonusTitle(c, title, tsize);
     c.restore();
-    text(c, bonus.rounds + 'R' + (bonus.next === 'st' ? '＋RUSH' : '＋時短'), cx, ty + 30 - 6 * lift, 15, '#ffffff');
+    text(c, bonus.rounds + 'R＋RUSH', cx, ty + 30 - 6 * lift, 15, '#ffffff');
     var lines = ['右打ちで', 'アタッカー開放', 'ROUND 1 START'];
     for (var j = 0; j < lines.length; j++) { // 刻みごとに1行ずつ積み上げる
       var lt = dt - LINGER_STACK_AT[j];
@@ -3338,8 +3379,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
   function drawLCDInfo(now) {
     var r = board.LCD, cx = r.x + r.w / 2, light = darkLCD(), col = light ? '#ffffff' : '#7a4a66';
     var st = machine.state, line;
-    if (st === 'st') line = 'RUSH 残り' + machine.stLeft + '回｜' + (machine.chain > 0 ? L.CHAIN_STAGES[(machine.chain - 1) % L.CHAIN_STAGES.length] : '');
-    else if (st === 'jitan') line = '時短 残り' + machine.jitanLeft + '回｜' + L.DAILY[Math.floor(now / 6000) % L.DAILY.length];
+    if (st === 'st') line = 'RUSH ' + machine.chain + '連｜累計 ' + fmt(machine.chainOut) + '個｜継続率80%';
     else line = L.DAILY[Math.floor(now / 6000) % L.DAILY.length];
     ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(line, cx, r.y + r.h - 14);
@@ -3613,14 +3653,13 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     setStat('holds', machine.holds.length + '/4');
     var st;
     if (bonus) st = '大当たり中 ' + Math.min(bonus.round + 1, bonus.rounds) + '/' + bonus.rounds + 'R';
-    else if (machine.state === 'st') st = 'RUSH 残り' + machine.stLeft + '回';
-    else if (machine.state === 'jitan') st = '時短 残り' + machine.jitanLeft + '回';
+    else if (machine.state === 'st') st = 'RUSH中（継続率80%）';
     else st = '通常（1/' + (1 / machine.probFor('normal')).toFixed(1) + '）';
     setStat('state', st);
-    var stCol = bonus ? '#ff9ec7' : machine.state === 'st' ? '#ffd84a' : machine.state === 'jitan' ? '#4fcfa8' : '#fff';
+    var stCol = bonus ? '#ff9ec7' : machine.state === 'st' ? '#ffd84a' : '#fff';
     setColor('state', stCol);
     statEls.state.classList.toggle('lit', !!bonus);
-    setStat('chain', (machine.chain || 0) + '回');
+    setStat('chain', (machine.chain || 0) + '連');
     // 収支HUD（演出用の仮想カウンター）
     var diff = vbal - V_START;
     setStat('vbal', fmt(vbal) + 'pt');
@@ -3745,7 +3784,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     'set-fx': { get: function () { return SET.fx; }, set: function (v) { SET.fx = v; } },
     'set-fire': { get: function () { return SET.fireFast ? 'fast' : 'std'; }, set: function (v) { SET.fireFast = v === 'fast'; } },
     'set-vib': { get: function () { return SET.vib ? 'on' : 'off'; }, set: function (v) { SET.vib = v === 'on'; } },
-    'set-setting': { get: function () { return String(SET.setting); }, set: function (v) { SET.setting = machine.setSetting(v); say('設定' + SET.setting + 'に変更しました（通常時 1/' + (1 / machine.probFor('normal')).toFixed(1) + '）'); } }
+    'set-setting': { get: function () { return String(SET.setting); }, set: function (v) { SET.setting = machine.setSetting(v); say('設定' + SET.setting + 'に変更しました（初当たり 1/' + (1 / machine.probFor('normal')).toFixed(1) + '・RUSH継続率 80%固定）'); } }
   };
   var volEl = document.getElementById('set-vol');
   function syncSettingsUI() {
@@ -3757,7 +3796,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     });
     volEl.value = String(SET.vol);
     var sInfo = document.getElementById('set-setting-info');
-    if (sInfo) sInfo.textContent = '設定' + SET.setting + '｜通常 1/' + (1 / machine.probFor('normal')).toFixed(1) + '・RUSH振分 ' + Math.round(machine.allocInitial[0].w * 100) + '%';
+    if (sInfo) sInfo.textContent = '設定' + SET.setting + '｜初当たり 1/' + (1 / machine.probFor('normal')).toFixed(1) + '・継続率 80%固定';
   }
   Object.keys(SEG_KEYS).forEach(function (id) {
     document.getElementById(id).addEventListener('click', function (e) {
@@ -3791,7 +3830,7 @@ body.makuri-heat .board-wrap { box-shadow: 0 0 28px rgba(255, 196, 48, .75); }
     document.getElementById('mode-vchallenge').setAttribute('aria-pressed', mode === 'vchallenge' ? 'true' : 'false');
     syncSettingsUI();
     var pStr = '1/' + (1 / machine.probFor('normal')).toFixed(1);
-    say(mode === 'vchallenge' ? 'Vチャレンジ（設定' + SET.setting + '）：大当たり確率 ' + pStr + '。ST・時短は各10回です。' : '本格モード（設定' + SET.setting + '）：大当たり確率 ' + pStr + '。');
+    say(mode === 'vchallenge' ? 'Vチャレンジ（設定' + SET.setting + '）：初当たり確率 ' + pStr + '・RUSH継続率 80%固定です。' : '本格モード（設定' + SET.setting + '）：初当たり確率 ' + pStr + '・RUSH継続率 80%固定です。');
   }
   document.getElementById('mode-honkaku').addEventListener('click', function () { setMode('honkaku'); });
   document.getElementById('mode-vchallenge').addEventListener('click', function () { setMode('vchallenge'); });

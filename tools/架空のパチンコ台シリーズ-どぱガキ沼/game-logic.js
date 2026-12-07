@@ -46,8 +46,8 @@
     GENERAL_PRIZE: 5,          // 仕様：一般入賞口 5玉
     BONUS_CATCH_PRIZE: 10,     // 仕様：大当たり中に拾った玉1個 = 10玉
     START_PRIZE: 0,            // 独自設定：仕様に記載がないため始動口の賞球は 0
-    BONUS_ROUNDS: 5,           // 仕様：大当たり 5ラウンド
-    MAX_ROUNDS: 10,            // 仕様：V再入賞で +1R、最大10R
+    BONUS_ROUNDS: 5,           // 仕様：大当たり 5ラウンド（終了後は連チャンゾーンへ）
+    RENCHAN_RATE: 0.80,        // 仕様：連チャン継続率 80%固定（全設定共通・上限なし）
     ROUND_MAX_CATCH: 8,        // 仕様：各ラウンド最大8個拾うか
     ROUND_MAX_TIME: 15,        // 仕様：15秒で終了
     BRAKE_BUDGET: 1.2,         // 仕様：沼ブレーキは1回の沼チャレンジにつき合計1.2秒
@@ -98,7 +98,13 @@
     ballDamp: 2.6,         // 転がる玉の角速度の減衰（1/秒）
     ballPull: 3.0,         // 玉が手前（+π/2）へ戻ろうとする強さ
     front: Math.PI / 2,
-    dropTime: 0.32         // 穴→次の段までの落下時間（秒・描画用）
+    dropTime: 0.32,        // 穴→次の段までの落下時間（秒・描画用）
+    assistPull: 14.0,      // 連チャンVチャレンジ時：対象（次段穴・V穴／V縁）への引き寄せ強度
+    assistTrack: 3.6,      // 連チャンVチャレンジ時：円盤回転への追従ダンピング
+    assistHazard: 6.8,     // 連チャンVチャレンジ時：対象穴上での落下強度
+    assistMaxDwell: 2.8,   // 連チャンVチャレンジ時：各段の最大滞在時間（秒）
+    grazeMinDwell: 0.45,   // 終了チャレンジ：V縁かすめ発動までの最短滞在時間（秒）
+    grazeMaxDwell: 1.15    // 終了チャレンジ：V縁かすめ発動の上限滞在時間（秒）
   };
 
   // 「もしも〜だったら」リーチ一文カード（DESIGN-PLAN C-3）
@@ -219,14 +225,16 @@
   Tower.prototype.isEmpty = function () { return this.balls.length === 0; };
 
   // 玉を最上段に入れる。空のタワーに入った時だけ「沼チャレンジ」開始＝ブレーキ残量を現在の設定上限へ戻す。
-  Tower.prototype.addBall = function () {
+  Tower.prototype.addBall = function (opts) {
+    opts = opts || {};
     var newChallenge = this.balls.length === 0;
     if (newChallenge) this.brakeLeft = this.brakeBudget;
-    var b = this.makeBall(0);
+    var b = this.makeBall(0, opts);
     this.balls.push(b);
     return { ball: b, newChallenge: newChallenge };
   };
-  Tower.prototype.makeBall = function (stage) {
+  Tower.prototype.makeBall = function (stage, opts) {
+    opts = opts || {};
     var r = this.rng;
     return {
       id: this.nextId++,
@@ -234,10 +242,24 @@
       angle: TOWER.front + (r() - 0.5) * 1.6,
       omega: (r() - 0.5) * 7,
       dwell: 0,
-      falling: 0       // >0 の間は穴から次段へ落下中（描画用）
+      falling: 0,       // >0 の間は穴から次段へ落下中（描画用）
+      assist: opts.assist || null,   // null | 'win' | 'lose'（連チャンVチャレンジ用）
+      mode: opts.mode || 'normal',   // 'normal' | 'bonus' | 'renchan'
+      grazedV: false,
+      rimSide: opts.assist === 'lose' ? (r() < 0.5 ? 1 : -1) : 1
     };
   };
   Tower.prototype.resetBrake = function () { this.brakeLeft = this.brakeBudget; };
+
+  Tower.prototype.nearestNonRouteHole = function (stageIdx, ballAngle) {
+    var st = TOWER.stages[stageIdx], best = (st.route + 1) % st.holes, bd = Infinity;
+    for (var i = 0; i < st.holes; i++) {
+      if (i === st.route) continue;
+      var d = Math.abs(wrapAngle(ballAngle - this.holeWorldAngle(stageIdx, i)));
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  };
 
   // dt: シミュレーション秒（スローモーション中は呼び出し側で縮めて渡す）
   Tower.prototype.update = function (dt, events) {
@@ -275,21 +297,71 @@
         continue;
       }
       b.dwell += dt;
-      // 転がり：減衰＋手前へ戻る力
-      b.omega += (-TOWER.ballDamp * b.omega - TOWER.ballPull * wrapAngle(b.angle - TOWER.front)) * dt;
-      b.angle += b.omega * dt;
-
+      var curSt = TOWER.stages[b.stage];
       var hole = -1;
-      if (b.dwell >= TOWER.settle) {
-        var under = this.holeUnder(b.stage, b.angle);
-        if (under >= 0 && rng() < 1 - Math.exp(-TOWER.hazard * dt)) hole = under;
-        if (hole < 0 && b.dwell >= TOWER.maxDwell) hole = this.nearestHole(b.stage, b.angle);
+
+      if (b.assist === 'win' || (b.assist === 'lose' && b.stage < TOWER.stages.length - 1)) {
+        // 連チャン継続アシスト（および終了チャレンジの上・中段突破）：次段穴／V穴へマグネット補正
+        var routeA = this.holeWorldAngle(b.stage, curSt.route);
+        var discOmega = curSt.dir * curSt.speed * speedScale * factor;
+        var diff = wrapAngle(routeA - b.angle);
+        b.omega += (-TOWER.ballDamp * b.omega + TOWER.assistPull * diff + TOWER.assistTrack * (discOmega - b.omega)) * dt;
+        b.angle += b.omega * dt;
+        if (b.dwell >= TOWER.settle) {
+          var distRoute = Math.abs(wrapAngle(b.angle - routeA));
+          if (distRoute <= this.cfg.routeHalf * 1.35 && rng() < 1 - Math.exp(-TOWER.assistHazard * dt)) {
+            hole = curSt.route;
+          }
+          if (hole < 0 && b.dwell >= TOWER.assistMaxDwell) hole = curSt.route;
+        }
+      } else if (b.assist === 'lose' && b.stage === TOWER.stages.length - 1) {
+        // 連チャン終了チャレンジ最下段：V穴の縁に近づいてかすめた後、ハズレ穴へ外れる
+        var vA = this.holeWorldAngle(b.stage, curSt.route);
+        var dOmega = curSt.dir * curSt.speed * speedScale * factor;
+        var rimHalf = this.cfg.routeHalf;
+        if (!b.grazedV) {
+          var rimTarget = vA + b.rimSide * (rimHalf + 0.08);
+          var rimDiff = wrapAngle(rimTarget - b.angle);
+          b.omega += (-TOWER.ballDamp * b.omega + TOWER.assistPull * rimDiff + TOWER.assistTrack * (dOmega - b.omega)) * dt;
+          b.angle += b.omega * dt;
+          if (b.dwell >= TOWER.grazeMinDwell && (Math.abs(wrapAngle(b.angle - vA)) <= rimHalf + 0.25 || b.dwell >= TOWER.grazeMaxDwell)) {
+            b.grazedV = true;
+            b.omega = dOmega + b.rimSide * 4.5;
+            events.push({ type: 'v-graze', ball: b.id, stage: b.stage });
+          }
+        } else {
+          var outHole = this.nearestNonRouteHole(b.stage, b.angle);
+          var outA = this.holeWorldAngle(b.stage, outHole);
+          var outDiff = wrapAngle(outA - b.angle);
+          b.omega += (-TOWER.ballDamp * b.omega + (TOWER.assistPull * 0.9) * outDiff + TOWER.assistTrack * (dOmega - b.omega)) * dt;
+          b.angle += b.omega * dt;
+          if (b.dwell >= TOWER.settle) {
+            var uLose = this.holeUnder(b.stage, b.angle);
+            if (uLose >= 0 && uLose !== curSt.route && rng() < 1 - Math.exp(-TOWER.assistHazard * dt)) {
+              hole = uLose;
+            }
+            if (hole < 0 && b.dwell >= TOWER.assistMaxDwell) hole = outHole;
+          }
+        }
+      } else {
+        // 通常・大当たり中：従来の自由転がり物理
+        b.omega += (-TOWER.ballDamp * b.omega - TOWER.ballPull * wrapAngle(b.angle - TOWER.front)) * dt;
+        b.angle += b.omega * dt;
+        if (b.dwell >= TOWER.settle) {
+          var under = this.holeUnder(b.stage, b.angle);
+          if (under >= 0 && rng() < 1 - Math.exp(-TOWER.hazard * dt)) hole = under;
+          if (hole < 0 && b.dwell >= TOWER.maxDwell) hole = this.nearestHole(b.stage, b.angle);
+        }
       }
+
       if (hole < 0) { keep.push(b); continue; }
 
-      var isRoute = hole === TOWER.stages[b.stage].route;
+      var isRoute = hole === curSt.route;
       if (!isRoute) {
-        events.push({ type: 'tower-out', ball: b.id, stage: b.stage, hole: hole });
+        var outEv = { type: 'tower-out', ball: b.id, stage: b.stage, hole: hole };
+        if (b.grazedV) outEv.grazedV = true;
+        if (b.mode === 'renchan') outEv.renchanLose = true;
+        events.push(outEv);
         continue;
       }
       if (b.stage === TOWER.stages.length - 1) {
@@ -297,7 +369,7 @@
         continue;
       }
       events.push({ type: 'tower-drop', ball: b.id, from: b.stage, to: b.stage + 1 });
-      var nb = this.makeBall(b.stage + 1);
+      var nb = this.makeBall(b.stage + 1, { assist: b.assist, mode: b.mode });
       nb.id = b.id;
       this.nextId--;
       nb.falling = TOWER.dropTime;
@@ -312,8 +384,9 @@
   };
 
   // ---------------------------------------------------------------- 台本体（状態遷移）
-  // state: 'normal' | 'bonus'
+  // state: 'normal' | 'bonus' | 'renchan'
   // bonus.phase: 'opening' | 'round' | 'interval'
+  // renchan.phase: 'bonus' | 'aim' | 'tower'
   function Machine(opts) {
     opts = opts || {};
     this.rng = opts.rng || mulberry32(opts.seed != null ? opts.seed : (Date.now() >>> 0));
@@ -328,6 +401,8 @@
     this.wing = [];          // 通常時の開放窓 {open, close}（絶対時刻）
     this.wingWasOpen = false;
     this.bonus = null;
+    this.renchan = null;           // 連チャン状態 { count, totalPaid, phase, outcome }
+    this.lastRenchanResult = null; // 直近終了リザルト { count, totalPaid }
     this.tower = new Tower(this.rng, this.setting);
     this.lastMoshimo = -1;
     this.pending = [];       // update 外（onCatch 等）で起きたイベント。次の update で返す
@@ -381,6 +456,7 @@
 
   Machine.prototype.isWingOpen = function () {
     if (this.state === 'bonus') return this.bonus.phase === 'round';
+    if (this.state === 'renchan') return this.renchan.phase === 'aim';
     for (var i = 0; i < this.wing.length; i++) {
       if (this.time >= this.wing[i].open && this.time < this.wing[i].close) return true;
     }
@@ -388,19 +464,33 @@
   };
 
   // 羽根が玉を拾った → 沼タワーへ。大当たり中は 1個 = 10玉 払い出し＋カウント。
+  // 連チャンゾーン中は1回のVチャレンジごとに80%固定の継続抽選を行い、タワー内アシストで結果を表現する。
   Machine.prototype.onCatch = function () {
     if (!this.isWingOpen()) return { accepted: false };
     var paid = this.pay(payoutFor('catch', this.state));
     var res = { accepted: true, paid: paid, roundEnded: false };
+    var ballOpts = { mode: this.state, assist: null };
     if (this.state === 'bonus') {
       this.bonus.catches++;
       this.bonus.totalPaid += paid;
+      if (this.renchan) this.renchan.totalPaid += paid;
       if (this.bonus.catches >= SPEC.ROUND_MAX_CATCH) {
         this.endRound(this.pending);
         res.roundEnded = true;
       }
+    } else if (this.state === 'renchan') {
+      this.renchan.phase = 'tower';
+      var cont = this.rng() < SPEC.RENCHAN_RATE;
+      this.renchan.outcome = cont ? 'continue' : 'end';
+      ballOpts.assist = cont ? 'win' : 'lose';
+      res.renchanChallenge = true;
+      this.pending.push({
+        type: 'renchan-challenge',
+        count: this.renchan.count,
+        totalPaid: this.renchan.totalPaid
+      });
     }
-    var add = this.tower.addBall();
+    var add = this.tower.addBall(ballOpts);
     res.newChallenge = add.newChallenge;
     if (add.newChallenge) {
       this.lastMoshimo = pickMoshimo(this.rng, this.lastMoshimo);
@@ -415,24 +505,36 @@
   };
   Machine.prototype.brakeLeft = function () { return this.tower.brakeLeft; };
 
-  // 通常時、最下段に玉がいる間はスローモーション（大当たり中は連続するので行わない）
+  // 通常時・連チャンVチャレンジ中、最下段に玉がいる間はスローモーション（大当たり中は連続するので行わない）
   Machine.prototype.slowMo = function () {
-    return this.state === 'normal' && this.tower.ballOnStage(2);
+    return (this.state === 'normal' || this.state === 'renchan') && this.tower.ballOnStage(2);
   };
   Machine.prototype.timeScale = function () {
     return this.slowMo() ? SPEC.NEAR_MISS_SLOWMO : 1;
   };
 
-  // ----- 大当たり
-  Machine.prototype.startBonus = function (events) {
+  // ----- 大当たり・連チャンゾーン
+  Machine.prototype.startBonus = function (events, isContinue) {
+    if (!this.renchan) {
+      this.renchan = { count: 1, totalPaid: 0, phase: 'bonus', outcome: null };
+    } else {
+      this.renchan.phase = 'bonus';
+      this.renchan.outcome = null;
+    }
     this.state = 'bonus';
     this.bonusCount++;
     this.wing = [];
     this.bonus = {
       round: 0, rounds: SPEC.BONUS_ROUNDS, phase: 'opening', phaseTime: 0,
-      catches: 0, vExtra: 0, totalPaid: 0
+      catches: 0, totalPaid: 0
     };
-    events.push({ type: 'bonus-start', rounds: this.bonus.rounds });
+    events.push({
+      type: 'bonus-start',
+      rounds: this.bonus.rounds,
+      chainCount: this.renchan.count,
+      chainTotalPaid: this.renchan.totalPaid,
+      isContinue: !!isContinue
+    });
   };
   Machine.prototype.startRound = function (events) {
     var b = this.bonus;
@@ -452,21 +554,54 @@
   };
   Machine.prototype.endBonus = function (events) {
     var b = this.bonus;
-    events.push({ type: 'bonus-end', rounds: b.round, totalPaid: b.totalPaid });
-    this.state = 'normal';
+    var r = this.renchan || { count: 1, totalPaid: b.totalPaid };
+    events.push({
+      type: 'bonus-end',
+      rounds: b.round,
+      totalPaid: b.totalPaid,
+      chainCount: r.count,
+      chainTotalPaid: r.totalPaid
+    });
     this.bonus = null;
+    this.tower.balls = [];
+    this.tower.resetBrake();
+    this.renchan = {
+      count: r.count,
+      totalPaid: r.totalPaid,
+      phase: 'aim',
+      outcome: null
+    };
+    this.state = 'renchan';
+    events.push({
+      type: 'renchan-start',
+      count: this.renchan.count,
+      totalPaid: this.renchan.totalPaid
+    });
+  };
+  Machine.prototype.endRenchan = function (events) {
+    if (!this.renchan) return;
+    var result = { count: this.renchan.count, totalPaid: this.renchan.totalPaid };
+    this.lastRenchanResult = result;
+    events.push({ type: 'renchan-end', count: result.count, totalPaid: result.totalPaid });
+    this.state = 'normal';
+    this.renchan = null;
+    this.wing = [];
   };
   Machine.prototype.onV = function (events) {
     if (this.state === 'bonus') {
-      if (this.bonus.rounds < SPEC.MAX_ROUNDS) {
-        this.bonus.rounds++;
-        this.bonus.vExtra++;
-        events.push({ type: 'round-add', rounds: this.bonus.rounds });
-      } else {
-        events.push({ type: 'round-max', rounds: this.bonus.rounds });
-      }
+      // 大当たり中のV再入賞キャップ（最大10R）は撤廃：5R固定のまま演出イベントのみ通知
+      events.push({ type: 'bonus-v', rounds: this.bonus.rounds });
+    } else if (this.state === 'renchan') {
+      this.renchan.count++;
+      events.push({
+        type: 'renchan-continue',
+        count: this.renchan.count,
+        totalPaid: this.renchan.totalPaid
+      });
+      this.startBonus(events, true);
     } else {
-      this.startBonus(events);
+      this.renchan = { count: 1, totalPaid: 0, phase: 'bonus', outcome: null };
+      this.startBonus(events, false);
     }
   };
 
@@ -482,6 +617,9 @@
     for (var i = 0; i < tev.length; i++) {
       events.push(tev[i]);
       if (tev[i].type === 'v') this.onV(events);
+      else if (tev[i].type === 'tower-out' && this.state === 'renchan' && this.renchan && this.renchan.phase === 'tower' && this.tower.isEmpty()) {
+        this.endRenchan(events);
+      }
     }
 
     // 大当たりの進行
@@ -494,7 +632,7 @@
         if (b.round >= b.rounds) this.endBonus(events);
         else this.startRound(events);
       }
-    } else {
+    } else if (this.state === 'normal') {
       // 通常時：済んだ窓を捨てる
       while (this.wing.length && this.wing[0].close <= this.time) this.wing.shift();
     }
@@ -512,14 +650,18 @@
       state: this.state,
       round: this.bonus ? this.bonus.round : 0,
       rounds: this.bonus ? this.bonus.rounds : 0,
-      phase: this.bonus ? this.bonus.phase : null,
+      phase: this.bonus ? this.bonus.phase : (this.renchan ? this.renchan.phase : null),
       catches: this.bonus ? this.bonus.catches : 0,
       roundTimeLeft: this.bonus && this.bonus.phase === 'round' ? Math.max(0, SPEC.ROUND_MAX_TIME - this.bonus.phaseTime) : 0,
       wingOpen: this.isWingOpen(),
       towerBalls: this.tower.balls.length,
       brakeLeft: this.tower.brakeLeft,
       brakeBudget: this.tower.brakeBudget,
-      braking: this.tower.braking
+      braking: this.tower.braking,
+      renchanActive: this.renchan !== null,
+      renchanCount: this.renchan ? this.renchan.count : 0,
+      renchanTotalPaid: this.renchan ? this.renchan.totalPaid : 0,
+      lastRenchanResult: this.lastRenchanResult ? { count: this.lastRenchanResult.count, totalPaid: this.lastRenchanResult.totalPaid } : null
     };
   };
 

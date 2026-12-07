@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>P AIアニメ覚醒 100DAYS｜架空のパチンコ台シリーズ 第3弾（現代デジパチ・無料フィクション台）</title>
 <meta name="description" content="左打ちで銀玉を弾き、先バレ・レバブル・疑似連・100日3DSリーチ・巨大カットイン・役物落下・覚醒RUSHまで1ファイルで体験できる現代デジパチ。架空のパチンコ台シリーズ第3弾、無料フィクション台。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9fEBxP04pK0v7MlXIXp5GLNeWC50m34Fyzft8GPR3e4=' https://gc.zgo.at; style-src 'sha256-9vo3m0kd3ZzLG0DrkmPE0VomPzT76K2pB2xj81N+yr4='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WETxxaa7XQjh2ZH78Phkc2dXfEU3y+QClwEGCCxboRA=' https://gc.zgo.at; style-src 'sha256-HIas7gg0228wjgrQDJ3kMv7j5wr++EeShqrBPYHOM6E='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta property="og:type" content="website">
 <meta property="og:title" content="P AIアニメ覚醒 100DAYS｜架空のパチンコ台シリーズ 第3弾">
 <meta property="og:description" content="オリジナルAIアニメ世界観『覚醒』×どぱガキ＆金のまるへい。先バレ・役物落下・復活昇格・上乗せ増殖ループを搭載したブラウザ無料デジパチ台。">
@@ -218,11 +218,6 @@ button {
   box-shadow: 0 0 28px rgba(255, 30, 66, 0.35), 0 14px 40px rgba(0, 0, 0, 0.78);
 }
 
-.cabinet.mode-jitan {
-  border-color: rgba(0, 212, 255, 0.72);
-  box-shadow: 0 0 24px rgba(0, 183, 255, 0.28), 0 14px 40px rgba(0, 0, 0, 0.78);
-}
-
 .cabinet.mode-bonus {
   border-color: rgba(255, 210, 63, 0.9);
   box-shadow: 0 0 32px rgba(255, 210, 63, 0.45), 0 14px 40px rgba(0, 0, 0, 0.78);
@@ -252,8 +247,223 @@ button {
   background: radial-gradient(circle at 50% 42%, #4a2d00 0%, #1b0f02 65%, #070503 100%);
 }
 
-#stage.mode-jitan-bg {
-  background: radial-gradient(circle at 50% 42%, #072947 0%, #051124 68%, #030712 100%);
+#stage.rush-hud-on #lcd-core {
+  top: max(15.5%, 100px);
+  height: min(51.5%, calc(100% - 210px));
+}
+
+/* ===== 覚醒RUSH中 常時表示HUD（連チャン回数・累計獲得出玉） ===== */
+#rush-hud {
+  position: absolute;
+  top: 66px;
+  left: 10px;
+  right: 10px;
+  z-index: 16;
+  display: none;
+  grid-template-columns: auto 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(84, 5, 22, 0.94) 0%, rgba(36, 9, 32, 0.94) 55%, rgba(64, 16, 8, 0.94) 100%);
+  border: 1.5px solid rgba(255, 210, 63, 0.78);
+  box-shadow: 0 4px 16px rgba(255, 30, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+#rush-hud.active {
+  display: grid;
+}
+
+#rush-hud.gold {
+  background: linear-gradient(90deg, rgba(94, 56, 0, 0.96) 0%, rgba(164, 96, 0, 0.95) 50%, rgba(94, 42, 0, 0.96) 100%);
+  border-color: #fff3b0;
+  box-shadow: 0 4px 18px rgba(255, 210, 63, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.rush-hud-tag {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.rush-hud-name {
+  font-family: var(--f-display);
+  font-size: clamp(9.5px, 2.5cqw, 11.5px);
+  font-weight: 900;
+  color: #fff6c2;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.rush-hud-rate {
+  font-size: 9px;
+  font-weight: 900;
+  color: #ff99ad;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+#rush-hud.gold .rush-hud-rate {
+  color: #fff3b0;
+}
+
+.rush-hud-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.rush-hud-k {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: rgba(255, 236, 200, 0.82);
+}
+
+.rush-hud-v {
+  font-family: var(--f-display);
+  font-size: clamp(14px, 4cqw, 18px);
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.rush-hud-v.payout {
+  color: #ffd23f;
+}
+
+/* ===== 覚醒RUSH 終了リザルトパネル ===== */
+#rush-result-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 6, 14, 0.78);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+#rush-result-panel.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.rush-result-card {
+  width: min(92%, 340px);
+  border-radius: 18px;
+  padding: 16px 16px 14px;
+  text-align: center;
+  background: linear-gradient(160deg, #1b0c28 0%, #120b1f 55%, #1c1220 100%);
+  border: 2px solid #ffd23f;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 28px rgba(255, 210, 63, 0.35);
+  transform: scale(0.92);
+  transition: transform 0.24s cubic-bezier(0.14, 0.9, 0.24, 1.12);
+}
+
+#rush-result-panel.active .rush-result-card {
+  transform: scale(1);
+}
+
+.rush-res-kicker {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: #ffd23f;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 210, 63, 0.14);
+  border: 1px solid rgba(255, 210, 63, 0.5);
+  margin-bottom: 6px;
+}
+
+.rush-res-title {
+  font-family: var(--f-display);
+  font-size: clamp(20px, 6cqw, 26px);
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0 0 10px;
+  letter-spacing: 0.04em;
+}
+
+.rush-res-record {
+  display: none;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #160a00;
+  background: linear-gradient(90deg, #ffd23f, #fff3b0, #ff9f1c);
+  padding: 2px 12px;
+  border-radius: 999px;
+}
+
+.rush-res-record.show {
+  display: inline-block;
+}
+
+.rush-res-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.rush-res-box {
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: rgba(6, 8, 18, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-variant-numeric: tabular-nums;
+}
+
+.rush-res-box-k {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-sub);
+  margin-bottom: 3px;
+}
+
+.rush-res-box-v {
+  display: block;
+  font-family: var(--f-display);
+  font-size: clamp(20px, 6cqw, 26px);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.rush-res-box-v.gold {
+  color: #ffd23f;
+}
+
+.rush-res-note {
+  font-size: 11px;
+  font-weight: 700;
+  color: #c8d4f0;
+  margin: 0 0 12px;
+}
+
+#rushResultCloseBtn {
+  width: 100%;
+  min-height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid #fff3b0;
+  background: linear-gradient(90deg, #ffd23f, #ff9f1c);
+  color: #160a00;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
 }
 
 #stage.despair-mode {
@@ -1890,7 +2100,7 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cab-aura-root, .cab-wash, .moshimo-card, #edge-pulse, #round-panel, #result-callout {
+  .cab-aura-root, .cab-wash, .moshimo-card, #edge-pulse, #round-panel, #result-callout, #rush-result-panel, .rush-result-card {
     transition: none;
   }
   #cabinetFx {
@@ -1965,6 +2175,22 @@ kbd {
               <span class="moshimo-tag">もしも</span>
               <span id="moshimoText">左打ちでヘソ入賞！覚醒の100日が始まる</span>
             </div>
+          </div>
+        </div>
+
+        <!-- 覚醒RUSH中 常時表示HUD（連チャン回数・累計獲得出玉） -->
+        <div id="rush-hud" aria-label="覚醒RUSH 連チャン状況">
+          <div class="rush-hud-tag">
+            <span class="rush-hud-name">★ 覚醒RUSH</span>
+            <span class="rush-hud-rate">継続率 80%固定</span>
+          </div>
+          <div class="rush-hud-stat">
+            <span class="rush-hud-k">連チャン</span>
+            <span class="rush-hud-v" id="rushHudChain">1連</span>
+          </div>
+          <div class="rush-hud-stat">
+            <span class="rush-hud-k">累計出玉</span>
+            <span class="rush-hud-v payout" id="rushHudPayout">0玉</span>
           </div>
         </div>
 
@@ -2053,7 +2279,28 @@ kbd {
           <div class="round-title" id="roundTitle">覚醒 BONUS</div>
           <div class="round-num" id="roundNum">ROUND 1 / 10</div>
           <div class="round-bar-wrap"><div class="round-bar-fill" id="roundBarFill"></div></div>
-          <div class="round-meta" id="roundMeta">COUNT 0 / 8 ｜ 獲得 +0玉</div>
+          <div class="round-meta" id="roundMeta">COUNT 0 / 8 ｜ 今回 +0玉 ｜ 累計 0玉</div>
+        </div>
+
+        <!-- 覚醒RUSH 終了リザルトパネル -->
+        <div id="rush-result-panel" role="region" aria-live="assertive" aria-label="覚醒RUSH 終了リザルト">
+          <div class="rush-result-card">
+            <div class="rush-res-kicker">AWAKENING RUSH FINISH</div>
+            <h3 class="rush-res-title">覚醒RUSH 終了</h3>
+            <div class="rush-res-record" id="rushResRecord">★ MAX CHAIN NEW RECORD ★</div>
+            <div class="rush-res-grid">
+              <div class="rush-res-box">
+                <span class="rush-res-box-k">連チャン回数</span>
+                <strong class="rush-res-box-v" id="rushResChain">1連</strong>
+              </div>
+              <div class="rush-res-box">
+                <span class="rush-res-box-k">累計獲得出玉</span>
+                <strong class="rush-res-box-v gold" id="rushResPayout">0玉</strong>
+              </div>
+            </div>
+            <p class="rush-res-note" id="rushResNote">継続率80%固定 ／ 通常モードへ戻ります</p>
+            <button type="button" id="rushResultCloseBtn">通常モードへ戻る</button>
+          </div>
         </div>
 
         <!-- 保留アイコン列（最大4） -->
@@ -2209,7 +2456,7 @@ kbd {
       <div class="pref-group setting-grp" role="group" aria-labelledby="lblSetting">
         <div class="pref-head">
           <span class="pref-lbl" id="lblSetting">設定（1〜6）</span>
-          <span class="pref-spec-hint" id="settingSpecHint">設定4：通常 1/119.8・RUSH突入 55%</span>
+          <span class="pref-spec-hint" id="settingSpecHint">設定4：通常 1/119.8・RUSH突入 100%・継続率 80%固定</span>
         </div>
         <div class="pref-btns">
           <button type="button" data-setting="1" aria-pressed="false">1</button>
@@ -2230,9 +2477,9 @@ kbd {
     <ol class="steps">
       <li><b>① 左打ちでヘソ入賞</b>右下のハンドルをクリックで発射ON/OFF（長押しでも発射）。銀玉が釘を跳ねて中央ヘソに入ると保留が最大4つまで点灯します。</li>
       <li><b>② 先バレ＆リーチ発展</b>入賞時の先バレや「もしも」カード、疑似連（×1→×3）で色序列が白→青→緑→赤→金→虹へ昇格。3DSステージリーチや覚醒SPへ発展！</li>
-      <li><b>③ 当落ボタン＆覚醒RUSH</b>終盤の当落ボタンを押下！無音暗転からの役物落下で大当たり。奇数図柄で覚醒RUSH突入、偶数図柄でも時短100回転で引き戻しを狙えます。</li>
+      <li><b>③ 当落ボタン＆覚醒RUSH</b>終盤の当落ボタンを押下！無音暗転からの役物落下で大当たり＆100%「覚醒RUSH」突入！RUSH中は変動ごとに継続率80%固定の継続抽選で連チャンと出玉を積み上げます。</li>
     </ol>
-    <p class="keys">キーボード：<kbd>Space</kbd> で左打ちON/OFF切替 ／ 当落ボタン表示中は <kbd>Enter</kbd> または <kbd>Space</kbd> で押下。強い点滅は1.8Hz以下に制限し、「控えめ」またはOSの視差効果を減らす設定ではフラッシュ・ウォッシュ・飛来物を自動停止します。</p>
+    <p class="keys">キーボード：<kbd>Space</kbd> で左打ちON/OFF切替 ／ 当落ボタン・リザルト表示中は <kbd>Enter</kbd> または <kbd>Space</kbd> で決定。強い点滅は1.8Hz以下に制限し、「控えめ」またはOSの視差効果を減らす設定ではフラッシュ・ウォッシュ・飛来物を自動停止します。</p>
   </section>
 
   <!-- スペック表 -->
@@ -2243,11 +2490,11 @@ kbd {
         <caption id="spec-caption">P AIアニメ覚醒 100DAYS 基本仕様（Webフィクション台）</caption>
         <tbody>
           <tr><th>機種名</th><td>P AIアニメ覚醒 100DAYS（架空のパチンコ台シリーズ 第3弾）</td></tr>
-          <tr><th>タイプ</th><td>現代デジパチ（左打ち・ST覚醒RUSH＋時短搭載）</td></tr>
+          <tr><th>タイプ</th><td>現代デジパチ（左打ち・100%突入＆継続率80%固定 覚醒RUSH搭載）</td></tr>
           <tr><th>大当たり確率（通常時）</th><td id="specNormalCell">1 / 119.8（設定4・設定1〜6：1/132〜1/108）</td></tr>
-          <tr><th>大当たり確率（覚醒RUSH中）</th><td>1 / 31.5（ST46回転・継続率約77%相当）</td></tr>
-          <tr><th>覚醒RUSH突入率</th><td id="specRushEntryCell">大当たりの55%（設定4・設定1〜6：52%〜58%／奇数図柄揃いで突入／偶数図柄は時短100回転）</td></tr>
-          <tr><th>ラウンド・払出</th><td>10R / 6R / 4R（1R＝8カウント×15玉＝120玉）</td></tr>
+          <tr><th>覚醒RUSH突入率</th><td id="specRushEntryCell">100%（全設定共通・大当たり後は必ず覚醒RUSH突入／時短なし）</td></tr>
+          <tr><th>覚醒RUSH継続率</th><td>80%固定（全設定共通・変動ごとの継続抽選／平均約5連チャン・20%でRUSH終了）</td></tr>
+          <tr><th>ラウンド・払出</th><td>10R / 6R / 4R（1R＝8カウント×15玉＝120玉／10R:20%・6R:45%・4R:35%）</td></tr>
           <tr><th>保留・発射</th><td>ヘソ保留最大4／発射間隔 約0.6秒（持ち玉500玉スタート・無料玉貸し無制限）</td></tr>
           <tr><th>搭載演出</th><td>先バレ・レバブル・もしもカード・疑似連・3DS 6ステージリーチ・覚醒SP巨大カットイン・役物落下・復活昇格・上乗せ増殖ループ</td></tr>
         </tbody>
@@ -3711,7 +3958,7 @@ kbd {
       this.canFire = null;
       this.onBallFired = null;
       this.onHesoEnter = null;
-      this.isFastAssist = false; // RUSH/時短中は吸い込み率UP（電サポ風）
+      this.isFastAssist = false; // RUSH中は吸い込み率UP（電サポ風）
     }
 
     resize(w, h) {
@@ -3885,7 +4132,7 @@ kbd {
           b.vx += 245 * stepDt;
         }
 
-        // ヘソ付近のマグネット軌道補正（通常3〜4球に1球 = 約31%、RUSH/時短電サポ時は約62%）
+        // ヘソ付近のマグネット軌道補正（通常3〜4球に1球 = 約31%、RUSH電サポ時は約62%）
         const dxH = this.heso.x - b.x;
         const dyH = this.heso.y - b.y;
         const distH = Math.hypot(dxH, dyH);
@@ -4726,9 +4973,17 @@ kbd {
       this.reserves = []; // 最大4件: { tier, displayTier, entrySakibare }
       this.isSpinning = false;
       this.inBonus = false;
+      this.displayMode = 'normal'; // 当落確定前のネタバレ防止用表示モード
+      this.displayChain = 0;
+      this.displayJackpots = 0;
+      this.rushDisplayPayout = 0;
+      this.rushMilestonesHit = new Set();
       this.reelTimers = [null, null, null];
       this.judgeResolver = null;
       this.judgeActive = false;
+      this.rushResultResolver = null;
+      this.rushResultActive = false;
+      this.payoutBadgeTimer = 0;
       this.toastTimer = 0;
       this.nextSpinTimer = 0;
 
@@ -4738,7 +4993,7 @@ kbd {
 
       // 盤面コールバック接続
       this.visuals.pachinko.canFire = () => {
-        if (this.inBonus) return true; // ラウンド中も玉発射見た目は止めないが玉減り防止
+        if (this.inBonus || this.displayMode === 'rush') return true; // RUSH/ラウンド中は玉減り防止
         if (this.balls <= 0) {
           this.setHandleOn(false);
           this.showToast('玉がなくなりました！玉貸し +500（無料）');
@@ -4750,8 +5005,8 @@ kbd {
       };
 
       this.visuals.pachinko.onBallFired = () => {
-        // RUSH/時短/大当たり中は電サポ風で持ち玉消費なし
-        if (!this.inBonus && this.state.mode === 'normal') {
+        // RUSH/大当たり中は電サポ風で持ち玉消費なし
+        if (!this.inBonus && this.displayMode === 'normal' && this.state.mode === 'normal') {
           this.balls = Math.max(0, this.balls - 1);
           this.updateHud();
         }
@@ -4974,7 +5229,6 @@ kbd {
       this.updateHud();
 
       const isRush = res.prevMode === 'rush';
-      const isJitan = res.prevMode === 'jitan';
       const isFast = res.fastMode;
 
       // 保留昇格演出（displayTier < holdTier だった場合）
@@ -4988,13 +5242,13 @@ kbd {
       }
 
       // レバブル：変動開始直前（当たり時高確率 / 激アツリーチ時）
-      const doRebaburu = (res.hit && Math.random() < 0.48) || (res.reachTier >= 3 && Math.random() < 0.25);
+      const doRebaburu = (res.hit && Math.random() < (isRush ? 0.36 : 0.48)) || (res.reachTier >= 3 && Math.random() < 0.25);
       if (doRebaburu) {
-        this.audio.playRebaburu(0.92);
-        this.visuals.triggerRebaburu(920);
-        this.setBanner('⚡ レバブル発生！！期待度急上昇！！ ⚡');
-        this.setMascotMood('cheer', 'ブルブルきた！', '大チャンス！');
-        await this.sleep(820);
+        this.audio.playRebaburu(isRush ? 0.72 : 0.92);
+        this.visuals.triggerRebaburu(isRush ? 720 : 920);
+        this.setBanner(isRush ? '⚡ レバブル発生！！継続大チャンス！！ ⚡' : '⚡ レバブル発生！！期待度急上昇！！ ⚡');
+        this.setMascotMood('cheer', 'ブルブルきた！', isRush ? '継続いただき！？' : '大チャンス！');
+        await this.sleep(isRush ? 640 : 820);
       }
 
       let curTier = res.holdTier;
@@ -5003,34 +5257,8 @@ kbd {
       this.visuals.setReachTheme(null);
       $('reach-stage-card').classList.remove('active');
 
-      // 高速モード（覚醒RUSH / 時短）の非リーチハズレは超高速消化！
-      if (isFast && !res.hit && res.reachTier === 0) {
-        this.visuals.setEscalation(isRush ? 3 : 1, 0, true);
-        if (isRush) {
-          this.audio.startBgm('rush', 3, 0);
-          this.setBanner(`🔥 覚醒RUSH 高速変動（残り ${res.rushLeft}回転）`);
-        } else {
-          this.setBanner(`⚡ 時短 高速変動（残り ${res.jitanLeft}回転）`);
-        }
-        this._startReel(0, 38);
-        this._startReel(1, 42);
-        this._startReel(2, 40);
-        await this.sleep(320);
-        const f0 = 1 + Math.floor(Math.random() * 9);
-        const f2 = (f0 % 9) + 1;
-        const f1 = ((f0 + 3) % 9) + 1;
-        this._stopReel(0, f0, true);
-        await this.sleep(90);
-        this._stopReel(2, f2, true);
-        await this.sleep(90);
-        this._stopReel(1, f1, true);
-        await this.sleep(160);
-        this._finishSpin(res);
-        return;
-      }
-
-      // 通常ハズレ（reachTier === 0 & gijiRen === 0）
-      if (!res.hit && res.reachTier === 0 && res.gijiRen === 0) {
+      // 通常ハズレ（通常時かつ reachTier === 0 & gijiRen === 0）
+      if (!isRush && !res.hit && res.reachTier === 0 && res.gijiRen === 0) {
         this.visuals.setEscalation(curTier, 0, true);
         this.setBanner('図柄変動中…');
         this.setMascotMood('idle', null, null);
@@ -5051,16 +5279,18 @@ kbd {
         return;
       }
 
-      // ===== ここからは演出あり変動（疑似連 / ゾーン / リーチ発展） =====
-      this.audio.startBgm(isRush ? 'rush' : 'normal', curTier, 0);
-      this.visuals.setEscalation(curTier, 0, true);
-      this.setBanner(isRush ? '🔥 覚醒RUSH チャンス変動！！' : '変動開始 — 期待度上昇中…');
-      this._startReel(0, 48);
-      this._startReel(1, 54);
-      this._startReel(2, 50);
+      // ===== ここからは演出あり変動（通常リーチ / 覚醒RUSH継続ジャッジ） =====
+      this.audio.startBgm(isRush ? 'rush' : 'normal', isRush ? Math.max(3, curTier) : curTier, 0);
+      this.visuals.setEscalation(isRush ? Math.max(3, curTier) : curTier, 0, true);
+      this.setBanner(isRush
+        ? `🔥 覚醒RUSH 継続ジャッジ（現在${this.displayChain}連・継続率80%）`
+        : '変動開始 — 期待度上昇中…');
+      this._startReel(0, isRush ? 40 : 48);
+      this._startReel(1, isRush ? 44 : 54);
+      this._startReel(2, isRush ? 42 : 50);
 
       // 特殊ゾーン突入（res.zone）
-      if (res.zone) {
+      if (res.zone && !isRush) {
         const isGoldZone = curTier >= 4 || res.premium;
         this.visuals.setZoneMode(isGoldZone ? 'gold' : 'crimson');
         this.setZoneOverlay(true, isGoldZone, isGoldZone ? '極限覚醒ZONE 滞在' : '覚醒ZONE 滞在');
@@ -5070,7 +5300,7 @@ kbd {
         this.showMoshimo(isGoldZone ? 4 : 3, isGoldZone ? 'もしも極限覚醒ZONEへ突入したら！！' : 'もしも覚醒ZONEで連撃が始まったら！');
         await this.sleep(540);
       } else {
-        await this.sleep(420);
+        await this.sleep(isRush ? 280 : 420);
       }
 
       // 疑似連（×1 → ×2 → ×3）：BGMピッチ半音上昇＋色序列エスカレーション＋集中線加速
@@ -5086,12 +5316,12 @@ kbd {
         this._stopReel(1, 'NEXT', true);
         this.setBanner(`疑似連 ×${p} — 色序列【${TIERS[curTier].name}】加速中！`);
         this.setMascotMood('cheer', `まだまだ×${p}！`, 'いけいけー！');
-        await this.sleep(560);
-        this._startReel(1, Math.max(32, 52 - p * 6));
-        await this.sleep(220);
+        await this.sleep(isRush ? 420 : 560);
+        this._startReel(1, Math.max(30, 52 - p * 6));
+        await this.sleep(isRush ? 160 : 220);
       }
 
-      // ガセ疑似連のみで非リーチ終了の場合
+      // ガセ疑似連のみで非リーチ終了の場合（通常時のみ）
       if (res.reachTier === 0) {
         const f0 = 2;
         this._stopReel(0, f0, true);
@@ -5104,21 +5334,23 @@ kbd {
         return;
       }
 
-      // テンパイ図柄決定（当たり時は res.figure、ハズレ時は奇数/偶数ランダム）
+      // テンパイ図柄決定（当たり時は res.figure、ハズレ時はRUSH中なら奇数・通常時は期待度に応じて選択）
       const reachFig = res.hit
         ? res.figure
-        : (curTier >= 3 ? [1, 3, 5, 7][Math.floor(Math.random() * 4)] : [2, 4, 6, 8][Math.floor(Math.random() * 4)]);
+        : (isRush || curTier >= 3 ? [1, 3, 5, 7, 9][Math.floor(Math.random() * 5)] : [2, 4, 6, 8][Math.floor(Math.random() * 4)]);
 
       this._stopReel(0, reachFig, true);
-      await this.sleep(200);
+      await this.sleep(isRush ? 150 : 200);
       this._stopReel(2, reachFig, true);
-      this.audio.playReachRiser(0.75);
-      this.setBanner(`リーチ成立 [${reachFig} - ? - ${reachFig}]`);
-      this.cabinetFX.setTier('reach');
+      this.audio.playReachRiser(isRush ? 0.55 : 0.75);
+      this.setBanner(isRush
+        ? `🔥 継続ジャッジ [${reachFig} - ? - ${reachFig}] 継続率80%！`
+        : `リーチ成立 [${reachFig} - ? - ${reachFig}]`);
+      this.cabinetFX.setTier(isRush ? 'rush' : 'reach');
 
       // 1段階：ノーマルリーチ
-      this.setMascotMood('cheer', 'リーチだ！！', '頼むぞー！');
-      await this.sleep(isFast ? 480 : 820);
+      this.setMascotMood(isRush ? 'awakened' : 'cheer', isRush ? '継続決めろ！！' : 'リーチだ！！', isRush ? '80%を掴め！' : '頼むぞー！');
+      await this.sleep(isFast ? 420 : 820);
 
       // 2段階：スーパーリーチ（100日3DSオマージュ6ステージ）
       if (res.reachTier >= 2) {
@@ -5132,7 +5364,7 @@ kbd {
         this._showReachCard(st);
         this.setMascotMood('cheer', st.dopa, st.maru);
         this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.42, 48, curTier, false);
-        await this.sleep(isFast ? 680 : 1050);
+        await this.sleep(isFast ? 560 : 1050);
 
         // チャンスアップ：「もしも〜だったら」カード挿入
         const cuTier = Math.min(5, curTier + (res.hit && Math.random() < 0.55 ? 1 : 0));
@@ -5143,7 +5375,7 @@ kbd {
           this.audio.playEscalationRise(curTier, 3);
         }
         this.showMoshimo(curTier);
-        await this.sleep(isFast ? 420 : 680);
+        await this.sleep(isFast ? 360 : 680);
       }
 
       // 3段階：最上位 覚醒SPリーチ ＋ 巨大カットイン（135vw帯＋残像3枚＋0.2秒ヒットストップ＋衝撃波）
@@ -5157,15 +5389,19 @@ kbd {
         this.visuals.setEdgePulse(curTier >= 5 ? 'rainbow' : curTier >= 4 ? 'gold' : 'red');
 
         await this.playHugeCutin(curTier >= 4 ? '覚醒' : '激熱', Math.random() < 0.5);
-        await this.sleep(isFast ? 350 : 620);
+        await this.sleep(isFast ? 300 : 620);
       }
 
       // ===== 当落ボタン出現（白 / 赤 / 金 の3段階） =====
-      const btnGrade = (curTier >= 4 || res.premium) ? 'gold' : (curTier >= 2 || res.reachTier >= 2) ? 'red' : 'white';
-      await this.waitJudgeButton(btnGrade);
+      const btnGrade = (curTier >= 4 || res.premium)
+        ? 'gold'
+        : (isRush || curTier >= 2 || res.reachTier >= 2) ? 'red' : 'white';
+      await this.waitJudgeButton(btnGrade, isRush);
 
       // ===== 押下後：0.4〜0.8秒の完全無音＋暗転（『間』） =====
-      const silenceMs = 450 + Math.floor(Math.random() * 290);
+      const silenceMs = isRush
+        ? (400 + Math.floor(Math.random() * 200))
+        : (450 + Math.floor(Math.random() * 290));
       this.audio.stopBgm(false);
       this.audio.setSilence(true);
       this.visuals.setBlackout(true);
@@ -5190,8 +5426,24 @@ kbd {
           await this.playPremiumMultiplyLoop(res);
         }
         await this.playBonusRounds(res);
+      } else if (res.rushEnded) {
+        // 覚醒RUSH終了（20%）：ハズレ停止→絶望→終了リザルト表示
+        const missMid = (reachFig % 9) + 1;
+        this._stopReel(1, missMid, true);
+        this.visuals.setEdgePulse(null);
+        this.visuals.setZoneMode(null);
+        this.setZoneOverlay(false);
+        this.visuals.setEscalation(0, 0, false);
+        this.visuals.setDespair(true);
+        this.cabinetFX.stop();
+        this.audio.playDespair();
+        this.setBanner('……覚醒RUSH 終了……');
+        this.setMascotMood('idle', 'ここまでか…！', 'ナイス連チャン！');
+        await this.sleep(920);
+        this.visuals.setDespair(false);
+        await this.showRushResult(res.rushSummary);
       } else {
-        // ハズレ停止
+        // 通常ハズレ停止
         const missMid = (reachFig % 9) + 1;
         this._stopReel(1, missMid, true);
         this.visuals.setEdgePulse(null);
@@ -5199,7 +5451,7 @@ kbd {
         this.audio.playDespair();
         this.setBanner('ハズレ — 次回転へ');
         this.setMascotMood('idle', 'おしい…！', '次いこう！');
-        await this.sleep(isFast ? 460 : 760);
+        await this.sleep(760);
       }
 
       this._finishSpin(res);
@@ -5282,7 +5534,7 @@ kbd {
     // =======================================================================
     // 当落ボタン待機（白→赤→金 3段階・自動タイムアウト付き）
     // =======================================================================
-    waitJudgeButton(grade) {
+    waitJudgeButton(grade, isRush = false) {
       return new Promise((resolve) => {
         const overlay = $('judge-overlay');
         const btn = $('judge-btn');
@@ -5293,24 +5545,24 @@ kbd {
 
         btn.className = `grade-${grade}`;
         if (grade === 'gold') {
-          hint.textContent = '⚡ 激アツ黄金ボタン出現！！ ⚡';
+          hint.textContent = isRush ? '⚡ 継続濃厚！？黄金ボタン出現！！ ⚡' : '⚡ 激アツ黄金ボタン出現！！ ⚡';
           hint.style.color = '#ffd23f';
           mainLbl.textContent = '覚醒PUSH';
-          subLbl.textContent = '極限一撃';
+          subLbl.textContent = isRush ? '連チャン極限' : '極限一撃';
           ring.style.stroke = '#ffd23f';
           this.visuals.lightningActive = true;
         } else if (grade === 'red') {
-          hint.textContent = '🔥 チャンスボタン出現！ 🔥';
+          hint.textContent = isRush ? '🔥 継続率80%！ボタンで連チャンを掴め！ 🔥' : '🔥 チャンスボタン出現！ 🔥';
           hint.style.color = '#ff6b81';
           mainLbl.textContent = 'PUSH!';
-          subLbl.textContent = 'チャンス一撃';
+          subLbl.textContent = isRush ? '継続ジャッジ' : 'チャンス一撃';
           ring.style.stroke = '#ff1e42';
           this.visuals.lightningActive = false;
         } else {
-          hint.textContent = 'ボタンを押して当落を決めろ！';
+          hint.textContent = isRush ? 'ボタンを押して継続を決めろ！' : 'ボタンを押して当落を決めろ！';
           hint.style.color = '#ffffff';
           mainLbl.textContent = 'PUSH';
-          subLbl.textContent = '一撃押下';
+          subLbl.textContent = isRush ? '継続ジャッジ' : '一撃押下';
           ring.style.stroke = '#e8eef7';
           this.visuals.lightningActive = false;
         }
@@ -5319,7 +5571,7 @@ kbd {
         overlay.classList.add('active');
         this.judgeActive = true;
 
-        const maxWait = 4200;
+        const maxWait = isRush ? 3200 : 4200;
         const startAt = performance.now();
         let finished = false;
         let rafId = 0;
@@ -5352,15 +5604,16 @@ kbd {
     // 巨大エンブレム役物落下＆確定爆発（4段構成：溜め→告知→役物落下→余韻 計4,600ms）
     // =======================================================================
     async playYakumonoImpact(res, fig) {
-      const isMega = res.premium || res.rounds === 10 || res.rush;
+      const isContinue = res.prevMode === 'rush';
+      const isMega = res.premium || res.rounds === 10 || isContinue;
       const cx = this.visuals.w * 0.5;
       const cy = this.visuals.h * 0.44;
 
       // --- 第1段：溜め（850ms：静寂の心拍＋スロー図柄収束） ---
       this.visuals.setBlackout(true);
       this.audio.playImpactCharge(isMega);
-      this.setBanner('……覚醒の鼓動……');
-      this.setMascotMood('cheer', 'くるぞ…！', '息を呑め…！');
+      this.setBanner(isContinue ? '……連チャン覚醒の鼓動……' : '……覚醒の鼓動……');
+      this.setMascotMood('cheer', isContinue ? 'まだ続くぞ…！' : 'くるぞ…！', '息を呑め…！');
       await this.sleep(400);
 
       this.visuals.setBlackout(false);
@@ -5376,6 +5629,16 @@ kbd {
       this.visuals.spawnSparks(cx, cy, 24, isMega ? 4 : 3);
       await this.sleep(240);
 
+      // ここで表示ステートを当選・連チャン数へ正式反映（ネタバレ防止解除）
+      this.displayMode = 'rush';
+      this.displayChain = res.chain;
+      this.displayJackpots = this.state.totalJackpots;
+      if (!isContinue) {
+        this.rushDisplayPayout = 0;
+        this.rushMilestonesHit.clear();
+      }
+      this.updateHud();
+
       // --- 第2段：告知（1,050ms：図柄揃い確定＋キュイン連打＋先行コールアウト） ---
       this.setTierUI(isMega ? 5 : 4);
       this.visuals.setEscalation(isMega ? 5 : 4, 3, true);
@@ -5383,14 +5646,14 @@ kbd {
       this.visuals.triggerShake(18, 360);
       this.visuals.spawnBurst(cx, cy, 95, isMega ? 5 : 4, false);
       this.audio.playKyuinBurst(isMega ? 4 : 3);
-      this.setMascotMood('awakened', '揃ったー！！', '大当たり確定！！');
+      this.setMascotMood('awakened', isContinue ? `${res.chain}連目突入！！` : '揃ったー！！', '覚醒RUSH確定！！');
       this.showCallout(
-        'AWAKENING CONFIRMED',
+        isContinue ? `★ RUSH CONTINUE ${res.chain}連 ★` : 'AWAKENING CONFIRMED',
         `【${fig}】揃い`,
-        res.rush ? '奇数図柄揃い確定！！' : '大当たり確定！！',
+        isContinue ? `覚醒RUSH 継続確定（${res.chain}連目）！！` : '奇数図柄揃い → 覚醒RUSH 100%突入！！',
         isMega ? 'win-gold' : 'win-red'
       );
-      this.setBanner(`★ 【${fig}】図柄揃い確定！！ ★`);
+      this.setBanner(isContinue ? `★ 【${fig}】揃い！${res.chain}連チャン確定！！ ★` : `★ 【${fig}】図柄揃い確定！！ ★`);
       await this.sleep(1050);
 
       // --- 第3段：役物落下＆ファンファーレ（1,650ms：巨大エンブレム落下＋爆発） ---
@@ -5405,21 +5668,23 @@ kbd {
       this.visuals.spawnBurst(cx, cy, 160, isMega ? 5 : 4, true);
       this.visuals.spawnShockwave(cx, cy, isMega ? '#ff2ef5' : '#ffd23f', 310);
       this.audio.playFanfare(isMega);
-      this.setMascotMood('awakened', '大当たりだ！！', `${res.rounds}R獲得！！`);
+      this.setMascotMood('awakened', isContinue ? `${res.chain}連チャン！！` : '大当たりだ！！', `${res.rounds}R獲得！！`);
 
-      const title = res.rush ? '覚醒大当り' : '大 当 り';
-      const sub = res.rush
-        ? `奇数図柄【${fig}】揃い！${res.rounds}R → 覚醒RUSH！！`
-        : `偶数図柄【${fig}】揃い！${res.rounds}R → 時短${res.jitan}回転`;
+      const title = isContinue ? `${res.chain}連 覚醒大当り` : '覚醒大当り';
+      const sub = isContinue
+        ? `RUSH継続【${fig}】揃い！${res.rounds}R（+${res.totalPayout}玉）加算！！`
+        : `奇数図柄【${fig}】揃い！${res.rounds}R → 覚醒RUSH突入（継続80%）！！`;
       this.showCallout('AWAKENING IMPACT', title, sub, isMega ? 'mega-rainbow' : 'win-gold');
-      this.announce(`大当たり！${fig}図柄揃い、${res.rounds}ラウンド`);
+      this.announce(isContinue
+        ? `${res.chain}連チャン継続！${fig}図柄揃い、${res.rounds}ラウンド`
+        : `大当たり！${fig}図柄揃い、${res.rounds}ラウンド、覚醒ラッシュ突入`);
       await this.sleep(1650);
 
       // --- 第4段：余韻（1,050ms：残響・光の減衰・役物収納→ラウンド開始へ） ---
       this.audio.playAfterglow(isMega);
       this.visuals.spawnBurst(cx, cy, 36, isMega ? 5 : 4, false);
       $('calloutSub').textContent = `ROUND START — ${res.rounds}R BONUS 準備中…`;
-      this.setBanner(`★ ${res.rounds}R 大当たり開始準備中… ★`);
+      this.setBanner(`★ ${res.rounds}R 覚醒ボーナス開始準備中… ★`);
       await this.sleep(550);
 
       $('result-callout').classList.add('lingering');
@@ -5432,6 +5697,7 @@ kbd {
     // 復活昇格演出（ハズレ停止→絶望→グリッチ→ガラス粉砕→告知→役物落下→余韻 計6,400ms）
     // =======================================================================
     async playRevivalSequence(res, winFig) {
+      const isContinue = res.prevMode === 'rush';
       const cx = this.visuals.w * 0.5;
       const cy = this.visuals.h * 0.44;
       const fakeMid = (winFig % 9) + 1;
@@ -5440,8 +5706,13 @@ kbd {
       this.visuals.setEscalation(0, 0, false);
       this.visuals.setDespair(true);
       this.audio.playDespair();
-      this.showCallout('RESULT', 'ハ ズ レ', '……終了か……', 'despair-text');
-      this.setBanner('……ハズレ……');
+      this.showCallout(
+        isContinue ? 'RUSH JUDGE' : 'RESULT',
+        isContinue ? 'RUSH 終了…？' : 'ハ ズ レ',
+        isContinue ? '……連チャン終了か……' : '……終了か……',
+        'despair-text'
+      );
+      this.setBanner(isContinue ? '……覚醒RUSH終了……？' : '……ハズレ……');
       this.setMascotMood('idle', 'うそだろ…', 'まだ終わるな…');
 
       await this.sleep(1550);
@@ -5464,6 +5735,16 @@ kbd {
       this.visuals.triggerChromatic(820);
       await this.sleep(420);
 
+      // 復活確定タイミングで表示ステートを反映
+      this.displayMode = 'rush';
+      this.displayChain = res.chain;
+      this.displayJackpots = this.state.totalJackpots;
+      if (!isContinue) {
+        this.rushDisplayPayout = 0;
+        this.rushMilestonesHit.clear();
+      }
+      this.updateHud();
+
       // 告知段：虹色V揃い＋Vフラッシュ＋キュイン連打（950ms）
       this.setTierUI(5);
       this.visuals.setEscalation(5, 3, true);
@@ -5478,7 +5759,12 @@ kbd {
       this.visuals.spawnBurst(cx, cy, 110, 5, true);
       this.visuals.spawnShockwave(cx, cy, '#00ff88', 260);
       this.setMascotMood('awakened', 'まだ終わらない！！', '虹V降臨！！');
-      this.showCallout('★ SYSTEM OVERRIDE ★', 'V 確 定', '絶望を打ち砕く奇跡の逆転！！', 'mega-rainbow');
+      this.showCallout(
+        '★ SYSTEM OVERRIDE ★',
+        'V 確 定',
+        isContinue ? `絶望を打ち砕く奇跡の復活継続（${res.chain}連目）！！` : '絶望を打ち砕く奇跡の逆転！！',
+        'mega-rainbow'
+      );
       await this.sleep(950);
 
       // 役物落下＆ロングファンファーレ（1,850ms）
@@ -5490,9 +5776,18 @@ kbd {
       this.audio.playFanfare(true);
 
       this.visuals.spawnBurst(cx, cy, 180, 5, true);
-      this.setMascotMood('awakened', '復活昇格！！', '虹Vきたー！！');
-      this.showCallout('★ RESURRECTION V-FLASH ★', '復活昇格', `絶望からの完全逆転！${res.rounds}R確定！！`, 'mega-rainbow');
-      this.announce('復活昇格！Vフラッシュ大当たり！');
+      this.setMascotMood('awakened', isContinue ? `復活${res.chain}連！！` : '復活昇格！！', '虹Vきたー！！');
+      this.showCallout(
+        '★ RESURRECTION V-FLASH ★',
+        isContinue ? '復活継続' : '復活昇格',
+        isContinue
+          ? `RUSH復活！${res.chain}連目 ${res.rounds}R（+${res.totalPayout}玉）確定！！`
+          : `絶望からの完全逆転！${res.rounds}R → 覚醒RUSH確定！！`,
+        'mega-rainbow'
+      );
+      this.announce(isContinue
+        ? `復活継続！${res.chain}連チャン、${res.rounds}ラウンド`
+        : `復活昇格！Vフラッシュ大当たり、${res.rounds}ラウンド`);
       await this.sleep(1850);
 
       // 余韻段（1,050ms：残響・光の減衰・役物収納）
@@ -5513,6 +5808,7 @@ kbd {
     async playPremiumMultiplyLoop(res) {
       const steps = ['1500', '3000', '6000', '9999+'];
       const badge = $('payout-badge');
+      clearTimeout(this.payoutBadgeTimer);
       this.cabinetFX.setTier('prem');
       this.visuals.overdrive = 2;
       this.showMoshimo(5, 'もしも上乗せ増殖ループが止まらなくなったら！！！');
@@ -5526,7 +5822,10 @@ kbd {
         }
         badge.textContent = `PREMIUM OVERDRIVE ${steps[i]}!!`;
         badge.classList.add('pop');
-        this.showCallout('★ PREMIUM 上乗せ増殖 ★', steps[i], i < 3 ? 'まだまだ跳ね上がる！！' : '極限カンスト到達！！', 'mega-rainbow');
+        const subText = i < 3
+          ? `覚醒RUSH ${res.chain}連目 — まだまだ跳ね上がる！！`
+          : `極限カンスト到達！！（継続率80%ループ加速中）`;
+        this.showCallout('★ PREMIUM 上乗せ増殖 ★', steps[i], subText, 'mega-rainbow');
         await this.sleep(660);
       }
       badge.classList.remove('pop');
@@ -5534,8 +5833,32 @@ kbd {
       this.visuals.overdrive = 0;
     }
 
+    // 累計獲得出玉マイルストーン突破時の上乗せ増殖バッジ演出（1500 / 3000 / 6000 / 9999+）
+    _checkRushMilestone(currentPayout) {
+      const milestones = [
+        { val: 1500, label: '1500+', step: 0 },
+        { val: 3000, label: '3000+', step: 1 },
+        { val: 6000, label: '6000+', step: 2 },
+        { val: 9999, label: '9999+', step: 3 }
+      ];
+      for (const m of milestones) {
+        if (currentPayout >= m.val && !this.rushMilestonesHit.has(m.val)) {
+          this.rushMilestonesHit.add(m.val);
+          const badge = $('payout-badge');
+          badge.textContent = `TOTAL ${m.label} OVERDRIVE!!`;
+          badge.classList.add('pop');
+          this.audio.playPayoutStep(m.step);
+          this.visuals.triggerShake(12 + m.step * 3, 240);
+          this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.44, 65 + m.step * 20, 5, true);
+          this.showMoshimo(m.step >= 2 ? 5 : 4, `累計獲得出玉 ${m.label} 突破！！覚醒RUSH増殖中！！`);
+          clearTimeout(this.payoutBadgeTimer);
+          this.payoutBadgeTimer = setTimeout(() => badge.classList.remove('pop'), 1500);
+        }
+      }
+    }
+
     // =======================================================================
-    // 大当たり・ラウンド消化（アタッカー開放アニメ＋カウント払出）
+    // 大当たり・ラウンド消化（アタッカー開放アニメ＋カウント払出＋累計出玉リアルタイム加算）
     // =======================================================================
     async playBonusRounds(res) {
       this.inBonus = true;
@@ -5547,7 +5870,7 @@ kbd {
       const rBar = $('roundBarFill');
       const rMeta = $('roundMeta');
 
-      rTitle.textContent = res.rush ? `★ 覚醒 BONUS（${res.rounds}R）★` : `通常 BONUS（${res.rounds}R）`;
+      rTitle.textContent = `★ 覚醒 BONUS（${res.rounds}R・${res.chain}連目）★`;
       panel.classList.add('active');
       $('reach-stage-card').classList.remove('active');
       this.audio.startBgm('bonus', 5, 3);
@@ -5559,7 +5882,7 @@ kbd {
 
       for (let r = 1; r <= res.rounds; r++) {
         rNum.textContent = `ROUND ${r} / ${res.rounds}`;
-        this.setBanner(`大当たり消化中 ROUND ${r}/${res.rounds}`);
+        this.setBanner(`覚醒BONUS消化中 ROUND ${r}/${res.rounds}（${res.chain}連目）`);
         this.visuals.pachinko.setAttackerOpen(true);
 
         for (let c = 1; c <= counts; c++) {
@@ -5568,9 +5891,12 @@ kbd {
           this.balls += ballsPerCount;
           this.totalPayout += ballsPerCount;
           bonusPaid += ballsPerCount;
+          this.rushDisplayPayout += ballsPerCount;
+
+          this._checkRushMilestone(this.rushDisplayPayout);
 
           rBar.style.width = `${(c / counts) * 100}%`;
-          rMeta.textContent = `COUNT ${c} / ${counts} ｜ 今回獲得 +${bonusPaid}玉`;
+          rMeta.textContent = `COUNT ${c} / ${counts} ｜ 今回 +${bonusPaid}玉 ｜ 累計 ${this.rushDisplayPayout.toLocaleString()}玉`;
           this.updateHud();
           await this.sleep(165);
         }
@@ -5580,27 +5906,26 @@ kbd {
         await this.sleep(240);
       }
 
+      // 念のためロジック側の累計獲得出玉と厳密同期
+      this.rushDisplayPayout = this.state.rushPayout;
+      this.updateHud();
+
       panel.classList.remove('active');
 
-      // 終了後の突入告知（覚醒RUSH or 時短100）
-      if (res.rush) {
-        this.showCallout(
-          this.state.chain >= 2 ? `★ ${this.state.chain}連チャン達成 ★` : '★ 覚醒RUSH 突入 ★',
-          '覚醒RUSH',
-          `ST${SPEC.rushStSpins}回転・確率1/31.5・高速覚醒モード！`,
-          'win-red'
-        );
-        this.audio.playZoneEnter(false);
-        await this.sleep(1450);
-      } else {
-        this.showCallout('CHANCE TIME', `時短 ${res.jitan}回転`, '高速変動で覚醒RUSH引き戻しを狙え！', 'win-gold');
-        await this.sleep(1250);
-      }
+      // 終了後の覚醒RUSH突入・継続告知（100%突入／継続率80%固定）
+      this.showCallout(
+        res.chain >= 2 ? `★ ${res.chain}連チャン達成（累計 ${this.rushDisplayPayout.toLocaleString()}玉）★` : '★ 覚醒RUSH 100%突入 ★',
+        '覚醒RUSH',
+        `継続率 80%固定・次変動で連チャンを積み上げろ！`,
+        res.chain >= 3 ? 'mega-rainbow' : 'win-red'
+      );
+      this.audio.playZoneEnter(res.chain >= 3);
+      await this.sleep(1350);
       this.hideCallout();
 
       // 自己ベスト更新
       record.totalJackpots += 1;
-      if (this.state.chain > record.maxChain) record.maxChain = this.state.chain;
+      if (res.chain > record.maxChain) record.maxChain = res.chain;
       if (this.balls > record.maxBalls) record.maxBalls = this.balls;
       saveRecord();
 
@@ -5608,7 +5933,44 @@ kbd {
     }
 
     // =======================================================================
-    // 1回転終了後の後処理＆モード切替（覚醒RUSH / 時短 / 通常）
+    // 覚醒RUSH 終了リザルト表示（連チャン回数・累計獲得出玉）
+    // =======================================================================
+    showRushResult(summary) {
+      const chain = (summary && summary.chain) ? summary.chain : this.displayChain;
+      const totalPayout = (summary && typeof summary.totalPayout === 'number') ? summary.totalPayout : this.rushDisplayPayout;
+      const isNewRecord = chain > 0 && chain >= record.maxChain && chain >= 2;
+
+      $('rushResChain').textContent = `${chain}連`;
+      $('rushResPayout').textContent = `${totalPayout.toLocaleString()}玉`;
+      $('rushResRecord').classList.toggle('show', isNewRecord);
+      $('rushResNote').textContent = `継続率80%固定 ／ 自己ベスト 最大${record.maxChain}連`;
+
+      const panel = $('rush-result-panel');
+      panel.classList.add('active');
+      this.rushResultActive = true;
+      this.announce(`覚醒RUSH終了。${chain}連チャン、累計獲得出玉 ${totalPayout}玉。`);
+
+      return new Promise((resolve) => {
+        let finished = false;
+        let autoTimer = 0;
+
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(autoTimer);
+          this.rushResultActive = false;
+          this.rushResultResolver = null;
+          panel.classList.remove('active');
+          resolve();
+        };
+
+        this.rushResultResolver = done;
+        autoTimer = setTimeout(done, 4200);
+      });
+    }
+
+    // =======================================================================
+    // 1回転終了後の後処理＆モード切替（覚醒RUSH / 通常）
     // =======================================================================
     _finishSpin(res) {
       this.isSpinning = false;
@@ -5618,27 +5980,25 @@ kbd {
       this.hideCallout();
 
       const nextMode = this.state.mode;
-      this.visuals.pachinko.isFastAssist = (nextMode === 'rush' || nextMode === 'jitan');
+      this.displayMode = nextMode;
+      this.displayChain = this.state.chain;
+      this.displayJackpots = this.state.totalJackpots;
+      this.rushDisplayPayout = nextMode === 'rush' ? this.state.rushPayout : 0;
+      if (nextMode !== 'rush') {
+        this.rushMilestonesHit.clear();
+      }
+      this.visuals.pachinko.isFastAssist = (nextMode === 'rush');
 
       if (nextMode === 'rush') {
-        // 覚醒RUSH 継続状態
+        // 覚醒RUSH 滞在状態（変動ごとに継続率80%固定）
         const isGoldRush = this.state.chain >= 3;
         this.visuals.setZoneMode(isGoldRush ? 'gold' : 'crimson');
-        this.setZoneOverlay(true, isGoldRush, `覚醒RUSH ${this.state.chain}連中 残り${this.state.rushLeft}回転`);
+        this.setZoneOverlay(true, isGoldRush, `覚醒RUSH ${this.state.chain}連中 累計${this.rushDisplayPayout.toLocaleString()}玉 継続率80%`);
         this.visuals.setEdgePulse(isGoldRush ? 'gold' : 'red');
         this.cabinetFX.setTier('rush');
         this.audio.startBgm('rush', 4, 2);
-        this.setMascotMood('awakened', `現在${this.state.chain}連！`, `残り${this.state.rushLeft}回！`);
-        this.setBanner(`🔥 覚醒RUSH 継続中（${this.state.chain}連・残り${this.state.rushLeft}回転）`);
-      } else if (nextMode === 'jitan') {
-        // 時短100回転状態
-        this.visuals.setZoneMode(null);
-        this.setZoneOverlay(false);
-        this.visuals.setEdgePulse(null);
-        this.cabinetFX.stop();
-        this.audio.stopBgm(false);
-        this.setMascotMood('cheer', '時短チャンス！', `残り${this.state.jitanLeft}回`);
-        this.setBanner(`⚡ 時短モード（残り ${this.state.jitanLeft}回転）左打ちで継続`);
+        this.setMascotMood('awakened', `現在${this.state.chain}連！`, `継続率80%！`);
+        this.setBanner(`🔥 覚醒RUSH 滞在（${this.state.chain}連・累計${this.rushDisplayPayout.toLocaleString()}玉・継続率80%）`);
       } else {
         // 通常状態へ復帰
         this.visuals.setZoneMode(null);
@@ -5649,10 +6009,8 @@ kbd {
         this.cabinetFX.stop();
         this.audio.stopBgm(false);
         this.setMascotMood('idle', null, null);
-        if (res.prevMode === 'rush') {
-          this.showToast('覚醒RUSH 終了 — 通常モードへ');
-        } else if (res.prevMode === 'jitan') {
-          this.showToast('時短 終了 — 通常モードへ');
+        if (res.rushEnded && res.rushSummary) {
+          this.showToast(`覚醒RUSH 終了（${res.rushSummary.chain}連 / ${res.rushSummary.totalPayout.toLocaleString()}玉）`);
         }
         this.setBanner(this.reserves.length > 0 ? '次保留を消化中…' : '右下ハンドルで左打ち開始（クリックON/OFF）');
       }
@@ -5665,7 +6023,7 @@ kbd {
 
       // 次の保留があれば自動消費
       if (this.reserves.length > 0) {
-        const gap = (nextMode === 'rush' || nextMode === 'jitan') ? 160 : 320;
+        const gap = nextMode === 'rush' ? 180 : 320;
         this.nextSpinTimer = setTimeout(() => this.consumeAndSpin(), gap);
       }
     }
@@ -5677,33 +6035,38 @@ kbd {
       $('mBalls').textContent = String(this.balls);
       $('mPayout').textContent = String(this.totalPayout);
       $('mSpins').textContent = String(this.state.spins);
-      $('mJackpots').textContent = String(this.state.totalJackpots);
-      $('mChain').textContent = `${this.state.chain}連`;
+      $('mJackpots').textContent = String(this.displayJackpots);
+      $('mChain').textContent = `${this.displayChain}連`;
 
       const cab = $('cabinet');
       const stg = $('stage');
       const pill = $('modePill');
+      const rushHud = $('rush-hud');
 
+      const showRushHud = this.inBonus || this.displayMode === 'rush';
       cab.classList.toggle('mode-bonus', this.inBonus);
-      cab.classList.toggle('mode-rush', !this.inBonus && this.state.mode === 'rush');
-      cab.classList.toggle('mode-jitan', !this.inBonus && this.state.mode === 'jitan');
-      stg.classList.toggle('mode-jitan-bg', !this.inBonus && this.state.mode === 'jitan');
+      cab.classList.toggle('mode-rush', !this.inBonus && this.displayMode === 'rush');
+      stg.classList.toggle('rush-hud-on', showRushHud);
+
+      if (rushHud) {
+        rushHud.classList.toggle('active', showRushHud);
+        rushHud.classList.toggle('gold', showRushHud && this.displayChain >= 3);
+        $('rushHudChain').textContent = `${Math.max(1, this.displayChain)}連`;
+        $('rushHudPayout').textContent = `${this.rushDisplayPayout.toLocaleString()}玉`;
+      }
 
       if (this.inBonus) {
         pill.className = 'mode-pill bonus';
-        pill.textContent = '★ 大当たり消化中 ★';
-      } else if (this.state.mode === 'rush') {
+        pill.textContent = `★ 覚醒BONUS ${this.displayChain}連目 ★`;
+      } else if (this.displayMode === 'rush') {
         pill.className = 'mode-pill rush';
-        pill.textContent = `覚醒RUSH 残り${this.state.rushLeft}/${SPEC.rushStSpins}`;
-      } else if (this.state.mode === 'jitan') {
-        pill.className = 'mode-pill jitan';
-        pill.textContent = `時短 残り${this.state.jitanLeft}/${SPEC.jitanSpins}`;
+        pill.textContent = `覚醒RUSH ${this.displayChain}連・継続80%`;
       } else {
         pill.className = 'mode-pill';
         pill.textContent = '通常モード';
       }
 
-      const empty = this.balls <= 0 && !this.inBonus && this.state.mode === 'normal';
+      const empty = this.balls <= 0 && !this.inBonus && this.displayMode === 'normal';
       $('empty-banner').hidden = !empty;
       const lendBtn = $('lendBtn');
       lendBtn.classList.toggle('need', empty);
@@ -5734,10 +6097,10 @@ kbd {
       });
       const stSpec = Logic.getSettingSpec ? Logic.getSettingSpec(activeSetting) : null;
       if (stSpec) {
-        const entryPct = Number((stSpec.rushEntryRate * 100).toFixed(1));
         const probText = `1/${stSpec.denom}`;
+        const contPct = Math.round((stSpec.rushContinueRate || SPEC.rushContinueRate) * 100);
         const hintEl = $('settingSpecHint');
-        if (hintEl) hintEl.textContent = `設定${activeSetting}：通常 ${probText}・RUSH突入 ${entryPct}%`;
+        if (hintEl) hintEl.textContent = `設定${activeSetting}：通常 ${probText}・RUSH突入 100%・継続率 ${contPct}%固定`;
         const badgeEl = $('settingBadge');
         if (badgeEl) {
           badgeEl.textContent = `設定${activeSetting}`;
@@ -5748,7 +6111,7 @@ kbd {
         const normCell = $('specNormalCell');
         if (normCell) normCell.textContent = `1 / ${stSpec.denom}（設定${activeSetting}・設定1〜6：1/132〜1/108）`;
         const rushCell = $('specRushEntryCell');
-        if (rushCell) rushCell.textContent = `大当たりの${entryPct}%（設定${activeSetting}・設定1〜6：52%〜58%／奇数図柄揃いで突入／偶数図柄は時短100回転）`;
+        if (rushCell) rushCell.textContent = `100%（全設定共通・大当たり後は必ず覚醒RUSH突入／時短なし）`;
       }
 
       const mBtn = $('muteBtn');
@@ -5817,6 +6180,14 @@ kbd {
         if (this.judgeResolver) this.judgeResolver();
       });
 
+      // RUSH終了リザルト閉じるボタン
+      const resCloseBtn = $('rushResultCloseBtn');
+      if (resCloseBtn) {
+        resCloseBtn.addEventListener('click', () => {
+          if (this.rushResultResolver) this.rushResultResolver();
+        });
+      }
+
       // 玉貸し
       $('lendBtn').addEventListener('click', () => {
         this.audio.ensure();
@@ -5874,8 +6245,8 @@ kbd {
           this._syncPrefsUI();
           const stSpec = Logic.getSettingSpec ? Logic.getSettingSpec(prefs.setting) : null;
           if (stSpec) {
-            const entryPct = Number((stSpec.rushEntryRate * 100).toFixed(1));
-            const msg = `設定${prefs.setting} に変更（通常 1/${stSpec.denom}・RUSH突入 ${entryPct}%）`;
+            const contPct = Math.round((stSpec.rushContinueRate || SPEC.rushContinueRate) * 100);
+            const msg = `設定${prefs.setting} に変更（通常 1/${stSpec.denom}・RUSH突入100%・継続率${contPct}%固定）`;
             this.showToast(msg);
             this.announce(msg);
           }
@@ -5893,6 +6264,11 @@ kbd {
       // キーボードショートカット
       window.addEventListener('keydown', (e) => {
         if (e.target && (e.target.tagName === 'A' || e.target.tagName === 'INPUT')) return;
+        if (this.rushResultActive && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) {
+          e.preventDefault();
+          if (this.rushResultResolver) this.rushResultResolver();
+          return;
+        }
         if (this.judgeActive && (e.code === 'Space' || e.code === 'Enter')) {
           e.preventDefault();
           this.audio.ensure();
