@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>NOJI ENGINE // 脳汁演出シンセサイザー</title>
-<meta name="description" content="パチンコのスペックと出玉計算を全部捨てて、演出機構だけを抽出した実験デモ。先バレ・レバブル・色序列エスカレーション・静寂と役物落下・復活昇格に加え、画面外からの巨大カットイン、押し合いバトル、特殊ゾーン、左打ちの釘とヘソ入賞まで、Web Audio APIのシンセ音とCanvas/SVG演出で完全同期再現。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Hx0re/l/OGfwl/YLAhUKP62a/6+Ll0nhWRHPDXDSItg=' https://gc.zgo.at; style-src 'sha256-VnHywxmTJtVaRtdFV52Hkohnj0kuCpOE6/0BZKAocUQ='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<title>ドーパミン補充サイト（脳汁エンジン）</title>
+<meta name="description" content="疲れたときややる気が要るときに開いて、パチンコ級の演出でドーパミンを補充する無料サイト。先バレ・レバブル・役物落下・巨大カットイン・特殊ゾーンまで、通常回転やテストボタンでいつでも音・光・振動を浴びられます。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OULtLM2fl4cxN4uhvOPTuPR5Th7cmtDLROTNHhSxzNY=' https://gc.zgo.at; style-src 'sha256-ATL52+U/b1ZdybQ+aJXUWTBuRjlGA/QsVnT2MYGWw10='; connect-src https://fairblue.goatcounter.com; img-src data: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <meta property="og:type" content="website">
-<meta property="og:title" content="脳汁エンジン // NOJI ENGINE｜脳汁演出シンセサイザー">
-<meta property="og:description" content="当たるまでの演出だけを抽出した実験デモ。第1〜9節の演出を通常回転と強制テストボタンで全部発動できます。">
+<meta property="og:title" content="ドーパミン補充サイト（脳汁エンジン）">
+<meta property="og:description" content="疲れたときややる気が要るときに開いて、パチンコ級の演出でドーパミンを補充するサイト。通常回転やテストボタンから、先バレ・レバブル・役物落下などの演出をいつでも浴びられます。">
 <meta property="og:url" content="https://fairblue.github.io/tools/脳汁エンジン/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="脳汁エンジン // NOJI ENGINE">
-<meta name="twitter:description" content="演出機構だけを抽出したパチンコ演出デモ。音・画・振動つきで体験できます。">
+<meta name="twitter:title" content="ドーパミン補充サイト（脳汁エンジン）">
+<meta name="twitter:description" content="疲れたとき・やる気が要るときに開いて、パチンコ級の演出でドーパミンを補充。音・光・振動つきの演出をボタンひとつで浴びられます。">
 <style>
   :root {
     --bg-void: #050508;
@@ -302,13 +302,64 @@
     filter: saturate(0.18) brightness(0.58) contrast(1.15);
   }
 
+  /* v3 負け演出：ハズレ停止の減光（光がスッと引く） */
+  #stage.light-drain {
+    filter: saturate(0.42) brightness(0.74);
+    transition: filter 0.28s ease-out, background 0.35s ease;
+  }
+
+  #stage.light-drain .reel-stage {
+    border-color: #1f2333;
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.92),
+      inset 0 2px 2px rgba(255, 255, 255, 0.1),
+      inset 0 0 24px rgba(0, 0, 0, 0.96);
+  }
+
+  #stage.light-drain #stage-vignette {
+    opacity: 1;
+  }
+
+  /* v3 負け演出：リーチ外れの落胆（彩度が急落してグレー化） */
+  #stage.reach-miss-gray {
+    filter: saturate(0.05) brightness(0.62) contrast(1.06);
+    transition: filter 0.16s ease-out, background 0.25s ease;
+  }
+
+  #stage.reach-miss-gray .reel-stage {
+    border-color: #252833;
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.94),
+      inset 0 0 28px rgba(0, 0, 0, 0.96);
+  }
+
+  #stage.reach-miss-gray #stage-vignette {
+    opacity: 1;
+  }
+
+  /* v3 負け演出：通常図柄・静寂終了の虚無感（平板な低彩度） */
+  #stage.void-quiet {
+    filter: saturate(0.32) brightness(0.84);
+    transition: filter 0.3s ease;
+  }
+
+  #stage.void-quiet .reel-stage {
+    border-color: #232738;
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.9),
+      inset 0 0 20px rgba(0, 0, 0, 0.95);
+  }
+
   /* 四隅ビネット（Layer 1 上端） */
   #stage-vignette {
     position: absolute;
     inset: 0;
     z-index: 4;
     pointer-events: none;
-    background: radial-gradient(ellipse at 50% 48%, transparent 44%, rgba(3, 3, 6, 0.52) 76%, rgba(2, 2, 5, 0.92) 100%);
+    background:
+      radial-gradient(ellipse at 50% 48%, transparent 44%, rgba(3, 3, 6, 0.52) 76%, rgba(2, 2, 5, 0.92) 100%),
+      linear-gradient(rgba(6, 16, 40, calc(var(--cold, 0) * 0.34)), rgba(6, 16, 40, calc(var(--cold, 0) * 0.34))),
+      linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3));
     transition: opacity 0.35s ease;
   }
 
@@ -590,6 +641,54 @@
     animation: reelStopBounce 0.24s cubic-bezier(0.2, 1.6, 0.4, 1);
   }
 
+  /* v3 負け演出：図柄が力なく止まる（脱力停止） */
+  .reel-slot.limp-stop .reel-symbol {
+    opacity: 0.72;
+    filter: saturate(0.58) brightness(0.84);
+    transform: translateY(2px) scaleY(0.97);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reel-slot.limp-stop .reel-symbol {
+      animation: reelLimpStop 0.34s ease-out forwards;
+    }
+  }
+
+  @keyframes reelLimpStop {
+    0%   { transform: translateY(-7px) scaleY(1.03); opacity: 0.68; }
+    60%  { transform: translateY(5px) scaleY(0.95); opacity: 0.78; }
+    100% { transform: translateY(2px) scaleY(0.97); opacity: 0.72; }
+  }
+
+  /* v3 負け演出：リーチ1コマ外れのスルッとしたズレ停止 */
+  .reel-slot.miss-slip {
+    border-color: rgba(155, 168, 196, 0.24);
+  }
+
+  .reel-slot.miss-slip .reel-symbol {
+    opacity: 0.66;
+    filter: saturate(0.15) brightness(0.78);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reel-slot.miss-slip .reel-symbol {
+      animation: reelMissSlip 0.28s cubic-bezier(0.25, 0.85, 0.4, 1) forwards;
+    }
+  }
+
+  @keyframes reelMissSlip {
+    0%   { transform: translateY(-12px); opacity: 0.88; }
+    72%  { transform: translateY(6px); opacity: 0.68; }
+    100% { transform: translateY(1px); opacity: 0.66; }
+  }
+
+  /* v3 負け演出：通常図柄の無機質な静寂停止（跳ね返りなし） */
+  .reel-slot.void-stop .reel-symbol {
+    opacity: 0.82;
+    filter: saturate(0.62) brightness(0.9);
+    transform: translateY(0);
+  }
+
   .reel-slot.iwakan-glitch .reel-symbol {
     transform: scaleX(-1) skewX(18deg);
     filter: hue-rotate(150deg) contrast(1.8);
@@ -772,6 +871,42 @@
   .yaku-typo.despair-text .yt-shimmer {
     animation: none;
     opacity: 0;
+  }
+
+  /* v3 負け演出用：控えめな低彩度コールアウト（スラムなし・点滅なし） */
+  .yaku-typo.loss-subtle {
+    font-size: clamp(32px, 4.4vw, 56px);
+    transform: skewX(-6deg);
+    --typo-neon: rgba(105, 118, 145, 0.35);
+    --typo-neon2: rgba(16, 20, 32, 0.65);
+  }
+  .yaku-typo.loss-subtle .yt-stroke {
+    -webkit-text-stroke: 10px #050508;
+    text-shadow: 0 5px 0 #000000, 0 0 14px var(--typo-neon);
+  }
+  .yaku-typo.loss-subtle .yt-fill {
+    background-image: linear-gradient(180deg, #b8c0d0 0%, #7d879c 55%, #475063 100%);
+  }
+  .yaku-typo.loss-subtle .yt-shimmer {
+    animation: none;
+    opacity: 0;
+  }
+
+  #result-callout.is-loss .callout-kicker {
+    font-size: 13px;
+    letter-spacing: 0.24em;
+    text-shadow: 0 2px 0 #000;
+    transform: skewX(-6deg);
+  }
+
+  #result-callout.is-loss .callout-sub {
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    color: #b4bece;
+    background: rgba(8, 10, 16, 0.78);
+    border-color: rgba(160, 174, 200, 0.2);
+    text-shadow: none;
+    transform: skewX(-6deg);
   }
 
   .callout-sub {
@@ -1351,6 +1486,9 @@
     border-left: 3px solid #ff2ef5;
     box-shadow: inset 3px 0 12px rgba(255, 46, 245, 0.25);
   }
+  button.ui-btn.accent-slate {
+    border-left: 3px solid #6f7c99;
+  }
 
   /* 擬似触覚テスト小ボタン */
   .tactile-grid {
@@ -1413,6 +1551,7 @@
   #event-log .log-hot { color: #ff5c77; font-weight: 700; }
   #event-log .log-gold { color: #ffd23f; font-weight: 700; }
   #event-log .log-rain { color: #67f0ff; font-weight: 700; }
+  #event-log .log-miss { color: #8c97b3; font-weight: 600; }
 
   /* =========================================================================
      第8節：画面内シチュエーション（タイマー / 押し合いバトル / 特殊ゾーン帯 / 報酬上乗せ）
@@ -2139,6 +2278,336 @@
       display: none;
     }
   }
+
+  /* =========================================================================
+     v4 第10節：投資の痛み HUD（仮想残高・ハマり回転数・差玉）
+  ========================================================================= */
+  #money-hud {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  #money-hud .mh-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-width: 92px;
+    padding: 4px 12px 5px;
+    border-radius: 10px;
+    background: rgba(5, 6, 12, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.6);
+  }
+
+  #money-hud .mh-k {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+  }
+
+  #money-hud .mh-v {
+    font-size: 15px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  #hud-diff.neg { color: #ff5c77; }
+  #hud-diff.pos { color: #ffd23f; text-shadow: 0 0 10px rgba(255, 210, 63, 0.55); }
+
+  #hud-diff.makuri {
+    animation: makuriPop 1.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  @keyframes makuriPop {
+    0% { transform: scale(1); color: #ff5c77; }
+    18% { transform: scale(1.55); color: #ffffff; text-shadow: 0 0 18px #ffd23f, 0 0 32px #ff2ef5; }
+    60% { transform: scale(1.15); color: #ffd23f; }
+    100% { transform: scale(1); }
+  }
+
+  #money-hud.hamari-warn #hud-hamari {
+    color: #7fb6ff;
+    text-shadow: 0 0 10px rgba(60, 130, 255, 0.45);
+  }
+
+  /* 1回転ごとの -25pt：控えめな赤い減算 */
+  #hud-cost-fx {
+    position: absolute;
+    right: 8px;
+    top: 2px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #ff4d6a;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #hud-cost-fx.show {
+    animation: costFloat 0.75s ease-out forwards;
+  }
+
+  @keyframes costFloat {
+    0% { opacity: 0; transform: translateY(6px); }
+    20% { opacity: 0.95; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-12px); }
+  }
+
+  /* ハマり冷却：ビネットを冷たい青黒へ */
+  #stage.hamari-cold #stage-vignette {
+    background:
+      radial-gradient(ellipse at 50% 48%, transparent 40%, rgba(4, 10, 30, 0.6) 74%, rgba(2, 5, 18, 0.95) 100%),
+      linear-gradient(rgba(6, 16, 40, calc(var(--cold, 0) * 0.34)), rgba(6, 16, 40, calc(var(--cold, 0) * 0.34))),
+      linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3));
+  }
+
+  #stage.hamari-cold .reel-stage {
+    border-color: #26355a;
+  }
+
+  /* 10-4：捲りの瞬間、冷えた画面を黄金→虹の光が一気に塗り替える（単発のスイープ） */
+  #stage.makuri-burst::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 0%, rgba(255, 210, 63, 0.42) 35%, rgba(255, 46, 245, 0.32) 55%, rgba(0, 242, 255, 0.24) 70%, transparent 100%);
+    background-size: 260% 100%;
+    animation: makuriSweep 1.6s ease-out forwards;
+  }
+
+  @keyframes makuriSweep {
+    0% { background-position: 120% 0; opacity: 0; }
+    15% { opacity: 1; }
+    100% { background-position: -60% 0; opacity: 0; }
+  }
+
+  /* 10-2：寸止めのスロー送り（ブラーを外して1コマずつ見せる） */
+  .reel-slot.sundome-slow .reel-symbol {
+    filter: none;
+    transform: scale(1.05);
+    text-shadow: 0 0 16px currentColor;
+  }
+
+  /* 11-3：BGM / SE / ミュート */
+  .audio-ctrls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mute-btn {
+    appearance: none;
+    white-space: nowrap;
+    min-width: 64px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hi);
+    background: #121522;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  .mute-btn[aria-pressed="true"] {
+    background: rgba(255, 30, 66, 0.18);
+    border-color: rgba(255, 30, 66, 0.6);
+    color: #ff7a90;
+  }
+
+  /* タッチ操作：長押しメニュー・スクロール誤爆を防ぐ */
+  #handle-btn, button#judge-btn {
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* =========================================================================
+     追加要件A：スマホサイズ対応
+  ========================================================================= */
+  @media (max-width: 960px) {
+    #app {
+      height: 100vh;
+      height: 100dvh;
+    }
+    .workspace {
+      grid-template-rows: minmax(360px, 62vh) 1fr;
+      grid-template-rows: minmax(360px, 62dvh) 1fr;
+    }
+    aside.console {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+  }
+
+  @media (max-width: 640px) {
+    #app {
+      grid-template-rows: auto 1fr;
+    }
+    header.topbar {
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 6px 10px;
+    }
+    .brand-title {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+    .topbar-controls {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .audio-ctrls {
+      gap: 10px;
+    }
+    input[type="range"].vol-slider {
+      width: 72px;
+      height: 8px;
+    }
+    .audio-ctrls .vol-val {
+      display: none;
+    }
+    .audio-badge {
+      display: none;
+    }
+    .mute-btn {
+      height: 36px;
+      min-width: 56px;
+    }
+
+    #stage-core {
+      padding: 8px 6px 70px;
+    }
+    .stage-hud-top {
+      gap: 6px;
+    }
+    #money-hud {
+      gap: 4px;
+      width: 100%;
+      justify-content: center;
+    }
+    #money-hud .mh-cell {
+      min-width: 0;
+      flex: 1 1 0;
+      max-width: 128px;
+      padding: 3px 8px 4px;
+    }
+    #money-hud .mh-k { font-size: 8.5px; letter-spacing: 0.1em; }
+    #money-hud .mh-v { font-size: 12.5px; }
+    .tier-ladder {
+      gap: 3px;
+      padding: 4px 8px;
+    }
+    .tier-arrow {
+      display: none;
+    }
+    #status-banner {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 0 6px;
+    }
+
+    .reel-stage {
+      gap: 8px;
+      padding: 12px 12px;
+      border-radius: 14px;
+    }
+    .reel-slot {
+      width: 70px;
+      height: 94px;
+      border-radius: 12px;
+    }
+    .reel-symbol {
+      font-size: 46px;
+    }
+    .reel-sub {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+    }
+    #reserve-bar {
+      gap: 8px;
+      padding: 6px 12px;
+    }
+    .reserve-orb {
+      width: 22px;
+      height: 22px;
+    }
+
+    #handle-dock {
+      right: 8px;
+      bottom: 8px;
+    }
+    #handle-btn {
+      width: 76px;
+      height: 76px;
+    }
+    .handle-caption {
+      display: none;
+    }
+
+    .judge-btn-wrap {
+      width: 140px;
+      height: 140px;
+    }
+    button#judge-btn {
+      width: 122px;
+      height: 122px;
+    }
+    #judge-overlay {
+      padding-bottom: 92px;
+    }
+
+    aside.console {
+      padding: 10px;
+      gap: 10px;
+    }
+    button.ui-btn {
+      min-height: 44px;
+      font-size: 13px;
+    }
+    button.ui-btn.mini {
+      min-height: 44px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-row #btn-spin {
+      grid-column: 1 / -1;
+      min-height: 52px;
+    }
+  }
+
+  /* 横持ちスマホ：2カラムを保ったまま操作パネルを細く */
+  @media (max-height: 500px) and (orientation: landscape) and (max-width: 960px) {
+    .workspace {
+      grid-template-columns: 1fr 260px;
+      grid-template-rows: 1fr;
+    }
+    aside.console {
+      border-top: none;
+      border-left: 1px solid var(--border-dim);
+    }
+    #app {
+      grid-template-rows: 44px 1fr;
+    }
+    .brand-sub, .audio-badge {
+      display: none;
+    }
+  }
 </style>
 </head>
 <body>
@@ -2147,15 +2616,23 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-dot" id="brand-dot"></div>
-      <div class="brand-title">NOJI ENGINE</div>
-      <span class="brand-sub">Dopamine Audio-Visual Synthesizer</span>
+      <h1 class="brand-title">ドーパミン補充サイト</h1>
+      <span class="brand-sub">脳汁エンジン // NOJI ENGINE</span>
     </div>
 
     <div class="topbar-controls">
-      <div class="ctrl-group">
-        <label for="volume-slider">音量</label>
-        <input id="volume-slider" class="vol-slider" type="range" min="0" max="100" value="38">
-        <span class="vol-val" id="volume-value">38%</span>
+      <div class="audio-ctrls">
+        <div class="ctrl-group">
+          <label for="bgm-slider">BGM</label>
+          <input id="bgm-slider" class="vol-slider" type="range" min="0" max="100" value="40">
+          <span class="vol-val" id="bgm-value">40%</span>
+        </div>
+        <div class="ctrl-group">
+          <label for="se-slider">SE</label>
+          <input id="se-slider" class="vol-slider" type="range" min="0" max="100" value="80">
+          <span class="vol-val" id="se-value">80%</span>
+        </div>
+        <button type="button" class="mute-btn" id="mute-btn" aria-pressed="false">ミュート</button>
       </div>
 
       <label class="toggle-pill" title="強い全画面フラッシュと激しい振動を軽減します">
@@ -2182,6 +2659,23 @@
         <!-- Layer 2（中景）: ステージ中央コア（デジタル図柄・保留・HUD） -->
         <div id="stage-core">
           <div class="stage-hud-top">
+            <!-- 第10節：投資の痛み HUD（仮想残高／ハマり回転数／差玉） -->
+            <div id="money-hud">
+              <div class="mh-cell">
+                <span class="mh-k">残高</span>
+                <span class="mh-v" id="hud-balance">10,000pt</span>
+                <span id="hud-cost-fx">−25</span>
+              </div>
+              <div class="mh-cell">
+                <span class="mh-k">ハマり</span>
+                <span class="mh-v" id="hud-hamari">0回転</span>
+              </div>
+              <div class="mh-cell">
+                <span class="mh-k">差玉</span>
+                <span class="mh-v" id="hud-diff">±0pt</span>
+              </div>
+            </div>
+
             <!-- 厳密な色序列インジケータ: 白→青→緑→赤→金→虹 -->
             <div class="tier-ladder" id="tier-ladder">
               <span class="tier-chip active" data-tier="0">白</span>
@@ -2199,7 +2693,7 @@
 
             <div class="banner-zone">
               <div id="pseudo-badge">疑似連 <span id="pseudo-count">×1</span></div>
-              <div id="status-banner">STANDBY — 右下ハンドルで左打ち / ボタンで起動</div>
+              <div id="status-banner">ドーパミン補充待機中 — 左打ちか右のボタンで演出を浴びよう</div>
             </div>
           </div>
 
@@ -2417,10 +2911,66 @@
         </div>
       </div>
 
+      <!-- 負け演出 強制テスト（落差の設計） -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>負け演出 強制テスト（落差）</span>
+          <span class="tag">KEYS Z-V / B N</span>
+        </div>
+
+        <button class="ui-btn test-btn accent-slate" id="test-lose-hazure" type="button">
+          <span class="btn-meta">
+            <span>1. 強制ハズレ（脱力停止）</span>
+            <span class="btn-sub">図柄が力なく停止＋光がスッと引く＋短い下降音</span>
+          </span>
+          <span class="btn-key">Z</span>
+        </button>
+
+        <button class="ui-btn test-btn accent-slate" id="test-lose-reach" type="button">
+          <span class="btn-meta">
+            <span>2. リーチ外れ（無音＆グレー化）</span>
+            <span class="btn-sub">リーチ煽り→外れの瞬間に無音落差＋彩度急落</span>
+          </span>
+          <span class="btn-key">X</span>
+        </button>
+
+        <button class="ui-btn test-btn accent-slate" id="test-lose-void" type="button">
+          <span class="btn-meta">
+            <span>3. 通常図柄・静寂終了（虚無）</span>
+            <span class="btn-sub">派手な音画なしで「何も起きなかった」終わり方</span>
+          </span>
+          <span class="btn-key">C</span>
+        </button>
+
+        <button class="ui-btn test-btn accent-slate" id="test-lose-betrayal" type="button">
+          <span class="btn-meta">
+            <span>4. 裏切り（救済なし版）</span>
+            <span class="btn-sub">復活手前まで煽り→絶望待機→救済が来ず終了</span>
+          </span>
+          <span class="btn-key">V</span>
+        </button>
+
+        <button class="ui-btn test-btn accent-slate" id="test-lose-sundome" type="button">
+          <span class="btn-meta">
+            <span>5. 寸止め（ニアミス）</span>
+            <span class="btn-sub">激アツリーチ→押下→当たり図柄の1コマ手前／奥でビタ止まり</span>
+          </span>
+          <span class="btn-key">B</span>
+        </button>
+
+        <button class="ui-btn test-btn accent-slate" id="test-lose-ska" type="button">
+          <span class="btn-meta">
+            <span>6. 期待の裏切り（スカッ）</span>
+            <span class="btn-sub">激アツ煽り→押下で「スカッ」＋暗転→通常画面へ</span>
+          </span>
+          <span class="btn-key">N</span>
+        </button>
+      </div>
+
       <!-- 第6節：フレーム破壊 巨大出現テスト（z-index最上位） -->
       <div class="panel-card">
         <div class="panel-title">
-          <span>6章：フレーム破壊・巨大出現</span>
+          <span>フレーム破壊・巨大出現</span>
           <span class="tag">KEYS 6-8</span>
         </div>
 
@@ -2452,7 +3002,7 @@
       <!-- 第8節：展開シチュエーション5種テスト -->
       <div class="panel-card">
         <div class="panel-title">
-          <span>8章：展開シチュエーション</span>
+          <span>展開シチュエーション</span>
           <span class="tag">KEYS Q-Y</span>
         </div>
 
@@ -2487,8 +3037,8 @@
 
         <button class="ui-btn test-btn accent-gold" id="test-sit-payout" type="button">
           <span class="btn-meta">
-            <span>5. 報酬の上乗せ・増殖ループ</span>
-            <span class="btn-sub">1500停止→0.8s後ひび割れ→3000→4500→7500…連打増殖</span>
+            <span>5. RUSH（上乗せループ）</span>
+            <span class="btn-sub">継続率60%で1連ずつ抽選・即抜けあり（テストは残高に影響なし）</span>
           </span>
           <span class="btn-key">Y</span>
         </button>
@@ -2763,6 +3313,96 @@
   const $ = (id) => document.getElementById(id);
 
   /* =========================================================================
+     第10節：圧縮確率バランス（DOM非依存の単一抽選器）
+     - 全入口（左打ちヘソ／通常回転ボタン／保留チャージ／オート）がここを通る
+     - 結果は保留入賞時に確定し、保留色は結果から逆算（虹は当たり専用、赤でも外れる）
+     - 大当り確率 1/40、天井 120 回転（実効 約1/38）
+  ========================================================================= */
+  const NOJI_ODDS = {
+    baseP: 1 / 40,
+    ceiling: 120,
+    spinCost: 25,
+    startBalance: 10000,
+    normalPayout: 300,       // 通常大当り（RUSH非突入）
+    rushEntryRate: 0.45,     // RUSH突入率
+    rushEntryPayout: 1000,   // RUSH突入ボーナス
+    rushHitPayout: 1000,     // RUSH中 1連ごとの上乗せ
+    rushContinue: 0.6,       // RUSH継続率（初回で外れると即抜け）
+    leadInMinHamari: 20,     // この回転数以上ハマってから引いた当たりは、寸止めを挟んでから出す
+    leadInRate: 0.55,
+    coldStart: 30,           // ハマり冷却が始まる回転数
+    coldFull: 100            // 冷却が最大になる回転数
+  };
+
+  class NojiLottery {
+    constructor(rng = Math.random) {
+      this.rng = rng;
+      this.drawsSinceWin = 0; // 抽選順の天井カウンタ（保留は先入れ先出しなので消化順と一致）
+    }
+
+    // 1回転ぶんの大当り抽選
+    draw() {
+      this.drawsSinceWin++;
+      const ceilingHit = this.drawsSinceWin >= NOJI_ODDS.ceiling;
+      const win = ceilingHit || this.rng() < NOJI_ODDS.baseP;
+      if (win) this.drawsSinceWin = 0;
+      return { win, ceiling: ceilingHit && win };
+    }
+
+    // 結果から保留色を逆算（白→青→緑→赤→金→虹）
+    reserveColor(win) {
+      const r = this.rng();
+      if (win) {
+        if (r < 0.05) return 'r-rainbow';
+        if (r < 0.25) return 'r-gold';
+        if (r < 0.50) return 'r-red-fire';
+        if (r < 0.70) return 'r-green';
+        if (r < 0.85) return 'r-blue';
+        return 'r-white';
+      }
+      if (r < 0.003) return 'r-gold';
+      if (r < 0.015) return 'r-red-fire';
+      if (r < 0.050) return 'r-green';
+      if (r < 0.140) return 'r-blue';
+      return 'r-white';
+    }
+
+    // 負け方の決定（ニアミス＝寸止め／期待の裏切りを一定割合で混ぜる）
+    loseKind(baseTier, { winAhead = false, leadIn = false, quiet = false } = {}) {
+      if (leadIn) return this.rng() < 0.6 ? 'sundome' : 'betrayal';
+      const r = this.rng();
+      if (baseTier >= 3) {
+        // 赤・金保留の外れ：寸止め or 期待の裏切り（「赤でも外れる」）
+        if (r < 0.40) return 'sundome';
+        if (r < 0.75) return 'betrayal';
+        return 'reach-miss';
+      }
+      const near = winAhead ? 0.30 : 0; // 先の保留に当たりがあると惜しいハズレが増える（先読み）
+      if (r < 0.05 + near) return 'sundome';
+      if (r < 0.07 + near) return 'betrayal';
+      if (r < 0.19 + near) return 'reach-miss';
+      if (quiet) return 'quiet';
+      return r < 0.70 ? 'hazure-limp' : 'void-normal';
+    }
+
+    // 当たり後の寸止め挿入数（0〜2）
+    leadInCount(hamari) {
+      if (hamari < NOJI_ODDS.leadInMinHamari) return 0;
+      if (this.rng() >= NOJI_ODDS.leadInRate) return 0;
+      return this.rng() < 0.5 ? 1 : 2;
+    }
+
+    // 大当り種別（通常 or RUSH）
+    jackpotType() {
+      return this.rng() < NOJI_ODDS.rushEntryRate ? 'rush' : 'normal';
+    }
+
+    rushContinues() {
+      return this.rng() < NOJI_ODDS.rushContinue;
+    }
+  }
+
+  /* =========================================================================
      Web Audio API シンセサイザーエンジン (NojiAudio)
      - 外部ファイル一切なし
      - WaveShaper(ディストーション) + DynamicsCompressor で大当り時の音圧を意図的にブースト
@@ -2772,7 +3412,7 @@
     constructor() {
       this.ctx = null;
       this.ready = false;
-      this.volume = 0.38; // 初期音量は常識的な範囲
+      this.volume = 0.5; // マスター固定（SE 0.8 × 0.5 ≒ 旧初期音量38%相当）
       this.masterGain = null;
       this.silenceGate = null;
       this.compressor = null;
@@ -2782,14 +3422,19 @@
       this.reverbSend = null;
       this.noiseBuffer = null;
 
-      // BGM シーケンサー状態
-      this.bgmTimer = null;
-      this.bgmPlaying = false;
-      this.bgmStep = 0;
-      this.bgmBpm = 132;
-      this.bgmSemitone = 0;
+      // 第11節 BGM（名曲アレンジ・シーケンサー）状態
+      this.song = null;
+      this.songs = this._buildSongs();
+      this.songTimer = null;
+      this.pendingSong = null;
+      this.songKey = 0;
       this.bgmTier = 0;
-      this.bgmMode = 'normal'; // 'normal' | 'zone-crimson' | 'zone-gold'
+      this.coldness = 0;
+      this.droneLevel = 1;
+      // 11-3：音量（BGM 0.4 / SE 0.8 / ミュート）
+      this.bgmVolume = 0.4;
+      this.seVolume = 0.8;
+      this.muted = false;
 
       // 第9節：釘音レート制御＆スパイク時ダッキング
       this.lastNailPingAt = 0;
@@ -2841,14 +3486,32 @@
         this.reverbSend = this.ctx.createGain();
         this.reverbSend.gain.value = 0.24;
 
+        // 11-3：SEバス（既存SEすべて）と BGMバス（＋ダッキング段）を分離
+        this.seBus = this.ctx.createGain();
+        this.seBus.gain.value = this.seVolume;
+        this.bgmBus = this.ctx.createGain();
+        this.bgmBus.gain.value = this.bgmVolume;
+        this.bgmDuck = this.ctx.createGain();
+        this.bgmDuck.gain.value = 1.0;
+        const bgmConv = this.ctx.createConvolver();
+        bgmConv.buffer = convolver.buffer;
+        this.bgmReverbSend = this.ctx.createGain();
+        this.bgmReverbSend.gain.value = 0.16;
+
         // ルーティング接続
-        this.normalBus.connect(this.compressor);
+        this.normalBus.connect(this.seBus);
         this.boostBus.connect(this.shaper);
         this.shaper.connect(boostPost);
-        boostPost.connect(this.compressor);
+        boostPost.connect(this.seBus);
 
         this.reverbSend.connect(convolver);
-        convolver.connect(this.compressor);
+        convolver.connect(this.seBus);
+        this.seBus.connect(this.compressor);
+
+        this.bgmReverbSend.connect(bgmConv);
+        bgmConv.connect(this.bgmBus);
+        this.bgmBus.connect(this.bgmDuck);
+        this.bgmDuck.connect(this.compressor);
 
         this.compressor.connect(this.silenceGate);
         this.silenceGate.connect(this.masterGain);
@@ -2857,6 +3520,8 @@
         // ホワイトノイズバッファ生成（2.5秒ステレオ）
         this.noiseBuffer = this._makeNoiseBuffer(2.5);
         this.ready = true;
+        this.masterGain.gain.value = this.muted ? 0 : this.volume;
+        this._startDrone();
       }
 
       if (this.ctx.state === 'suspended') {
@@ -2873,7 +3538,7 @@
     setVolume(val01) {
       this.volume = Math.max(0, Math.min(1, val01));
       if (this.masterGain && this.ctx) {
-        this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+        this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.02);
       }
     }
 
@@ -2941,6 +3606,7 @@
     // -----------------------------------------------------------------------
     playSakibare() {
       const ctx = this.ensure();
+      this.duckBgm();
       const t = ctx.currentTime;
       this.setSilence(false);
 
@@ -3093,152 +3759,518 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. 段階的エスカレーションBGM（疑似連ごとにBPMと半音が上昇！）
+    // 第11節：パブリックドメイン名曲の「脳汁アレンジ」BGMシステム
+    //  - 通常時：BGMなし＋極めて静かな低音ドローン（ハマり冷却で無機質な環境音へ）
+    //  - リーチ／ZONE：ヴィヴァルディ『四季』より「夏」第3楽章 Presto（BPM 160）
+    //  - RUSH：オッフェンバック『天国と地獄』ギャロップ（カンカン）ユーロビート（BPM 175）
+    //  - 大当り確定／上乗せ：ベートーヴェン 交響曲第9番『歓喜の歌』シンセブラス（BPM 150）
+    //  - lookaheadスケジューラ（AudioContext時刻基準）／曲ごとのGainで即カット
     // -----------------------------------------------------------------------
+    _buildSongs() {
+      // [開始ステップ, MIDIノート, 長さ(16分音符数)]
+      const seq = (list) => {
+        const ev = [];
+        let st = 0;
+        for (const [m, len] of list) {
+          if (m !== null) ev.push([st, m, len]);
+          st += len;
+        }
+        return { ev, steps: st };
+      };
+
+      // 夏 Presto（ト短調）：トレモロ刻み → 下降スケール → 上行 → 決め
+      const sLead = [];
+      for (let i = 0; i < 16; i++) sLead.push([67, 1]);
+      for (let k = 0; k < 2; k++) [79, 77, 75, 74, 72, 70, 69, 67].forEach((m) => sLead.push([m, 1]));
+      for (let i = 0; i < 8; i++) sLead.push([74, 1]);
+      [66, 67, 69, 70, 72, 74, 75, 78].forEach((m) => sLead.push([m, 1]));
+      for (let i = 0; i < 8; i++) sLead.push([79, 1]);
+      [74, 72, 70, 69, 67, 66].forEach((m) => sLead.push([m, 1]));
+      sLead.push([67, 2]);
+      const summer = seq(sLead);
+      summer.bpm = 160;
+      summer.name = '夏 Presto';
+      summer.roots = [43, 43, 38, 43]; // 小節ごとのベース根音（G2 G2 D2 G2）
+      summer.barSteps = 16;
+      summer.style = 'urgent';
+
+      // 天国と地獄 ギャロップ（ハ長調）：8分音符=2ステップ
+      const E = 2;
+      const canLead = [
+        [72, 2 * E], [74, E], [77, E], [76, E], [74, E], [79, 2 * E], [79, 2 * E],
+        [79, E], [81, E], [76, E], [77, E], [74, 2 * E], [74, 2 * E],
+        [74, E], [77, E], [76, E], [74, E], [72, E], [84, E], [83, E], [81, E],
+        [79, E], [77, E], [76, E], [74, E], [72, 2 * E]
+      ];
+      const cancan = seq(canLead);
+      cancan.bpm = 175;
+      cancan.name = '天国と地獄';
+      cancan.roots = [48, 43, 48, 43, 43, 48, 43, 48]; // 2/4拍子 1小節=8ステップ
+      cancan.barSteps = 8;
+      cancan.style = 'eurobeat';
+
+      // 歓喜の歌（ニ長調）：4分音符=4ステップ
+      const Q = 4;
+      const joyLead = [
+        [78, Q], [78, Q], [79, Q], [81, Q], [81, Q], [79, Q], [78, Q], [76, Q],
+        [74, Q], [74, Q], [76, Q], [78, Q], [78, 6], [76, 2], [76, 2 * Q],
+        [78, Q], [78, Q], [79, Q], [81, Q], [81, Q], [79, Q], [78, Q], [76, Q],
+        [74, Q], [74, Q], [76, Q], [78, Q], [76, 6], [74, 2], [74, 2 * Q]
+      ];
+      const joy = seq(joyLead);
+      joy.bpm = 150;
+      joy.name = '歓喜の歌';
+      // 2拍ごとの和音根音（D=50, A=45）
+      joy.roots = [50, 50, 45, 45, 50, 50, 45, 45, 50, 50, 45, 45, 50, 50, 45, 50];
+      joy.barSteps = 8;
+      joy.style = 'anthem';
+
+      return { summer, cancan, joy };
+    }
+
+    _midi(m) {
+      return 440 * Math.pow(2, (m - 69 + this.songKey) / 12);
+    }
+
+    // 互換API：通常の変動開始。白〜緑かつ疑似連なしならドローンのみ（通常時は無BGM）
     startBgm(tier = 0, pseudo = 0) {
       this.ensure();
       this.setSilence(false);
-      this.bgmMode = 'normal';
       this.bgmTier = tier;
-      this.setBgmEscalation(pseudo, tier);
-      if (this.bgmPlaying) return;
-      this.bgmPlaying = true;
-      this.bgmStep = 0;
-      this._scheduleBgmTick();
+      if (tier >= 3 || pseudo >= 1) {
+        this.playSong('summer', pseudo);
+      } else {
+        this.stopBgm();
+      }
     }
 
+    // 互換API：特殊ZONE → 夏 Presto を高めのキーで
     startZoneBgm(isGold = false) {
       this.ensure();
       this.setSilence(false);
-      this.bgmMode = isGold ? 'zone-gold' : 'zone-crimson';
       this.bgmTier = isGold ? 5 : 4;
-      this.bgmBpm = isGold ? 196 : 186;
-      this.bgmSemitone = isGold ? 5 : 3;
-      const tele = $('tele-bgm');
-      if (tele) {
-        tele.textContent = `${this.bgmBpm} BPM [ZONE]`;
+      this.playSong('summer', isGold ? 4 : 3);
+    }
+
+    // 疑似連が進むたびに +1 セミトーン＆BPM微加速（同じ曲は頭から戻さずキーだけ上げる）
+    setBgmEscalation(pseudoCount, tier) {
+      this.bgmTier = tier;
+      if (!this.song && !this.pendingSong && pseudoCount >= 1) {
+        this.playSong('summer', pseudoCount);
+        return;
       }
-      if (!this.bgmPlaying) {
-        this.bgmPlaying = true;
-        this.bgmStep = 0;
-        this._scheduleBgmTick();
+      if (this.song && this.song.id === 'summer') this._setSongKey(pseudoCount);
+    }
+
+    get bgmPlaying() {
+      return !!(this.song || this.pendingSong);
+    }
+
+    get bgmSemitone() {
+      return this.songKey;
+    }
+
+    // 状態切替：前の曲を即カット → 無音の「間」 → 次の曲を頭から
+    playSong(id, keyUp = 0) {
+      if (!this.ensure()) return;
+      if (this.song && this.song.id === id && !this.pendingSong) {
+        this._setSongKey(keyUp);
+        return;
+      }
+      const hadSong = !!(this.song || this.pendingSong);
+      this._cutSong();
+      clearTimeout(this.pendingSong);
+      this.pendingSong = setTimeout(() => {
+        this.pendingSong = null;
+        this._beginSong(id, keyUp);
+      }, hadSong ? 280 : 90);
+      this._setDroneLevel(0);
+    }
+
+    _setSongKey(keyUp) {
+      this.songKey = Math.max(0, Math.min(12, keyUp));
+      if (this.song) {
+        this.song.bpm = this.song.def.bpm + this.songKey * 3;
+        this._updateBgmTele();
       }
     }
 
-    setBgmEscalation(pseudoCount, tier) {
-      this.bgmTier = tier;
-      if (this.bgmMode !== 'normal') return;
-      // 疑似連 ×0 -> ×1 -> ×2 -> ×3 でBPMとピッチが半音ずつ上昇
-      const bpms = [132, 146, 162, 178];
-      const idx = Math.max(0, Math.min(3, pseudoCount));
-      this.bgmBpm = bpms[idx] + Math.min(tier * 2, 10);
-      this.bgmSemitone = idx; // 0, +1, +2, +3 半音
+    _beginSong(id, keyUp) {
+      if (!this.ctx) return;
+      const def = this.songs[id];
+      const g = this.ctx.createGain();
+      g.gain.value = 1.0;
+      g.connect(this.bgmBus);
+      g.connect(this.bgmReverbSend);
+      this.songKey = 0;
+      this.song = { id, def, gain: g, step: 0, nextTime: this.ctx.currentTime + 0.05, bpm: def.bpm };
+      this.song.startTime = this.song.nextTime;
+      this._setSongKey(keyUp);
+      clearInterval(this.songTimer);
+      this.songTimer = setInterval(() => this._pumpSong(), 25);
+      this._pumpSong();
+    }
 
-      const tele = $('tele-bgm');
-      if (tele) {
-        tele.textContent = `${this.bgmBpm} BPM / +${this.bgmSemitone} ST`;
+    _cutSong() {
+      if (this.song && this.ctx) {
+        const g = this.song.gain;
+        const t = this.ctx.currentTime;
+        g.gain.cancelScheduledValues(t);
+        g.gain.setValueAtTime(g.gain.value, t);
+        g.gain.linearRampToValueAtTime(0.0001, t + 0.015);
+        setTimeout(() => { try { g.disconnect(); } catch (_) {} }, 600);
       }
+      this.song = null;
+      clearInterval(this.songTimer);
+      this.songTimer = null;
     }
 
     stopBgm() {
-      this.bgmPlaying = false;
-      this.bgmMode = 'normal';
-      if (this.bgmTimer) {
-        clearTimeout(this.bgmTimer);
-        this.bgmTimer = null;
-      }
+      clearTimeout(this.pendingSong);
+      this.pendingSong = null;
+      this._cutSong();
+      this.songKey = 0;
+      this._setDroneLevel(1);
+      this._updateBgmTele();
+    }
+
+    _updateBgmTele() {
       const tele = $('tele-bgm');
-      if (tele) tele.textContent = 'IDLE';
+      if (!tele) return;
+      tele.textContent = this.song
+        ? `${this.song.def.name} ${this.song.bpm} BPM / +${this.songKey} ST`
+        : (this.coldness > 0.05 ? `DRONE (冷却 ${Math.round(this.coldness * 100)}%)` : 'DRONE');
     }
 
-    _scheduleBgmTick() {
-      if (!this.bgmPlaying || !this.ctx) return;
-      const stepDur = (60 / this.bgmBpm) / 4; // 16分音符
-      this._playBgmStep(this.bgmStep, stepDur);
-      this.bgmStep = (this.bgmStep + 1) % 16;
-      this.bgmTimer = setTimeout(() => this._scheduleBgmTick(), stepDur * 1000);
+    // 背景映像の光リング同期用：現在の拍位相（0〜1）。曲が無ければ null
+    beatInfo() {
+      if (!this.song || !this.ctx) return null;
+      const beats = (this.ctx.currentTime - this.song.startTime) * (this.song.bpm / 60);
+      return { bpm: this.song.bpm, beat: beats };
     }
 
-    _playBgmStep(step, dur) {
+    _pumpSong() {
+      const s = this.song;
+      if (!s || !this.ctx) return;
+      const horizon = this.ctx.currentTime + 0.12;
+      while (s.nextTime < horizon) {
+        const stepDur = 60 / s.bpm / 4;
+        this._playSongStep(s, s.step % s.def.steps, s.nextTime, stepDur);
+        s.step++;
+        s.nextTime += stepDur;
+      }
+    }
+
+    _playSongStep(s, step, t, sd) {
+      const def = s.def;
+      const bar = Math.floor(step / def.barSteps) % def.roots.length;
+      const root = def.roots[bar];
+      const ev = def.ev.find((e) => e[0] === step);
+
+      if (def.style === 'urgent') {
+        // 夏：鋭いノコギリ波リード＋16分刻みベース＋スネア2・4拍
+        if (ev) this._bgmLead(this._midi(ev[1]), t, ev[2] * sd * 0.92, 0.075, 'sawtooth', 2400, s.gain);
+        this._bgmBass(this._midi(root + (step % 2 ? 12 : 0)), t, sd * 0.85, 0.11, s.gain);
+        if (step % 4 === 0) this._bgmKick(t, 0.5, s.gain);
+        if (step % 8 === 4) this._bgmSnare(t, 0.16, s.gain);
+        this._bgmHat(t, step % 2 ? 0.025 : 0.04, false, s.gain);
+      } else if (def.style === 'eurobeat') {
+        // 天国と地獄：4つ打ちキック（サイン波ピッチ急降下）＋裏打ちオープンハット＋オクターブベース
+        if (ev) {
+          this._bgmLead(this._midi(ev[1]), t, ev[2] * sd * 0.9, 0.07, 'square', 3200, s.gain);
+          this._bgmLead(this._midi(ev[1] + 12), t, ev[2] * sd * 0.6, 0.025, 'sawtooth', 5200, s.gain);
+        }
+        if (step % 2 === 0) this._bgmBass(this._midi(root + ((step / 2) % 2 ? 12 : 0)), t, sd * 1.7, 0.12, s.gain);
+        if (step % 4 === 0) this._bgmKick(t, 0.62, s.gain);
+        if (step % 4 === 2) this._bgmHat(t, 0.07, true, s.gain);
+        else this._bgmHat(t, 0.022, false, s.gain);
+        if (step % 8 === 4) this._bgmSnare(t, 0.12, s.gain);
+      } else {
+        // 歓喜の歌：シンセブラス主旋律＋和音パッド＋重低音ベース＋高速ドラム
+        if (ev) {
+          this._bgmLead(this._midi(ev[1]), t, ev[2] * sd * 0.95, 0.06, 'sawtooth', 2000, s.gain, true);
+          this._bgmLead(this._midi(ev[1] - 12), t, ev[2] * sd * 0.95, 0.035, 'sawtooth', 1400, s.gain, true);
+        }
+        if (step % 8 === 0) {
+          const third = root === 50 ? 4 : 4;
+          [root + 12, root + 12 + third, root + 19].forEach((m) => {
+            this._bgmLead(this._midi(m), t, sd * 7.6, 0.022, 'sawtooth', 1100, s.gain, true);
+          });
+          this._bgmBass(this._midi(root - 12), t, sd * 7.5, 0.16, s.gain, true);
+        }
+        if (step % 4 === 0) this._bgmKick(t, 0.6, s.gain);
+        if (step % 8 === 4) this._bgmSnare(t, 0.17, s.gain);
+        if (step >= def.steps - 4) this._bgmSnare(t, 0.1, s.gain);
+        this._bgmHat(t, step % 2 ? 0.02 : 0.035, false, s.gain);
+      }
+    }
+
+    _bgmLead(freq, t, dur, vol, wave, cutoff, dest, brass = false) {
       const ctx = this.ctx;
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(brass ? cutoff * 0.5 : cutoff, t);
+      if (brass) f.frequency.linearRampToValueAtTime(cutoff * 1.6, t + Math.min(0.08, dur * 0.5));
+      f.Q.value = 2;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.008);
+      g.gain.setValueAtTime(vol * 0.8, t + Math.max(0.01, dur * 0.7));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
+      f.connect(g);
+      g.connect(dest);
+      [-7, 7].forEach((det) => {
+        const o = ctx.createOscillator();
+        o.type = wave;
+        o.frequency.setValueAtTime(freq, t);
+        o.detune.value = det;
+        o.connect(f);
+        o.start(t);
+        o.stop(t + dur + 0.06);
+      });
+    }
+
+    _bgmBass(freq, t, dur, vol, dest, sub = false) {
+      const ctx = this.ctx;
+      const o = ctx.createOscillator();
+      o.type = sub ? 'triangle' : 'sawtooth';
+      o.frequency.setValueAtTime(freq, t);
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(sub ? 420 : 900, t);
+      f.frequency.exponentialRampToValueAtTime(sub ? 180 : 220, t + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(f);
+      f.connect(g);
+      g.connect(dest);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    }
+
+    _bgmKick(t, vol, dest) {
+      const ctx = this.ctx;
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(40, t + 0.11);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      o.connect(g);
+      g.connect(dest);
+      o.start(t);
+      o.stop(t + 0.17);
+    }
+
+    _bgmSnare(t, vol, dest) {
+      const ctx = this.ctx;
+      const ns = ctx.createBufferSource();
+      ns.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1900;
+      bp.Q.value = 0.8;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      ns.connect(bp);
+      bp.connect(g);
+      g.connect(dest);
+      ns.start(t, Math.random() * 1.5);
+      ns.stop(t + 0.13);
+    }
+
+    _bgmHat(t, vol, open, dest) {
+      const ctx = this.ctx;
+      const ns = ctx.createBufferSource();
+      ns.buffer = this.noiseBuffer;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 7600;
+      const g = ctx.createGain();
+      const len = open ? 0.11 : 0.035;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + len);
+      ns.connect(hp);
+      hp.connect(g);
+      g.connect(dest);
+      ns.start(t, Math.random() * 2);
+      ns.stop(t + len + 0.01);
+    }
+
+    // 通常時の低音ドローン（虚無）。ハマり冷却で冷たい環境音へ寄せる
+    _startDrone() {
+      const ctx = this.ctx;
+      this.droneGain = ctx.createGain();
+      this.droneGain.gain.value = 0;
+      this.droneFilter = ctx.createBiquadFilter();
+      this.droneFilter.type = 'lowpass';
+      this.droneFilter.frequency.value = 260;
+      this.droneFilter.connect(this.droneGain);
+      this.droneGain.connect(this.bgmBus);
+      this.droneOscs = [36.71, 55.0, 36.9].map((f, i) => {
+        const o = ctx.createOscillator();
+        o.type = i === 1 ? 'sine' : 'triangle';
+        o.frequency.value = f;
+        o.connect(this.droneFilter);
+        o.start();
+        return o;
+      });
+      // 冷却用の無機質な空調ノイズ（ハマるほど上がる）
+      const air = ctx.createBufferSource();
+      air.buffer = this.noiseBuffer;
+      air.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 520;
+      bp.Q.value = 0.7;
+      this.airGain = ctx.createGain();
+      this.airGain.gain.value = 0;
+      air.connect(bp);
+      bp.connect(this.airGain);
+      this.airGain.connect(this.bgmBus);
+      air.start();
+      this._setDroneLevel(1);
+    }
+
+    _setDroneLevel(level) {
+      if (!this.droneGain || !this.ctx) return;
+      this.droneLevel = level;
+      const t = this.ctx.currentTime;
+      const c = this.coldness;
+      this.droneGain.gain.setTargetAtTime(level * (0.11 - c * 0.04), t, level ? 0.6 : 0.05);
+      this.airGain.gain.setTargetAtTime(level * c * 0.028, t, level ? 0.9 : 0.05);
+    }
+
+    // 10-1：ハマり冷却（0〜1）— ドローンを細く高く無機質に
+    setColdness(c01) {
+      this.coldness = Math.max(0, Math.min(1, c01));
+      if (!this.ctx || !this.droneFilter) return;
+      const t = this.ctx.currentTime;
+      const c = this.coldness;
+      this.droneFilter.frequency.setTargetAtTime(260 - c * 150, t, 0.8);
+      this.droneOscs[1].frequency.setTargetAtTime(55.0 + c * 18.4, t, 1.2); // 5度 → 不安定な音程へ
+      this._setDroneLevel(this.droneLevel);
+      this._updateBgmTele();
+    }
+
+    // 11-2：ダッキング（重要SEの瞬間だけ BGM を 0.3 秒 30% へ）
+    duckBgm() {
+      if (!this.bgmDuck || !this.ctx) return;
+      const g = this.bgmDuck.gain;
+      const t = this.ctx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(0.3, t + 0.02);
+      g.setValueAtTime(0.3, t + 0.3);
+      g.linearRampToValueAtTime(1.0, t + 0.42);
+    }
+
+    // 11-3：BGM / SE / ミュート
+    setBgmVolume(v01) {
+      this.bgmVolume = Math.max(0, Math.min(1, v01));
+      if (this.bgmBus) this.bgmBus.gain.setTargetAtTime(this.bgmVolume, this.ctx.currentTime, 0.02);
+    }
+
+    setSeVolume(v01) {
+      this.seVolume = Math.max(0, Math.min(1, v01));
+      if (this.seBus) this.seBus.gain.setTargetAtTime(this.seVolume, this.ctx.currentTime, 0.02);
+    }
+
+    setMuted(m) {
+      this.muted = !!m;
+      if (this.masterGain) this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.02);
+    }
+
+    // 10-2：「スカッ」— 空振りの虚しい風切り音
+    playSka() {
+      const ctx = this.ensure();
       const t = ctx.currentTime;
-      const pitchMult = Math.pow(2, this.bgmSemitone / 12);
+      this.setSilence(false);
+      const ns = ctx.createBufferSource();
+      ns.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 1.4;
+      bp.frequency.setValueAtTime(2600, t);
+      bp.frequency.exponentialRampToValueAtTime(380, t + 0.32);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.36, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      ns.connect(bp);
+      bp.connect(g);
+      g.connect(this.normalBus);
+      ns.start(t);
+      ns.stop(t + 0.4);
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(320, t + 0.02);
+      o.frequency.exponentialRampToValueAtTime(110, t + 0.3);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.12, t + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      o.connect(og);
+      og.connect(this.normalBus);
+      o.start(t + 0.02);
+      o.stop(t + 0.34);
+    }
 
-      // ベースライン (Dマイナー系ドライブ)
-      const bassNotes = [73.42, 73.42, 146.83, 73.42, 87.31, 73.42, 110.0, 98.0,
-                         73.42, 73.42, 146.83, 130.81, 110.0, 98.0, 87.31, 110.0];
-      const bFreq = bassNotes[step] * pitchMult;
+    // 寸止めのスロー送り音（コッ…コッ……コッ）
+    playReelTickSlow(i = 0) {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator();
+      o.type = 'square';
+      o.frequency.setValueAtTime(1400 - i * 180, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      o.connect(g);
+      g.connect(this.normalBus);
+      o.start(t);
+      o.stop(t + 0.06);
+    }
 
-      // 4つ打ちキック
-      if (step % 4 === 0) {
-        const kick = ctx.createOscillator();
-        const kg = ctx.createGain();
-        kick.type = 'sine';
-        kick.frequency.setValueAtTime(128, t);
-        kick.frequency.exponentialRampToValueAtTime(38, t + 0.11);
-        kg.gain.setValueAtTime(0.45 + this.bgmTier * 0.04, t);
-        kg.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-        kick.connect(kg);
-        kg.connect(this.normalBus);
-        kick.start(t);
-        kick.stop(t + 0.15);
-      }
-
-      // ドライブベース
-      const bass = ctx.createOscillator();
-      bass.type = 'sawtooth';
-      bass.frequency.setValueAtTime(bFreq, t);
-      const blp = ctx.createBiquadFilter();
-      blp.type = 'lowpass';
-      blp.frequency.setValueAtTime(420 + this.bgmTier * 260, t);
-      blp.frequency.exponentialRampToValueAtTime(160, t + dur * 0.9);
-      const bg = ctx.createGain();
-      bg.gain.setValueAtTime(0.18, t);
-      bg.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.92);
-      bass.connect(blp);
-      blp.connect(bg);
-      bg.connect(this.normalBus);
-      bass.start(t);
-      bass.stop(t + dur);
-
-      // エスカレーション・アルペジオ（特殊ゾーン時は高速専用メロディループ）
-      const arpNotes = this.bgmMode === 'zone-gold'
-        ? [587.33, 739.99, 880.0, 1174.66, 880.0, 1108.73, 1318.51, 1479.98]
-        : this.bgmMode === 'zone-crimson'
-        ? [440.0, 523.25, 659.25, 880.0, 659.25, 783.99, 1046.5, 987.77]
-        : [293.66, 349.23, 440.0, 523.25, 587.33, 440.0, 523.25, 659.25];
-      if (this.bgmMode !== 'normal' || this.bgmTier >= 1 || step % 2 === 0) {
-        const aFreq = arpNotes[step % arpNotes.length] * pitchMult * (this.bgmMode === 'normal' && this.bgmTier >= 4 ? 2 : 1);
-        const arp = ctx.createOscillator();
-        arp.type = (this.bgmMode !== 'normal' || this.bgmTier >= 3) ? 'sawtooth' : 'triangle';
-        arp.frequency.setValueAtTime(aFreq, t);
-        const ag = ctx.createGain();
-        const baseGain = this.bgmMode !== 'normal' ? 0.14 : (0.07 + this.bgmTier * 0.018);
-        ag.gain.setValueAtTime(baseGain, t);
-        ag.gain.exponentialRampToValueAtTime(0.0008, t + dur * 0.85);
-        arp.connect(ag);
-        ag.connect(this.bgmMode !== 'normal' ? this.boostBus : this.normalBus);
-        if (this.bgmMode !== 'normal' || this.bgmTier >= 3) ag.connect(this.reverbSend);
-        arp.start(t);
-        arp.stop(t + dur);
-      }
-
-      // ハイハット（ホワイトノイズ＋ハイパス）
-      if (step % 2 === 1) {
-        const ns = ctx.createBufferSource();
-        ns.buffer = this.noiseBuffer;
-        const hp = ctx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = 7800;
-        const hg = ctx.createGain();
-        hg.gain.setValueAtTime(0.08 + this.bgmTier * 0.012, t);
-        hg.gain.exponentialRampToValueAtTime(0.0008, t + 0.045);
-        ns.connect(hp);
-        hp.connect(hg);
-        hg.connect(this.normalBus);
-        ns.start(t);
-        ns.stop(t + 0.05);
-      }
+    // 10-4：捲り専用ファンファーレ（上昇グリッサンド＋長三和音の連打）
+    playMakuriFanfare() {
+      const ctx = this.ensure();
+      this.duckBgm();
+      const t = ctx.currentTime + 0.02;
+      this.setSilence(false);
+      const sweep = ctx.createOscillator();
+      sweep.type = 'sawtooth';
+      sweep.frequency.setValueAtTime(220, t);
+      sweep.frequency.exponentialRampToValueAtTime(1760, t + 0.35);
+      const sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.0001, t);
+      sg.gain.linearRampToValueAtTime(0.14, t + 0.05);
+      sg.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      sweep.connect(sg);
+      sg.connect(this.boostBus);
+      sweep.start(t);
+      sweep.stop(t + 0.4);
+      const chords = [[523.25, 659.25, 783.99], [587.33, 739.99, 880.0], [659.25, 830.61, 987.77, 1318.51]];
+      chords.forEach((ch, k) => {
+        const st = t + 0.36 + k * 0.17;
+        const len = k === 2 ? 0.9 : 0.15;
+        ch.forEach((f) => {
+          const o = ctx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(f, st);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.linearRampToValueAtTime(0.07, st + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.001, st + len);
+          o.connect(g);
+          g.connect(this.boostBus);
+          g.connect(this.reverbSend);
+          o.start(st);
+          o.stop(st + len + 0.02);
+        });
+      });
     }
 
     // ティア昇格 / 疑似連カウントアップのピッチベンド上昇音
@@ -3445,6 +4477,7 @@
     // 確定音『キュイン！キュイン！キュイン！』連続
     playKyuinBurst(count = 3) {
       const ctx = this.ensure();
+      this.duckBgm();
       const baseT = ctx.currentTime + 0.12;
 
       for (let i = 0; i < count; i++) {
@@ -3578,6 +4611,210 @@
         g.connect(this.normalBus);
         osc.start(t);
         osc.stop(t + 1.42);
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // v3 負け演出サウンド（短く・軽く・normalBus経由でテンポを損なわない設計）
+    // -----------------------------------------------------------------------
+    // 1a. 力ないリール停止音（脱力ハズレ用）
+    playLimpReelStop(idx = 0) {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      const base = [168, 152, 138][idx] || 150;
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.62, t + 0.085);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 520;
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.13, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(this.normalBus);
+      osc.start(t);
+      osc.stop(t + 0.11);
+    }
+
+    // 1b. ハズレ停止の短い下降音（スッと力が抜ける）
+    playHazureDeflate() {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      this.setSilence(false);
+
+      [
+        { f0: 311.13, f1: 185.0, amp: 0.15 },
+        { f0: 233.08, f1: 138.59, amp: 0.10 }
+      ].forEach((v) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(v.f0, t);
+        osc.frequency.exponentialRampToValueAtTime(v.f1, t + 0.36);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(880, t);
+        lp.frequency.exponentialRampToValueAtTime(220, t + 0.38);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(v.amp, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.42);
+
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(this.normalBus);
+        osc.start(t);
+        osc.stop(t + 0.44);
+      });
+
+      // かすかな息抜けノイズ
+      const ns = ctx.createBufferSource();
+      ns.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 1.6;
+      bp.frequency.setValueAtTime(920, t);
+      bp.frequency.exponentialRampToValueAtTime(260, t + 0.22);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.06, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      ns.connect(bp);
+      bp.connect(ng);
+      ng.connect(this.normalBus);
+      ns.start(t);
+      ns.stop(t + 0.26);
+    }
+
+    // 2a. リーチ外れの瞬間：音がスッと吸い込まれて抜ける
+    playReachMissVacuum() {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      const ns = ctx.createBufferSource();
+      ns.buffer = this.noiseBuffer;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1800, t);
+      lp.frequency.exponentialRampToValueAtTime(140, t + 0.11);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.14, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      ns.connect(lp);
+      lp.connect(ng);
+      ng.connect(this.normalBus);
+      ns.start(t);
+      ns.stop(t + 0.14);
+
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, t);
+      osc.frequency.exponentialRampToValueAtTime(110, t + 0.11);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      osc.connect(g);
+      g.connect(this.normalBus);
+      osc.start(t);
+      osc.stop(t + 0.13);
+    }
+
+    // 2b. 無音落差の後に鳴る乾いた空虚な着地音
+    playReachMissHollowThud() {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      this.setSilence(false);
+
+      [116.54, 123.47].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.66, t + 0.24);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 340;
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(idx === 0 ? 0.16 : 0.08, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.28);
+
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(this.normalBus);
+        osc.start(t);
+        osc.stop(t + 0.30);
+      });
+    }
+
+    // 3. 通常図柄・静寂終了の無機質な極小クリック（何も起きなかった虚無感）
+    playVoidQuietEnd() {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      this.setSilence(false);
+
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, t);
+      osc.frequency.exponentialRampToValueAtTime(260, t + 0.055);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+      osc.connect(g);
+      g.connect(this.normalBus);
+      osc.start(t);
+      osc.stop(t + 0.08);
+    }
+
+    // 4a. 裏切り（救済なし）の偽・前兆マイクロノイズ（一瞬グリッチしかけて途絶える）
+    playBetrayalNoSaveFlicker() {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(920, t);
+      osc.frequency.setValueAtTime(310, t + 0.025);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1100;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.075, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+      osc.connect(bp);
+      bp.connect(g);
+      g.connect(this.normalBus);
+      osc.start(t);
+      osc.stop(t + 0.065);
+    }
+
+    // 4b. 裏切り（救済なし）の完全終了・冷たい電源オフ音
+    playBetrayalNoSaveFade() {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      this.setSilence(false);
+
+      [174.61, 130.81].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.56, t + 0.42);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(420, t);
+        lp.frequency.exponentialRampToValueAtTime(140, t + 0.42);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(idx === 0 ? 0.14 : 0.10, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.46);
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(this.normalBus);
+        osc.start(t);
+        osc.stop(t + 0.48);
       });
     }
 
@@ -4165,6 +5402,7 @@
 
     playFreezeReveal() {
       const ctx = this.ensure();
+      this.duckBgm();
       const t = ctx.currentTime;
       this.setSilence(false);
       this.duckNails(3000);
@@ -4293,7 +5531,8 @@
       this.h = 600;
       this.vw = window.innerWidth;
       this.vh = window.innerHeight;
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const coarsePtr = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      this.dpr = Math.min(window.devicePixelRatio || 1, coarsePtr ? 1.5 : 2);
 
       // 演出パラメータ（第7節：指数関数的エスカレーション）
       this.tier = 0;
@@ -4332,11 +5571,29 @@
       this.flashClearTimer = null;
       this.globalFlashClearTimer = null;
 
+      // 第12節：背景映像（トンネル）／第10節：ハマり冷却・捲り
+      this.coldness = 0;
+      this.warpStage = null;
+      this.makuriUntil = 0;
+      this._initTunnel();
+
       // 第9節：左打ちパチンコ物理盤面
       this.pachinko = new PachinkoBoard(this.audio, this);
 
       this.resize();
       window.addEventListener('resize', () => this.resize());
+      // レイアウト変化（スマホの回転・パネル折り畳み・フォント読込）にも盤面とCanvasを追従
+      if (window.ResizeObserver) {
+        let roTimer = null;
+        const ro = new ResizeObserver(() => {
+          clearTimeout(roTimer);
+          roTimer = setTimeout(() => this.resize(), 60);
+        });
+        ro.observe(this.stage);
+        const reel = $('reel-stage');
+        if (reel) ro.observe(reel);
+      }
+      setTimeout(() => this.resize(), 400);
       this._initSpeedLines();
       this._loop = this._loop.bind(this);
       this.lastTime = performance.now();
@@ -4406,8 +5663,9 @@
     }
 
     setEscalation(tier, pseudo, spinning) {
-      this.tier = tier;
-      this.pseudo = pseudo;
+      // 色序列は 0〜5 の整数に正規化（不正値で描画ループが止まらないように）
+      this.tier = Math.max(0, Math.min(5, Math.round(Number(tier) || 0)));
+      this.pseudo = Math.max(0, Number(pseudo) || 0);
       this.spinning = !!spinning;
       this._recalcExcitement();
     }
@@ -4513,6 +5771,34 @@
 
     setDespair(active) {
       this.stage.classList.toggle('despair-mode', !!active);
+    }
+
+    setLightDrain(active) {
+      this.stage.classList.toggle('light-drain', !!active);
+      if (active) {
+        this.speedLineIntensity = 0;
+        this.lensFlareAlpha = 0;
+      }
+    }
+
+    setReachMissGray(active) {
+      this.stage.classList.toggle('reach-miss-gray', !!active);
+      if (active) {
+        this.speedLineIntensity = 0;
+        this.lensFlareAlpha = 0;
+      }
+    }
+
+    setVoidQuiet(active) {
+      this.stage.classList.toggle('void-quiet', !!active);
+      if (active) {
+        this.speedLineIntensity = 0;
+        this.lensFlareAlpha = 0;
+      }
+    }
+
+    clearLoseModes() {
+      this.stage.classList.remove('light-drain', 'reach-miss-gray', 'void-quiet');
     }
 
     triggerChromatic(durationMs = 520) {
@@ -4827,12 +6113,326 @@
     }
 
     // -----------------------------------------------------------------------
+    // 第12節：常時再生プロシージャル背景（ネオングリッドトンネルを前進し続ける疑似3D）
+    //  Stage1 通常（静寂・探索）→ Stage2 前兆・疑似連（加速・異変）
+    //  → Stage3 SPリーチ（ワープ突入・崩壊）→ Stage4 大当り・RUSH（超高速ワープ・解放）
+    //  すべて連続パラメータの補間でモーフィングし、映像は途切れない
+    // -----------------------------------------------------------------------
+    _initTunnel() {
+      const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      this.bgQuality = coarse || Math.min(window.innerWidth, window.innerHeight) < 600 ? 0.6 : 1.0;
+      this.tunnel = {
+        camZ: 0,
+        speed: 1.2,
+        focalMul: 1.0,
+        rot: 0,
+        rotSpeed: 0,
+        mix: 1,           // 連続ステージ値（1〜4）
+        col: [40, 120, 210],
+        gate: 0,          // Stage3 ゲート／渦の大きさ
+        stage3Since: 0,
+        boltUntil: 0,
+        boltSeed: 0,
+        lastBeat: -1,
+        lastRingAt: 0,
+        rings: [],
+        frameJitter: []
+      };
+      const starCount = Math.round(220 * this.bgQuality);
+      this.tunnelStars = [];
+      for (let i = 0; i < starCount; i++) this.tunnelStars.push(this._newStar(true));
+      for (let k = 0; k < 18; k++) this.tunnel.frameJitter.push({ a: Math.random() * 2 - 1, b: Math.random() * 2 - 1 });
+      this.slowFrames = 0;
+    }
+
+    _newStar(anyDepth) {
+      let x;
+      let y;
+      do {
+        x = (Math.random() * 2 - 1) * 3.2;
+        y = (Math.random() * 2 - 1) * 2.2;
+      } while (Math.abs(x) < 0.35 && Math.abs(y) < 0.25);
+      return { x, y, z: anyDepth ? 0.3 + Math.random() * 19 : 17 + Math.random() * 3, hue: Math.random() * 360 };
+    }
+
+    // 10-1：ハマり冷却（背景の暗黒トーンを冷たい青黒さへ）
+    setColdness(c01) {
+      this.coldness = Math.max(0, Math.min(1, c01));
+      this.stage.classList.toggle('hamari-cold', this.coldness > 0.05);
+      this.stage.style.setProperty('--cold', this.coldness.toFixed(3));
+    }
+
+    // 外部から強制するステージ（3=SPリーチ、4=大当り・RUSH、null=自動判定）
+    setWarpStage(stage) {
+      this.warpStage = stage;
+      if (stage === 4) this.coldness = 0;
+    }
+
+    triggerMakuri() {
+      this.makuriUntil = performance.now() + 1700;
+      this.stage.classList.remove('makuri-burst');
+      void this.stage.offsetWidth;
+      this.stage.classList.add('makuri-burst');
+      clearTimeout(this._makuriTimer);
+      this._makuriTimer = setTimeout(() => this.stage.classList.remove('makuri-burst'), 1700);
+    }
+
+    _bgStageTarget() {
+      if (this.warpStage === 4 || this.overdriveLevel > 0) return 4;
+      if (this.warpStage === 3 || this.zoneMode) return 3;
+      if (this.pseudo >= 1 || this.tier >= 2) return 2;
+      return 1;
+    }
+
+    _renderTunnel(ctx, now, dt) {
+      const T = this.tunnel;
+      const w = this.w;
+      const h = this.h;
+      const cx = w * 0.5;
+      const cy = h * 0.46;
+      const target = this._bgStageTarget();
+      const makuri = now < (this.makuriUntil || 0);
+
+      // 負荷が高い端末では星の数を自動で減らす（60fps優先）
+      if (dt > 0.024) this.slowFrames++;
+      else this.slowFrames = Math.max(0, this.slowFrames - 1);
+      if (this.slowFrames > 90 && this.tunnelStars.length > 70) {
+        this.tunnelStars.length = Math.floor(this.tunnelStars.length * 0.75);
+        this.slowFrames = 0;
+      }
+
+      // 連続ステージ値へ補間（上げるときは素早く、下げるときはゆっくり）
+      const rate = target > T.mix ? 3.2 : 1.1;
+      T.mix += (target - T.mix) * Math.min(1, dt * rate);
+      const m = T.mix;
+      const s2 = Math.max(0, Math.min(1, m - 1));
+      const s3 = Math.max(0, Math.min(1, m - 2));
+      const s4 = Math.max(0, Math.min(1, m - 3));
+
+      // カメラ速度：Stage1 ゆっくり → Stage2 2〜3倍 → Stage3 ワープ → Stage4 極限
+      const cold = this.coldness || 0;
+      const targetSpeed = (1.15 - cold * 0.35) * (1 + s2 * 1.6 + s3 * 2.6 + s4 * 7.5) * (1 + this.pseudo * 0.25);
+      T.speed += (targetSpeed - T.speed) * Math.min(1, dt * 2.5);
+      T.camZ += T.speed * dt;
+
+      // 視野角：Stage2 で広がり（焦点距離を縮める）、Stage3 でゲートへズームイン
+      if (target >= 3 && !T.stage3Since) T.stage3Since = now;
+      if (target < 3) T.stage3Since = 0;
+      const zoomIn = T.stage3Since ? Math.min(1, (now - T.stage3Since) / 1600) : 0;
+      const targetFocal = 1.0 - s2 * 0.28 + s3 * zoomIn * 0.55 - s4 * 0.25;
+      T.focalMul += (targetFocal - T.focalMul) * Math.min(1, dt * 3);
+      const focal = h * 0.82 * T.focalMul;
+
+      // 回転（Stage3で激しく回転・崩壊、Stage4は緩やかなロール）
+      const targetRot = s3 * (1 - s4) * 1.9 + s4 * 0.35;
+      T.rotSpeed += (targetRot - T.rotSpeed) * Math.min(1, dt * 2);
+      T.rot += T.rotSpeed * dt;
+
+      // 色：通常＝ネオン青（ハマりで冷たい青黒へ）→ 期待度（青→緑→赤）→ 炎 → 黄金／虹
+      const tierRgb = TIERS[Math.min(5, this.tier)].rgb;
+      let tc;
+      if (makuri || s4 > 0.5) tc = [255, 206, 72];
+      else if (s3 > 0.5) tc = this.zoneMode === 'gold' ? [255, 200, 60] : [255, 72, 40];
+      else if (s2 > 0.3) tc = this.tier >= 3 ? [255, 40, 60] : this.tier >= 2 ? [0, 255, 136] : [0, 170, 255];
+      else tc = [70 - cold * 40, 160 - cold * 85, 255 - cold * 80];
+      if (this.tier >= 1 && s2 > 0.3 && s3 < 0.5) tc = tierRgb.slice();
+      for (let i = 0; i < 3; i++) T.col[i] += (tc[i] - T.col[i]) * Math.min(1, dt * 3.5);
+      const rainbow = s4 > 0.5 || makuri || this.tier >= 5;
+      const [cr, cg, cb] = T.col.map((v) => Math.round(v));
+      const hueBase = (now * 0.12) % 360;
+
+      // 遠景の霧・光点（奥のゲート光）。塗りは霧の半径内だけに限定して負荷を抑える
+      const fogR = Math.max(w, h) * (0.18 + s3 * 0.25 + s4 * 0.3);
+      const fog = ctx.createRadialGradient(cx, cy, 0, cx, cy, fogR);
+      fog.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${0.16 + s2 * 0.08 + s3 * 0.2 + s4 * 0.25})`);
+      fog.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, 0)`);
+      ctx.fillStyle = fog;
+      ctx.fillRect(Math.max(0, cx - fogR), Math.max(0, cy - fogR), Math.min(w, fogR * 2), Math.min(h, fogR * 2));
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(T.rot);
+      // 加算合成は盛り上がる場面だけ（通常時は通常合成で軽く）
+      if (m > 1.6 || makuri) ctx.globalCompositeOperation = 'lighter';
+
+      // トンネル断面フレーム（奥から手前へ流れる）
+      const TW = 1.7;
+      const TH = 1.05;
+      const D = 1.25;
+      const N = 16;
+      const off = T.camZ % D;
+      const collapse = s3 * (1 - s4 * 0.6);
+      ctx.lineWidth = 1.2 + s3 * 1.2;
+      for (let k = N; k >= 1; k--) {
+        const z = k * D - off;
+        if (z < 0.18) continue;
+        const sc = focal / z;
+        const fogA = Math.max(0, 1 - z / (N * D));
+        const jit = T.frameJitter[k % T.frameJitter.length];
+        const jx = collapse * jit.a * 0.6 * (1.4 - fogA);
+        const jy = collapse * jit.b * 0.4 * (1.4 - fogA);
+        const jr = collapse * jit.a * 0.5;
+        const alpha = (0.34 + s2 * 0.1 + s3 * 0.16) * fogA * fogA + 0.04;
+        ctx.strokeStyle = rainbow
+          ? `hsla(${(hueBase + k * 24) % 360}, 100%, 66%, ${alpha * 1.4})`
+          : `rgba(${cr}, ${cg}, ${cb}, ${alpha})`;
+        ctx.save();
+        if (jr) ctx.rotate(jr);
+        ctx.strokeRect((jx - TW) * sc, (jy - TH) * sc, TW * 2 * sc, TH * 2 * sc);
+        ctx.restore();
+      }
+
+      // 壁・床・天井の縦グリッド（消失点へ収束）
+      const zNear = 0.2;
+      const zFar = N * D;
+      const pts = [];
+      for (let i = 0; i <= 6; i++) {
+        const x = -TW + (i / 6) * TW * 2;
+        pts.push([x, TH], [x, -TH]);
+      }
+      for (let i = 1; i < 4; i++) {
+        const y = -TH + (i / 4) * TH * 2;
+        pts.push([TW, y], [-TW, y]);
+      }
+      ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${0.18 + s2 * 0.08 + s3 * 0.1})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const [x, y] of pts) {
+        ctx.moveTo((x * focal) / zNear, (y * focal) / zNear);
+        ctx.lineTo((x * focal) / zFar, (y * focal) / zFar);
+      }
+      ctx.stroke();
+
+      // 光の粒（Stage1＝点・雨粒 → 速度に応じて線へ伸び、Stage4で放射状の光線になる）
+      // 描画は「奥行き3段×色6系統」のバケットにまとめて1パスずつ（stroke回数を抑える）
+      const streak = Math.min(2.6, 0.02 + T.speed * 0.05 + s4 * 0.9);
+      ctx.lineCap = 'round';
+      const buckets = this._starBuckets || (this._starBuckets = Array.from({ length: 18 }, () => []));
+      for (const bk of buckets) bk.length = 0;
+      for (const st of this.tunnelStars) {
+        st.z -= T.speed * dt;
+        if (st.z < 0.12) Object.assign(st, this._newStar(false));
+        const z1 = st.z;
+        const z2 = st.z + streak;
+        const near = Math.max(0, 1 - z1 / 20);
+        const depthIdx = near > 0.8 ? 2 : near > 0.5 ? 1 : 0;
+        const colIdx = Math.floor(st.hue / 60) % 6;
+        buckets[depthIdx * 6 + colIdx].push((st.x * focal) / z1, (st.y * focal) / z1, (st.x * focal) / z2, (st.y * focal) / z2);
+      }
+      for (let bi = 0; bi < 18; bi++) {
+        const arr = buckets[bi];
+        if (!arr.length) continue;
+        const depthIdx = Math.floor(bi / 6);
+        const colIdx = bi % 6;
+        const near = [0.3, 0.65, 0.9][depthIdx];
+        const a = (0.26 + near * 0.6) * (0.65 + s2 * 0.2 + s4 * 0.3);
+        ctx.strokeStyle = rainbow
+          ? `hsla(${(colIdx * 60 + hueBase) % 360}, 100%, 70%, ${a})`
+          : s3 > 0.5 && colIdx < 2
+          ? `rgba(255, ${140 + colIdx * 50}, 40, ${a})` // 火の粉
+          : `rgba(${Math.min(255, cr + 90)}, ${Math.min(255, cg + 90)}, ${Math.min(255, cb + 90)}, ${a})`;
+        ctx.lineWidth = 0.8 + near * (1.4 + s4 * 1.6);
+        ctx.beginPath();
+        for (let j = 0; j < arr.length; j += 4) {
+          ctx.moveTo(arr[j], arr[j + 1]);
+          ctx.lineTo(arr[j + 2], arr[j + 3]);
+        }
+        ctx.stroke();
+      }
+
+      // Stage3：画面奥の巨大ゲート／光の渦
+      const gateTarget = s3 * (0.6 + zoomIn * 0.4) + s4;
+      T.gate += (gateTarget - T.gate) * Math.min(1, dt * 3);
+      if (T.gate > 0.02) {
+        const gr = Math.min(w, h) * (0.06 + T.gate * 0.16);
+        for (let i = 0; i < 5; i++) {
+          const a0 = now * 0.004 * (i % 2 ? -1 : 1) + i;
+          ctx.strokeStyle = rainbow
+            ? `hsla(${(hueBase + i * 60) % 360}, 100%, 66%, ${0.35 * T.gate})`
+            : `rgba(${cr}, ${Math.min(255, cg + 60)}, ${cb}, ${0.35 * T.gate})`;
+          ctx.lineWidth = 2 + i;
+          ctx.beginPath();
+          ctx.arc(0, 0, gr * (0.5 + i * 0.22), a0, a0 + Math.PI * 1.3);
+          ctx.stroke();
+        }
+        const core = ctx.createRadialGradient(0, 0, 0, 0, 0, gr * 0.9);
+        core.addColorStop(0, `rgba(255, 255, 255, ${0.5 * T.gate})`);
+        core.addColorStop(0.4, `rgba(${cr}, ${cg}, ${cb}, ${0.3 * T.gate})`);
+        core.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(0, 0, gr * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Stage4：BGMの拍に同期して奥から迫る巨大な光のリング
+      if (s4 > 0.3 || makuri) {
+        const bi = this.audio.beatInfo ? this.audio.beatInfo() : null;
+        if (bi) {
+          const b = Math.floor(bi.beat);
+          if (b !== T.lastBeat) {
+            T.lastBeat = b;
+            T.rings.push({ z: zFar });
+          }
+        } else if (now - T.lastRingAt > 500) {
+          T.lastRingAt = now;
+          T.rings.push({ z: zFar });
+        }
+      }
+      for (let i = T.rings.length - 1; i >= 0; i--) {
+        const r = T.rings[i];
+        r.z -= T.speed * dt * 0.9;
+        if (r.z < 0.25) { T.rings.splice(i, 1); continue; }
+        const rad = (1.25 * focal) / r.z;
+        const near = Math.max(0, 1 - r.z / zFar);
+        const a = Math.min(0.55, near * 0.7) * (this.reduceFlash ? 0.45 : 1);
+        ctx.strokeStyle = rainbow
+          ? `hsla(${(hueBase + r.z * 30) % 360}, 100%, 68%, ${a})`
+          : `rgba(255, 214, 90, ${a})`;
+        ctx.lineWidth = 2 + near * 10;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (T.rings.length > 12) T.rings.splice(0, T.rings.length - 12);
+
+      ctx.restore();
+
+      // Stage2：空間の歪み（雷・赤いノイズ）。全画面フラッシュ枠は使わず、低い不透明度で局所的に
+      if (s2 > 0.4 && s4 < 0.5) {
+        if (now > T.boltUntil + 450 && Math.random() < dt * (0.8 + this.pseudo * 0.6)) {
+          T.boltUntil = now + 110;
+          T.boltSeed = Math.random();
+        }
+        if (now < T.boltUntil) {
+          const a = (this.reduceFlash ? 0.12 : 0.34) * s2;
+          const sx = w * (0.15 + T.boltSeed * 0.7);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          this._drawLightningBolt(ctx, sx, 0, cx + (T.boltSeed - 0.5) * w * 0.2, cy, 4,
+            this.tier >= 3 ? `rgba(255, 70, 90, ${a})` : `rgba(140, 200, 255, ${a})`);
+          ctx.restore();
+        }
+        if (this.tier >= 3 && Math.random() < 0.35) {
+          ctx.fillStyle = `rgba(255, 30, 60, ${this.reduceFlash ? 0.03 : 0.08})`;
+          for (let i = 0; i < 3; i++) {
+            ctx.fillRect(0, Math.random() * h, w, 1 + Math.random() * 3);
+          }
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
     // Layer 1（最背面）: 放射状集中線・回転する光の柱・空間の歪み・ゾーン異空間
     // 加算合成 globalCompositeOperation='lighter' で白飛びブルーム表現
     // -----------------------------------------------------------------------
     _renderBg(now, dt) {
       const ctx = this.bgCtx;
       ctx.clearRect(0, 0, this.w, this.h);
+
+      // 第12節：常時前進するトンネル映像（最背面）
+      this._renderTunnel(ctx, now, dt);
+      const bgStage = this.tunnel.mix;
 
       const cx = this.w * 0.5;
       const cy = this.h * 0.48;
@@ -4869,8 +6469,8 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, this.w, this.h);
 
-      // (2) 回転する光の柱（ゴッドレイ）— 期待度に応じて指数関数的に加速・増光
-      if (this.tier >= 1 || this.zoneMode || this.overdriveLevel > 0) {
+      // (2) 回転する光の柱（ゴッドレイ）— Stage3以降の決戦空間で使用
+      if (bgStage > 2.5 && (this.tier >= 1 || this.zoneMode || this.overdriveLevel > 0)) {
         const pillarCount = Math.min(20, 6 + this.tier * 2 + (this.zoneMode ? 6 : 0));
         const rotSpeed = 0.00035 * Math.min(10, this.expFactor);
         const baseAngle = now * rotSpeed;
@@ -4899,7 +6499,7 @@
       }
 
       // (3) 空間の歪み（同心ワープリング）
-      if (this.tier >= 2 || this.zoneMode || this.overdriveLevel > 0) {
+      if (bgStage > 1.8 && (this.tier >= 2 || this.zoneMode || this.overdriveLevel > 0)) {
         const warpSpeed = 0.28 * Math.min(6, Math.sqrt(this.expFactor));
         ctx.lineWidth = hotBloom ? 2.6 : 1.4;
         for (const ring of this.warpRings) {
@@ -4989,6 +6589,8 @@
           streak: Math.random() < 0.35
         });
       }
+
+      // 12-5：映像とUIの分離の暗幕 rgba(0,0,0,0.3) は #stage-vignette（CSS）側で常時合成している
 
       // (6) 虹色 V-フラッシュ（巨大なV字レインボーレーザー＆プリズム光線）
       if (this.vFlashTimer > 0) {
@@ -5335,8 +6937,10 @@
       this.visuals = visuals;
       this.w = 800;
       this.h = 600;
+      this.S = 1;
       this.nails = [];
       this.balls = [];
+      this.sparks = [];
       this.firing = false;
       this.lastShotAt = 0;
       this.shotIntervalMs = 600; // 毎分100発相当 = 0.6秒間隔
@@ -5344,62 +6948,183 @@
       this.hesoFlash = 0;
       this.ballsFired = 0;
       this.hesoHits = 0;
+      this.warpIn = 0;
+      this.stageDrops = 0;
+      this.attackerHits = 0;
       this.onHesoEnter = null;
+      // 第13節：右打ち・アタッカー
+      this.rightShoot = false;
+      this.attackerOpen = false;
+      this.attackerLid = 0; // 0=閉 1=開
+      this.feedQueue = 0;
+      this.lastFeedAt = 0;
+      this.lcd = null;
+      this.lcdOverride = null;
+      this.nailSprites = {};
+    }
+
+    // 液晶（リール枠）の位置を盤面座標で受け取る（テスト用の上書きも可）
+    setLcdRect(rect) {
+      this.lcdOverride = rect;
+    }
+
+    _measureLcd() {
+      if (this.lcdOverride) return { ...this.lcdOverride };
+      const reel = $('reel-stage');
+      const stage = this.visuals.stage;
+      if (reel && stage && reel.getBoundingClientRect) {
+        const st = stage.getBoundingClientRect();
+        const r = reel.getBoundingClientRect();
+        if (r.width > 10) {
+          return { x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height };
+        }
+      }
+      return { x: this.w * 0.5 - 200, y: this.h * 0.25, w: 400, h: this.h * 0.38 };
     }
 
     resize(w, h) {
       this.w = w;
       this.h = h;
-      this.heso = {
-        x: w * 0.5,
-        y: h - 34,
-        r: 22
-      };
+      this.S = Math.min(1.25, Math.max(0.55, h / 700));
+      const S = this.S;
+      this.rail = { cx: w * 0.5, cy: h * 0.54, rx: w * 0.485, ry: h * 0.53 };
+      const l = this._measureLcd();
+      const pad = 10 * S;
+      this.lcd = { x: l.x - pad, y: l.y - pad, w: l.w + pad * 2, h: l.h + pad * 2 };
+      this.heso = { x: w * 0.5, y: h - 46 * S, r: 22 * S };
+      this.outHole = { x: w * 0.5, y: h - 6, rx: 30 * S, ry: 9 * S };
+      const ax = Math.min(w * 0.5 + w * 0.21, w - 160 * Math.max(0.8, S));
+      this.attacker = { x: ax, y: h - 70 * S, w: 74 * S, h: 14 * S };
+      const lc = this.lcd;
+      this.stageTray = { x: lc.x + lc.w * 0.5, y: lc.y + lc.h + 12 * S, half: lc.w * 0.3 };
+      this.warp = { x: lc.x - 2 * S, y: lc.y + lc.h * 0.72, r: 13 * S };
+      const leftX = this._railX(lc.y + lc.h * 0.4, -1);
+      this.windmill = this.windmill || { angle: 0, vel: 0 };
+      this.windmill.x = (leftX + lc.x) * 0.5 + 6 * S;
+      this.windmill.y = lc.y + lc.h * 0.36;
+      this.windmill.r = 15 * S;
+      // 狭い盤面（スマホ縦）ではフィールドが細く、ほぼ全球がワープに届くため吸い込み率を下げる
+      const fw = lc.x - this._railX(lc.y, -1);
+      this.warpChance = 0.7 * Math.max(0.18, Math.min(1, fw / (150 * S)));
       this._buildNails();
+      this._buildSprites();
+    }
+
+    // 外レール（楕円）上の、指定yでの左右の内側x
+    _railX(y, side) {
+      const R = this.rail;
+      const k = Math.max(0, 1 - Math.pow((y - R.cy) / R.ry, 2));
+      return R.cx + side * R.rx * Math.sqrt(k);
+    }
+
+    _addNail(x, y, r, extra = {}) {
+      const R = this.rail;
+      const q = Math.pow((x - R.cx) / (R.rx - 14 * this.S), 2) + Math.pow((y - R.cy) / (R.ry - 14 * this.S), 2);
+      if (q > 1) return; // レールの外には打たない
+      const lc = this.lcd;
+      if (x > lc.x - 8 && x < lc.x + lc.w + 8 && y > lc.y - 8 && y < lc.y + lc.h + 8) return; // 液晶の上には打たない
+      this.nails.push({ x, y, r, hitGlow: 0, ...extra });
     }
 
     _buildNails() {
       this.nails = [];
-      const w = this.w;
-      const h = this.h;
-      const leftBound = Math.max(36, w * 0.055);
-      const midLeft = Math.min(w * 0.36, w * 0.5 - 195);
-      const safeRight = Math.max(leftBound + 110, midLeft);
+      const S = this.S;
+      const R = this.rail;
+      const lc = this.lcd;
+      const nr = 3.6 * S;
 
-      // (1) 左打ちメイン釘群（盤面左側のチリチリ跳ねる釘配列）
-      const rows = 9;
-      for (let r = 0; r < rows; r++) {
-        const y = h * (0.17 + r * 0.072);
-        const cols = r % 2 === 0 ? 5 : 4;
-        for (let c = 0; c < cols; c++) {
-          const frac = cols === 1 ? 0.5 : c / (cols - 1);
-          const x = leftBound + 20 + frac * (safeRight - leftBound - 16) + (r % 2 ? 12 : 0);
-          if (x < w * 0.44) {
-            this.nails.push({ x, y, r: 3.6, hitGlow: 0 });
-          }
+      // (1) 天釘：盤面最上部、レールから飛び出した玉が最初に当たる釘の群れ
+      for (let row = 0; row < 2; row++) {
+        const n = 8 - row;
+        for (let i = 0; i < n; i++) {
+          const th = Math.PI * (1.2 + (i + row * 0.5) * 0.042);
+          const x = R.cx + (R.rx - (38 + row * 22) * S) * Math.cos(th);
+          const y = R.cy + (R.ry - (38 + row * 22) * S) * Math.sin(th);
+          if (y < lc.y - 14 * S) this._addNail(x, y, nr, { kind: 'ten' });
         }
       }
 
-      // (2) 下部誘導ハカマ釘（左側から中央下部ヘソへ緩やかに寄せる道釘）
-      const slopeCount = 7;
-      for (let i = 0; i < slopeCount; i++) {
-        const t = i / (slopeCount - 1);
-        const x = leftBound + 34 + t * (this.heso.x - 56 - (leftBound + 34));
-        const y = h * 0.72 + t * (this.heso.y - 24 - h * 0.72);
-        this.nails.push({ x, y, r: 4.0, hitGlow: 0 });
+      // (2) 左側フィールドの釘（チリチリ跳ねる）＋寄り釘（風車の上で中央へ寄せる斜めの列）
+      const wm = this.windmill;
+      const topY = lc.y + 8 * S;
+      for (let row = 0; row < 3; row++) {
+        const y = topY + row * 26 * S - 40 * S;
+        const xl = this._railX(y, -1) + 24 * S;
+        const xr = lc.x - 14 * S;
+        const cols = 3;
+        for (let c = 0; c < cols; c++) {
+          const x = xl + ((c + (row % 2) * 0.5) / cols) * (xr - xl);
+          this._addNail(x, y, nr, { kind: 'field' });
+        }
       }
-
-      // (3) 右側バウンド返し釘（ヘソを越えた玉が右下に抜けるアクセント）
       for (let i = 0; i < 4; i++) {
-        const t = i / 3;
-        const x = this.heso.x + 58 + t * (w * 0.22);
-        const y = this.heso.y - 28 - t * (h * 0.14);
-        this.nails.push({ x, y, r: 3.8, hitGlow: 0 });
+        const x = wm.x - 34 * S + i * 13 * S;
+        const y = wm.y - 34 * S + i * 7 * S;
+        this._addNail(x, y, nr, { kind: 'yori' });
       }
 
-      // (4) ヘソ左右の命釘（スタートチャッカー入口の2本）
-      this.nails.push({ x: this.heso.x - 21, y: this.heso.y - 16, r: 4.4, hitGlow: 0, special: true });
-      this.nails.push({ x: this.heso.x + 21, y: this.heso.y - 16, r: 4.4, hitGlow: 0, special: true });
+      // (3) 道釘：風車の下からヘソへ斜めに下る釘の列（コロコロ転がる）
+      const d0x = wm.x - 6 * S;
+      const d0y = wm.y + 34 * S;
+      const d1x = this.heso.x - 48 * S;
+      const d1y = this.heso.y - 34 * S;
+      const roadN = 9;
+      for (let i = 0; i < roadN; i++) {
+        const t = i / (roadN - 1);
+        this._addNail(d0x + (d1x - d0x) * t, d0y + (d1y - d0y) * t, nr, { kind: 'road' });
+      }
+
+      // (4) 命釘（ヘソ左右の2本）
+      this.nails.push({ x: this.heso.x - 13 * S, y: this.heso.y - 15 * S, r: 4.4 * S, hitGlow: 0, special: true, kind: 'inochi' });
+      this.nails.push({ x: this.heso.x + 13 * S, y: this.heso.y - 15 * S, r: 4.4 * S, hitGlow: 0, special: true, kind: 'inochi' });
+
+      // (5) 右側フィールド：右打ちの玉をアタッカーへ導く釘
+      const at = this.attacker;
+      const rx0 = lc.x + lc.w + 22 * S;
+      for (let i = 0; i < 6; i++) {
+        const y = lc.y + lc.h * 0.25 + i * 30 * S;
+        const xr = this._railX(y, 1) - 18 * S;
+        const x = Math.min(xr, rx0 + (i % 2) * 16 * S + 8 * S);
+        this._addNail(x, y, nr, { kind: 'right' });
+      }
+      for (let i = 0; i < 3; i++) {
+        this._addNail(at.x + at.w * 0.5 + 18 * S + i * 12 * S, at.y - 20 * S - i * 9 * S, nr, { kind: 'right' });
+      }
+    }
+
+    // 真鍮の釘頭（立体グラデーション＋落ち影）を事前描画して使い回す
+    _buildSprites() {
+      if (typeof document === 'undefined' || !document.createElement) return;
+      const make = (r) => {
+        const pad = 4;
+        const size = Math.ceil((r + pad) * 2 * 2);
+        const c = document.createElement('canvas');
+        if (!c || !c.getContext) return null;
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        g.scale(2, 2);
+        const o = r + pad;
+        g.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        g.beginPath();
+        g.ellipse(o + 1.4, o + 1.8, r * 1.02, r * 0.92, 0, 0, Math.PI * 2);
+        g.fill();
+        const grad = g.createRadialGradient(o - r * 0.4, o - r * 0.45, r * 0.1, o, o, r);
+        grad.addColorStop(0, '#fff6cf');
+        grad.addColorStop(0.35, '#e9c46a');
+        grad.addColorStop(0.75, '#a87a26');
+        grad.addColorStop(1, '#5a3d10');
+        g.fillStyle = grad;
+        g.beginPath();
+        g.arc(o, o, r, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        g.beginPath();
+        g.arc(o - r * 0.35, o - r * 0.38, r * 0.28, 0, Math.PI * 2);
+        g.fill();
+        return { canvas: c, o, size: size / 2 };
+      };
+      this.nailSprites = { n: make(3.6 * this.S), s: make(4.4 * this.S) };
     }
 
     setFiring(active) {
@@ -5411,21 +7136,54 @@
       }
     }
 
-    fireOneBall() {
-      if (this.balls.length > 26) return;
-      this.ballsFired++;
-      this._updateTelemetry();
-      this.audio.playShotTick();
+    setRightShoot(on) {
+      this.rightShoot = !!on;
+    }
 
-      // 外周左レールに沿って発射（phase='rail' → 上部左から放物線落下 phase='free'）
+    setAttacker(open) {
+      this.attackerOpen = !!open;
+      if (!open) this.feedQueue = 0;
+    }
+
+    // 出玉の見た目：右打ちの玉をアタッカーへ流す（実際の加算は精算側で確定済み）
+    feedAttacker(n) {
+      this.feedQueue = Math.min(30, this.feedQueue + n);
+    }
+
+    fireOneBall(right = this.rightShoot, counted = true) {
+      if (this.balls.length > 34) return;
+      if (counted) {
+        this.ballsFired++;
+        this._updateTelemetry();
+        this.audio.playShotTick();
+      }
+      // 右下ハンドルから発射 → 外レール沿いに盤面左側を駆け上がる（phase='rail'）
+      const th0 = Math.PI * 0.62;
+      // 左打ち：液晶左側のフィールド上空で飛び出すよう、盤面の形から放出角を逆算（強弱の揺らぎ付き）
+      let release;
+      if (right) {
+        release = Math.PI * (1.76 + Math.random() * 0.06);
+      } else {
+        const R = this.rail;
+        const lc = this.lcd;
+        const fieldL = this._railX(lc.y, -1);
+        const fw = Math.max(20, lc.x - fieldL);
+        const tx = lc.x - fw * (0.25 + Math.random() * 0.55);
+        const c = Math.max(-0.999, Math.min(-0.05, (tx - R.cx) / (R.rx - 7 * this.S)));
+        release = Math.max(Math.PI * 1.08, Math.min(Math.PI * 1.45, 2 * Math.PI - Math.acos(c)));
+      }
       this.balls.push({
         phase: 'rail',
-        railT: 0,
-        x: 18,
-        y: this.h - 24,
+        th: th0,
+        thEnd: release,
+        omega: Math.PI * (right ? 2.3 : 1.85) * (0.95 + Math.random() * 0.1),
+        right,
+        x: 0,
+        y: this.h + 20,
         vx: 0,
         vy: 0,
-        r: 6.2,
+        r: 6.2 * this.S,
+        t: 0,
         magnetChecked: false,
         magnetLocked: false,
         trail: []
@@ -5437,96 +7195,250 @@
       if (el) el.textContent = `${this.ballsFired} 玉 / ${this.hesoHits} 入賞`;
     }
 
+    _spark(x, y, n = 4) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = (40 + Math.random() * 90) * this.S;
+        this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1 });
+      }
+      if (this.sparks.length > 120) this.sparks.splice(0, this.sparks.length - 120);
+    }
+
     update(now, dt) {
       if (this.firing && now - this.lastShotAt >= this.shotIntervalMs) {
         this.lastShotAt = now;
         this.fireOneBall();
       }
-
-      if (this.hesoFlash > 0) {
-        this.hesoFlash = Math.max(0, this.hesoFlash - dt * 3.4);
+      // 大当り中：アタッカーへの右打ちの流れ（ハンドル操作に依存しない見た目の出玉）
+      if (this.attackerOpen && now - this.lastFeedAt > 230) {
+        this.lastFeedAt = now;
+        if (this.feedQueue > 0) this.feedQueue--;
+        this.fireOneBall(true, false);
       }
+      const lidTarget = this.attackerOpen ? 1 : 0;
+      this.attackerLid += (lidTarget - this.attackerLid) * Math.min(1, dt * 12);
 
+      if (this.hesoFlash > 0) this.hesoFlash = Math.max(0, this.hesoFlash - dt * 3.4);
       for (const n of this.nails) {
         if (n.hitGlow > 0) n.hitGlow = Math.max(0, n.hitGlow - dt * 5.0);
       }
+      for (let i = this.sparks.length - 1; i >= 0; i--) {
+        const s = this.sparks[i];
+        s.life -= dt * 4.5;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        if (s.life <= 0) this.sparks.splice(i, 1);
+      }
+      // 風車の回転（摩擦で減速）
+      const wm = this.windmill;
+      wm.angle += wm.vel * dt;
+      wm.vel *= Math.pow(0.35, dt);
 
-      const stepDt = Math.min(dt, 0.033);
-      const grav = 660;
-      const w = this.w;
+      const total = Math.min(dt, 0.05);
+      const subN = Math.max(1, Math.ceil(total / 0.008));
+      const sdt = total / subN;
+      for (let k = 0; k < subN; k++) this._step(sdt, now);
+    }
+
+    _step(dt, now) {
+      const S = this.S;
+      const grav = 660 * S;
+      const R = this.rail;
+      const lc = this.lcd;
       const h = this.h;
 
       for (let i = this.balls.length - 1; i >= 0; i--) {
         const b = this.balls[i];
+        b.t += dt;
 
         if (b.phase === 'rail') {
-          b.railT += stepDt * 2.55;
-          if (b.railT < 0.72) {
-            // 左端レールを高速上昇
-            const u = b.railT / 0.72;
-            b.x = 16 + Math.sin(u * Math.PI * 0.5) * 6;
-            b.y = h - 22 - u * (h * 0.82);
-          } else if (b.railT < 1.0) {
-            // 左上カーブアーチを曲がって盤面左側へ飛び出す
-            const u = (b.railT - 0.72) / 0.28;
-            const ang = Math.PI + u * (Math.PI * 0.44);
-            const rx = Math.min(140, w * 0.16);
-            b.x = 18 + rx + Math.cos(ang) * rx;
-            b.y = h * 0.16 + Math.sin(ang) * (h * 0.11);
-          } else {
-            // 放物線落下開始（左打ちの強さに微小な揺らぎ）
+          // 外レールに沿って左側を駆け上がり、天釘付近（右打ちは盤面右上）で飛び出す
+          b.th += b.omega * dt;
+          b.x = R.cx + (R.rx - 7 * S) * Math.cos(b.th);
+          b.y = R.cy + (R.ry - 7 * S) * Math.sin(b.th);
+          if (b.th >= b.thEnd) {
             b.phase = 'free';
-            b.vx = 135 + Math.random() * 145;
-            b.vy = -45 + Math.random() * 40;
+            const tx = -R.rx * Math.sin(b.th);
+            const ty = R.ry * Math.cos(b.th);
+            const tl = Math.hypot(tx, ty) || 1;
+            const v = (b.right ? 330 : 170 + Math.random() * 150) * S;
+            b.vx = (tx / tl) * v;
+            b.vy = (ty / tl) * v;
           }
           continue;
         }
 
-        // トレイル記録（軽量3点）
+        if (b.phase === 'warp') {
+          // ワープ通路の中（非表示）→ 液晶真下のステージに出現
+          if (b.t >= b.warpUntil) {
+            b.phase = 'stage';
+            b.t = 0;
+            b.s = (Math.random() < 0.5 ? -1 : 1) * this.stageTray.half * (0.75 + Math.random() * 0.2);
+            b.sv = 0;
+            b.stageDur = 1.1 + Math.random() * 0.9;
+            b.trail = [];
+          }
+          continue;
+        }
+
+        if (b.phase === 'stage') {
+          // ステージ：左右の緩い傾斜で1〜2回ユラユラ → 中央の溝 or 端からこぼれる
+          const T = this.stageTray;
+          const kSpring = 26;
+          b.sv += (-kSpring * b.s - 1.6 * b.sv) * dt;
+          b.s += b.sv * dt;
+          b.x = T.x + b.s;
+          b.y = T.y - b.r + Math.pow(b.s / T.half, 2) * 6 * S;
+          if (b.t >= b.stageDur) {
+            b.phase = 'free';
+            this.stageDrops++;
+            const center = Math.abs(b.s) < T.half * 0.35 && Math.random() < 0.62;
+            if (center) {
+              // 中央の溝からヘソの真上へ
+              b.x = T.x;
+              b.y = T.y + 4 * S;
+              b.vx = (Math.random() - 0.5) * 16 * S;
+              b.vy = 40 * S;
+              b.magnetLocked = Math.random() < 0.8;
+              b.magnetChecked = true;
+            } else {
+              const side = b.s < 0 ? -1 : 1;
+              b.x = T.x + side * (T.half + 6 * S);
+              b.vx = side * (50 + Math.random() * 40) * S;
+              b.vy = 20 * S;
+              b.magnetChecked = true;
+            }
+          }
+          continue;
+        }
+
+        // ---- 自由落下（簡易物理） ----
+        if (b.trail.length > 3) b.trail.shift();
         b.trail.push({ x: b.x, y: b.y });
-        if (b.trail.length > 4) b.trail.shift();
+        b.vy += grav * dt;
+        b.vx *= 0.9985;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
 
-        // 重力＆移動
-        b.vy += grav * stepDt;
-        b.vx *= 0.996;
-        b.x += b.vx * stepDt;
-        b.y += b.vy * stepDt;
-
-        // 左右壁バウンド
-        if (b.x < 24) {
-          b.x = 24;
-          b.vx = Math.abs(b.vx) * 0.65;
-        } else if (b.x > w - 18) {
-          b.x = w - 18;
-          b.vx = -Math.abs(b.vx) * 0.65;
-        }
-
-        // 左下から中央ヘソ方向への自然な盤面傾斜ガイド（下部のみ）
-        if (b.y > h * 0.68 && b.x < this.heso.x - 16) {
-          b.vx += 230 * stepDt;
-        }
-
-        // ヘソ（中央下部スタートチャッカー）付近のマグネット軌道補正（3〜4球に1球吸い込まれる）
-        const dxH = this.heso.x - b.x;
-        const dyH = this.heso.y - b.y;
-        const distH = Math.hypot(dxH, dyH);
-
-        if (!b.magnetChecked && distH < 78 && b.y < this.heso.y + 12) {
-          b.magnetChecked = true;
-          // 約30%（3〜4球に1球）で気持ちよくヘソへ吸い込まれる
-          if (Math.random() < 0.31) {
-            b.magnetLocked = true;
+        // 外レール（楕円の内壁）での反射
+        const ex = (b.x - R.cx) / (R.rx - 9 * S);
+        const ey = (b.y - R.cy) / (R.ry - 9 * S);
+        const q = ex * ex + ey * ey;
+        if (q > 1 && b.y < h - 30 * S) {
+          const sq = Math.sqrt(q);
+          b.x = R.cx + (b.x - R.cx) / sq;
+          b.y = R.cy + (b.y - R.cy) / sq;
+          let nx = ex / (R.rx - 9 * S);
+          let ny = ey / (R.ry - 9 * S);
+          const nl = Math.hypot(nx, ny) || 1;
+          nx /= nl;
+          ny /= nl;
+          const dot = b.vx * nx + b.vy * ny;
+          if (dot > 0) {
+            b.vx -= 1.5 * dot * nx;
+            b.vy -= 1.5 * dot * ny;
           }
         }
 
+        // 液晶（センター役物）は障害物：天面に落ちた玉は左右へ転がり落ちる
+        if (b.x > lc.x - b.r && b.x < lc.x + lc.w + b.r && b.y > lc.y - b.r && b.y < lc.y + lc.h + b.r) {
+          const dl = b.x - (lc.x - b.r);
+          const dr = lc.x + lc.w + b.r - b.x;
+          const dtp = b.y - (lc.y - b.r);
+          const db = lc.y + lc.h + b.r - b.y;
+          const mn = Math.min(dl, dr, dtp, db);
+          if (mn === dtp) {
+            b.y = lc.y - b.r;
+            b.vy = -Math.abs(b.vy) * 0.3;
+            const mid = lc.x + lc.w * 0.5;
+            b.vx += (b.x < mid ? -1 : 1) * 260 * S * dt * 8 + (b.vx === 0 ? (Math.random() - 0.5) * 20 : 0);
+          } else if (mn === dl) {
+            b.x = lc.x - b.r;
+            b.vx = -Math.abs(b.vx) * 0.5;
+          } else if (mn === dr) {
+            b.x = lc.x + lc.w + b.r;
+            b.vx = Math.abs(b.vx) * 0.5;
+          } else {
+            b.y = lc.y + lc.h + b.r;
+            b.vy = Math.abs(b.vy) * 0.4;
+          }
+        }
+
+        // ワープ入口（液晶の左下）：吸い込まれるとステージへ
+        if (!b.right && !b.warped) {
+          const wd = Math.hypot(b.x - this.warp.x, b.y - this.warp.y);
+          if (wd < this.warp.r + b.r * 0.6) {
+            b.warped = true;
+            if (Math.random() < this.warpChance) {
+              b.phase = 'warp';
+              b.t = 0;
+              b.warpUntil = 0.32;
+              this.warpIn++;
+              this._spark(this.warp.x, this.warp.y, 5);
+              continue;
+            }
+          }
+        }
+
+        // 風車：当たると回転し、玉を弾く
+        const wm = this.windmill;
+        const wdx = b.x - wm.x;
+        const wdy = b.y - wm.y;
+        const wmin = wm.r + b.r;
+        const wd2 = wdx * wdx + wdy * wdy;
+        if (wd2 < wmin * wmin && wd2 > 0.0001) {
+          const d = Math.sqrt(wd2);
+          const nx = wdx / d;
+          const ny = wdy / d;
+          b.x = wm.x + nx * (wmin + 0.5);
+          b.y = wm.y + ny * (wmin + 0.5);
+          const dot = b.vx * nx + b.vy * ny;
+          if (dot < 0) {
+            const tang = -b.vx * ny + b.vy * nx;
+            wm.vel += (tang / wm.r) * 0.9;
+            b.vx -= 1.45 * dot * nx;
+            b.vy -= 1.45 * dot * ny;
+            // 回転方向へ玉を送り出す
+            b.vx += -ny * wm.vel * wm.r * 0.25;
+            b.vy += nx * wm.vel * wm.r * 0.25;
+            if (Math.abs(dot) > 60 * S) this.audio.playNailPing(Math.abs(dot) / (70 * S));
+          }
+        }
+
+        // 左下から中央ヘソ方向への道釘ガイド（液晶より下のみ）
+        if (!b.right && b.y > lc.y + lc.h && b.x < this.heso.x - 16 * S) {
+          b.vx += 200 * S * dt;
+        }
+        // 右打ち：液晶より下でアタッカー方向へ寄せる（右側の釘で誘導される見立て）
+        const at = this.attacker;
+        if (b.right && b.y > lc.y + lc.h * 0.3) {
+          const targetVx = (at.x - b.x) * 2.6;
+          b.vx += (targetVx - b.vx) * Math.min(1, dt * 9);
+          if (this.attackerLid > 0.6) {
+            const ad = Math.hypot(at.x - b.x, at.y - b.y);
+            if (ad < 48 * S) {
+              b.vx += (at.x - b.x) * 30 * dt;
+              b.vy += (at.y - b.y) * 30 * dt;
+            }
+          }
+        }
+
+        // ヘソ付近のマグネット軌道補正
+        const dxH = this.heso.x - b.x;
+        const dyH = this.heso.y - b.y;
+        const distH = Math.hypot(dxH, dyH);
+        if (!b.right && !b.magnetChecked && distH < 70 * S && b.y < this.heso.y + 12 * S) {
+          b.magnetChecked = true;
+          if (Math.random() < 0.3) b.magnetLocked = true;
+        }
         if (b.magnetLocked) {
-          const pull = 1650 * stepDt;
+          const pull = 1650 * S * dt;
           const inv = 1 / Math.max(1, distH);
           b.vx = b.vx * 0.88 + dxH * inv * pull;
           b.vy = b.vy * 0.88 + dyH * inv * pull;
         }
 
-        // 釘との円衝突判定（マグネット吸着中は命釘を綺麗に通り抜ける）
+        // 釘との円衝突（真鍮の硬質な反発＋白い火花）
         for (const n of this.nails) {
           if (b.magnetLocked && n.special) continue;
           const dx = b.x - n.x;
@@ -5537,99 +7449,182 @@
             const dist = Math.sqrt(d2);
             const nx = dx / dist;
             const ny = dy / dist;
-            // 押し戻し
             b.x = n.x + nx * (minDist + 0.5);
             b.y = n.y + ny * (minDist + 0.5);
             const dot = b.vx * nx + b.vy * ny;
             if (dot < 0) {
-              const bounce = 0.58 + Math.random() * 0.14;
-              b.vx = (b.vx - (1 + bounce) * dot * nx) + (Math.random() - 0.5) * 34;
+              const bounce = 0.5 + Math.random() * 0.14;
+              b.vx = (b.vx - (1 + bounce) * dot * nx) + (Math.random() - 0.5) * 30 * S;
               b.vy = (b.vy - (1 + bounce) * dot * ny);
               n.hitGlow = 1.0;
-              const spd = Math.hypot(b.vx, b.vy) / 55;
-              if (spd > 0.8) this.audio.playNailPing(spd);
+              const spd = Math.abs(dot) / (55 * S);
+              if (spd > 0.8) {
+                this.audio.playNailPing(spd);
+                this._spark(n.x + nx * n.r, n.y + ny * n.r, spd > 3 ? 4 : 2);
+              }
             }
           }
         }
 
-        // ヘソ入賞判定！
-        if (distH < 18) {
+        // アタッカー：開放中は玉を飲み込む／閉鎖中は蓋で弾く
+        const capW = at.w * 0.5 + b.r + (this.attackerLid > 0.6 ? 14 * S : 0);
+        if (b.y > at.y - b.r && b.y < at.y + at.h + b.r && Math.abs(b.x - at.x) < capW) {
+          if (this.attackerLid > 0.6) {
+            this.balls.splice(i, 1);
+            this.attackerHits++;
+            this._spark(b.x, at.y, 3);
+            if (this.attackerHits % 2 === 0) this.audio.playNailPing(6);
+            continue;
+          }
+          b.y = at.y - b.r;
+          b.vy = -Math.abs(b.vy) * 0.35;
+        }
+
+        // ヘソ入賞判定
+        if (!b.right && distH < 18 * S) {
           this.balls.splice(i, 1);
           this.hesoHits++;
           this.hesoFlash = 1.0;
           this._updateTelemetry();
-          // 入賞時の白色スパーク＆衝撃波
           this.visuals.spawnSparks(this.heso.x, this.heso.y, 18, 0);
           this.visuals.spawnShockwave(this.heso.x, this.heso.y, '#ffffff', 110);
           if (this.onHesoEnter) this.onHesoEnter();
           continue;
         }
 
-        // アウト口（画面下部）で消滅
-        if (b.y > h + 24) {
+        // アウト口（盤面最下部）へ吸い込まれて消える
+        if (b.y > h - 16 * S) {
+          const ox = this.outHole.x - b.x;
+          if (Math.abs(ox) < this.outHole.rx * 2.2) b.vx += ox * 8 * dt;
+        }
+        if (b.y > h + 20 || b.t > 14) {
           this.balls.splice(i, 1);
         }
       }
     }
 
-    render(ctx, now) {
-      ctx.clearRect(0, 0, this.w, this.h);
-      const w = this.w;
-      const h = this.h;
-
-      // (1) 左打ち外周ガイドレール（ダークメタリック）
-      ctx.save();
-      ctx.strokeStyle = 'rgba(130, 146, 184, 0.24)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(16, h - 18);
-      ctx.lineTo(16, h * 0.18);
-      ctx.quadraticCurveTo(16, h * 0.04, Math.min(180, w * 0.22), h * 0.05);
-      ctx.stroke();
-
-      // (2) 盤面釘（真鍮・クローム金属ピン）
-      for (const n of this.nails) {
-        const glow = n.hitGlow;
-        ctx.fillStyle = glow > 0.1
-          ? `rgba(255, 245, 200, ${0.7 + glow * 0.3})`
-          : (n.special ? '#d6b46c' : '#6c7694');
+    _drawNail(ctx, n) {
+      const sp = n.special ? this.nailSprites.s : this.nailSprites.n;
+      if (sp) {
+        ctx.drawImage(sp.canvas, n.x - sp.o, n.y - sp.o, sp.size, sp.size);
+      } else {
+        ctx.fillStyle = '#d6b46c';
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r + glow * 1.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        // ピン頭ハイライト
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-        ctx.beginPath();
-        ctx.arc(n.x - 1.1, n.y - 1.1, n.r * 0.42, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
         ctx.fill();
       }
+      if (n.hitGlow > 0.05) {
+        ctx.fillStyle = `rgba(255, 250, 220, ${n.hitGlow * 0.6})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r + n.hitGlow * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
-      // (3) 中央下部ヘソ（スタートチャッカー）＆白色LEDフラッシュ
+    render(ctx, now) {
+      ctx.clearRect(0, 0, this.w, this.h);
+      const S = this.S;
+      const R = this.rail;
+      const lc = this.lcd;
+      ctx.save();
+
+      // (1) 外レール（金属の円弧）＋左側の内レール
+      const railGrad = ctx.createLinearGradient(0, 0, this.w, this.h);
+      railGrad.addColorStop(0, 'rgba(210, 220, 240, 0.55)');
+      railGrad.addColorStop(0.5, 'rgba(120, 132, 160, 0.4)');
+      railGrad.addColorStop(1, 'rgba(220, 228, 246, 0.5)');
+      ctx.strokeStyle = railGrad;
+      ctx.lineWidth = 5 * S;
+      ctx.beginPath();
+      ctx.ellipse(R.cx, R.cy, R.rx, R.ry, 0, Math.PI * 0.6, Math.PI * 2.4);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(R.cx, R.cy, R.rx - 3 * S, R.ry - 3 * S, 0, Math.PI * 0.62, Math.PI * 2.38);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(170, 184, 214, 0.42)';
+      ctx.lineWidth = 3.5 * S;
+      ctx.beginPath();
+      ctx.ellipse(R.cx, R.cy, R.rx - 15 * S, R.ry - 15 * S, 0, Math.PI * 0.66, Math.PI * 1.24);
+      ctx.stroke();
+
+      // (2) センター役物枠（液晶まわり）＋ステージ（左右に傾斜した溝）
+      ctx.strokeStyle = 'rgba(255, 210, 63, 0.28)';
+      ctx.lineWidth = 3 * S;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(lc.x, lc.y, lc.w, lc.h, 22 * S);
+      else ctx.rect(lc.x, lc.y, lc.w, lc.h);
+      ctx.stroke();
+      const T = this.stageTray;
+      const tg = ctx.createLinearGradient(T.x - T.half, 0, T.x + T.half, 0);
+      tg.addColorStop(0, 'rgba(120, 220, 255, 0.55)');
+      tg.addColorStop(0.5, 'rgba(255, 255, 255, 0.75)');
+      tg.addColorStop(1, 'rgba(120, 220, 255, 0.55)');
+      ctx.strokeStyle = tg;
+      ctx.lineWidth = 4 * S;
+      ctx.beginPath();
+      ctx.moveTo(T.x - T.half - 8 * S, T.y - 7 * S);
+      ctx.quadraticCurveTo(T.x - T.half * 0.5, T.y + 1 * S, T.x - 6 * S, T.y + 1 * S);
+      ctx.lineTo(T.x - 3 * S, T.y + 6 * S);
+      ctx.moveTo(T.x + 3 * S, T.y + 6 * S);
+      ctx.lineTo(T.x + 6 * S, T.y + 1 * S);
+      ctx.quadraticCurveTo(T.x + T.half * 0.5, T.y + 1 * S, T.x + T.half + 8 * S, T.y - 7 * S);
+      ctx.stroke();
+
+      // (3) ワープ入口
+      const wp = this.warp;
+      ctx.fillStyle = '#05060b';
+      ctx.strokeStyle = `rgba(0, 225, 255, ${0.55 + Math.sin(now * 0.008) * 0.25})`;
+      ctx.lineWidth = 2.2 * S;
+      ctx.beginPath();
+      ctx.arc(wp.x, wp.y, wp.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // (4) 釘（真鍮の丸い頭＋落ち影）
+      for (const n of this.nails) this._drawNail(ctx, n);
+
+      // (5) 風車（半透明プラスチックの4枚羽根）
+      const wm = this.windmill;
+      ctx.save();
+      ctx.translate(wm.x, wm.y);
+      ctx.rotate(wm.angle);
+      for (let k = 0; k < 4; k++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = k % 2 ? 'rgba(255, 60, 110, 0.62)' : 'rgba(0, 200, 255, 0.62)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(wm.r * 0.35, -wm.r * 0.25);
+        ctx.lineTo(wm.r, -wm.r * 0.08);
+        ctx.lineTo(wm.r * 0.95, wm.r * 0.12);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = '#e9c46a';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3 * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // (6) ヘソ（スタートチャッカー）
       const hx = this.heso.x;
       const hy = this.heso.y;
-
-      // V字ゲート金属枠
       ctx.fillStyle = '#121521';
       ctx.strokeStyle = this.hesoFlash > 0.05 ? '#ffffff' : 'rgba(255, 210, 63, 0.65)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(hx - 24, hy - 10);
-      ctx.lineTo(hx - 14, hy + 14);
-      ctx.lineTo(hx + 14, hy + 14);
-      ctx.lineTo(hx + 24, hy - 10);
+      ctx.moveTo(hx - 20 * S, hy - 8 * S);
+      ctx.lineTo(hx - 12 * S, hy + 12 * S);
+      ctx.lineTo(hx + 12 * S, hy + 12 * S);
+      ctx.lineTo(hx + 20 * S, hy - 8 * S);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-
-      // ヘソ中央LED
-      ctx.fillStyle = this.hesoFlash > 0.05
-        ? '#ffffff'
-        : `rgba(255, 210, 63, ${0.42 + Math.sin(now * 0.006) * 0.22})`;
+      ctx.fillStyle = this.hesoFlash > 0.05 ? '#ffffff' : `rgba(255, 210, 63, ${0.42 + Math.sin(now * 0.006) * 0.22})`;
       ctx.beginPath();
-      ctx.arc(hx, hy + 2, 5.5, 0, Math.PI * 2);
+      ctx.arc(hx, hy + 2 * S, 5 * S, 0, Math.PI * 2);
       ctx.fill();
-
-      // 入賞時の鋭い白色LED加算ブルーム
       if (this.hesoFlash > 0.02) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -5644,9 +7639,43 @@
         ctx.restore();
       }
 
-      // (4) 光沢グラデーション付き銀玉
+      // (7) アウト口
+      const oh = this.outHole;
+      const og = ctx.createRadialGradient(oh.x, oh.y, 1, oh.x, oh.y, oh.rx);
+      og.addColorStop(0, '#000000');
+      og.addColorStop(0.7, '#07080d');
+      og.addColorStop(1, 'rgba(120, 130, 160, 0.5)');
+      ctx.fillStyle = og;
+      ctx.beginPath();
+      ctx.ellipse(oh.x, oh.y, oh.rx, oh.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // (8) アタッカー（大当り中だけ金属の蓋がパカッと開く）
+      const at = this.attacker;
+      const lid = this.attackerLid;
+      ctx.fillStyle = '#0a0b12';
+      ctx.fillRect(at.x - at.w * 0.5, at.y, at.w, at.h);
+      if (lid > 0.05) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(255, 210, 63, ${0.55 * lid})`;
+        ctx.fillRect(at.x - at.w * 0.5 + 3, at.y + 2, at.w - 6, at.h - 4);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(at.x - at.w * 0.5, at.y);
+      ctx.rotate(lid * 0.9);
+      const lg = ctx.createLinearGradient(0, -4 * S, 0, 4 * S);
+      lg.addColorStop(0, '#e6ecf8');
+      lg.addColorStop(0.5, '#7f8aa6');
+      lg.addColorStop(1, '#3a4154');
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, -4 * S, at.w, 6 * S);
+      ctx.restore();
+
+      // (9) 銀玉
       for (const b of this.balls) {
-        // 残像トレイル
+        if (b.phase === 'warp') continue;
         for (let t = 0; t < b.trail.length; t++) {
           const pt = b.trail[t];
           ctx.fillStyle = `rgba(215, 230, 255, ${(t + 1) * 0.05})`;
@@ -5654,21 +7683,22 @@
           ctx.arc(pt.x, pt.y, b.r * 0.72, 0, Math.PI * 2);
           ctx.fill();
         }
-
-        // 銀球の立体メタリックグラデーション
-        const g = ctx.createRadialGradient(
-          b.x - b.r * 0.36, b.y - b.r * 0.36, b.r * 0.12,
-          b.x, b.y, b.r
-        );
+        const g = ctx.createRadialGradient(b.x - b.r * 0.36, b.y - b.r * 0.36, b.r * 0.12, b.x, b.y, b.r);
         g.addColorStop(0, '#ffffff');
         g.addColorStop(0.32, '#e3ecfa');
         g.addColorStop(0.7, '#8996b5');
         g.addColorStop(1, '#31394d');
-
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // (10) 釘ヒットの白い微小火花
+      ctx.globalCompositeOperation = 'lighter';
+      for (const s of this.sparks) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.life})`;
+        ctx.fillRect(s.x - 1, s.y - 1, 2, 2);
       }
       ctx.restore();
     }
@@ -5735,13 +7765,217 @@
       this.handleDownAt = 0;
       this.handlePointerActive = false;
 
+      // 第10節：投資の痛み（仮想残高・ハマり・差玉）と単一抽選器
+      this.lottery = new NojiLottery();
+      this.bank = { balance: NOJI_ODDS.startBalance, invested: NOJI_ODDS.startBalance };
+      this.shown = { balance: NOJI_ODDS.startBalance, diff: 0 };
+      this.creditRaf = null;
+      this.hamari = 0;
+      this.inRush = false;
+      this.hudBalance = $('hud-balance');
+      this.hudHamari = $('hud-hamari');
+      this.hudDiff = $('hud-diff');
+      this.hudCost = $('hud-cost-fx');
+      this.moneyHud = $('money-hud');
+
       // パチンコ盤面ヘソ入賞コールバック接続
       this.visuals.pachinko.onHesoEnter = () => this.handleHesoEntry();
 
       this._bindControls();
       this._renderReserves();
+      this._renderHud();
       this.setTierUI(0);
-      this.log('NOJI ENGINE v2 READY — 右下ハンドルで左打ち / 各テストボタンで即時検証', 'log-gold');
+      this.log('ドーパミン補充サイト（脳汁エンジン v4）READY — 左打ち / 通常回転 / テストボタンで開始', 'log-gold');
+    }
+
+    // -----------------------------------------------------------------------
+    // 第10節：残高HUD・1回転ごとの消費・ハマり冷却・出玉加算・捲り
+    // -----------------------------------------------------------------------
+    _fmtPt(v) {
+      return `${Math.round(v).toLocaleString('ja-JP')}pt`;
+    }
+
+    _renderHud() {
+      if (!this.hudBalance) return;
+      this.hudBalance.textContent = this._fmtPt(this.shown.balance);
+      this.hudHamari.textContent = `${this.hamari}回転`;
+      const d = Math.round(this.shown.diff);
+      this.hudDiff.textContent = `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d).toLocaleString('ja-JP')}pt`;
+      this.hudDiff.classList.toggle('neg', d < 0);
+      this.hudDiff.classList.toggle('pos', d > 0);
+      this.moneyHud.classList.toggle('hamari-warn', this.hamari >= NOJI_ODDS.coldStart);
+    }
+
+    _updateColdness() {
+      const span = NOJI_ODDS.coldFull - NOJI_ODDS.coldStart;
+      const c = Math.max(0, Math.min(1, (this.hamari - NOJI_ODDS.coldStart) / span));
+      this.visuals.setColdness(c);
+      this.audio.setColdness(c);
+    }
+
+    // 1回転ごとに -25pt（残高が尽きたら追加投資 +10,000pt。差玉はそのまま積み上がる）
+    _chargeSpin() {
+      if (this.bank.balance < NOJI_ODDS.spinCost) {
+        this.bank.balance += NOJI_ODDS.startBalance;
+        this.bank.invested += NOJI_ODDS.startBalance;
+        this.log(`【追加投資】残高切れ → +${NOJI_ODDS.startBalance.toLocaleString('ja-JP')}pt 投入`, 'log-miss');
+      }
+      this.bank.balance -= NOJI_ODDS.spinCost;
+      this.hamari++;
+      if (!this.creditRaf) {
+        this.shown.balance = this.bank.balance;
+        this.shown.diff = this.bank.balance - this.bank.invested;
+      }
+      this._renderHud();
+      this._updateColdness();
+      if (this.hudCost) {
+        this.hudCost.textContent = `−${NOJI_ODDS.spinCost}`;
+        this.hudCost.classList.remove('show');
+        void this.hudCost.offsetWidth;
+        this.hudCost.classList.add('show');
+      }
+    }
+
+    // 出玉加算：残高は即時に確定し、表示だけをカウントアップする（中断しても数値は壊れない）
+    _credit(amount, test = false) {
+      if (test) {
+        this.payoutBadge.textContent = `+${amount.toLocaleString('ja-JP')}pt（テスト）`;
+        this.payoutBadge.classList.remove('pop');
+        void this.payoutBadge.offsetWidth;
+        this.payoutBadge.classList.add('pop');
+        this.visuals.pachinko.feedAttacker(Math.min(14, Math.ceil(amount / 100)));
+        return Promise.resolve();
+      }
+      this.bank.balance += amount;
+      const targetBal = this.bank.balance;
+      const targetDiff = this.bank.balance - this.bank.invested;
+      const fromBal = this.shown.balance;
+      const fromDiff = this.shown.diff;
+      const dur = Math.min(2600, 700 + amount * 0.9);
+      const start = performance.now();
+      this.visuals.pachinko.feedAttacker(Math.min(14, Math.ceil(amount / 100)));
+      this.payoutBadge.textContent = `+${amount.toLocaleString('ja-JP')}pt`;
+      this.payoutBadge.classList.remove('pop');
+      void this.payoutBadge.offsetWidth;
+      this.payoutBadge.classList.add('pop');
+      cancelAnimationFrame(this.creditRaf);
+      return new Promise((resolve) => {
+        let lastDiff = fromDiff;
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / dur);
+          const e = 1 - Math.pow(1 - p, 2);
+          this.shown.balance = fromBal + (targetBal - fromBal) * e;
+          this.shown.diff = fromDiff + (targetDiff - fromDiff) * e;
+          // 赤字（マイナス）→ プラスへ突き抜けた瞬間＝捲り
+          if (lastDiff < 0 && this.shown.diff >= 0) this._fireMakuri();
+          lastDiff = this.shown.diff;
+          this._renderHud();
+          if (p < 1) {
+            this.creditRaf = requestAnimationFrame(step);
+          } else {
+            this.creditRaf = null;
+            this.shown.balance = this.bank.balance;
+            this.shown.diff = this.bank.balance - this.bank.invested;
+            this._renderHud();
+            resolve();
+          }
+        };
+        this.creditRaf = requestAnimationFrame(step);
+      });
+    }
+
+    // 10-4：マイナスからの捲り（専用ファンファーレ＋フラッシュ＋冷えた背景が灼熱へ）
+    _fireMakuri() {
+      this.audio.playMakuriFanfare();
+      this.visuals.triggerFlash('#ffd23f', 140, 0.9, true);
+      this.visuals.triggerMakuri();
+      this.visuals.setColdness(0);
+      this.audio.setColdness(0);
+      this.hudDiff.classList.remove('makuri');
+      void this.hudDiff.offsetWidth;
+      this.hudDiff.classList.add('makuri');
+      this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.2, 120, 5, true);
+      this.setBanner('🌈 捲り！！ 差玉がプラスへ突き抜けた！！ 🌈');
+      this.log('【捲り】差玉 赤字 → プラス突破！ 専用ファンファーレ', 'log-rain');
+    }
+
+    // 抽選結果から保留アイテムを組み立てる
+    _makeReserveItem(draw, extra = {}) {
+      const type = this.lottery.reserveColor(draw.win);
+      const baseTier = { 'r-white': 0, 'r-blue': 1, 'r-green': 2, 'r-red-fire': 3, 'r-gold': 4, 'r-rainbow': 5 }[type];
+      return {
+        type,
+        baseTier,
+        sakibare: type === 'r-red-fire',
+        quiet: baseTier <= 1,
+        win: draw.win,
+        ceiling: !!draw.ceiling,
+        leadIn: null,
+        test: false,
+        ...extra
+      };
+    }
+
+    // 10-3：大当り後の精算（通常大当り＝少額で終了／RUSH突入→継続 or 即抜け）
+    async _settleJackpot(myRunId, opts = {}) {
+      const test = !!opts.test;
+      const type = opts.type || this.lottery.jackpotType();
+      if (!test) {
+        this.hamari = 0;
+        this._renderHud();
+      }
+      this.visuals.setColdness(0);
+      this.audio.setColdness(0);
+      this.visuals.setWarpStage(4);
+      this.visuals.pachinko.setAttacker(true);
+      this.audio.playSong('joy', 0);
+
+      if (type === 'normal') {
+        this.setTierUI(4);
+        this.showCallout('ROUND BONUS', '通常大当り', 'アタッカー開放中…（RUSH非突入）', 'win-gold', '#ffd23f', 0.82);
+        this.setBanner('通常大当り — 右打ちでアタッカーへ');
+        this.log(`【通常大当り】+${NOJI_ODDS.normalPayout}pt（RUSH非突入）`, 'log-gold');
+        await this._credit(NOJI_ODDS.normalPayout, test);
+        await this.sleep(900, myRunId);
+        this.visuals.pachinko.setAttacker(false);
+        this.audio.stopBgm();
+        this.visuals.setWarpStage(null);
+        this.visuals.setEscalation(0, 0, false);
+        this.visuals.setEdgePulse(null);
+        this.setTierUI(0);
+        this.showCallout('RESULT', '終了', `リザルト：終了（獲得 ${NOJI_ODDS.normalPayout}pt）`, 'loss-subtle', '#7e8ba8');
+        this.setBanner(`リザルト：終了（獲得 ${NOJI_ODDS.normalPayout}pt）`);
+        await this.sleep(1500, myRunId);
+        return { type, chain: 0, total: NOJI_ODDS.normalPayout };
+      }
+
+      // RUSH突入
+      this.setTierUI(5);
+      this.showCallout('★ RUSH ENTRY ★', 'RUSH突入', `継続率${Math.round(NOJI_ODDS.rushContinue * 100)}% — 1回も当たらなければ即抜け`, 'mega-rainbow', '#00f2ff');
+      this.setBanner('🌈 RUSH突入！！ 右打ち開始 🌈');
+      this.log(`【RUSH突入】突入ボーナス +${NOJI_ODDS.rushEntryPayout}pt`, 'log-rain');
+      await this._credit(NOJI_ODDS.rushEntryPayout, test);
+      await this.sleep(700, myRunId);
+      const chain = await this.runPayoutLoop(myRunId, this.autoMode, { test });
+      const total = NOJI_ODDS.rushEntryPayout + chain * NOJI_ODDS.rushHitPayout;
+
+      this.visuals.pachinko.setAttacker(false);
+      this.visuals.setWarpStage(null);
+      this.visuals.setEscalation(0, 0, false);
+      this.visuals.setEdgePulse(null);
+      this.visuals.setOverdriveLevel(0);
+      this.setTierUI(0);
+      if (chain === 0) {
+        this.showCallout('RESULT', 'RUSH即抜け', `リザルト：終了（獲得 ${total.toLocaleString('ja-JP')}pt）`, 'loss-subtle', '#7e8ba8');
+        this.setBanner('RUSH即抜け — 1回も当たらず終了…');
+        this.log('【RUSH即抜け】1回も当たらず終了', 'log-miss');
+      } else {
+        this.showCallout('RESULT', `RUSH ${chain}連 終了`, `リザルト：終了（獲得 ${total.toLocaleString('ja-JP')}pt）`, 'loss-subtle', '#7e8ba8');
+        this.setBanner(`リザルト：RUSH ${chain}連 終了（獲得 ${total.toLocaleString('ja-JP')}pt）`);
+        this.log(`【RUSH終了】${chain}連 / 獲得 ${total}pt`, 'log-gold');
+      }
+      await this.sleep(1700, myRunId);
+      return { type, chain, total };
     }
 
     // -----------------------------------------------------------------------
@@ -5819,9 +8053,10 @@
         ? `calc(clamp(56px, 8.8vw, 128px) * ${sizeScale.toFixed(2)})`
         : '';
       this.calloutSub.textContent = subText;
+      this.resultCallout.classList.toggle('is-loss', styleClass === 'loss-subtle');
       this.resultCallout.classList.add('show');
 
-      if (styleClass !== 'despair-text') {
+      if (styleClass !== 'despair-text' && styleClass !== 'loss-subtle') {
         void this.calloutMain.offsetWidth;
         this.calloutMain.classList.add('slam-anim');
         const sparkTier = styleClass === 'mega-rainbow' ? 5 : styleClass === 'win-red' ? 3 : 4;
@@ -5832,7 +8067,7 @@
     }
 
     hideCallout() {
-      this.resultCallout.classList.remove('show');
+      this.resultCallout.classList.remove('show', 'is-loss');
       this.calloutMain.classList.remove('slam-anim');
       this.calloutMain.style.fontSize = '';
       if (this.payoutBadge) this.payoutBadge.classList.remove('pop');
@@ -5889,6 +8124,7 @@
       this.audio.stopHoldCharge(false);
       this.visuals.setBlackout(false, false);
       this.visuals.setDespair(false);
+      this.visuals.clearLoseModes();
       this.visuals.setContinuousVibe(0);
       this.visuals.setLightning(false);
       this.visuals.retractYakumono();
@@ -5898,6 +8134,12 @@
       this._clearSituations();
       this.setPseudoUI(0);
       this._stopAllReelsImmediate();
+      // v4：RUSH・アタッカー・背景ステージをリセット
+      this.inRush = false;
+      this.visuals.pachinko.setAttacker(false);
+      this.visuals.pachinko.setRightShoot(false);
+      this.visuals.setWarpStage(null);
+      this.visuals.setEscalation(0, 0, false);
       return this.runId;
     }
 
@@ -5908,47 +8150,30 @@
       this.audio.ensure();
       this.audio.playHesoIn();
 
-      if (this.reserves.length >= this.maxReserves) {
+      // RUSH中は右打ち（ヘソ抽選なし）／保留満タンは入賞しても無効
+      if (this.inRush || this.reserves.length >= this.maxReserves) {
         return;
       }
 
-      // 事前抽選：通常時は約91%「何も起きずに静かにヘソに入るだけ」の静寂ループ
-      const roll = Math.random();
-      const isSpike = roll < 0.09; // 約9%で突発スパイク（先バレ or 高色保留変化）
+      // 第10節：単一抽選器で結果を確定 → 保留色を逆算（白・青は静寂ループ、赤以上は突発スパイク）
+      const item = this._makeReserveItem(this.lottery.draw(), { fromHeso: true });
+      const isSpike = item.baseTier >= 3;
+      item.spikeKind = !isSpike ? null
+        : item.type === 'r-red-fire' ? 'sakibare'
+        : item.type === 'r-rainbow' ? 'rainbow' : 'gold';
 
-      let item;
-      if (isSpike) {
-        const spikeRoll = Math.random();
-        if (spikeRoll < 0.58) {
-          item = { type: 'r-red-fire', baseTier: 3, sakibare: true, quiet: false, fromHeso: true, spikeKind: 'sakibare' };
-        } else if (spikeRoll < 0.85) {
-          item = { type: 'r-gold', baseTier: 4, sakibare: false, quiet: false, fromHeso: true, spikeKind: 'gold' };
-        } else {
-          item = { type: 'r-rainbow', baseTier: 5, sakibare: false, quiet: false, fromHeso: true, spikeKind: 'rainbow' };
-        }
-      } else {
-        const quietBlue = Math.random() < 0.07;
-        item = {
-          type: quietBlue ? 'r-blue' : 'r-white',
-          baseTier: quietBlue ? 1 : 0,
-          sakibare: false,
-          quiet: true,
-          fromHeso: true,
-          spikeKind: null
-        };
-      }
-
-      // 入賞フレームでまず白保留として点灯
-      const slotIdx = this.reserves.length;
-      this.reserves.push(isSpike ? { ...item, type: 'r-white' } : item);
+      // 入賞フレームでまず白保留として点灯（結果は保持したまま見た目だけ白）
+      const finalType = item.type;
+      if (isSpike) item.type = 'r-white';
+      this.reserves.push(item);
       this._renderReserves();
 
       // 入賞コンマ1秒（100ms）後の突発的スパイク判定！
       if (isSpike) {
         setTimeout(() => {
-          // 保留が既に消費されていなければ該当スロットを変化させる
-          const target = this.reserves[slotIdx] || this.reserves[this.reserves.length - 1];
-          if (target) target.type = item.type;
+          // 同じ保留がまだ残っていればその保留だけを本来の色へ（他の保留の色は変えない）
+          item.type = finalType;
+          if (!this.reserves.includes(item)) return;
           this._renderReserves();
 
           // 単調な釘の音をかき消して炸裂！
@@ -5979,32 +8204,23 @@
     // -----------------------------------------------------------------------
     insertReserve(forceSakibare = false) {
       this.audio.ensure();
-      if (this.reserves.length >= this.maxReserves && !forceSakibare) {
+      if (this.inRush || this.reserves.length >= this.maxReserves) {
+        if (forceSakibare) {
+          // 満タン時の先バレテストは演出のみ（抽選済みの保留は消さない）
+          this._fireSakibareFX();
+          return null;
+        }
         this.audio.playReserveInsert();
-        this.log('保留MAX (5/5)');
+        this.log(this.inRush ? 'RUSH中は保留を貯められません' : '保留MAX (5/5)');
         return null;
       }
 
-      const isSakibare = forceSakibare || Math.random() < 0.30;
-      let type = 'r-white';
-      let baseTier = 0;
-
-      if (isSakibare) {
-        type = 'r-red-fire';
-        baseTier = 3;
-      } else {
-        const r = Math.random();
-        if (r < 0.06) { type = 'r-gold'; baseTier = 4; }
-        else if (r < 0.16) { type = 'r-green'; baseTier = 2; }
-        else if (r < 0.36) { type = 'r-blue'; baseTier = 1; }
-      }
-
-      const item = { type, baseTier, sakibare: isSakibare, quiet: false };
-      if (this.reserves.length >= this.maxReserves) {
-        this.reserves[this.reserves.length - 1] = item;
-      } else {
-        this.reserves.push(item);
-      }
+      // テストの先バレは抽選・残高・ハマりに影響しない（test:true）
+      const item = forceSakibare
+        ? { type: 'r-red-fire', baseTier: 3, sakibare: true, quiet: false, win: Math.random() < 0.4, ceiling: false, leadIn: 0, test: true }
+        : this._makeReserveItem(this.lottery.draw());
+      const isSakibare = item.sakibare;
+      this.reserves.push(item);
       this._renderReserves();
 
       if (isSakibare) {
@@ -6061,7 +8277,7 @@
     _startReelSpin(idx, speedMs = 55) {
       clearInterval(this.reelIntervals[idx]);
       const slot = this.reelSlots[idx];
-      slot.classList.remove('stopped');
+      slot.classList.remove('stopped', 'limp-stop', 'miss-slip', 'void-stop');
       slot.classList.add('spinning');
       this.reelIntervals[idx] = setInterval(() => {
         const s = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
@@ -6069,23 +8285,34 @@
       }, speedMs);
     }
 
-    _stopReel(idx, symObj, silent = false) {
+    _stopReel(idx, symObj, opts = false) {
+      const silent = typeof opts === 'boolean' ? opts : !!(opts && opts.silent);
+      const style = typeof opts === 'object' && opts ? (opts.style || 'normal') : 'normal';
       clearInterval(this.reelIntervals[idx]);
       this.reelIntervals[idx] = null;
       const slot = this.reelSlots[idx];
-      slot.classList.remove('spinning');
+      slot.classList.remove('spinning', 'stopped', 'limp-stop', 'miss-slip', 'void-stop');
       this._setReelSymbol(idx, symObj);
-      slot.classList.remove('stopped');
       void slot.offsetWidth;
-      slot.classList.add('stopped');
-      if (!silent) this.audio.playReelStop(idx);
+      if (style === 'limp') {
+        slot.classList.add('limp-stop');
+        if (!silent) this.audio.playLimpReelStop(idx);
+      } else if (style === 'miss-slip') {
+        slot.classList.add('miss-slip');
+        if (!silent) this.audio.playLimpReelStop(idx);
+      } else if (style === 'void') {
+        slot.classList.add('void-stop');
+      } else {
+        slot.classList.add('stopped');
+        if (!silent) this.audio.playReelStop(idx);
+      }
     }
 
     _stopAllReelsImmediate() {
       for (let i = 0; i < 3; i++) {
         clearInterval(this.reelIntervals[i]);
         this.reelIntervals[i] = null;
-        this.reelSlots[i].classList.remove('spinning', 'iwakan-glitch');
+        this.reelSlots[i].classList.remove('spinning', 'iwakan-glitch', 'limp-stop', 'miss-slip', 'void-stop');
       }
     }
 
@@ -6290,6 +8517,7 @@
 
       this.setTierUI(isMega ? 5 : 4);
       this.visuals.setEscalation(isMega ? 5 : 4, 3, true);
+      this.visuals.setWarpStage(4);
       this.visuals.dropYakumono();
       this.audio.playYakumonoDrop();
 
@@ -6379,11 +8607,13 @@
 
       await this.sleep(210, myRunId);
 
-      const amounts = ['3000', '6000', '9999+'];
+      // v4：出玉は精算（_settleJackpot）で実額を表示するため、ここでは昇格ラベルのみ
+      const amounts = ['復活', 'V昇格', '大逆転'];
       const picked = amounts[Math.floor(Math.random() * amounts.length)];
 
       this.setTierUI(5);
       this.visuals.setEscalation(5, 3, true);
+      this.visuals.setWarpStage(4);
       this.visuals.setEdgePulse('rainbow');
       this.visuals.triggerVFlash(2.7);
       this.visuals.dropYakumono();
@@ -6413,7 +8643,317 @@
     }
 
     // -----------------------------------------------------------------------
-    // 通常回転モード 1回転の完全フロー（第6〜9節シチュエーション統合）
+    // v3 負け演出ブロック 4種（落差の設計：当たりより短く・軽く、テンポを殺さない）
+    // -----------------------------------------------------------------------
+
+    // 負け1：ハズレ停止の脱力感（図柄が力なく停止＋光がスッと引く＋短い下降音）
+    async executeHazureLimp(myRunId, opts = {}) {
+      const { alreadySpinning = false } = opts;
+      if (!alreadySpinning) {
+        this.setTierUI(0);
+        this.visuals.setEdgePulse(null);
+        this.visuals.setEscalation(0, 0, true);
+        this.setBanner('変動中…');
+        this._startReelSpin(0, 62);
+        this._startReelSpin(1, 68);
+        this._startReelSpin(2, 64);
+        await this.sleep(360, myRunId);
+      }
+
+      // リーチにならないバラケ目（力なく順番に停止）
+      const pool = [SYMBOLS[0], SYMBOLS[1], SYMBOLS[3], SYMBOLS[4], SYMBOLS[5], SYMBOLS[7]];
+      const i0 = Math.floor(Math.random() * pool.length);
+      const s0 = pool[i0];
+      const s2 = pool[(i0 + 2) % pool.length];
+      const s1 = pool[(i0 + 4) % pool.length];
+
+      this.audio.stopBgm();
+      this._stopReel(0, s0, { style: 'limp' });
+      await this.sleep(150, myRunId);
+      this._stopReel(2, s2, { style: 'limp' });
+      await this.sleep(160, myRunId);
+      this._stopReel(1, s1, { style: 'limp' });
+
+      // 光がスッと引き、短い下降音で脱力
+      this.visuals.setEdgePulse(null);
+      this.visuals.setEscalation(0, 0, false);
+      this.setTierUI(0);
+      this.visuals.setLightDrain(true);
+      this.audio.playHazureDeflate();
+      this.showCallout('MISS', 'ハズレ', '……脱力……', 'loss-subtle', '#7e8ba8');
+      this.setBanner('ハズレ — 光がスッと引いた…');
+      this.log(`【負け演出：ハズレ脱力】${s0.num}-${s1.num}-${s2.num} 力なく停止＋減光＋短下降音`, 'log-miss');
+
+      await this.sleep(640, myRunId);
+      this.visuals.setLightDrain(false);
+    }
+
+    // 負け2：リーチ外れの落胆（リーチ煽り→外れる瞬間に無音落差＋彩度低下グレー化）
+    async executeReachMiss(myRunId, opts = {}) {
+      const { fromReach = false } = opts;
+      let reachSym = opts.reachSym || [SYMBOLS[2], SYMBOLS[4], SYMBOLS[6]][Math.floor(Math.random() * 3)];
+
+      if (!fromReach) {
+        const tier = reachSym === SYMBOLS[6] ? 3 : 2;
+        this.setTierUI(tier);
+        this.visuals.setEdgePulse(tier >= 3 ? 'red' : null);
+        this.visuals.setEscalation(tier, 1, true);
+        this.audio.startBgm(tier, 1);
+        this.setBanner('変動開始 — リーチへ発展…');
+        this._startReelSpin(0, 52);
+        this._startReelSpin(1, 56);
+        this._startReelSpin(2, 54);
+        await this.sleep(360, myRunId);
+
+        this._stopReel(0, reachSym);
+        await this.sleep(200, myRunId);
+        this._stopReel(2, reachSym);
+        this.setBanner(`🔥 リーチ成立 [${reachSym.num} - ? - ${reachSym.num}] 🔥`);
+        this.audio.playReachRiser(0.74);
+      }
+
+      // 中図柄をスロー煽りして期待を寄せる
+      this._startReelSpin(1, 135);
+      await this.sleep(420, myRunId);
+      this._startReelSpin(1, 210);
+      await this.sleep(320, myRunId);
+
+      // 外れる瞬間：BGM遮断＋吸い込み音→無音落差＋彩度低下グレー化（1コマズレ停止）
+      const reachIdx = SYMBOLS.indexOf(reachSym);
+      const missSym = SYMBOLS[(reachIdx + 1) % 8];
+      this.audio.stopBgm();
+      this.audio.playReachMissVacuum();
+      this.visuals.setEdgePulse(null);
+      this.visuals.setEscalation(0, 0, false);
+      this.setTierUI(0);
+      this.setPseudoUI(0);
+      this.visuals.setReachMissGray(true);
+      this._stopReel(1, missSym, { silent: true, style: 'miss-slip' });
+
+      await this.sleep(95, myRunId);
+
+      // 一瞬の完全無音（音が一気に抜ける落差）
+      this.audio.setSilence(true);
+      this.setBanner('……');
+      await this.sleep(260, myRunId);
+
+      this.audio.setSilence(false);
+      this.audio.playReachMissHollowThud();
+      this.showCallout('REACH MISS', 'リーチ外れ', 'あと1コマ届かず…', 'loss-subtle', '#8a94a8');
+      this.setBanner('リーチ外れ — 音も色も抜け落ちた…');
+      this.log(`【負け演出：リーチ外れ】無音落差＋グレー化（${reachSym.num}-${missSym.num}-${reachSym.num}）`, 'log-miss');
+
+      await this.sleep(820, myRunId);
+      this.visuals.setReachMissGray(false);
+    }
+
+    // 負け3：通常図柄で静かに終わる虚無感（派手な音画なし・何も起きなかった終わり方）
+    async executeVoidNormalEnd(myRunId, opts = {}) {
+      const { alreadySpinning = false } = opts;
+      const evenSyms = [SYMBOLS[1], SYMBOLS[3], SYMBOLS[5], SYMBOLS[7]];
+      const plainSym = evenSyms[Math.floor(Math.random() * evenSyms.length)];
+
+      if (!alreadySpinning) {
+        this.setTierUI(0);
+        this.visuals.setEdgePulse(null);
+        this.visuals.setEscalation(0, 0, false);
+        this.setBanner('変動中…');
+        this._startReelSpin(0, 70);
+        this._startReelSpin(1, 76);
+        this._startReelSpin(2, 72);
+        await this.sleep(380, myRunId);
+      }
+
+      this.audio.stopBgm();
+      this.visuals.setEdgePulse(null);
+      this.visuals.setEscalation(0, 0, false);
+      this.setTierUI(0);
+      this.setPseudoUI(0);
+      this.visuals.setVoidQuiet(true);
+
+      this._stopReel(0, plainSym, { silent: true, style: 'void' });
+      await this.sleep(135, myRunId);
+      this._stopReel(2, plainSym, { silent: true, style: 'void' });
+      await this.sleep(145, myRunId);
+      this._stopReel(1, plainSym, { silent: true, style: 'void' });
+
+      this.audio.playVoidQuietEnd();
+      this.showCallout('NORMAL END', '通常終了', '……何も起きなかった', 'loss-subtle', '#76829b');
+      this.setBanner(`通常図柄（${plainSym.num}）— 静かに終了`);
+      this.log(`【負け演出：通常図柄虚無】${plainSym.num}-${plainSym.num}-${plainSym.num} 派手な音画なしで静かに終了`, 'log-miss');
+
+      await this.sleep(720, myRunId);
+      this.visuals.setVoidQuiet(false);
+    }
+
+    // 負け4：煽った末に外れる「裏切り（救済なし版）」（既存の復活・昇格演出と対になるパターン）
+    async executeBetrayalNoSave(myRunId, opts = {}) {
+      const { fromSpin = false, mode = 'hazure', reachSym = SYMBOLS[6] } = opts;
+
+      // 単体テスト時は復活手前までの高期待煽りをコンパクトに再現
+      if (!fromSpin) {
+        this.setTierUI(3);
+        this.setPseudoUI(1);
+        this.visuals.setEdgePulse('red');
+        this.visuals.setEscalation(3, 1, true);
+        this.audio.startBgm(3, 1);
+        this.audio.playEscalationRise(3, 1);
+        this._startReelSpin(0, 48);
+        this._startReelSpin(1, 52);
+        this._startReelSpin(2, 50);
+        this.setBanner('疑似連 ×2 — 激アツ煽り発生！！');
+        await this.sleep(460, myRunId);
+
+        this.setTierUI(4);
+        this.setPseudoUI(2);
+        this.audio.setBgmEscalation(2, 4);
+        this.audio.playEscalationRise(4, 2);
+        this.visuals.setEscalation(4, 2, true);
+        this.visuals.triggerShake(11, 200);
+        this._stopReel(0, reachSym);
+        await this.sleep(190, myRunId);
+        this._stopReel(2, reachSym);
+        this.setBanner(`⚡ 激アツリーチ [${reachSym.num} - ? - ${reachSym.num}] ⚡`);
+        this.audio.playReachRiser(0.55);
+        await this.sleep(540, myRunId);
+
+        // 復活演出と同じ『間』の暗転
+        this.audio.stopBgm();
+        this.audio.setSilence(true);
+        this.visuals.setBlackout(true);
+        this.setBanner('');
+        await this.sleep(420, myRunId);
+        this.visuals.setBlackout(false);
+        this.audio.setSilence(false);
+      }
+
+      // 既存の復活演出（executeBetrayalAndRevival）と同じ絶望停止フェーズ
+      this.audio.stopBgm();
+      this.visuals.setEdgePulse(null);
+      this.setTierUI(1);
+      this.visuals.setEscalation(0, 0, false);
+      this.setPseudoUI(0);
+
+      if (mode === 'normal-blue') {
+        this._stopReel(0, SYMBOLS[1], { style: 'limp' });
+        this._stopReel(1, SYMBOLS[1], { style: 'limp' });
+        this._stopReel(2, SYMBOLS[1], { style: 'limp' });
+        this.showCallout('RESULT', '通常（青図柄）', '…期待外れか…？', 'despair-text', '#5f769e');
+      } else {
+        const missIdx = (SYMBOLS.indexOf(reachSym) + 1) % 8;
+        this._stopReel(0, reachSym, { style: 'limp' });
+        this._stopReel(1, SYMBOLS[missIdx], { style: 'miss-slip' });
+        this._stopReel(2, reachSym, { style: 'limp' });
+        this.showCallout('RESULT', 'ハ ズ レ', '……終了……？', 'despair-text', '#5f769e');
+      }
+
+      this.visuals.setDespair(true);
+      this.audio.playDespair();
+      this.setBanner('……絶望……（復活なるか…？）');
+      this.log('【裏切り（救済なし）】高期待煽り→ハズレ/通常停止・絶望待機', 'log-miss');
+
+      // 復活を期待させる間（約0.85秒後に一瞬だけ偽のマイクロノイズ）
+      await this.sleep(850, myRunId);
+
+      this.audio.playBetrayalNoSaveFlicker();
+      this.reelSlots[1].classList.add('iwakan-glitch');
+      await this.sleep(75, myRunId);
+      this.reelSlots[1].classList.remove('iwakan-glitch');
+
+      // しかし救済は来ず、そのまま冷たく落ちる
+      await this.sleep(280, myRunId);
+      this.audio.playBetrayalNoSaveFade();
+      this.visuals.setLightDrain(true);
+      this.calloutSub.textContent = '……救済なし。完全に外れた……';
+      this.setBanner('裏切り（救済なし） — 復活は来なかった…');
+      this.log('【負け演出：裏切り（救済なし）】救済不発のまま完全終了', 'log-miss');
+
+      await this.sleep(780, myRunId);
+      this.visuals.setDespair(false);
+      this.visuals.setLightDrain(false);
+    }
+
+    // 10-2：図柄の寸止め（当落ボタン後、中図柄が図柄順に1コマずつ減速→当たり図柄の1コマ手前／1コマ奥でビタ止まり）
+    async executeSundome(myRunId, opts = {}) {
+      const reachSym = opts.reachSym || SYMBOLS[6];
+      const winIdx = SYMBOLS.indexOf(reachSym);
+      const n = SYMBOLS.length;
+      const overshoot = Math.random() < 0.5; // true=1コマ奥（当たり図柄が一瞬通過してから止まる）
+      const stopIdx = (winIdx + (overshoot ? 1 : -1) + n) % n;
+      const slot = this.reelSlots[1];
+
+      clearInterval(this.reelIntervals[1]);
+      this.reelIntervals[1] = null;
+      slot.classList.remove('stopped', 'limp-stop', 'miss-slip', 'void-stop');
+      slot.classList.add('spinning');
+      this.setBanner(`⚡ 激アツリーチ [${reachSym.num} - ? - ${reachSym.num}] — 止まれ…！ ⚡`);
+
+      // 図柄順に並べた最後の数コマ（減速カーブ＝止まる直前のスローモーション）
+      const ticks = overshoot ? [70, 85, 105, 135, 180, 260, 420, 640] : [70, 85, 105, 135, 180, 260, 420];
+      let idx = (stopIdx - ticks.length + 1 + n * 2) % n;
+      for (let i = 0; i < ticks.length; i++) {
+        this.checkAlive(myRunId);
+        this._setReelSymbol(1, SYMBOLS[idx]);
+        if (i >= ticks.length - 3) {
+          slot.classList.remove('spinning');
+          slot.classList.add('sundome-slow');
+          this.audio.playReelTickSlow(i - (ticks.length - 3));
+        }
+        if (SYMBOLS[idx] === reachSym) {
+          this.visuals.triggerShake(8, 160);
+          this.setBanner('……！？');
+        }
+        await this.sleep(ticks[i], myRunId);
+        idx = (idx + 1) % n;
+      }
+      slot.classList.remove('sundome-slow');
+
+      // ビタ止まり → 音が抜ける
+      this.audio.stopBgm();
+      this._stopReel(1, SYMBOLS[stopIdx], { silent: true, style: 'miss-slip' });
+      this.audio.playSka();
+      this.visuals.setWarpStage(null);
+      this.visuals.setEdgePulse(null);
+      this.visuals.setEscalation(0, 0, false);
+      this.setTierUI(0);
+      this.setPseudoUI(0);
+      this.visuals.setReachMissGray(true);
+      this.showCallout('NEAR MISS', '寸止め', overshoot ? '1コマ奥…通り過ぎた' : 'あと1コマ…届かず', 'loss-subtle', '#8a94a8');
+      this.setBanner(`寸止め — ${reachSym.num} の${overshoot ? '1コマ奥' : '1コマ手前'}でビタ止まり`);
+      this.log(`【ニアミス：寸止め】${reachSym.num}-${SYMBOLS[stopIdx].num}-${reachSym.num}（${overshoot ? '1コマ奥' : '1コマ手前'}）`, 'log-miss');
+      await this.sleep(1150, myRunId);
+      this.visuals.setReachMissGray(false);
+    }
+
+    // 10-2：期待の裏切り（赤保留／赤カットインからボタン押下→「スカッ」＋暗転→何事もなく通常画面）
+    async executeBetrayalSka(myRunId, opts = {}) {
+      const reachSym = opts.reachSym || SYMBOLS[6];
+      this.audio.stopBgm();
+      this.audio.playSka();
+      this.visuals.setBlackout(true);
+      this.visuals.setWarpStage(null);
+      this.visuals.setEdgePulse(null);
+      this.setBanner('');
+      this.log('【ニアミス：期待の裏切り】ボタン押下 → スカッ → 暗転', 'log-miss');
+      await this.sleep(620, myRunId);
+
+      const missIdx = (SYMBOLS.indexOf(reachSym) + 1) % SYMBOLS.length;
+      this._stopReel(0, reachSym, { silent: true, style: 'void' });
+      this._stopReel(1, SYMBOLS[missIdx], { silent: true, style: 'void' });
+      this._stopReel(2, reachSym, { silent: true, style: 'void' });
+      this.visuals.setEscalation(0, 0, false);
+      this.setTierUI(0);
+      this.setPseudoUI(0);
+      this.visuals.setBlackout(false);
+      this.visuals.setVoidQuiet(true);
+      this.showCallout('BETRAYAL', 'スカッ', '赤でも外れることがある', 'loss-subtle', '#76829b');
+      this.setBanner('通常画面 — 何事もなかったように戻った');
+      await this.sleep(900, myRunId);
+      this.visuals.setVoidQuiet(false);
+    }
+
+    // -----------------------------------------------------------------------
+    // 通常回転モード 1回転の完全フロー（第6〜9節＋v3負け演出・実機寄り配分）
     // -----------------------------------------------------------------------
     async runNormalSpin(reserveItem = null) {
       if (this.isSpinning || this.inputLocked) return;
@@ -6425,22 +8965,40 @@
         this.hideCallout();
         this.visuals.retractYakumono();
         this.visuals.setDespair(false);
+        this.visuals.clearLoseModes();
         this.setPseudoUI(0);
 
-        const item = reserveItem || this.reserves.shift() || { type: 'r-white', baseTier: 0, sakibare: false, quiet: false };
+        // 保留が空なら、その場で1回分を抽選（全入口が同じ抽選器を通る）
+        const item = reserveItem || this.reserves.shift() || this._makeReserveItem(this.lottery.draw());
         this._renderReserves();
 
-        // 第9節：左打ち通常保留（9割以上）の静寂ループ
-        // ごく低確率(3%)でルール破壊のフリーズ／ノイズ侵食が発生する！
-        if (item.quiet) {
-          const rareAnomaly = Math.random();
-          if (rareAnomaly < 0.015) {
-            await this.runBlackoutFreeze(myRunId);
-            await this.runPayoutLoop(myRunId, true);
-            this._finishSpinCleanup();
-            return;
-          }
+        // 第10節：1回転ごとに -25pt ＋ ハマり回転数を加算（テスト保留は対象外）
+        if (!item.test) this._chargeSpin();
 
+        // 10-5：ハマり中に引いた当たりは、寸止めを1〜2回挟んでから本物を出す
+        let leadInSpin = false;
+        if (item.win && !item.test) {
+          if (item.leadIn === null) item.leadIn = this.lottery.leadInCount(this.hamari);
+          if (item.leadIn > 0) {
+            item.leadIn--;
+            leadInSpin = true;
+            this.reserves.unshift(item); // 当たり保留はそのまま次回転へ持ち越し
+            this._renderReserves();
+          }
+        }
+        const willWin = item.win && !leadInSpin;
+        const winAhead = this.reserves.some((r) => r.win && r !== item);
+        const loseKind = willWin ? null : this.lottery.loseKind(item.baseTier, {
+          winAhead,
+          leadIn: leadInSpin,
+          quiet: item.quiet
+        });
+        const nearMiss = loseKind === 'sundome' || loseKind === 'betrayal';
+        if (nearMiss) this.log(`【ニアミス抽選】${loseKind === 'sundome' ? '寸止め' : '期待の裏切り'}${leadInSpin ? '（当たり前の溜め）' : ''}`, 'log-miss');
+
+        // 第9節：左打ち通常保留の静寂ループ（白・青保留の軽い負け）
+        if (item.quiet && (loseKind === 'quiet' || loseKind === 'hazure-limp' || loseKind === 'void-normal')) {
+          const rareAnomaly = Math.random();
           this.setTierUI(item.baseTier);
           this.visuals.setEdgePulse(null);
           this.visuals.setEscalation(item.baseTier, 0, false);
@@ -6449,36 +9007,39 @@
           this._startReelSpin(1, 74);
           this._startReelSpin(2, 70);
 
-          if (rareAnomaly < 0.04) {
-            await this.sleep(520, myRunId);
+          if (rareAnomaly < 0.025) {
+            await this.sleep(480, myRunId);
             await this.runNoiseErosion(myRunId, false);
           }
 
-          await this.sleep(720, myRunId);
-          const s0 = SYMBOLS[Math.floor(Math.random() * 6)];
-          const s2 = SYMBOLS[(SYMBOLS.indexOf(s0) + 2) % 6];
-          const s1 = SYMBOLS[(SYMBOLS.indexOf(s0) + 4) % 6];
-          this._stopReel(0, s0, true);
-          await this.sleep(240, myRunId);
-          this._stopReel(2, s2, true);
-          await this.sleep(260, myRunId);
-          this._stopReel(1, s1, true);
-          await this.sleep(360, myRunId);
+          await this.sleep(580, myRunId);
+          if (loseKind === 'void-normal' || Math.random() < 0.30) {
+            await this.executeVoidNormalEnd(myRunId, { alreadySpinning: true });
+          } else {
+            const s0 = SYMBOLS[Math.floor(Math.random() * 6)];
+            const s2 = SYMBOLS[(SYMBOLS.indexOf(s0) + 2) % 6];
+            const s1 = SYMBOLS[(SYMBOLS.indexOf(s0) + 4) % 6];
+            this._stopReel(0, s0, { silent: true, style: 'limp' });
+            await this.sleep(170, myRunId);
+            this._stopReel(2, s2, { silent: true, style: 'limp' });
+            await this.sleep(180, myRunId);
+            this._stopReel(1, s1, { silent: true, style: 'limp' });
+            this.visuals.setLightDrain(true);
+            await this.sleep(320, myRunId);
+            this.visuals.setLightDrain(false);
+          }
           this._finishSpinCleanup();
           return;
         }
 
-        // 結果抽選（脳汁体験を重視したドラマチック配分）
         const hot = item.sakibare || item.baseTier >= 3;
-        const willWin = hot ? Math.random() < 0.90 : Math.random() < 0.52;
-        const willRevive = willWin && Math.random() < 0.30;
-        const hasRebaburu = (willWin && Math.random() < 0.42) || (!willWin && Math.random() < 0.12);
-        const maxPseudo = willWin ? (Math.random() < 0.65 ? 3 : 2) : (Math.random() < 0.4 ? 2 : 1);
+        const willRevive = willWin && Math.random() < 0.22;
+        const hasRebaburu = (willWin && Math.random() < 0.42) || (loseKind === 'betrayal' && Math.random() < 0.25);
 
-        // 低確率フリーズ直撃（非quiet通常回転時）
-        if (willWin && Math.random() < 0.08) {
+        // 低確率フリーズ直撃（当たり確定時のみの見せ方。白・青保留からの当たりは少し多め）
+        if (willWin && Math.random() < (item.quiet ? 0.12 : 0.06)) {
           await this.runBlackoutFreeze(myRunId);
-          await this.runPayoutLoop(myRunId, this.autoMode);
+          await this._settleJackpot(myRunId, { test: item.test });
           this._finishSpinCleanup();
           return;
         }
@@ -6486,6 +9047,24 @@
         let tier = item.baseTier;
         this.setTierUI(tier);
         if (!item.sakibare) this.visuals.setEdgePulse(null);
+
+        // テンポ重視の軽い負け（ハズレ脱力 / 通常図柄虚無）は短く軽快に完結
+        if (loseKind === 'hazure-limp' || loseKind === 'void-normal' || loseKind === 'quiet') {
+          this.setBanner('変動中…');
+          this.visuals.setEscalation(tier, 0, true);
+          this._startReelSpin(0, 58);
+          this._startReelSpin(1, 64);
+          this._startReelSpin(2, 60);
+          await this.sleep(420, myRunId);
+
+          if (loseKind === 'void-normal') {
+            await this.executeVoidNormalEnd(myRunId, { alreadySpinning: true });
+          } else {
+            await this.executeHazureLimp(myRunId, { alreadySpinning: true });
+          }
+          this._finishSpinCleanup();
+          return;
+        }
 
         // 変動開始直前：確率でレバブル＆違和感
         if (hasRebaburu) {
@@ -6501,22 +9080,29 @@
         this._startReelSpin(2, 54);
 
         // 確率でノイズ侵食（砂嵐グリッチ）
-        if (Math.random() < 0.18) {
+        if ((willWin || nearMiss) && Math.random() < 0.18) {
           await this.sleep(360, myRunId);
           await this.runNoiseErosion(myRunId, true);
         }
 
         // 確率で特殊ゾーン突入（覚醒ZONE / 極限ZONE）
-        if ((hot || willWin) && Math.random() < 0.30) {
+        if ((hot || willWin || nearMiss) && Math.random() < (nearMiss ? 0.18 : 0.30)) {
           await this.enterSpecialZone(myRunId, tier >= 4 ? 'gold' : 'crimson', false);
         }
 
-        await this.sleep(580, myRunId);
+        await this.sleep(520, myRunId);
 
-        // 段階的エスカレーション（疑似連 ×1 -> ×2 -> ×3）
+        // 段階的エスカレーション（疑似連）
+        const maxPseudo = willWin
+          ? (Math.random() < 0.65 ? 3 : 2)
+          : nearMiss
+          ? 2
+          : (Math.random() < 0.45 ? 1 : 0);
+
         for (let p = 1; p <= maxPseudo; p++) {
           this.checkAlive(myRunId);
-          const targetTier = Math.min(willWin ? 5 : 3, Math.max(tier + 1, p + (hot ? 1 : 0)));
+          const capTier = willWin ? 5 : (nearMiss ? 4 : 3);
+          const targetTier = Math.min(capTier, Math.max(tier + 1, p + (hot ? 1 : 0)));
           tier = Math.min(5, targetTier);
 
           this.setTierUI(tier);
@@ -6526,41 +9112,62 @@
           this.visuals.setEscalation(tier, p, true);
           this.visuals.triggerShake(7 + p * 3.5, 220);
           this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.5, 32 + p * 22, tier);
-          this.setBanner(`疑似連 ×${p} — 色序列 [${TIERS[tier].name}] テンポ＆ピッチ上昇！`);
+          this.setBanner(`疑似連 ×${p} — 色序列 [${TIERS[tier].name}] キーアップ！`);
           this.log(`【エスカレーション】疑似連×${p} / 色序列:${TIERS[tier].name}`, tier >= 3 ? 'log-hot' : '');
 
-          await this.sleep(780, myRunId);
+          await this.sleep(loseKind === 'reach-miss' ? 620 : 760, myRunId);
+        }
+        // 寸止めは必ず激アツ（金）まで煽ってから外す
+        if (loseKind === 'sundome' && tier < 4) {
+          tier = 4;
+          this.setTierUI(tier);
+          this.visuals.setEscalation(tier, 2, true);
+          this.audio.setBgmEscalation(2, tier);
         }
 
         // リーチ突入（左右同図柄停止→中図柄スロー煽り）
         const reachSym = willWin
           ? (tier >= 4 ? SYMBOLS[6] : SYMBOLS[2])
-          : SYMBOLS[1];
+          : nearMiss
+          ? (tier >= 3 ? SYMBOLS[6] : SYMBOLS[2])
+          : [SYMBOLS[1], SYMBOLS[2], SYMBOLS[4]][Math.floor(Math.random() * 3)];
+
         this._stopReel(0, reachSym);
-        await this.sleep(240, myRunId);
+        await this.sleep(220, myRunId);
         this._stopReel(2, reachSym);
         this.setBanner(`🔥 リーチ成立 [${reachSym.num} - ? - ${reachSym.num}] 🔥`);
-        this.audio.playReachRiser(0.95);
+        this.audio.playReachRiser(loseKind === 'reach-miss' ? 0.72 : 0.95);
+        if (tier >= 3) this.visuals.setWarpStage(3);
 
-        // リーチ中シチュエーション抽選（タイマー / 横切りカットイン / エネルギー押し合いバトル）
+        // リーチ外れ（落胆）：高熱でない場合はテンポよくそのまま無音＆グレー化で外す
+        if (loseKind === 'reach-miss' && !hot) {
+          await this.executeReachMiss(myRunId, { fromReach: true, reachSym });
+          this._finishSpinCleanup();
+          return;
+        }
+
+        // リーチ中シチュエーション抽選（タイマー / 押し合いバトル / 横切りカットイン）
         const sitRoll = Math.random();
         if (willWin && sitRoll < 0.30) {
           await this.runCountdownTimers(myRunId, 2);
         } else if (willWin && sitRoll < 0.58) {
           await this.runBeamBattle(myRunId, this.autoMode);
-          await this.runPayoutLoop(myRunId, this.autoMode);
+          await this._settleJackpot(myRunId, { test: item.test });
           this._finishSpinCleanup();
           return;
-        } else if (hot && sitRoll < 0.80) {
+        } else if ((hot || nearMiss) && sitRoll < (loseKind === 'betrayal' ? 0.85 : 0.70)) {
+          // 赤カットイン：期待の裏切りでは高確率で出す（「赤でも外れる」を刷り込む）
           await this.playCutinBreak(myRunId, tier >= 4 ? '覚醒' : '激熱', Math.random() < 0.5);
         } else {
-          await this.sleep(820, myRunId);
+          await this.sleep(760, myRunId);
         }
 
-        // 当落ボタン出現
-        const grade = tier >= 4 ? 'gekiatsu' : tier >= 2 ? 'chance' : 'normal';
+        // 当落ボタン出現（寸止め・裏切りは激アツボタンで押させる）
+        const grade = (tier >= 4 || nearMiss) ? 'gekiatsu' : tier >= 2 ? 'chance' : 'normal';
         const modeRoll = Math.random();
-        const judgeMode = modeRoll < 0.52 ? 'push' : (modeRoll < 0.76 ? 'hold' : 'mash');
+        const judgeMode = (loseKind === 'reach-miss' || nearMiss)
+          ? 'push'
+          : (modeRoll < 0.52 ? 'push' : (modeRoll < 0.76 ? 'hold' : 'mash'));
 
         await this.waitJudge({
           grade,
@@ -6579,10 +9186,7 @@
           } else {
             await this.executeMaAndYakumono(myRunId, reachSym, tier >= 5);
           }
-          // 大当り確定後に確率で報酬上乗せ増殖ループへ！
-          if (Math.random() < 0.55) {
-            await this.runPayoutLoop(myRunId, this.autoMode);
-          }
+          await this._settleJackpot(myRunId, { test: item.test });
         } else if (willWin && willRevive) {
           this.audio.stopBgm();
           this.audio.setSilence(true);
@@ -6591,21 +9195,27 @@
           this.visuals.setBlackout(false);
           this.audio.setSilence(false);
           await this.executeBetrayalAndRevival(myRunId, Math.random() < 0.5 ? 'hazure' : 'normal-blue');
+          await this._settleJackpot(myRunId, { test: item.test });
+        } else if (loseKind === 'sundome') {
+          await this.executeSundome(myRunId, { reachSym });
+        } else if (loseKind === 'betrayal') {
+          if (Math.random() < 0.5) {
+            await this.executeBetrayalSka(myRunId, { reachSym });
+          } else {
+            this.audio.stopBgm();
+            this.audio.setSilence(true);
+            this.visuals.setBlackout(true);
+            await this.sleep(440, myRunId);
+            this.visuals.setBlackout(false);
+            this.audio.setSilence(false);
+            await this.executeBetrayalNoSave(myRunId, {
+              fromSpin: true,
+              mode: Math.random() < 0.5 ? 'hazure' : 'normal-blue',
+              reachSym
+            });
+          }
         } else {
-          this.audio.stopBgm();
-          this.audio.setSilence(true);
-          this.visuals.setBlackout(true);
-          await this.sleep(480, myRunId);
-          this.visuals.setBlackout(false);
-          this.audio.setSilence(false);
-          this.visuals.setEdgePulse(null);
-          this.visuals.setEscalation(0, 0, false);
-          const missSym = SYMBOLS[(SYMBOLS.indexOf(reachSym) + 1) % SYMBOLS.length];
-          this._stopReel(1, missSym);
-          this.audio.playDespair();
-          this.setBanner('ハズレ — 次回転へ');
-          this.log('結果：ハズレ');
-          await this.sleep(920, myRunId);
+          await this.executeReachMiss(myRunId, { fromReach: true, reachSym });
         }
 
         this._finishSpinCleanup();
@@ -6617,9 +9227,15 @@
     _finishSpinCleanup() {
       this.isSpinning = false;
       this.audio.stopBgm();
+      this.audio.setSilence(false);
       this.visuals.setEdgePulse(null);
+      this.visuals.setDespair(false);
+      this.visuals.clearLoseModes();
       this.visuals.setEscalation(0, 0, false);
       this.visuals.setOverdriveLevel(0);
+      this.visuals.setWarpStage(null);
+      this.visuals.pachinko.setAttacker(false);
+      this.inRush = false;
       this._exitSpecialZone();
       this.setPseudoUI(0);
       this.hideCallout();
@@ -6633,7 +9249,7 @@
           this.runNormalSpin();
         }, 680);
       } else {
-        this.setBanner('STANDBY — 右下ハンドルで左打ち / ボタンで次変動');
+        this.setBanner('ドーパミン補充待機中 — 右下ハンドルで左打ち / ボタンで次変動');
       }
     }
 
@@ -7012,6 +9628,7 @@
       this.visuals.triggerShake(32, 650);
       this.visuals.triggerChromatic(720);
       statusEl.textContent = '⚡ 逆転覚醒！！ 敵ビームを完全粉砕！！ ⚡';
+      this.visuals.setWarpStage(4);
       this.setTierUI(5);
       this.visuals.setEscalation(5, 3, true);
 
@@ -7056,6 +9673,7 @@
       this.visuals.setBlackout(false, false);
       this.audio.setSilence(false);
       this.audio.playFreezeReveal();
+      this.visuals.setWarpStage(4);
 
       this.setTierUI(5);
       this.visuals.setEscalation(5, 3, true);
@@ -7158,89 +9776,108 @@
       }
     }
 
-    // 8-5. 報酬の上乗せ・増殖ループ（1500停止→0.8s後ひび割れ→+1500→3000→4500→7500…連打/自動増殖）
-    async runPayoutLoop(myRunId, autoSim = false) {
-      let total = 1500;
-      const increments = [1500, 1500, 3000, 3000, 4500];
-
-      // まず『1500』で一度止まって終了したように見せかける
-      this.audio.stopBgm();
-      this.visuals.setEdgePulse('gold');
-      this.setTierUI(4);
-      this.visuals.setEscalation(2, 0, false);
-      this.showCallout('BONUS RESULT', '1500', '……大当り終了……', 'win-gold', '#ffd23f', 0.92);
-      this.setBanner('BONUS 1500 — 終了…？');
-      this.log('【報酬ループ】1500で一時停止（終了フェイク 0.8秒）', 'log-gold');
-
-      // 0.8秒の静寂フェイク
-      await this.sleep(800, myRunId);
-
-      // 0.8秒後：画面がひび割れて連続増殖スタート！！
+    // 8-5 ＋ 10-3：RUSH（継続率で1連ずつ抽選。上乗せ演出は既存の増殖ループを流用、金額は実額）
+    // 戻り値：RUSH中の当たり回数（0なら即抜け）
+    async runPayoutLoop(myRunId, autoSim = false, opts = {}) {
+      const test = !!opts.test;
       const crackSvg = $('fb-crack-svg');
-      for (let step = 0; step < increments.length; step++) {
-        this.checkAlive(myRunId);
-        const add = increments[step];
-        total += add;
+      let chain = 0;
+      let total = NOJI_ODDS.rushEntryPayout;
 
-        // ひび割れ閃光＋ガラス音＋ステップ上昇音
-        crackSvg.classList.add('show');
-        this.audio.playGlassShatter();
-        this.audio.playPayoutStep(step);
-        this.visuals.triggerFlash(step >= 3 ? '#ff2ef5' : '#ffd23f', 75, 0.82, true, step === 0);
-        this.visuals.triggerChromatic(420);
-        this.visuals.setOverdriveLevel(step + 1);
+      this.inRush = true;
+      this.visuals.pachinko.setRightShoot(true);
+      this.visuals.setWarpStage(4);
+      this.hideCallout();
+      this.audio.playSong('cancan', 0);
+      this.log(`【RUSH】右打ち開始（継続率${Math.round(NOJI_ODDS.rushContinue * 100)}%）`, 'log-rain');
 
-        const sizeScale = 1.0 + step * 0.13;
-        const styleCls = step >= 3 ? 'mega-rainbow' : step >= 2 ? 'win-red' : 'win-gold';
-        this.setTierUI(step >= 3 ? 5 : 4);
-        this.visuals.setEdgePulse(step >= 3 ? 'rainbow' : 'gold');
-        this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.5, 110 + step * 45, step >= 3 ? 5 : 4, step >= 2);
+      try {
+        for (;;) {
+          this.checkAlive(myRunId);
+          // RUSH変動（短い高速変動）
+          this.setTierUI(chain >= 2 ? 5 : 4);
+          this.visuals.setEscalation(chain >= 2 ? 5 : 4, Math.min(3, chain), true);
+          this.visuals.setEdgePulse(chain >= 2 ? 'rainbow' : 'gold');
+          this.setBanner(`RUSH ${chain}連中 — 変動中…`);
+          this._startReelSpin(0, 42);
+          this._startReelSpin(1, 46);
+          this._startReelSpin(2, 44);
+          await this.sleep(1150, myRunId);
 
-        // +1500 / +3000 バッジ表示
-        this.payoutBadge.textContent = `+${add} 上乗せ！！`;
-        this.payoutBadge.classList.remove('pop');
-        void this.payoutBadge.offsetWidth;
-        this.payoutBadge.classList.add('pop');
+          if (!this.lottery.rushContinues()) {
+            // RUSH終了（即抜け含む）：派手さを残さず冷たく止まる
+            this.audio.stopBgm();
+            this._stopReel(0, SYMBOLS[3], { style: 'limp' });
+            await this.sleep(140, myRunId);
+            this._stopReel(2, SYMBOLS[5], { style: 'limp' });
+            await this.sleep(150, myRunId);
+            this._stopReel(1, SYMBOLS[1], { style: 'limp' });
+            this.visuals.setLightDrain(true);
+            this.audio.playHazureDeflate();
+            await this.sleep(700, myRunId);
+            this.visuals.setLightDrain(false);
+            break;
+          }
 
-        this.showCallout(
-          step >= 3 ? '🌈 INFINITE OVERDRIVE 🌈' : '⚡ PAYOUT MULTIPLY ⚡',
-          String(total),
-          `+${add} → ${total} 増殖継続中！！（連打 or 自動継続）`,
-          styleCls,
-          step >= 3 ? '#00f2ff' : '#ffd23f',
-          sizeScale
-        );
-        this.setBanner(`💥 報酬上乗せ！ +${add} → ${total}（サイズ＆粒子増大中！）💥`);
-        this.log(`【報酬増殖】+${add} → ${total} (OVERDRIVE Lv.${step + 1})`, step >= 3 ? 'log-rain' : 'log-gold');
+          chain++;
+          total += NOJI_ODDS.rushHitPayout;
+          const step = Math.min(4, chain - 1);
+          this._stopReel(0, SYMBOLS[6], true);
+          this._stopReel(1, SYMBOLS[6], true);
+          this._stopReel(2, SYMBOLS[6], true);
 
-        await this.sleep(160, myRunId);
-        crackSvg.classList.remove('show');
+          // 上乗せ：ひび割れ閃光＋ガラス音＋ステップ上昇音、歓喜の歌へ切替（連チャンごとに半音キーアップ）
+          crackSvg.classList.add('show');
+          this.audio.playGlassShatter();
+          this.audio.playPayoutStep(step);
+          this.audio.playKyuinBurst(2);
+          this.audio.playSong('joy', chain);
+          this.visuals.triggerFlash(step >= 3 ? '#ff2ef5' : '#ffd23f', 75, 0.82, true, step === 0);
+          this.visuals.triggerChromatic(420);
+          this.visuals.setOverdriveLevel(step + 1);
 
-        // 次の増殖へ：連打（押下）で即継続、または自動継続（0.82秒後）
-        if (step < increments.length - 1) {
+          const sizeScale = 1.0 + step * 0.13;
+          const styleCls = step >= 3 ? 'mega-rainbow' : step >= 2 ? 'win-red' : 'win-gold';
+          this.setTierUI(step >= 2 ? 5 : 4);
+          this.visuals.setEdgePulse(step >= 2 ? 'rainbow' : 'gold');
+          this.visuals.spawnBurst(this.visuals.w * 0.5, this.visuals.h * 0.5, 110 + step * 45, step >= 3 ? 5 : 4, step >= 2);
+
+          this.showCallout(
+            step >= 3 ? '🌈 INFINITE OVERDRIVE 🌈' : '⚡ RUSH HIT ⚡',
+            `${chain}連`,
+            `+${NOJI_ODDS.rushHitPayout.toLocaleString('ja-JP')}pt 上乗せ → RUSH累計 ${total.toLocaleString('ja-JP')}pt`,
+            styleCls,
+            step >= 3 ? '#00f2ff' : '#ffd23f',
+            sizeScale
+          );
+          this.setBanner(`💥 RUSH ${chain}連！ +${NOJI_ODDS.rushHitPayout}pt 上乗せ 💥`);
+          this.log(`【RUSH ${chain}連】+${NOJI_ODDS.rushHitPayout}pt（累計 ${total}pt）`, step >= 3 ? 'log-rain' : 'log-gold');
+
+          await this.sleep(160, myRunId);
+          crackSvg.classList.remove('show');
+          const credit = this._credit(NOJI_ODDS.rushHitPayout, test);
+
+          // 次の変動へ：押下で即継続、または自動継続
           const nextAuto = setTimeout(() => {
             if (this.judgeResolver && myRunId === this.runId) {
               this.judgeResolver({ mode: 'push', autoNext: true });
             }
-          }, autoSim ? 620 : 880);
+          }, autoSim ? 900 : 1500);
           try {
-            await this.waitJudge({
-              grade: step >= 2 ? 'gekiatsu' : 'chance',
-              mode: 'push',
-              myRunId,
-              autoSim: false
-            });
+            await this.waitJudge({ grade: step >= 2 ? 'gekiatsu' : 'chance', mode: 'push', myRunId, autoSim: false });
           } finally {
             clearTimeout(nextAuto);
           }
+          await credit;
+          this.hideCallout();
+          this.audio.playSong('cancan', chain);
         }
+      } finally {
+        this.inRush = false;
+        this.visuals.pachinko.setRightShoot(false);
+        this.visuals.setOverdriveLevel(0);
       }
-
-      this.audio.playFanfare(true);
-      this.visuals.triggerVFlash(2.2);
-      this.setBanner(`🌈 MAX PAYOUT ${total} 到達！！ 🌈`);
-      await this.sleep(1800, myRunId);
-      this.visuals.setOverdriveLevel(0);
+      return chain;
     }
 
     // -----------------------------------------------------------------------
@@ -7336,6 +9973,7 @@
         this.hideCallout();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7350,6 +9988,129 @@
         this.hideCallout();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
+        this.isSpinning = false;
+      } catch (e) { if (e !== CANCELLED) throw e; }
+    }
+
+    // =======================================================================
+    // v3 負け演出 強制テストラッパーメソッド 4種（落差の検証用）
+    // =======================================================================
+    async testLoseHazure() {
+      this.audio.ensure();
+      const myRunId = this.abortCurrent();
+      this.isSpinning = true;
+      try {
+        await this.executeHazureLimp(myRunId, { alreadySpinning: false });
+        this.hideCallout();
+        this.visuals.clearLoseModes();
+        this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
+        this.isSpinning = false;
+      } catch (e) { if (e !== CANCELLED) throw e; }
+    }
+
+    async testLoseReachMiss() {
+      this.audio.ensure();
+      const myRunId = this.abortCurrent();
+      this.isSpinning = true;
+      try {
+        await this.executeReachMiss(myRunId, { fromReach: false });
+        this.hideCallout();
+        this.visuals.clearLoseModes();
+        this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
+        this.isSpinning = false;
+      } catch (e) { if (e !== CANCELLED) throw e; }
+    }
+
+    async testLoseVoidNormal() {
+      this.audio.ensure();
+      const myRunId = this.abortCurrent();
+      this.isSpinning = true;
+      try {
+        await this.executeVoidNormalEnd(myRunId, { alreadySpinning: false });
+        this.hideCallout();
+        this.visuals.clearLoseModes();
+        this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
+        this.isSpinning = false;
+      } catch (e) { if (e !== CANCELLED) throw e; }
+    }
+
+    async testLoseBetrayalNoSave() {
+      this.audio.ensure();
+      const myRunId = this.abortCurrent();
+      this.isSpinning = true;
+      try {
+        await this.executeBetrayalNoSave(myRunId, {
+          fromSpin: false,
+          mode: Math.random() < 0.5 ? 'hazure' : 'normal-blue',
+          reachSym: SYMBOLS[6]
+        });
+        this.hideCallout();
+        this.visuals.setDespair(false);
+        this.visuals.clearLoseModes();
+        this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
+        this.isSpinning = false;
+      } catch (e) { if (e !== CANCELLED) throw e; }
+    }
+
+    // v4：ニアミス2種の強制テスト（寸止め / 期待の裏切り「スカッ」）。抽選・残高には影響しない
+    async _testNearMissLead(myRunId) {
+      const reachSym = SYMBOLS[6];
+      this.setTierUI(3);
+      this.setPseudoUI(1);
+      this.visuals.setEdgePulse('red');
+      this.visuals.setEscalation(3, 1, true);
+      this.audio.startBgm(3, 1);
+      this._startReelSpin(0, 48);
+      this._startReelSpin(1, 52);
+      this._startReelSpin(2, 50);
+      this.setBanner('疑似連 ×2 — 激アツ煽り！！');
+      await this.sleep(520, myRunId);
+      this.setTierUI(4);
+      this.setPseudoUI(2);
+      this.audio.setBgmEscalation(2, 4);
+      this.visuals.setEscalation(4, 2, true);
+      this._stopReel(0, reachSym);
+      await this.sleep(200, myRunId);
+      this._stopReel(2, reachSym);
+      this.visuals.setWarpStage(3);
+      this.audio.playReachRiser(0.7);
+      this.setBanner(`⚡ 激アツリーチ [${reachSym.num} - ? - ${reachSym.num}] ⚡`);
+      await this.sleep(700, myRunId);
+      await this.waitJudge({ grade: 'gekiatsu', mode: 'push', myRunId, autoSim: this.autoMode });
+      return reachSym;
+    }
+
+    async testLoseSundome() {
+      this.audio.ensure();
+      const myRunId = this.abortCurrent();
+      this.isSpinning = true;
+      try {
+        const reachSym = await this._testNearMissLead(myRunId);
+        await this.executeSundome(myRunId, { reachSym });
+        this.hideCallout();
+        this.visuals.clearLoseModes();
+        this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
+        this.isSpinning = false;
+      } catch (e) { if (e !== CANCELLED) throw e; }
+    }
+
+    async testLoseSka() {
+      this.audio.ensure();
+      const myRunId = this.abortCurrent();
+      this.isSpinning = true;
+      try {
+        const reachSym = await this._testNearMissLead(myRunId);
+        await this.executeBetrayalSka(myRunId, { reachSym });
+        this.hideCallout();
+        this.visuals.clearLoseModes();
+        this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7377,6 +10138,7 @@
         await this.playZImpactBreak(myRunId, 'V確定');
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7390,6 +10152,7 @@
         this.hideCallout();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7409,6 +10172,7 @@
         this.hideCallout();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7422,6 +10186,7 @@
         this.hideCallout();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7435,6 +10200,7 @@
         this.hideCallout();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7455,6 +10221,7 @@
         this.audio.stopBgm();
         this._stopAllReelsImmediate();
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7472,6 +10239,7 @@
         this._exitSpecialZone();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7481,10 +10249,14 @@
       const myRunId = this.abortCurrent();
       this.isSpinning = true;
       try {
-        await this.runPayoutLoop(myRunId, false);
+        // テスト：RUSHを実抽選で1回流す（残高・ハマりには影響しない）
+        await this._settleJackpot(myRunId, { test: true, type: 'rush' });
         this.hideCallout();
+        this.audio.stopBgm();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
+        this.visuals.pachinko.setAttacker(false);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7508,6 +10280,7 @@
         this.hideCallout();
         this.visuals.setEdgePulse(null);
         this.visuals.setEscalation(0, 0, false);
+        this.visuals.setWarpStage(null);
         this.isSpinning = false;
       } catch (e) { if (e !== CANCELLED) throw e; }
     }
@@ -7516,13 +10289,28 @@
     // イベントバインド
     // -----------------------------------------------------------------------
     _bindControls() {
-      // 音量スライダー
-      const volSlider = $('volume-slider');
-      const volVal = $('volume-value');
-      volSlider.addEventListener('input', () => {
-        const v = Number(volSlider.value);
-        volVal.textContent = `${v}%`;
-        this.audio.setVolume(v / 100);
+      // 11-3：BGM / SE 音量スライダー＋ミュート
+      const bgmSlider = $('bgm-slider');
+      const bgmVal = $('bgm-value');
+      bgmSlider.addEventListener('input', () => {
+        const v = Number(bgmSlider.value);
+        bgmVal.textContent = `${v}%`;
+        this.audio.setBgmVolume(v / 100);
+      });
+      const seSlider = $('se-slider');
+      const seVal = $('se-value');
+      seSlider.addEventListener('input', () => {
+        const v = Number(seSlider.value);
+        seVal.textContent = `${v}%`;
+        this.audio.setSeVolume(v / 100);
+      });
+      const muteBtn = $('mute-btn');
+      muteBtn.addEventListener('click', () => {
+        this.audio.ensure();
+        const next = !this.audio.muted;
+        this.audio.setMuted(next);
+        muteBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+        muteBtn.textContent = next ? 'ミュート中' : 'ミュート';
       });
 
       // フラッシュ軽減トグル
@@ -7563,6 +10351,14 @@
           this.runNormalSpin();
         }
       });
+
+      // 負け演出 強制テスト（落差の設計）
+      $('test-lose-hazure').addEventListener('click', () => this.testLoseHazure());
+      $('test-lose-reach').addEventListener('click', () => this.testLoseReachMiss());
+      $('test-lose-void').addEventListener('click', () => this.testLoseVoidNormal());
+      $('test-lose-betrayal').addEventListener('click', () => this.testLoseBetrayalNoSave());
+      $('test-lose-sundome').addEventListener('click', () => this.testLoseSundome());
+      $('test-lose-ska').addEventListener('click', () => this.testLoseSka());
 
       // 第6節：フレーム破壊テスト
       $('test-fb-cutin').addEventListener('click', () => this.testFrameBreakCutin());
@@ -7697,6 +10493,18 @@
           this.testSitZone();
         } else if (e.key === 'y' || e.key === 'Y') {
           this.testSitPayout();
+        } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
+          this.testLoseHazure();
+        } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'x' || e.key === 'X')) {
+          this.testLoseReachMiss();
+        } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'c' || e.key === 'C')) {
+          this.testLoseVoidNormal();
+        } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'v' || e.key === 'V')) {
+          this.testLoseBetrayalNoSave();
+        } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'b' || e.key === 'B')) {
+          this.testLoseSundome();
+        } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'n' || e.key === 'N')) {
+          this.testLoseSka();
         }
       });
 
