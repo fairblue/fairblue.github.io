@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="WebSocket URLを入れるだけで接続の可否・エコー往復時間・クローズコードから原因を切り分ける無料診断ツール。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="WebSocket接続診断ツール">
+  <meta property="og:description" content="URLを入れるだけで、WebSocketがなぜつながらないか切り分けてお伝えする無料診断ツール。">
+  <meta property="og:url" content="https://fairblue.github.io/tools/websocket-checker/">
+  <meta property="og:image" content="https://fairblue.github.io/tools/websocket-checker/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>WebSocket接続診断ツール</title>
+  <style>
+    :root {
+      /* 共有土台：固定6トークン（DESIGN.md v2 §2.1 不変契約） */
+      --bg: #F5F5F7;
+      --paper: #FFFFFF;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --line: #D2D2D7;
+      --accent: #0066CC;
+
+      /* Cursor プロファイル固有トークン（DESIGN.md v2 §3.6 実数値＋共有土台床整合） */
+      --p-canvas: #f7f7f4;
+      --p-canvas-soft: #fafaf7;
+      --p-surface-card: #ffffff;
+      --p-surface-strong: #e6e5e0;
+      --p-surface-dark: #26251e;
+      --p-surface-dark-pane: #333129;
+
+      --p-ink: #26251e;
+      --p-body: #5a5852;
+      --p-on-dark: #f7f7f4;
+      --p-on-dark-muted: #cfcdc4;
+      --p-disabled-bg: #e6e5e0;
+      --p-disabled-ink: #5a5852;
+
+      --p-hairline: #e6e5e0;
+      --p-hairline-soft: #efeee8;
+      --p-hairline-strong: #cfcdc4;
+      --p-hairline-dark: #454339;
+      --p-input-border: #807d72;
+
+      --p-primary: #d04200;
+      --p-primary-pressed: #a83500;
+      --p-primary-focus: #f54e00;
+      --p-primary-link: #c23d00;
+      --p-primary-on-dark: #ff8547;
+      --p-on-primary: #ffffff;
+
+      --p-error: #b82449;
+      --p-severity-warning-bg: rgba(184, 50, 36, 0.08);
+      --p-error-on-dark: #ff7b93;
+      --p-success: #1b7a59;
+      --p-success-on-dark: #64d2a3;
+
+      --p-font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      --p-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --p-space-xxs: 4px;
+      --p-space-xs: 8px;
+      --p-space-sm: 12px;
+      --p-space-base: 16px;
+      --p-space-md: 20px;
+      --p-space-lg: 24px;
+      --p-space-xl: 32px;
+      --p-space-xxl: 48px;
+      --p-space-section: 80px;
+
+      --p-radius-xs: 4px;
+      --p-radius-sm: 6px;
+      --p-radius-md: 8px;
+      --p-radius-lg: 12px;
+
+      color-scheme: light;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--p-canvas);
+    }
+
+    body {
+      margin: 0;
+      padding: var(--p-space-xxl) var(--p-space-base) var(--p-space-xxl);
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      line-break: strict;
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-section);
+      width: min(100%, 960px);
+      margin: 0 auto;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1,
+    h2,
+    h3 {
+      color: var(--p-ink);
+      word-break: auto-phrase;
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: -0.325px;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: -0.11px;
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea {
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--p-primary-focus);
+      outline-offset: 2px;
+    }
+
+    /* ボタン共通（Cursor 8px 矩形＋共有土台 44px タップ領域・4状態定義） */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--p-space-sm) var(--p-space-md);
+      border: 1px solid var(--p-primary);
+      border-radius: var(--p-radius-md);
+      background: var(--p-primary);
+      color: var(--p-on-primary);
+      font-family: var(--p-font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: 0;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    button:active:not(:disabled) {
+      border-color: var(--p-primary-pressed);
+      background: var(--p-primary-pressed);
+      color: var(--p-on-primary);
+    }
+
+    .secondary-button {
+      border-color: var(--p-input-border);
+      background: var(--p-surface-card);
+      color: var(--p-ink);
+    }
+
+    .secondary-button:active:not(:disabled) {
+      border-color: var(--p-ink);
+      background: var(--p-surface-strong);
+      color: var(--p-ink);
+    }
+
+    .danger-button {
+      border-color: var(--p-error);
+      background: var(--p-surface-card);
+      color: var(--p-error);
+    }
+
+    .danger-button:active:not(:disabled) {
+      border-color: var(--p-error);
+      background: var(--p-severity-warning-bg);
+      color: var(--p-error);
+    }
+
+    /* Cursor button-download（ink 反転ボタン：レポートコピー用） */
+    .inverse-button {
+      border-color: var(--p-surface-dark);
+      background: var(--p-surface-dark);
+      color: var(--p-on-dark);
+    }
+
+    .inverse-button:active:not(:disabled) {
+      border-color: var(--p-body);
+      background: var(--p-body);
+      color: var(--p-on-dark);
+    }
+
+    button:disabled,
+    .secondary-button:disabled,
+    .danger-button:disabled,
+    .inverse-button:disabled {
+      border-color: var(--p-hairline-strong);
+      background: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      cursor: not-allowed;
+    }
+
+    /* Band 1: ヒーロー（Cursor canvas 開放帯） */
+    #diagnose-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-section);
+    }
+
+    .hero-band {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-base);
+    }
+
+    .hero-band header p {
+      margin-top: var(--p-space-xs);
+      max-width: 42em;
+      color: var(--p-body);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-base);
+    }
+
+    .hero > p:first-child {
+      max-width: 42em;
+      color: var(--p-body);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-space-sm);
+      align-items: center;
+    }
+
+    .sample-notice {
+      padding: var(--p-space-sm) var(--p-space-base);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-md);
+      background: var(--p-surface-card);
+      color: var(--p-body);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    /* Band 2: URL・設定パネル（Cursor surface-card・12px・1px hairline） */
+    .input-card {
+      padding: var(--p-space-lg);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-lg);
+      background: var(--p-surface-card);
+    }
+
+    .input-card h2 {
+      margin-bottom: var(--p-space-md);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--p-space-base);
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field-wide {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      margin-bottom: var(--p-space-xs);
+      color: var(--p-ink);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    input,
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-md);
+      background: var(--p-surface-card);
+      color: var(--p-ink);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    input:focus-visible,
+    textarea:focus-visible {
+      border-color: var(--p-ink);
+    }
+
+    input:disabled,
+    textarea:disabled {
+      border-color: var(--p-hairline-strong);
+      background: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      cursor: not-allowed;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--p-body);
+      opacity: 1;
+    }
+
+    /* 色非依存エラー：枠幅2px化（パディング1px減で文字ずれ防止） */
+    #url-input[aria-invalid="true"] {
+      border: 2px solid var(--p-error);
+      padding: 9px 11px;
+    }
+
+    textarea {
+      min-height: 108px;
+      resize: vertical;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .mono,
+    input[type="url"],
+    input[type="number"],
+    textarea,
+    pre,
+    code {
+      font-family: var(--p-font-mono);
+    }
+
+    code {
+      padding: 2px 6px;
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-xs);
+      background: var(--p-canvas-soft);
+      color: var(--p-ink);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-space-sm);
+      margin-top: var(--p-space-lg);
+    }
+
+    .muted,
+    .note,
+    .field-hint {
+      color: var(--p-body);
+    }
+
+    .note {
+      margin-top: var(--p-space-base);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .message-note {
+      margin-top: var(--p-space-sm);
+      padding: var(--p-space-sm) var(--p-space-base);
+      border: 1px solid var(--p-error);
+      border-radius: var(--p-radius-md);
+      background: var(--p-severity-warning-bg);
+      color: var(--p-error);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .error-box:not([hidden]) {
+      display: flex;
+      align-items: baseline;
+      gap: var(--p-space-xs);
+      margin-top: var(--p-space-sm);
+      padding: var(--p-space-sm) var(--p-space-base);
+      border: 1px solid var(--p-error);
+      border-radius: var(--p-radius-md);
+      background: var(--p-severity-warning-bg);
+      color: var(--p-error);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .error-box:not([hidden])::before {
+      content: "✕";
+      content: "✕" / "";
+      flex: 0 0 auto;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Band 3: 接続の記録・診断結果 */
+    #result-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-lg);
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--p-space-base);
+      padding: var(--p-space-lg) 0;
+      border-top: 1px solid var(--p-hairline);
+      border-bottom: 1px solid var(--p-hairline);
+      color: var(--p-body);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #result-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-xl);
+    }
+
+    /* 3a: 要約パネル — Cursor ink 反転＋唯一の声の大きい3計測値 */
+    .summary {
+      padding: var(--p-space-xl);
+      border: 1px solid var(--p-surface-dark);
+      border-radius: var(--p-radius-lg);
+      background: var(--p-surface-dark);
+      color: var(--p-on-dark);
+    }
+
+    .summary-conclusion {
+      margin-bottom: var(--p-space-lg);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--p-on-dark);
+    }
+
+    .summary-conclusion.good {
+      color: var(--p-success-on-dark);
+    }
+
+    .summary-conclusion.bad {
+      color: var(--p-error-on-dark);
+    }
+
+    .status-bad {
+      color: var(--p-error);
+    }
+
+    .status-good {
+      color: var(--p-success);
+    }
+
+    .status-neutral {
+      color: var(--p-body);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--p-space-base);
+    }
+
+    .metric {
+      min-width: 0;
+      padding: var(--p-space-base);
+      border: 1px solid var(--p-hairline-dark);
+      border-radius: var(--p-radius-md);
+      background: var(--p-surface-dark-pane);
+    }
+
+    .metric-label {
+      display: block;
+      margin-bottom: var(--p-space-xs);
+      color: var(--p-on-dark-muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .metric-value {
+      display: block;
+      color: var(--p-on-dark);
+      font-size: 36px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.72px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    /* 3b: 接続の記録（純白の記録票カード） */
+    .result-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-base);
+    }
+
+    .result-card {
+      padding: var(--p-space-lg);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-lg);
+      background: var(--p-surface-card);
+    }
+
+    /* 3c: 指摘の一覧（クリーム床の開放帯） */
+    .result-open {
+      padding: var(--p-space-xs) 0;
+    }
+
+    /* 3e: 診断レポート（クリーム床の開放帯＋独立 code-block） */
+    .result-open-report {
+      border-top: 1px solid var(--p-hairline);
+      padding-top: var(--p-space-lg);
+    }
+
+    .timeline {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--p-hairline-soft);
+    }
+
+    .timeline li {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: var(--p-space-base);
+      padding: var(--p-space-xs) 0;
+      border-bottom: 1px solid var(--p-hairline-soft);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .timeline-time {
+      color: var(--p-body);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .finding-list {
+      display: grid;
+      gap: var(--p-space-sm);
+    }
+
+    .finding {
+      padding: var(--p-space-base);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-lg);
+      background: var(--p-surface-card);
+      color: var(--p-ink);
+    }
+
+    .finding.severity-critical {
+      border-color: var(--p-error);
+      background: var(--p-error);
+      color: var(--p-on-primary);
+    }
+
+    .finding.severity-critical code {
+      border-color: var(--p-on-primary);
+      background: var(--p-surface-dark);
+      color: var(--p-on-dark);
+    }
+
+    .finding.severity-warning {
+      border: 2px solid var(--p-error);
+      background: var(--p-severity-warning-bg);
+      color: var(--p-error);
+    }
+
+    .finding.severity-warning code {
+      border-color: var(--p-error);
+      background: var(--p-surface-card);
+      color: var(--p-error);
+    }
+
+    .finding.severity-medium {
+      border-color: var(--p-error);
+      background: var(--p-surface-card);
+      color: var(--p-error);
+    }
+
+    .finding.severity-low {
+      border-color: var(--p-input-border);
+      background: var(--p-surface-card);
+      color: var(--p-ink);
+    }
+
+    .finding.severity-good {
+      border-color: var(--p-success);
+      background: var(--p-surface-card);
+      color: var(--p-ink);
+    }
+
+    .finding.severity-good .finding-heading {
+      color: var(--p-success);
+    }
+
+    .finding-heading {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-space-xs);
+      align-items: baseline;
+      margin-bottom: var(--p-space-xs);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .finding-details {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .finding-details span {
+      display: block;
+    }
+
+    .finding-details span + span {
+      margin-top: var(--p-space-xxs);
+    }
+
+    /* Cursor §3.6 ide-pane 文法：純白カード内の応答ペイン */
+    .response-output {
+      margin: 0;
+      padding: var(--p-space-base);
+      border: none;
+      border-radius: var(--p-radius-md);
+      background: var(--p-canvas-soft);
+      color: var(--p-ink);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Cursor §3.6 標準 code-block 文法：クリーム開放帯上の独立コードブロック */
+    #report-output {
+      margin: 0;
+      padding: var(--p-space-md);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-lg);
+      background: var(--p-surface-card);
+      color: var(--p-ink);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--p-space-sm);
+    }
+
+    #copy-feedback {
+      margin: 0;
+    }
+
+    /* Band 4: 接続の前に知っておくこと（純白カード） */
+    .notes-section {
+      padding: var(--p-space-lg);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-lg);
+      background: var(--p-surface-card);
+    }
+
+    .notes-section h2 {
+      margin-bottom: var(--p-space-base);
+    }
+
+    .notes-section ul {
+      margin: 0;
+      padding-left: var(--p-space-md);
+      color: var(--p-body);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .notes-section li + li {
+      margin-top: var(--p-space-sm);
+    }
+
+    /* Band 5: Fake Door（公開用追加：Cursor pricing-tier-featured ink 反転） */
+    .fake-door {
+      padding: var(--p-space-xl);
+      border: 1px solid var(--p-surface-dark);
+      border-radius: var(--p-radius-lg);
+      background: var(--p-surface-dark);
+      color: var(--p-on-dark);
+    }
+
+    .fake-door h2 {
+      color: var(--p-on-dark);
+    }
+
+    .fake-door > p {
+      margin-top: var(--p-space-sm);
+      color: var(--p-on-dark-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .fake-door .price {
+      margin-top: var(--p-space-base);
+      color: var(--p-on-dark);
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: -0.11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fake-door .hint {
+      color: var(--p-on-dark-muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .fake-door a {
+      color: var(--p-primary-on-dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .fake-door a:active {
+      color: var(--p-on-dark);
+    }
+
+    .fake-door a.button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      max-width: 100%;
+      margin-top: var(--p-space-xs);
+      padding: var(--p-space-sm) var(--p-space-md);
+      border: 1px solid var(--p-hairline-dark);
+      border-radius: var(--p-radius-md);
+      background: var(--p-surface-dark-pane);
+      color: var(--p-on-dark);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .fake-door a.button:active {
+      border-color: var(--p-on-dark-muted);
+      background: var(--p-body);
+      color: var(--p-on-dark);
+    }
+
+    .fake-door a.button.primary {
+      border-color: var(--p-primary);
+      background: var(--p-primary);
+      color: var(--p-on-primary);
+    }
+
+    .fake-door a.button.primary:active {
+      border-color: var(--p-primary-pressed);
+      background: var(--p-primary-pressed);
+      color: var(--p-on-primary);
+    }
+
+    .fake-door .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--p-space-xs) var(--p-space-base);
+      margin-top: var(--p-space-base);
+      padding-top: var(--p-space-base);
+      border-top: 1px solid var(--p-hairline-dark);
+    }
+
+    .fake-door .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--p-space-xs) var(--p-space-xxs);
+    }
+
+    /* Band 6: フッター（Cursor canvas 開放帯） */
+    footer {
+      padding: var(--p-space-lg) 0 var(--p-space-xs);
+      border-top: 1px solid var(--p-hairline);
+      color: var(--p-body);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    footer p + p {
+      margin-top: var(--p-space-xs);
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --p-space-section: 48px;
+      }
+
+      body {
+        padding: var(--p-space-lg) var(--p-space-base) var(--p-space-xl);
+      }
+
+      h1 {
+        font-size: 22px;
+        line-height: 1.3;
+        letter-spacing: -0.11px;
+      }
+
+      .input-card,
+      .summary,
+      .result-card,
+      .notes-section,
+      .fake-door {
+        padding: var(--p-space-base);
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field-wide {
+        grid-column: auto;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .metric {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: var(--p-space-xs);
+      }
+
+      .metric-label {
+        margin-bottom: 0;
+      }
+
+      .metric-value {
+        font-size: 26px;
+        line-height: 1.25;
+        letter-spacing: -0.325px;
+      }
+
+      .timeline li {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: var(--p-space-sm);
+      }
+
+      .button-row,
+      .form-actions,
+      .report-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .button-row button,
+      .form-actions button,
+      .report-actions button,
+      .empty-state button,
+      .fake-door a.button {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+
+      button:active {
+        transform: none !important;
+      }
+    }
+
+    @media print {
+      html,
+      body,
+      .page,
+      .summary,
+      .metric,
+      .result-card,
+      .notes-section {
+        background: var(--p-surface-card);
+        color: var(--p-ink);
+      }
+
+      body {
+        padding: 0;
+      }
+
+      .page {
+        width: 100%;
+        gap: var(--p-space-lg);
+      }
+
+      button,
+      #diagnose-form,
+      .fake-door {
+        display: none !important;
+      }
+
+      .summary,
+      .metric,
+      .result-card,
+      .result-open-report,
+      .notes-section {
+        border-color: var(--p-hairline-strong);
+      }
+
+      .summary-conclusion,
+      .metric-label,
+      .metric-value {
+        color: var(--p-ink);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <form id="diagnose-form" novalidate>
+      <div class="hero-band">
+        <header>
+          <h1>WebSocket接続診断ツール</h1>
+          <p>URLを入れると、WebSocketがなぜつながらないか、切り分けてお伝えします。</p>
+        </header>
+
+        <section class="hero" aria-label="診断">
+          <p>接続の可否、アプリ層のエコー応答、クローズコードから、次に確認する手順を整理します。</p>
+          <div class="button-row">
+            <button id="diagnose-button" type="submit">WebSocketに接続して診断する</button>
+            <button id="sample-button" class="secondary-button" type="button">サンプルで試す</button>
+          </div>
+          <p id="sample-notice" class="sample-notice" hidden>localhostサンプルはローカルファイルで開く人向けです。サンプルは、COT204 enshu4-08で実測したChannelsサーバー（Daphne）です。使う前に、ご自身のPCでDaphneを起動してください。サーバーが起動していないと接続できません。</p>
+        </section>
+      </div>
+
+      <section class="input-card" aria-labelledby="input-heading">
+        <h2 id="input-heading">URL・設定</h2>
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="url-input">WebSocket URL</label>
+            <input id="url-input" type="url" value="ws://127.0.0.1:8000/ws/chat/lobby/" placeholder="wss://example.com/socket" required autocomplete="url" aria-describedby="error-box">
+          </div>
+          <div class="field">
+            <label for="subprotocol-input">サブプロトコル（任意）</label>
+            <input id="subprotocol-input" type="text" placeholder="例：chat" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="timeout-input">接続の制限時間（秒）</label>
+            <input id="timeout-input" type="number" value="10" min="1" max="60">
+          </div>
+          <div class="field">
+            <label for="echowait-input">エコーを待つ時間（秒）</label>
+            <input id="echowait-input" type="number" value="5" min="1" max="30">
+          </div>
+          <div class="field field-wide">
+            <label for="message-input">送るメッセージ</label>
+            <textarea id="message-input">{"message": "Hello"}</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="disconnect-button" class="danger-button" type="button" disabled>切断する</button>
+          <button id="reset-button" class="secondary-button" type="button">入力をリセットする</button>
+        </div>
+        <p id="api-limits-note" class="note">ブラウザのWebSocket APIでは、HTTPのステータスコードやレスポンスヘッダーは見えません。診断は「接続できたか・応答が返ったか・クローズコード・かかった時間」から切り分けます。原因の断定ではなく、可能性と次に確認する手順をお伝えします。</p>
+        <p id="credential-note" class="message-note" hidden>URLにユーザー情報が含まれています。診断レポートではユーザー情報を伏せ、保存するときは取り除きます。</p>
+        <div id="error-box" class="error-box" role="alert" hidden></div>
+      </section>
+    </form>
+
+    <section id="result-panel" aria-labelledby="result-heading">
+      <h2 id="result-heading">接続の記録・診断結果</h2>
+      <div id="empty-state" class="empty-state">
+        <p>まだ診断していません。URLを入れて「WebSocketに接続して診断する」を押すと、接続の記録と診断結果がここに表示されます。</p>
+        <button id="empty-sample-button" class="secondary-button" type="button">サンプルで試す</button>
+      </div>
+
+      <div id="result-content" hidden>
+        <div id="summary-panel" class="summary" hidden>
+          <p id="summary-conclusion" class="summary-conclusion"></p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric-label">接続確立までの時間</span>
+              <span id="connect-time-value" class="metric-value mono">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">エコー往復時間</span>
+              <span id="echo-time-value" class="metric-value mono">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">クローズコード</span>
+              <span id="close-code-value" class="metric-value mono">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-section result-card">
+          <h3>接続の記録</h3>
+          <ol id="timeline-list" class="timeline"></ol>
+        </div>
+
+        <div class="result-section result-open">
+          <h3>指摘の一覧</h3>
+          <div id="findings-list" class="finding-list"></div>
+        </div>
+
+        <div id="response-section" class="result-section result-card" hidden>
+          <h3>サーバーからの応答</h3>
+          <pre id="response-output" class="response-output"></pre>
+        </div>
+
+        <div class="result-section result-open-report">
+          <h3>診断レポート</h3>
+          <pre id="report-output"></pre>
+          <div class="report-actions">
+            <button id="copy-button" class="inverse-button" type="button">診断レポートをコピーする</button>
+            <p id="copy-feedback" class="note" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="notes-section" class="notes-section">
+      <h2>接続の前に知っておくこと</h2>
+      <ul>
+        <li>ブラウザではHTTPステータスは見えません（onerrorからは詳細が取れません）。DevToolsのNetworkタブで、ステータスが101になっているか確認してください。</li>
+        <li>ブラウザのWebSocket APIにはpingを送る機能がありません。往復時間はアプリ層のエコー（メッセージを送って返ってくるまでの時間）で測ります。ネットワーク層だけの遅延との切り分けはできません。</li>
+        <li>httpsで配信されたページでは、このツールはループバック宛て以外のws://へは接続しません（混合コンテンツのため、ブラウザがブロックする可能性が高いです）。wss://を使うか、ツールをローカルファイルで開いてください。</li>
+        <li>wss://の証明書の検証はブラウザ任せです。証明書の詳細はこのツールからは見えません。<code>openssl s_client -connect ホスト:443 -servername ホスト</code>で確認できます。</li>
+      </ul>
+    </section>
+
+    <section class="fake-door" aria-labelledby="fake-door-heading">
+      <h2 id="fake-door-heading">このツールを仕事で使う方へ</h2>
+      <p>このページのツールは無料で使えます。有料版（買い切り¥1,000）を準備中です。公開が決まりましたら、登録いただいた方にメールでお知らせします。</p>
+      <p class="price">¥1,000（買い切り・税込）</p>
+      <p class="hint">登録は無料です。料金は発生しません。</p>
+      <p><a class="button primary" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E5%85%AC%E9%96%8B%E6%A1%88%E5%86%85%E5%B8%8C%E6%9C%9B%E3%80%91WebSocket%E6%8E%A5%E7%B6%9A%E8%A8%BA%E6%96%AD%E3%83%84%E3%83%BC%E3%83%AB&amp;body=%E3%83%A1%E3%83%BC%E3%83%AB%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%EF%BC%88%E4%BB%BB%E6%84%8F%EF%BC%89%EF%BC%9A%0D%0AWebSocket%E3%81%AEURL%EF%BC%88%E4%BB%BB%E6%84%8F%E3%80%82token%E3%82%92%E5%90%AB%E3%82%80URL%E3%81%AF%E9%80%81%E3%82%89%E3%81%AA%E3%81%84%E3%81%A7%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%89%EF%BC%9A%0D%0A%E4%BD%95%E3%81%AB%E5%9B%B0%E3%81%A3%E3%81%A6%E3%81%84%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%881%E8%A1%8C%EF%BC%89%EF%BC%9A%0D%0A%C2%A51%2C000%E3%81%A7%E8%B2%B7%E3%81%84%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%88%E3%81%AF%E3%81%84%E3%83%BB%E3%81%84%E3%81%84%E3%81%88%E3%83%BB%E6%A4%9C%E8%A8%8E%E4%B8%AD%EF%BC%89%EF%BC%9A">公開案内への登録（無料）</a></p>
+      <p class="hint">登録メールには「メールアドレス（任意）」「WebSocketのURL（任意。tokenを含むURLは送らないでください）」「何に困っていますか（1行）」「¥1,000で買いますか（はい・いいえ・検討中）」をお書き添えください。</p>
+      <p class="hint">いただいたメールアドレスは、公開のお知らせにだけ使います。</p>
+      <p class="hint nav-links"><a href="../index.html">無料ツール一覧へ戻る</a><a href="https://fairblue.github.io/">ポートフォリオトップへ</a></p>
+    </section>
+
+    <footer>
+      <p>入力内容と選択はこのブラウザのlocalStorageに保存され、外部に送信されることはありません（アクセス計測タグを除く）。接続先のサーバーへは、入力したURLへのWebSocket接続と、送るメッセージだけが送られます。</p>
+      <p>アクセス数の計測にGoatCounterを使っています。</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "ws-checker-v1";
+      var DEFAULT_URL = "ws://127.0.0.1:8000/ws/chat/lobby/";
+      var DEFAULT_MESSAGE = '{"message": "Hello"}';
+      var $ = function (id) { return document.getElementById(id); };
+      var urlInput = $("url-input");
+      var protocolInput = $("subprotocol-input");
+      var timeoutInput = $("timeout-input");
+      var echoWaitInput = $("echowait-input");
+      var messageInput = $("message-input");
+      var disconnectButton = $("disconnect-button");
+      var errorBox = $("error-box");
+      var activeRun = null;
+      var runCounter = 0;
+      var latestRunId = 0;
+      // 復元したURLにユーザー情報が含まれていた場合に true。保存時に取り除
+      // かれたため今のURLにはないが、注意書きは出し続ける。URLの入力で解除。
+      var restoredHadCredentials = false;
+      var currentResult = null;
+      var SENSITIVE_PARAM = /(token|auth|key|secret|session|password|jwt|sig|signature|credential|ticket)/i;
+
+      function now() {
+        return typeof performance !== "undefined" && performance && typeof performance.now === "function"
+          ? performance.now()
+          : Date.now();
+      }
+
+      function elapsed(run) {
+        return Math.max(0, Math.round(now() - run.startedAt));
+      }
+
+      function hasCredentials(value) {
+        try {
+          var parsed = new URL(value);
+          return Boolean(parsed.username || parsed.password);
+        } catch (error) {
+          return /\/\/[^/]*@/.test(String(value));
+        }
+      }
+
+      function sanitizeUrlForStorage(value) {
+        try {
+          var parsed = new URL(String(value).trim());
+          parsed.username = "";
+          parsed.password = "";
+          parsed.hash = "";
+          var keys = [];
+          parsed.searchParams.forEach(function (unused, key) {
+            if (SENSITIVE_PARAM.test(key)) {
+              keys.push(key);
+            }
+          });
+          keys.forEach(function (key) {
+            parsed.searchParams.delete(key);
+          });
+          return parsed.href;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function sanitizeUrlForDisplay(value) {
+        try {
+          var parsed = new URL(String(value).trim());
+          if (parsed.username || parsed.password) {
+            parsed.username = "***";
+            parsed.password = "***";
+          }
+          parsed.hash = "";
+          var keys = [];
+          parsed.searchParams.forEach(function (unused, key) {
+            if (SENSITIVE_PARAM.test(key)) {
+              keys.push(key);
+            }
+          });
+          keys.forEach(function (key) {
+            parsed.searchParams.delete(key);
+          });
+          return parsed.href;
+        } catch (error) {
+          var shown = String(value).replace(/(\/\/)[^/@\s]*@/, "$1***:***@");
+          var hashIndex = shown.indexOf("#");
+          if (hashIndex !== -1) {
+            shown = shown.slice(0, hashIndex);
+          }
+          var queryIndex = shown.indexOf("?");
+          if (queryIndex !== -1) {
+            var base = shown.slice(0, queryIndex);
+            var kept = shown.slice(queryIndex + 1).split("&").filter(function (pair) {
+              var key = pair.split("=")[0];
+              try {
+                key = decodeURIComponent(key);
+              } catch (unused) {
+              }
+              return !SENSITIVE_PARAM.test(key);
+            });
+            shown = kept.length ? base + "?" + kept.join("&") : base;
+          }
+          return shown;
+        }
+      }
+
+      function sanitizeSubprotocolForStorage(value) {
+        var raw = String(value || "").trim();
+        if (!raw) {
+          return "";
+        }
+        // サブプロトコルでトークンを渡す実装があるため、機密情報に見える値は保存しません。
+        if (/(token|auth|key|secret|session|password|jwt|bearer)/i.test(raw)) {
+          return "";
+        }
+        // 32文字以上の値は、文字の種類を問わず保存しません（base64の鍵など
+        // `+`・`.`・`=` を含むトークンも漏らさないため）。ふつうのサブプロト
+        // コル名（chat・graphql-ws など）は32文字より短いため残ります。
+        if (raw.length >= 32) {
+          return "";
+        }
+        if (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(raw)) {
+          return "";
+        }
+        return raw;
+      }
+
+      function validateUrl(value) {
+        var raw = String(value || "").trim();
+        if (/^https?:\/\//i.test(raw)) {
+          return "WebSocketのURLではありません。http(s):// を ws(s):// に直してください。";
+        }
+        if (!/^wss?:\/\//i.test(raw)) {
+          return "URLの形式が正しくありません。ws:// または wss:// で始まるURLを入れてください。";
+        }
+        try {
+          var parsed = new URL(raw);
+          if (!parsed.hostname) {
+            return "URLの形式が正しくありません。ws:// または wss:// で始まるURLを入れてください。";
+          }
+        } catch (error) {
+          return "URLの形式が正しくありません。ws:// または wss:// で始まるURLを入れてください。";
+        }
+        return null;
+      }
+
+      function isLoopbackHost(hostname) {
+        var host = String(hostname || "").toLowerCase();
+        if (host === "localhost" || host === "[::1]") {
+          return true;
+        }
+        var parts = host.split(".");
+        return parts.length === 4 && parts[0] === "127" && parts.every(function (p) {
+          return /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255;
+        });
+      }
+
+      function isMixedContentBlocked(pageProtocol, value) {
+        if (pageProtocol !== "https:") {
+          return false;
+        }
+        var raw = String(value || "").trim();
+        if (!/^ws:\/\//i.test(raw)) {
+          return false;
+        }
+        try {
+          // ループバック宛て（localhost・127.0.0.0/8・[::1]）は、Mixed Content
+          // 仕様では信頼できる宛先として扱われるため、先に止めずに接続を試す。
+          // ブラウザによってはブロックされる場合もある。その結果はブラウザに任せる。
+          if (isLoopbackHost(new URL(raw).hostname)) {
+            return false;
+          }
+        } catch (error) {
+          // 解析できないURLはD1で止めるため、ここではブロックしない。
+          return false;
+        }
+        return true;
+      }
+
+      function closeCodeMeaning(code) {
+        var meanings = {
+          1000: "正常終了",
+          1001: "going away（サーバー停止・ページ遷移等）",
+          1002: "プロトコルエラー",
+          1003: "未対応データ",
+          1005: "コードなしの終了（Closeフレームにコードがなかった）",
+          1006: "異常終了（Closeフレームを受信できなかった）",
+          1007: "不正UTF-8",
+          1008: "ポリシー違反",
+          1009: "メッセージ過大",
+          1010: "必須拡張未交渉",
+          1011: "サーバー内部エラー",
+          1012: "サービス再起動",
+          1013: "再試行の要求",
+          1014: "ゲートウェイ／プロキシのエラー",
+          1015: "TLSハンドシェイク失敗"
+        };
+        return Object.prototype.hasOwnProperty.call(meanings, code) ? meanings[code] : "未定義のコードです";
+      }
+
+      function finding(severity, title, what, where, why, next) {
+        var symbols = {
+          critical: "×",
+          warning: "！",
+          medium: "△",
+          low: "–",
+          good: "○"
+        };
+        var labels = {
+          critical: "重大",
+          warning: "警告",
+          medium: "注意",
+          low: "参考",
+          good: "良好"
+        };
+        return {
+          severity: severity,
+          label: labels[severity] || "参考",
+          symbol: symbols[severity] || "–",
+          title: title,
+          lines: [
+            "何が：" + what,
+            "どこで：" + where,
+            "なぜ：" + why,
+            "次に確認すること：" + next
+          ]
+        };
+      }
+
+      function buildFindings(observations) {
+        var o = observations || {};
+        var list = [];
+        var opened = Boolean(o.opened);
+        var elapsedAtClose = Number(o.elapsedAtClose);
+        var code = o.closeCode === null || typeof o.closeCode === "undefined" ? null : Number(o.closeCode);
+
+        if (o.invalidReason) {
+          if (o.invalidKind === "mixed") {
+            list.push(finding(
+              "critical",
+              "混合コンテンツでブロックされる可能性があります",
+              "このページは https で開かれているため、ws:// への接続はブラウザがブロックする可能性が高いです。",
+              "入力されたURLです。",
+              "https のページから平文の ws:// へ接続することは、混合コンテンツとしてブラウザがブロックすることが多いです。ループバック宛て（localhost・127.0.0.1・[::1]）はブラウザによってはつながる場合があります（今回の宛先はループバックではありません）。",
+              "wss:// のURLを使うか、このツールをローカルファイルとして開いてください。"
+            ));
+          } else {
+            list.push(finding(
+              "critical",
+              "URLを確認してください",
+              o.invalidReason,
+              "入力されたURLです。",
+              "WebSocket接続にはws://またはwss://で始まる有効なURLが必要です。",
+              "URLの形式を直してから、もう一度診断してください。"
+            ));
+          }
+          return list;
+        }
+
+        if (o.constructionFailed) {
+          var constructionWhy = "URLまたはサブプロトコルの形式に問題がある可能性があります。";
+          if (typeof location !== "undefined" && location.protocol === "https:" && /^ws:\/\//i.test(String(o.url || ""))) {
+            constructionWhy += "https のページから ws:// へ接続しようとした場合、ブラウザが混合コンテンツとしてブロックした可能性もあります。";
+          }
+          list.push(finding(
+            "critical",
+            "WebSocketを開始できませんでした",
+            "ブラウザがWebSocketを作れませんでした。",
+            "WebSocketの生成時です。",
+            constructionWhy,
+            "URLとサブプロトコルの形式を確認してください。"
+          ));
+          return list;
+        }
+
+        if (o.connectTimedOut) {
+          list.push(finding(
+            "critical",
+            "接続が制限時間を超えました",
+            "制限時間内に接続が確立しませんでした。",
+            "接続開始から制限時間（" + (Number.isFinite(Number(o.connectTimeoutSec)) ? Math.round(Number(o.connectTimeoutSec)) : "不明") + " 秒）が経過した時点です。",
+            "ファイアウォールによるドロップ、プロキシの遮断、サーバーの無応答などの可能性があります。ブラウザのタイムアウト値は実装依存です。",
+            "nc -vz ホスト ポート でTCPの到達を確認してください。"
+          ));
+        } else if (o.immediateFailure && !opened && !o.closedByTool) {
+          list.push(finding(
+            "critical",
+            "接続がすぐに切れました",
+            "接続開始から1秒未満でerrorの後にcloseしました。",
+            "接続開始から" + (Number.isFinite(elapsedAtClose) ? Math.round(elapsedAtClose) : "不明") + " ms の時点です。ハンドシェイクが終わるまでのどこかの段階（DNS・TCP・TLS・ハンドシェイク）です。",
+            "DNSの解決失敗・TCPの接続拒否・TLS証明書のエラー・サーバーがWebSocket未対応・プロキシの遮断などが考えられます。ブラウザのAPIではどれかを特定できません。",
+            "(1) Upgradeヘッダーを付けたリクエストをcurlで送って応答を確認する。(2) DevToolsのNetworkタブで、ステータスが101になっているか確認する。(3) サーバーのログを確認する。"
+          ));
+        }
+
+        if (opened) {
+          list.push(finding(
+            "good",
+            "接続が確立しました",
+            "ハンドシェイクは成功しました（ブラウザがSec-WebSocket-Acceptを内部で検証済みです）。",
+            "WebSocketのopenイベントです。接続確立まで" + (Number.isFinite(Number(o.connectMs)) ? Math.round(Number(o.connectMs)) : "不明") + " ms でした。",
+            "ブラウザのWebSocket APIで接続が確立したためです。HTTPステータスコードを確認したという意味ではありません。",
+            "エコーの応答を確認してください。応答が返れば、サーバーのアプリまで届いています。"
+          ));
+        } else if (!o.connectTimedOut && !o.immediateFailure && o.errorSeen && !o.closedByTool) {
+          list.push(finding(
+            "warning",
+            "接続エラーが発生しました",
+            "接続中にerrorイベントが発生しました。",
+            "WebSocket接続またはハンドシェイクの過程です。",
+            "ブラウザのAPIからエラーの詳細やHTTPステータスは分からないため、原因は特定できません。",
+            "DevToolsのNetworkタブとサーバーのログを確認してください。"
+          ));
+        }
+
+        if (o.echoReceived) {
+          list.push(finding(
+            "good",
+            "エコーの応答が返りました",
+            "送った内容と同じ応答が返りました。",
+            "送信したメッセージに対するmessageイベントです。往復時間は" + Math.round(Number(o.echoMs) || 0) + " ms でした。",
+            "サーバーのアプリが応答した証拠です。これはprotocolのping/pongではなく、アプリ層のエコーです。ネットワーク層だけの遅延との切り分けはできません。",
+            "必要に応じて、サーバー側のメッセージ処理時間とネットワーク経路を別々に確認してください。"
+          ));
+        } else if (opened && o.echoWaitExpired && o.nonEchoResponse) {
+          list.push(finding(
+            "warning",
+            "応答はありましたが、エコーではありません",
+            "サーバーからメッセージは届きましたが、送った内容と一致しませんでした。",
+            "接続確立後のアプリ層メッセージ処理です。エコー待ち時間（" + (Number.isFinite(Number(o.echoWaitSec)) ? Math.round(Number(o.echoWaitSec)) : "不明") + " 秒）が経過した時点です。",
+            "サーバーがメッセージを加工して返す実装（JSONの整形・フィールドの追加など）の可能性があります。エコーとして数えていないため、往復時間は測れていません。",
+            "サーバーが返す内容の仕様を確認してください。送るメッセージを、サーバーが返す形式に合わせてみてください。"
+          ));
+        } else if (opened && o.echoWaitExpired) {
+          list.push(finding(
+            "warning",
+            "エコーの応答がありません",
+            "接続はできましたが、エコーの応答がありませんでした。",
+            "接続確立後、エコー待ち時間（" + (Number.isFinite(Number(o.echoWaitSec)) ? Math.round(Number(o.echoWaitSec)) : "不明") + " 秒）が経過した時点です。",
+            "サーバーはハンドシェイクしましたが、アプリが応答していない可能性があります。",
+            "コンシューマーのルーティング・メッセージの処理・サブプロトコルの不一致を確認してください。"
+          ));
+        } else if (opened && o.closedBeforeEcho && !o.closedByTool) {
+          list.push(finding(
+            "warning",
+            "応答前に接続が閉じました",
+            "接続はできましたが、エコー応答を受け取る前に接続が閉じました。",
+            "接続確立後のアプリ層メッセージ処理です。",
+            "サーバーが応答前に切断した可能性があります。",
+            "サーバーのメッセージ処理と切断ログを確認してください。"
+          ));
+        }
+
+        if (o.errorSeen && code === 1006 && !opened && !o.closedByTool) {
+          list.push(finding(
+            "medium",
+            "ハンドシェイク失敗の可能性があります",
+            "errorの後にクローズコード1006で閉じました。",
+            "接続またはハンドシェイクの過程です。",
+            "このイベント順序やコードはブラウザ実装依存で、この順で1006になることは多いですが、ハンドシェイクの失敗とは限りません。HTTPステータスはこのツールからは見えません。",
+            "DevToolsのNetworkタブでステータスを確認してください。"
+          ));
+        }
+
+        if (code !== null && Number.isFinite(code) && !o.closedByTool) {
+          var closeSeverity = code === 1000 ? "low" : ((code === 1006 || code === 1011) ? "warning" : "medium");
+          var closeText = "クローズコード" + code + "は「" + closeCodeMeaning(code) + "」です。";
+          if (code === 1006) {
+            closeText += "原因はこのコードからは分かりません。";
+          }
+          if (o.closeReason) {
+            closeText += " reason：" + String(o.closeReason);
+          }
+          list.push(finding(
+            closeSeverity,
+            "クローズコード：" + code,
+            closeText,
+            "WebSocketのcloseイベントです。クローズコードは" + code + "です。",
+            code === 1000 ? "正常終了を示すコードです。" : "コードだけでは切断の背景を確定できない場合があります。",
+            code === 1000 ? "通常は追加対応不要です。" : "切断した時点のサーバーログと、必要に応じてDevToolsのNetworkタブを確認してください。"
+          ));
+        }
+
+        if (o.requestedProtocol) {
+          if (o.selectedProtocol) {
+            list.push(finding(
+              "low",
+              "サブプロトコルが選択されました",
+              "サーバーが選んだサブプロトコルは「" + String(o.selectedProtocol) + "」です。",
+              "接続確立後のsocket.protocolです。",
+              "指定したサブプロトコルのうち、サーバーが選択した値が返されています。",
+              "クライアントとサーバー双方のプロトコル設定を確認してください。"
+            ));
+          } else if (opened) {
+            list.push(finding(
+              "medium",
+              "サブプロトコルが選択されませんでした",
+              "サブプロトコルを指定しましたが、サーバーは選びませんでした。",
+              "接続確立後のsocket.protocolです。",
+              "接続自体は確立しましたが、選択されたサブプロトコルは空です。",
+              "サーバーが要求するサブプロトコルと、クライアントの指定を確認してください。"
+            ));
+          }
+        }
+
+        return list;
+      }
+
+      function formatMetric(value) {
+        return value === null || typeof value === "undefined" || !Number.isFinite(Number(value))
+          ? "—"
+          : Math.round(Number(value)) + " ms";
+      }
+
+      function buildReport(result) {
+        var r = result || {};
+        var obs = r.observations || {};
+        var findings = Array.isArray(r.findings) ? r.findings : buildFindings(obs);
+        var lines = [
+          "WebSocket接続診断レポート",
+          "日時：" + (r.date || new Date().toISOString()),
+          "URL：" + sanitizeUrlForDisplay(r.url || ""),
+          "接続の結果：" + (obs.invalidReason ? "接続を開始しませんでした" : (obs.userDisconnected && !obs.echoReceived ? "利用者が切断しました" : (obs.opened ? "接続できました" : "接続できませんでした"))),
+          "接続確立までの時間：" + formatMetric(obs.connectMs),
+          "エコー往復時間：" + formatMetric(obs.echoMs),
+          "クローズコード：" + (obs.closeCode === null || typeof obs.closeCode === "undefined" ? "—" : obs.closeCode + " " + closeCodeMeaning(Number(obs.closeCode))),
+          "",
+          "[観測事実]"
+        ];
+
+        if (obs.invalidReason) {
+          lines.push("- 接続を開始しませんでした。");
+        } else if (obs.userDisconnected && !obs.echoReceived) {
+          lines.push("- 利用者が切断しました。");
+          if (obs.opened) {
+            lines.push("- 接続開始から " + Math.round(Number(obs.connectMs) || 0) + " ms で接続が確立しました。");
+          }
+        } else if (obs.opened) {
+          lines.push("- 接続開始から " + Math.round(Number(obs.connectMs) || 0) + " ms で接続が確立しました。");
+        } else if (obs.connectTimedOut) {
+          lines.push("- ツール側で設定した制限時間内に接続が確立しませんでした。");
+        } else if (obs.errorSeen) {
+          lines.push("- 接続中にerrorイベントを観測しました。ブラウザAPIから詳細は取得できません。");
+        } else {
+          lines.push("- 接続は確立しませんでした。");
+        }
+
+        if (obs.echoReceived) {
+          lines.push("- 送信から " + Math.round(Number(obs.echoMs) || 0) + " ms で応答を受け取りました。");
+        } else if (obs.opened && obs.echoWaitExpired && obs.nonEchoResponse) {
+          lines.push("- 設定したエコー待ち時間内に、送った内容と一致する応答は受け取りませんでした。サーバーからのメッセージはありました。");
+        } else if (obs.opened && obs.echoWaitExpired) {
+          lines.push("- 設定したエコー待ち時間内に応答を受け取りませんでした。");
+        }
+        if (obs.closeCode !== null && typeof obs.closeCode !== "undefined") {
+          // 説明文は括弧を含みうるため、コードの括弧の中には入れず、文として続ける。
+          // ツールが閉じたことは別の文で書く（括弧を2つ続けないため）。
+          var closeLine = "- closeイベントのコードは " + obs.closeCode + " でした。" + closeCodeMeaning(Number(obs.closeCode)) + "。";
+          if (obs.closedByTool) {
+            closeLine += "ツールが閉じた後のコードです。";
+          }
+          lines.push(closeLine);
+        }
+        if (obs.selectedProtocol) {
+          lines.push("- サーバーが選んだサブプロトコルは " + String(obs.selectedProtocol) + " でした。");
+        } else if (obs.requestedProtocol && obs.opened) {
+          lines.push("- サブプロトコルを指定しましたが、socket.protocolは空でした。");
+        }
+
+        lines.push("", "[指摘]");
+        if (!findings.length) {
+          lines.push("- 指摘はありません。");
+        } else {
+          findings.forEach(function (item) {
+            var detail = item.lines && item.lines[0] ? item.lines[0].replace(/^何が：/, "") : item.title;
+            lines.push("- [" + item.label + "] " + detail);
+          });
+        }
+
+        lines.push(
+          "",
+          "[このツールでは分からないこと]",
+          "- HTTPのステータスコードとレスポンスヘッダーはブラウザAPIからは見えません。",
+          "- protocolのping/pongは送れません。往復時間はアプリ層のエコーです。"
+        );
+        return lines.join("\n");
+      }
+
+      function saveSettings() {
+        try {
+          var safeUrl = sanitizeUrlForStorage(urlInput.value);
+          if (!safeUrl) {
+            return;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            url: safeUrl,
+            subprotocol: sanitizeSubprotocolForStorage(protocolInput.value),
+            timeout: timeoutInput.value,
+            echowait: echoWaitInput.value,
+            hadCredentials: hasCredentials(urlInput.value)
+          }));
+        } catch (error) {
+          // localStorageが使えない環境では保存しません。
+        }
+      }
+
+      function restoreSettings() {
+        try {
+          var stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) {
+            return;
+          }
+          var settings = JSON.parse(stored);
+          if (!settings || typeof settings !== "object") {
+            return;
+          }
+          if (typeof settings.url === "string") {
+            var safe = sanitizeUrlForStorage(settings.url);
+            if (safe) {
+              urlInput.value = safe;
+            }
+            if (settings.hadCredentials) {
+              restoredHadCredentials = true;
+            }
+          }
+          if (typeof settings.subprotocol === "string") {
+            protocolInput.value = sanitizeSubprotocolForStorage(settings.subprotocol);
+          }
+          if (settings.timeout) {
+            timeoutInput.value = settings.timeout;
+          }
+          if (settings.echowait) {
+            echoWaitInput.value = settings.echowait;
+          }
+        } catch (error) {
+          // 保存データが壊れている場合は既定値で続行します。
+        }
+      }
+
+      function setError(message) {
+        errorBox.textContent = message || "";
+        errorBox.hidden = !message;
+        if (message) {
+          urlInput.setAttribute("aria-invalid", "true");
+        } else if (typeof urlInput.removeAttribute === "function") {
+          urlInput.removeAttribute("aria-invalid");
+        } else {
+          urlInput.setAttribute("aria-invalid", "false");
+        }
+      }
+
+      function setCredentialNotice() {
+        var note = $("credential-note");
+        if (hasCredentials(urlInput.value)) {
+          note.textContent = "URLにユーザー情報が含まれています。診断レポートではユーザー情報を伏せ、保存するときは取り除きます。";
+          note.hidden = false;
+        } else if (restoredHadCredentials) {
+          note.textContent = "保存されたURLにはユーザー情報が含まれていました。診断レポートではユーザー情報を伏せ、保存するときは取り除きます。";
+          note.hidden = false;
+        } else {
+          note.hidden = true;
+        }
+      }
+
+      function addTimeline(run, text, at) {
+        run.timeline.push({ at: typeof at === "number" ? at : elapsed(run), text: text });
+      }
+
+      function clearRunTimers(run) {
+        if (run.connectTimer !== null) {
+          clearTimeout(run.connectTimer);
+          run.connectTimer = null;
+        }
+        if (run.echoTimer !== null) {
+          clearTimeout(run.echoTimer);
+          run.echoTimer = null;
+        }
+      }
+
+      function closeSocket(run) {
+        if (!run.socket || run.closeRequested) {
+          return;
+        }
+        run.closeRequested = true;
+        run.closedByTool = true;
+        try {
+          run.socket.close(1000);
+        } catch (error) {
+          // closeに失敗しても、診断結果は保持します。
+        }
+      }
+
+      function finishRun(run, closeConnection) {
+        if (run.finished) {
+          if (closeConnection) {
+            closeSocket(run);
+          }
+          return;
+        }
+        run.finished = true;
+        run.state = "done";
+        clearRunTimers(run);
+        if (closeConnection) {
+          closeSocket(run);
+        }
+        if (activeRun === run) {
+          activeRun = null;
+        }
+        disconnectButton.disabled = true;
+        run.observations = makeObservations(run);
+        addTimeline(run, "診断を終了しました");
+        renderResult(run);
+      }
+
+      function renderResult(run) {
+        currentResult = run;
+        $("empty-state").hidden = true;
+        $("result-content").hidden = false;
+        $("summary-panel").hidden = false;
+
+        var summary = $("summary-conclusion");
+        if (run.observations && run.observations.invalidReason) {
+          if (run.observations.invalidKind === "mixed") {
+            summary.textContent = "接続を開始しませんでした。ループバック宛て以外の ws:// へは接続しません。";
+          } else {
+            summary.textContent = "接続を開始しませんでした。URLを確認してください。";
+          }
+          summary.className = "summary-conclusion bad";
+        } else if (run.userDisconnected && !run.echoReceived) {
+          if (run.opened) {
+            summary.textContent = "接続できました。利用者が切断したため、エコーの応答は確認していません。";
+            summary.className = "summary-conclusion good";
+          } else {
+            summary.textContent = "接続する前に切断しました。";
+            summary.className = "summary-conclusion bad";
+          }
+        } else if (run.opened) {
+          summary.textContent = run.echoReceived
+            ? "接続できました。エコーの往復は " + Math.round(run.echoMs) + " ms でした。"
+            : (run.nonEchoResponse
+              ? "接続できました。サーバーからのメッセージはありましたが、送った内容と一致するエコーは確認できませんでした。"
+              : "接続できました。エコーの応答は確認できませんでした。");
+          summary.className = "summary-conclusion good";
+        } else {
+          summary.textContent = "接続できませんでした。原因はこの画面だけでは特定できません。";
+          summary.className = "summary-conclusion bad";
+        }
+
+        $("connect-time-value").textContent = formatMetric(run.connectMs);
+        $("echo-time-value").textContent = formatMetric(run.echoMs);
+        $("close-code-value").textContent = run.closeCode === null ? "—" : String(run.closeCode);
+
+        var timeline = $("timeline-list");
+        var sorted = run.timeline.slice().sort(function (a, b) { return a.at - b.at; });
+        var timelineNodes = [];
+        sorted.forEach(function (entry) {
+          var li = document.createElement("li");
+          var time = document.createElement("span");
+          var text = document.createElement("span");
+          time.className = "timeline-time mono";
+          time.textContent = "+" + Math.max(0, Math.round(entry.at)) + " ms";
+          text.textContent = entry.text;
+          li.appendChild(time);
+          li.appendChild(text);
+          timelineNodes.push(li);
+        });
+        timeline.replaceChildren.apply(timeline, timelineNodes);
+
+        var findings = buildFindings(run.observations);
+        run.findings = findings;
+        var findingsContainer = $("findings-list");
+        var findingNodes = [];
+        findings.forEach(function (item) {
+          var article = document.createElement("article");
+          article.className = "finding severity-" + item.severity;
+          var heading = document.createElement("div");
+          heading.className = "finding-heading";
+          var symbol = document.createElement("span");
+          symbol.textContent = item.symbol + " [" + item.label + "]";
+          var title = document.createElement("span");
+          title.textContent = item.title;
+          heading.appendChild(symbol);
+          heading.appendChild(title);
+          article.appendChild(heading);
+          var details = document.createElement("p");
+          details.className = "finding-details";
+          item.lines.forEach(function (line, lineIndex) {
+            var lineNode = document.createElement("span");
+            if (lineIndex === 1) {
+              // 「どこで」の行の数字は観測値なので、等幅（code要素）で出す。
+              String(line).split(/(\d+)/g).forEach(function (part) {
+                if (/^\d+$/.test(part)) {
+                  var codeNode = document.createElement("code");
+                  codeNode.textContent = part;
+                  lineNode.appendChild(codeNode);
+                } else if (part) {
+                  lineNode.appendChild(document.createTextNode(part));
+                }
+              });
+            } else {
+              lineNode.textContent = line;
+            }
+            details.appendChild(lineNode);
+          });
+          article.appendChild(details);
+          findingNodes.push(article);
+        });
+        findingsContainer.replaceChildren.apply(findingsContainer, findingNodes);
+
+        var responseSection = $("response-section");
+        responseSection.hidden = !run.responseReceived;
+        if (run.responseReceived) {
+          $("response-output").textContent = run.responseText;
+        }
+
+        $("report-output").textContent = buildReport({
+          url: run.url,
+          date: run.date,
+          observations: run.observations,
+          findings: findings
+        });
+      }
+
+      function makeObservations(run) {
+        return {
+          opened: run.opened,
+          connectMs: run.connectMs,
+          echoReceived: run.echoReceived,
+          echoMs: run.echoMs,
+          closeCode: run.closeCode,
+          closeReason: run.closeReason,
+          errorSeen: run.errorSeen,
+          connectTimedOut: run.connectTimedOut,
+          immediateFailure: Boolean(run.errorSeen && run.closeCode !== null && run.elapsedAtClose < 1000),
+          elapsedAtClose: run.elapsedAtClose,
+          echoWaitExpired: run.echoWaitExpired,
+          closedBeforeEcho: run.closedBeforeEcho,
+          nonEchoResponse: Boolean(run.nonEchoResponse),
+          constructionFailed: Boolean(run.constructionFailed),
+          requestedProtocol: run.requestedProtocol,
+          selectedProtocol: run.selectedProtocol,
+          invalidReason: run.invalidReason || "",
+          invalidKind: run.invalidKind || "",
+          closedByTool: Boolean(run.closedByTool),
+          userDisconnected: Boolean(run.userDisconnected),
+          echoWaitSec: run.echoWaitSec,
+          connectTimeoutSec: run.connectTimeoutSec,
+          url: run.url || ""
+        };
+      }
+
+      function updateRunObservations(run) {
+        run.observations = makeObservations(run);
+        renderResult(run);
+      }
+
+      function finishInvalid(url, message, kind) {
+        var run = {
+          // 無効URLの診断にも実行IDを振る。こうしないと、直前の診断の
+          // 遅れた close がこの結果を上書きしてしまう。
+          id: ++runCounter,
+          url: url,
+          date: new Date().toISOString(),
+          startedAt: now(),
+          timeline: [],
+          opened: false,
+          connectMs: null,
+          echoReceived: false,
+          echoMs: null,
+          closeCode: null,
+          closeReason: "",
+          errorSeen: false,
+          connectTimedOut: false,
+          echoWaitExpired: false,
+          closedBeforeEcho: false,
+          requestedProtocol: "",
+          selectedProtocol: "",
+          responseReceived: false,
+          invalidReason: message,
+          invalidKind: kind || "",
+          closedByTool: false,
+          userDisconnected: false,
+          echoWaitSec: null,
+          connectTimeoutSec: null,
+          sentMessage: ""
+        };
+        run.observations = makeObservations(run);
+        run.timeline.push({ at: 0, text: "URLを検証しました。接続は開始していません。" });
+        latestRunId = run.id;
+        activeRun = null;
+        disconnectButton.disabled = true;
+        setError(message);
+        renderResult(run);
+      }
+
+      function clampNumber(input, fallback, min, max) {
+        var value = Number(input.value);
+        if (!Number.isFinite(value)) {
+          value = fallback;
+        }
+        value = Math.max(min, Math.min(max, value));
+        input.value = String(value);
+        return value;
+      }
+
+      function startDiagnosis(event) {
+        if (event) {
+          event.preventDefault();
+        }
+        setError("");
+        setCredentialNotice();
+
+        // 診断中の接続があれば先に終わらせる（無効URLでの再診断でも、前の
+        // 診断の遅れた close が画面を上書きしないようにする）。
+        if (activeRun) {
+          finishRun(activeRun, true);
+        }
+
+        var url = urlInput.value.trim();
+        var validation = validateUrl(url);
+        if (validation) {
+          finishInvalid(url, validation);
+          return;
+        }
+        if (isMixedContentBlocked(location.protocol, url)) {
+          finishInvalid(url, "このページは https で開かれているため、ws:// への接続はブラウザがブロックする可能性が高いです。wss:// を使うか、ツールをローカルファイルで開いてください。", "mixed");
+          return;
+        }
+
+        var connectSeconds = clampNumber(timeoutInput, 10, 1, 60);
+        var echoSeconds = clampNumber(echoWaitInput, 5, 1, 30);
+        var requestedProtocol = protocolInput.value.trim();
+        var run = {
+          id: ++runCounter,
+          state: "connecting",
+          socket: null,
+          url: url,
+          date: new Date().toISOString(),
+          startedAt: now(),
+          timeline: [],
+          connectTimer: null,
+          echoTimer: null,
+          finished: false,
+          closeRequested: false,
+          closedByTool: false,
+          userDisconnected: false,
+          sentMessage: "",
+          echoWaitSec: echoSeconds,
+          connectTimeoutSec: connectSeconds,
+          opened: false,
+          connectMs: null,
+          echoReceived: false,
+          echoMs: null,
+          echoSentAt: null,
+          echoWaitExpired: false,
+          closedBeforeEcho: false,
+          nonEchoResponse: false,
+          constructionFailed: false,
+          responseReceived: false,
+          responseText: "",
+          closeCode: null,
+          closeReason: "",
+          elapsedAtClose: null,
+          errorSeen: false,
+          connectTimedOut: false,
+          requestedProtocol: requestedProtocol,
+          selectedProtocol: "",
+          observations: null,
+          findings: []
+        };
+        activeRun = run;
+        latestRunId = run.id;
+        disconnectButton.disabled = false;
+        addTimeline(run, "接続を開始しました");
+        run.observations = makeObservations(run);
+        renderResult(run);
+
+        try {
+          var protocols = requestedProtocol ? [requestedProtocol] : undefined;
+          run.socket = protocols
+            ? new window.WebSocket(url, protocols)
+            : new window.WebSocket(url);
+        } catch (error) {
+          addTimeline(run, "WebSocketを開始できませんでした");
+          finishRun(run, false);
+          setError("WebSocketを開始できませんでした。URLとサブプロトコルの形式を確認してください。");
+          run.constructionFailed = true;
+          run.observations = makeObservations(run);
+          renderResult(run);
+          return;
+        }
+
+        run.connectTimer = setTimeout(function () {
+          if (run.finished || run.opened) {
+            return;
+          }
+          if (!run.errorSeen) {
+            run.connectTimedOut = true;
+            addTimeline(run, "ツール側の接続制限時間を超えました");
+          }
+          finishRun(run, true);
+        }, connectSeconds * 1000);
+
+        run.socket.onopen = function () {
+          if (run.id !== latestRunId) {
+            return;
+          }
+          if (run.opened) {
+            return;
+          }
+          run.opened = true;
+          run.state = "open";
+          run.connectMs = Math.max(0, now() - run.startedAt);
+          run.selectedProtocol = run.socket.protocol || "";
+          if (run.connectTimer !== null) {
+            clearTimeout(run.connectTimer);
+            run.connectTimer = null;
+          }
+          addTimeline(run, "接続が確立しました", run.connectMs);
+          if (run.selectedProtocol) {
+            addTimeline(run, "サーバーがサブプロトコル「" + run.selectedProtocol + "」を選びました");
+          }
+          try {
+            run.sentMessage = messageInput.value;
+            run.echoSentAt = now();
+            run.socket.send(run.sentMessage);
+            addTimeline(run, "メッセージを送信しました", run.echoSentAt - run.startedAt);
+            run.echoTimer = setTimeout(function () {
+              if (run.finished || run.echoReceived) {
+                return;
+              }
+              run.echoWaitExpired = true;
+              addTimeline(run, "エコーの待ち時間を超えました");
+              finishRun(run, true);
+            }, echoSeconds * 1000);
+          } catch (error) {
+            run.echoWaitExpired = true;
+            addTimeline(run, "メッセージを送信できませんでした");
+            finishRun(run, true);
+            setError("接続後にメッセージを送れませんでした。入力内容とサーバー側の接続状態を確認してください。");
+          }
+          run.observations = makeObservations(run);
+          renderResult(run);
+        };
+
+        run.socket.onmessage = function (messageEvent) {
+          if (run.id !== latestRunId) {
+            return;
+          }
+          var raw = typeof messageEvent.data === "string" ? messageEvent.data : "[文字列以外の応答です]";
+          var shown = Array.from(raw).length > 1000
+            ? Array.from(raw).slice(0, 1000).join("") + "…（省略しました）"
+            : raw;
+          if (!run.responseReceived) {
+            run.responseReceived = true;
+            run.responseText = shown;
+          }
+          if (typeof messageEvent.data === "string" && messageEvent.data === run.sentMessage) {
+            run.echoReceived = true;
+            run.echoMs = Math.max(0, now() - run.echoSentAt);
+            run.responseText = shown;
+            addTimeline(run, "サーバーから応答を受信しました", now() - run.startedAt);
+            finishRun(run, true);
+          } else {
+            run.nonEchoResponse = true;
+            addTimeline(run, "サーバーからメッセージを受信しました（送った内容と異なります）", now() - run.startedAt);
+          }
+          run.observations = makeObservations(run);
+          renderResult(run);
+        };
+
+        run.socket.onerror = function () {
+          if (run.id !== latestRunId) {
+            return;
+          }
+          if (run.errorSeen) {
+            return;
+          }
+          run.errorSeen = true;
+          addTimeline(run, "接続エラーが発生しました");
+          run.observations = makeObservations(run);
+          renderResult(run);
+        };
+
+        run.socket.onclose = function (closeEvent) {
+          if (run.id !== latestRunId) {
+            return;
+          }
+          run.closeCode = typeof closeEvent.code === "number" ? closeEvent.code : null;
+          run.closeReason = closeEvent.reason || "";
+          run.elapsedAtClose = elapsed(run);
+          if (run.closedByTool) {
+            addTimeline(run, "ツールが接続を閉じました" + (run.closeCode === null ? "" : "（コード " + run.closeCode + "）"));
+          } else {
+            addTimeline(run, "接続が閉じました" + (run.closeCode === null ? "" : "（コード " + run.closeCode + "）"));
+          }
+          if (run.opened && !run.echoReceived && !run.echoWaitExpired) {
+            run.closedBeforeEcho = true;
+          }
+          if (!run.finished) {
+            finishRun(run, false);
+          } else {
+            updateRunObservations(run);
+          }
+        };
+      }
+
+      function loadSample() {
+        urlInput.value = DEFAULT_URL;
+        protocolInput.value = "";
+        messageInput.value = DEFAULT_MESSAGE;
+        restoredHadCredentials = false;
+        $("sample-notice").hidden = false;
+        setCredentialNotice();
+        setError("");
+        saveSettings();
+        urlInput.focus();
+      }
+
+      $("diagnose-form").addEventListener("submit", startDiagnosis);
+      $("sample-button").addEventListener("click", loadSample);
+      $("empty-sample-button").addEventListener("click", loadSample);
+
+      disconnectButton.addEventListener("click", function () {
+        if (!activeRun) {
+          return;
+        }
+        activeRun.userDisconnected = true;
+        addTimeline(activeRun, "利用者が切断しました");
+        finishRun(activeRun, true);
+      });
+
+      $("reset-button").addEventListener("click", function () {
+        if (activeRun) {
+          finishRun(activeRun, true);
+        }
+        urlInput.value = DEFAULT_URL;
+        protocolInput.value = "";
+        timeoutInput.value = "10";
+        echoWaitInput.value = "5";
+        messageInput.value = DEFAULT_MESSAGE;
+        $("sample-notice").hidden = true;
+        restoredHadCredentials = false;
+        $("credential-note").hidden = true;
+        setError("");
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+          // localStorageが使えない環境では無視します。
+        }
+        urlInput.focus();
+      });
+
+      $("copy-button").addEventListener("click", function () {
+        var report = $("report-output").textContent;
+        var feedback = $("copy-feedback");
+        feedback.textContent = "";
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(report).then(function () {
+            feedback.textContent = "診断レポートをコピーしました。";
+          }).catch(function () {
+            var range = document.createRange();
+            range.selectNodeContents($("report-output"));
+            var selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            feedback.textContent = "コピーするには Ctrl+C を押してください。";
+          });
+        } else {
+          var range = document.createRange();
+          range.selectNodeContents($("report-output"));
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          feedback.textContent = "コピーするには Ctrl+C を押してください。";
+        }
+      });
+
+      [urlInput, protocolInput, timeoutInput, echoWaitInput].forEach(function (input) {
+        input.addEventListener("change", function () {
+          setCredentialNotice();
+          saveSettings();
+        });
+        input.addEventListener("input", function () {
+          if (input === urlInput) {
+            // URLを自分で書き直した後は、復元の注意書きは出さない。
+            restoredHadCredentials = false;
+            setCredentialNotice();
+          }
+          saveSettings();
+        });
+      });
+
+      restoreSettings();
+      setCredentialNotice();
+
+      window.WebSocketChecker = {
+        validateUrl: validateUrl,
+        sanitizeUrlForStorage: sanitizeUrlForStorage,
+        sanitizeUrlForDisplay: sanitizeUrlForDisplay,
+        sanitizeSubprotocolForStorage: sanitizeSubprotocolForStorage,
+        saveSettings: saveSettings,
+        restoreSettings: restoreSettings,
+        setCredentialNotice: setCredentialNotice,
+        closeCodeMeaning: closeCodeMeaning,
+        buildFindings: buildFindings,
+        buildReport: buildReport,
+        isMixedContentBlocked: isMixedContentBlocked
+      };
+    }());
+  </script>
+  <script data-goatcounter="https://fairblue.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
