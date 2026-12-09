@@ -1,0 +1,2512 @@
+<!-- 公開用コピー（2026-12-09 夜間開発で新規作成）。原本：~/workspace/goals/ai/furusato-simulator/index.html。
+ 原本との差分は OGメタ、GoatCounter 計測タグ、先頭コメントのみ。 -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="令和8年分（2026年分）の年収・家族構成・扶養区分・住宅ローン控除から、ふるさと納税の控除上限額の目安と3区分控除内訳を即時試算する無料シミュレーター。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ふるさと納税 限度額シミュレーター">
+  <meta property="og:description" content="年収と家族構成を入れるだけ。ふるさと納税の控除上限額の目安と、寄付額に対する控除内訳・実質負担がすぐ分かる無料シミュレーター。">
+  <meta property="og:url" content="https://fairblue.github.io/tools/furusato-simulator/">
+  <meta property="og:image" content="https://fairblue.github.io/tools/furusato-simulator/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>ふるさと納税 限度額シミュレーター</title>
+  <style>
+    :root {
+      /* 共有土台：固定6トークン（DESIGN.md v2 §2.1 不変契約） */
+      --bg: #F5F5F7;
+      --paper: #FFFFFF;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --line: #D2D2D7;
+      --accent: #0066CC;
+
+      /* Stripe プロファイル固有トークン（DESIGN-PLAN.md §2.3 実数値＋共有土台床整合） */
+      --p-canvas: #ffffff;
+      --p-canvas-soft: #f6f9fc;
+      --p-canvas-cream: #f5e9d4;
+      --p-surface-dark: #1c1e54;
+      --p-ink: #0d253d;
+      --p-ink-secondary: #273951;
+      --p-ink-mute: #61718a;
+      --p-ink-on-dark: #ffffff;
+      --p-ink-on-dark-sub: #cbd5e6;
+      --p-accent: #533afd;
+      --p-accent-press: #2e2b8c;
+      --p-accent-soft-bg: #b9b9f9;
+      --p-hairline: #e3e8ee;
+      --p-input-border: #61718a;
+      --p-error-ink: #b41747;
+      --p-error-bg: #fdf2f5;
+      --p-warn-ink: #7d4e14;
+      --p-disabled-bg: #e3e8ee;
+      --p-disabled-ink: #61718a;
+
+      /* 書体・余白・角丸トークン（DESIGN-PLAN.md §2.5 / §2.6） */
+      --p-font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+
+      --p-space-1: 4px;
+      --p-space-2: 8px;
+      --p-space-3: 12px;
+      --p-space-4: 16px;
+      --p-space-5: 20px;
+      --p-space-6: 24px;
+      --p-space-8: 32px;
+      --p-space-12: 48px;
+      --p-space-16: 64px;
+
+      --p-radius-xs: 4px;
+      --p-radius-input: 6px;
+      --p-radius-md: 8px;
+      --p-radius-card: 12px;
+      --p-radius-pill: 9999px;
+
+      color-scheme: light;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--p-canvas-soft);
+      color: var(--p-ink);
+    }
+
+    body {
+      margin: 0;
+      background: var(--p-canvas-soft);
+      color: var(--p-ink);
+      font-family: var(--p-font-sans);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: 0;
+      line-break: strict;
+    }
+
+    h1,
+    h2,
+    h3,
+    p,
+    dl,
+    dt,
+    dd,
+    ul,
+    ol,
+    fieldset {
+      margin: 0;
+    }
+
+    fieldset {
+      padding: 0;
+      border: none;
+      min-width: 0;
+    }
+
+    legend {
+      padding: 0;
+      color: var(--p-ink-secondary);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    button,
+    input {
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--p-accent);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: min(100%, 1200px);
+      margin: 0 auto;
+      padding: 0 var(--p-space-6);
+    }
+
+    /* 節0：ヘッダー（白） */
+    .site-header {
+      background: var(--p-canvas);
+      border-bottom: 1px solid var(--p-hairline);
+      padding: var(--p-space-6) 0 var(--p-space-6);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--p-space-3);
+      margin-bottom: var(--p-space-3);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--p-space-2) var(--p-space-1);
+      color: var(--p-accent);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.2;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .back-link:active {
+      color: var(--p-accent-press);
+    }
+
+    .year-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--p-space-1) var(--p-space-3);
+      border-radius: var(--p-radius-pill);
+      background: var(--p-accent-soft-bg);
+      color: var(--p-accent-press);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: 0.1px;
+      white-space: nowrap;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--p-space-3);
+    }
+
+    .page-title {
+      color: var(--p-ink);
+      font-size: 32px;
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: -0.64px;
+      word-break: auto-phrase;
+      overflow-wrap: anywhere;
+    }
+
+    .page-lead {
+      margin-top: var(--p-space-2);
+      max-width: 68ch;
+      color: var(--p-ink-secondary);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* 節1：シミュレーター本体（薄青灰） */
+    .band-simulator {
+      background: var(--p-canvas-soft);
+      padding: var(--p-space-8) 0 var(--p-space-12);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--p-space-6);
+      align-items: start;
+    }
+
+    .card {
+      min-width: 0;
+      padding: var(--p-space-8);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-radius-card);
+      background: var(--p-canvas);
+    }
+
+    .card-title {
+      color: var(--p-ink);
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    .sim-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-6);
+      margin-top: var(--p-space-6);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-2);
+      min-width: 0;
+    }
+
+    .label-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--p-space-2);
+    }
+
+    .field-label {
+      display: block;
+      color: var(--p-ink-secondary);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .unit-toggle {
+      display: inline-flex;
+      gap: var(--p-space-2);
+    }
+
+    /* 数値入力欄（Stripe 6px 矩形・4状態） */
+    .input-with-unit {
+      display: flex;
+      align-items: center;
+      gap: var(--p-space-2);
+      min-width: 0;
+    }
+
+    .text-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-input);
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-input:active:not(:disabled) {
+      border-color: var(--p-accent);
+    }
+
+    .text-input:focus-visible {
+      border: 2px solid var(--p-accent);
+      padding: 9px 11px;
+      outline: 3px solid var(--p-accent);
+      outline-offset: 2px;
+    }
+
+    .text-input:disabled {
+      border-color: var(--p-hairline);
+      background: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      cursor: not-allowed;
+    }
+
+    .text-input[aria-invalid="true"] {
+      border: 2px solid var(--p-error-ink);
+      padding: 9px 11px;
+    }
+
+    .input-unit {
+      flex: 0 0 auto;
+      color: var(--p-ink-secondary);
+      font-size: 15px;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+
+    .field-caption {
+      color: var(--p-ink-mute);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: -0.2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ピル群（Stripe 9999px ピル・4状態・44px床） */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-space-2);
+    }
+
+    .choice-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 14px;
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-pill);
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .choice-pill:active:not(:disabled) {
+      border-color: var(--p-ink);
+      background: var(--p-canvas-soft);
+      color: var(--p-ink);
+    }
+
+    .choice-pill[aria-pressed="true"] {
+      border-color: var(--p-accent);
+      background: var(--p-accent);
+      color: var(--p-ink-on-dark);
+    }
+
+    .choice-pill[aria-pressed="true"]:active:not(:disabled) {
+      border-color: var(--p-accent-press);
+      background: var(--p-accent-press);
+      color: var(--p-ink-on-dark);
+    }
+
+    .choice-pill:disabled {
+      border-color: var(--p-hairline);
+      background: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      cursor: not-allowed;
+    }
+
+    /* 主ピル・副ピルボタン */
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 12px 20px;
+      border-radius: var(--p-radius-pill);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      border: 1px solid var(--p-accent);
+      background: var(--p-accent);
+      color: var(--p-ink-on-dark);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      border-color: var(--p-accent-press);
+      background: var(--p-accent-press);
+      color: var(--p-ink-on-dark);
+    }
+
+    .btn-primary:disabled {
+      border-color: var(--p-hairline);
+      background: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--p-accent);
+      background: var(--p-canvas);
+      color: var(--p-accent);
+    }
+
+    .btn-secondary.btn-sm {
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      border-color: var(--p-accent-press);
+      background: var(--p-canvas-soft);
+      color: var(--p-accent-press);
+    }
+
+    .btn-secondary:disabled {
+      border-color: var(--p-hairline);
+      background: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      cursor: not-allowed;
+    }
+
+    /* 扶養家族ステッパー */
+    .stepper-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-3);
+      margin-top: var(--p-space-2);
+    }
+
+    .stepper-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--p-space-2) var(--p-space-3);
+      padding-bottom: var(--p-space-3);
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .stepper-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .stepper-meta {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+
+    .stepper-title {
+      display: block;
+      color: var(--p-ink);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .stepper-sub {
+      display: block;
+      margin-top: var(--p-space-1);
+      color: var(--p-ink-mute);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .stepper-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--p-space-2);
+      flex: 0 0 auto;
+    }
+
+    .stepper-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-radius-pill);
+      background: var(--p-canvas);
+      color: var(--p-ink);
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .stepper-btn:active:not(:disabled) {
+      border-color: var(--p-ink);
+      background: var(--p-canvas-soft);
+    }
+
+    .stepper-btn:disabled {
+      border-color: var(--p-hairline);
+      background: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      cursor: not-allowed;
+    }
+
+    .stepper-count {
+      min-width: 36px;
+      text-align: center;
+      color: var(--p-ink);
+      font-size: 15px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* チェックボックス（タップ領域44x44px・視覚枠20x20px） */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--p-space-2);
+      margin-top: var(--p-space-1);
+    }
+
+    .checkbox-input {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .checkbox-input::before {
+      content: "";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--p-input-border);
+      border-radius: var(--p-radius-xs);
+      background: var(--p-canvas);
+      color: var(--p-ink-on-dark);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .checkbox-input:checked::before {
+      content: "✓";
+      border-color: var(--p-accent);
+      background: var(--p-accent);
+    }
+
+    .checkbox-input:checked:active:not(:disabled)::before {
+      border-color: var(--p-accent-press);
+      background: var(--p-accent-press);
+    }
+
+    .checkbox-input:not(:checked):active:not(:disabled)::before {
+      border-color: var(--p-accent);
+      background: var(--p-canvas-soft);
+    }
+
+    .checkbox-input:disabled {
+      cursor: not-allowed;
+    }
+
+    .checkbox-input:disabled::before {
+      border-color: var(--p-input-border);
+      background: var(--p-disabled-bg);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--p-ink);
+      font-size: 15px;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .loan-detail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-2);
+      margin-top: var(--p-space-2);
+      padding-top: var(--p-space-3);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .warn-box {
+      padding: var(--p-space-3) var(--p-space-4);
+      border: 1px solid var(--p-warn-ink);
+      border-radius: var(--p-radius-md);
+      background: var(--p-canvas-soft);
+      color: var(--p-warn-ink);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    /* エラーメッセージ（色非依存） */
+    .error-message {
+      padding: var(--p-space-2) var(--p-space-3);
+      border: 1px solid var(--p-error-ink);
+      border-radius: var(--p-radius-md);
+      background: var(--p-error-bg);
+      color: var(--p-error-ink);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .form-footer {
+      padding-top: var(--p-space-4);
+      border-top: 1px solid var(--p-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-space-2);
+    }
+
+    /* 右カラム：結果エリア */
+    .result-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-6);
+      min-width: 0;
+    }
+
+    /* 深紺反転パネル（ページ唯一の声の大きい瞬間） */
+    .result-panel {
+      padding: var(--p-space-8);
+      border: 1px solid var(--p-surface-dark);
+      border-radius: var(--p-radius-card);
+      background: var(--p-surface-dark);
+      color: var(--p-ink-on-dark);
+    }
+
+    .result-kicker {
+      color: var(--p-ink-on-dark-sub);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .result-kicker-year {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .result-amount {
+      margin-top: var(--p-space-3);
+      color: var(--p-ink-on-dark);
+      font-size: 56px;
+      font-weight: 300;
+      line-height: 1.03;
+      letter-spacing: -1.4px;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .result-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-2);
+      margin-top: var(--p-space-5);
+      padding-top: var(--p-space-4);
+      border-top: 1px solid var(--p-accent-press);
+    }
+
+    .result-subline {
+      color: var(--p-ink-on-dark-sub);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -0.42px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-subline strong {
+      color: var(--p-ink-on-dark);
+      font-weight: 400;
+    }
+
+    .result-anchor-row {
+      margin-top: var(--p-space-4);
+      padding-top: var(--p-space-3);
+      border-top: 1px solid var(--p-accent-press);
+      color: var(--p-ink-on-dark-sub);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: -0.2px;
+    }
+
+    .result-anchor-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--p-space-1) 0;
+      color: var(--p-accent-soft-bg);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .result-anchor-link:active {
+      color: var(--p-ink-on-dark);
+    }
+
+    .result-panel :focus-visible {
+      outline: 3px solid var(--p-accent-soft-bg);
+      outline-offset: 2px;
+    }
+
+    /* 上限超過警告（エラーとは分離・超過時のみ表示） */
+    .over-warning {
+      padding: var(--p-space-4) var(--p-space-5);
+      border: 2px solid var(--p-error-ink);
+      border-radius: var(--p-radius-md);
+      background: var(--p-error-bg);
+      color: var(--p-error-ink);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .over-warning-title {
+      color: var(--p-error-ink);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .over-warning-body {
+      margin-top: var(--p-space-1);
+      color: var(--p-error-ink);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* 控除内訳カード */
+    .breakdown-context {
+      margin-top: var(--p-space-2);
+      color: var(--p-ink-mute);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: -0.2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-table {
+      width: 100%;
+      margin-top: var(--p-space-4);
+      border-collapse: collapse;
+    }
+
+    .breakdown-table th,
+    .breakdown-table td {
+      padding: var(--p-space-3) 0;
+      border-bottom: 1px solid var(--p-hairline);
+      vertical-align: baseline;
+    }
+
+    .breakdown-table th {
+      text-align: left;
+      color: var(--p-ink-secondary);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.4;
+      padding-right: var(--p-space-3);
+    }
+
+    .breakdown-table td {
+      text-align: right;
+      color: var(--p-ink);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -0.42px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .breakdown-table .row-subtotal th,
+    .breakdown-table .row-subtotal td {
+      padding-top: var(--p-space-4);
+      color: var(--p-ink);
+    }
+
+    .breakdown-table .row-final th,
+    .breakdown-table .row-final td {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .breakdown-table .row-over th,
+    .breakdown-table .row-over td {
+      color: var(--p-error-ink);
+    }
+
+    .self-detail {
+      display: block;
+      margin-top: var(--p-space-1);
+      color: var(--p-error-ink);
+      font-size: 13px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-note {
+      margin-top: var(--p-space-4);
+      padding-top: var(--p-space-4);
+      border-top: 1px solid var(--p-hairline);
+      color: var(--p-ink-mute);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .breakdown-note:not([hidden]) + .breakdown-note {
+      margin-top: var(--p-space-2);
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    /* 節2：前提・注記・使い方・目安表との関係（白） */
+    .band-guide {
+      background: var(--p-canvas);
+      padding: var(--p-space-16) 0;
+    }
+
+    .section-title {
+      color: var(--p-ink);
+      font-size: 22px;
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: -0.22px;
+    }
+
+    .guide-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--p-space-8);
+      margin-top: var(--p-space-6);
+    }
+
+    .premise-list {
+      margin-top: var(--p-space-4);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .premise-row {
+      display: grid;
+      grid-template-columns: minmax(112px, 160px) minmax(0, 1fr);
+      gap: var(--p-space-3);
+      padding: var(--p-space-3) 0;
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .premise-row dt {
+      color: var(--p-ink-secondary);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .premise-row dd {
+      color: var(--p-ink);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rule-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-5);
+      margin-top: var(--p-space-4);
+    }
+
+    .rule-item {
+      padding-top: var(--p-space-4);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .rule-item-title {
+      color: var(--p-ink);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .rule-item p {
+      margin-top: var(--p-space-2);
+      max-width: 68ch;
+      color: var(--p-ink-secondary);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .guide-divider {
+      margin: var(--p-space-12) 0;
+      border: none;
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    /* 使い方3ステップ（枠なしリスト＋1px仕切り） */
+    .steps-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--p-space-6);
+      margin-top: var(--p-space-6);
+      padding: 0;
+      list-style: none;
+    }
+
+    .step-item {
+      padding-top: var(--p-space-4);
+      border-top: 1px solid var(--p-hairline);
+      min-width: 0;
+    }
+
+    .step-num {
+      display: block;
+      color: var(--p-ink-mute);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-title {
+      margin-top: var(--p-space-2);
+      color: var(--p-ink);
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1.4;
+    }
+
+    .step-desc {
+      margin-top: var(--p-space-2);
+      color: var(--p-ink-secondary);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .table-relation {
+      margin-top: var(--p-space-8);
+      padding-top: var(--p-space-6);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .table-relation p {
+      margin-top: var(--p-space-3);
+      max-width: 68ch;
+      color: var(--p-ink-secondary);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* 節3：Pro版 Fake Door（クリーム帯上に直接配置） */
+    .band-fakedoor {
+      background: var(--p-canvas-cream);
+      padding: var(--p-space-16) 0;
+    }
+
+    .fake-door {
+      color: var(--p-ink);
+    }
+
+    .fake-door-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--p-space-6);
+      align-items: center;
+    }
+
+    .fake-door-title {
+      color: var(--p-ink);
+      font-size: 22px;
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: -0.22px;
+    }
+
+    .fake-door-lead {
+      margin-top: var(--p-space-3);
+      max-width: 68ch;
+      color: var(--p-ink-secondary);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .fake-door-price {
+      margin-top: var(--p-space-4);
+      color: var(--p-ink);
+      font-size: 22px;
+      font-weight: 300;
+      line-height: 1.3;
+      letter-spacing: -0.22px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fake-door-hint {
+      margin-top: var(--p-space-2);
+      color: var(--p-ink-secondary);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .fake-door-cta {
+      white-space: nowrap;
+    }
+
+    .fake-door-meta {
+      margin-top: var(--p-space-6);
+      padding-top: var(--p-space-4);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .fake-door-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--p-space-2) var(--p-space-6);
+      margin-top: var(--p-space-4);
+      padding-top: var(--p-space-4);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .fake-door-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--p-space-2) var(--p-space-1);
+      color: var(--p-accent);
+      font-size: 14px;
+      line-height: 1.3;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .fake-door-nav a:active {
+      color: var(--p-accent-press);
+    }
+
+    /* 節4：免責帯・フッター（薄青灰） */
+    .site-footer {
+      background: var(--p-canvas-soft);
+      border-top: 1px solid var(--p-hairline);
+      padding: var(--p-space-12) 0 var(--p-space-12);
+    }
+
+    .disclaimer-title {
+      color: var(--p-ink);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .disclaimer-body {
+      margin-top: var(--p-space-2);
+      max-width: 72ch;
+      color: var(--p-ink-secondary);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .footer-meta {
+      margin-top: var(--p-space-6);
+      padding-top: var(--p-space-4);
+      border-top: 1px solid var(--p-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-space-1);
+      color: var(--p-ink-mute);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 959px) {
+      .sim-grid,
+      .guide-split,
+      .steps-list,
+      .fake-door-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .fake-door-cta {
+        width: 100%;
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 var(--p-space-4);
+      }
+
+      .page-title {
+        font-size: 26px;
+      }
+
+      .section-title,
+      .fake-door-title {
+        font-size: 20px;
+      }
+
+      .result-amount {
+        font-size: 44px;
+      }
+
+      .card,
+      .result-panel {
+        padding: var(--p-space-5);
+      }
+
+      .band-guide,
+      .band-fakedoor {
+        padding: var(--p-space-12) 0;
+      }
+
+      .breakdown-table th,
+      .breakdown-table td {
+        font-size: 14px;
+      }
+
+      .premise-row {
+        grid-template-columns: 1fr;
+        gap: var(--p-space-1);
+      }
+
+      .form-footer .btn-secondary {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .container {
+        padding: 0 var(--p-space-3);
+      }
+
+      .card,
+      .result-panel {
+        padding: var(--p-space-4);
+      }
+
+      .stepper-row {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+      }
+
+      .stepper-meta {
+        flex: 0 0 auto;
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">ツール集へ戻る</a>
+        <span class="year-tag">令和8年分（2026年分）</span>
+      </div>
+      <div class="title-row">
+        <h1 class="page-title">ふるさと納税 限度額シミュレーター</h1>
+      </div>
+      <p class="page-lead">年収と家族構成から、自己負担2,000円で収まる控除上限額の目安と3区分控除内訳を即時試算します。</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- 節1：シミュレーター本体（薄青灰） -->
+    <section class="band-simulator" aria-label="控除上限額シミュレーター">
+      <div class="container">
+        <div class="sim-grid">
+          <!-- 左：条件入力カード -->
+          <div class="card">
+            <h2 class="card-title">試算条件</h2>
+            <form id="sim-form" class="sim-form" novalidate>
+              <!-- 1. 年収 -->
+              <div class="form-group">
+                <div class="label-row">
+                  <label class="field-label" for="income-input">年収（給与収入）</label>
+                  <div class="unit-toggle" role="group" aria-label="年収の入力単位">
+                    <button id="unit-man-btn" class="choice-pill" type="button" data-unit="man" aria-pressed="true">万円</button>
+                    <button id="unit-yen-btn" class="choice-pill" type="button" data-unit="yen" aria-pressed="false">円</button>
+                  </div>
+                </div>
+                <div class="input-with-unit">
+                  <input id="income-input" class="text-input" type="text" inputmode="numeric" value="500" autocomplete="off" aria-describedby="income-converted income-error">
+                  <span id="income-unit-label" class="input-unit">万円</span>
+                </div>
+                <p id="income-converted" class="field-caption">= 5,000,000円</p>
+                <div class="pill-row" role="group" aria-label="年収クイック選択">
+                  <button class="choice-pill quick-income-btn" type="button" data-income-man="300" aria-pressed="false">300万</button>
+                  <button class="choice-pill quick-income-btn" type="button" data-income-man="400" aria-pressed="false">400万</button>
+                  <button class="choice-pill quick-income-btn" type="button" data-income-man="500" aria-pressed="true">500万</button>
+                  <button class="choice-pill quick-income-btn" type="button" data-income-man="600" aria-pressed="false">600万</button>
+                  <button class="choice-pill quick-income-btn" type="button" data-income-man="700" aria-pressed="false">700万</button>
+                  <button class="choice-pill quick-income-btn" type="button" data-income-man="800" aria-pressed="false">800万</button>
+                  <button class="choice-pill quick-income-btn" type="button" data-income-man="1000" aria-pressed="false">1,000万</button>
+                </div>
+                <p id="income-error" class="error-message" role="alert" hidden></p>
+              </div>
+
+              <!-- 2. 配偶者の有無 -->
+              <fieldset class="form-group">
+                <legend>配偶者の有無</legend>
+                <div class="pill-row" role="group" aria-label="配偶者の有無">
+                  <button class="choice-pill spouse-btn" type="button" data-spouse="none" aria-pressed="true">なし</button>
+                  <button class="choice-pill spouse-btn" type="button" data-spouse="dependent" aria-pressed="false">あり・配偶者控除対象</button>
+                  <button class="choice-pill spouse-btn" type="button" data-spouse="dual" aria-pressed="false">あり・共働き</button>
+                </div>
+                <p id="spouse-cap-note" class="field-caption" hidden>※合計所得金額が900万円超で段階縮小し、1,000万円超（給与収入1,195万円超）で配偶者控除は0円となります。</p>
+              </fieldset>
+
+              <!-- 3. 扶養家族 -->
+              <fieldset class="form-group">
+                <legend>扶養家族の人数</legend>
+                <div class="stepper-list">
+                  <div class="stepper-row">
+                    <div class="stepper-meta">
+                      <span class="stepper-title">16歳未満（控除額への影響なし）</span>
+                      <span class="stepper-sub">16歳未満は住民税の控除額には影響しません</span>
+                    </div>
+                    <div class="stepper-controls">
+                      <button id="dep-u16-minus" class="stepper-btn" type="button" data-dep="under16" data-delta="-1" aria-label="16歳未満の扶養人数を1人減らす" disabled>−</button>
+                      <span id="dep-u16-count" class="stepper-count" aria-live="polite">0人</span>
+                      <button id="dep-u16-plus" class="stepper-btn" type="button" data-dep="under16" data-delta="1" aria-label="16歳未満の扶養人数を1人増やす">＋</button>
+                    </div>
+                  </div>
+                  <div class="stepper-row">
+                    <div class="stepper-meta">
+                      <span class="stepper-title">高校生（16〜18歳）</span>
+                      <span class="stepper-sub">一般扶養控除（所得税38万円／住民税33万円）</span>
+                    </div>
+                    <div class="stepper-controls">
+                      <button id="dep-hs-minus" class="stepper-btn" type="button" data-dep="highSchool" data-delta="-1" aria-label="高校生の扶養人数を1人減らす" disabled>−</button>
+                      <span id="dep-hs-count" class="stepper-count" aria-live="polite">0人</span>
+                      <button id="dep-hs-plus" class="stepper-btn" type="button" data-dep="highSchool" data-delta="1" aria-label="高校生の扶養人数を1人増やす">＋</button>
+                    </div>
+                  </div>
+                  <div class="stepper-row">
+                    <div class="stepper-meta">
+                      <span class="stepper-title">大学生・特定扶養（19〜22歳）</span>
+                      <span class="stepper-sub">特定扶養控除（所得税63万円／住民税45万円）</span>
+                    </div>
+                    <div class="stepper-controls">
+                      <button id="dep-univ-minus" class="stepper-btn" type="button" data-dep="university" data-delta="-1" aria-label="大学生・特定扶養の人数を1人減らす" disabled>−</button>
+                      <span id="dep-univ-count" class="stepper-count" aria-live="polite">0人</span>
+                      <button id="dep-univ-plus" class="stepper-btn" type="button" data-dep="university" data-delta="1" aria-label="大学生・特定扶養の人数を1人増やす">＋</button>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- 4. 住宅ローン控除 -->
+              <fieldset class="form-group">
+                <legend>住宅ローン控除</legend>
+                <div class="checkbox-row">
+                  <input id="housing-loan-check" class="checkbox-input" type="checkbox">
+                  <label class="checkbox-label" for="housing-loan-check">住宅ローン控除あり</label>
+                </div>
+                <div id="housing-loan-detail" class="loan-detail" hidden>
+                  <label class="field-label" for="housing-loan-input">年間の住宅ローン控除額</label>
+                  <div class="input-with-unit">
+                    <input id="housing-loan-input" class="text-input" type="text" inputmode="numeric" value="" autocomplete="off" aria-describedby="housing-loan-note housing-loan-error">
+                    <span class="input-unit">円</span>
+                  </div>
+                  <p id="housing-loan-note" class="warn-box">[注意] ※初年度は確定申告が必須のためワンストップ特例は使えません</p>
+                  <p id="housing-loan-error" class="error-message" role="alert" hidden></p>
+                </div>
+              </fieldset>
+
+              <!-- 5. 寄付予定額（任意） -->
+              <div class="form-group">
+                <label class="field-label" for="donation-input">寄付予定額（任意）</label>
+                <div class="input-with-unit">
+                  <input id="donation-input" class="text-input" type="text" inputmode="numeric" value="" autocomplete="off" aria-describedby="donation-hint donation-error">
+                  <span class="input-unit">円</span>
+                </div>
+                <p id="donation-hint" class="field-caption">未入力のままでも上限目安と参考内訳を確認できます。</p>
+                <div class="pill-row">
+                  <button id="fill-limit-btn" class="btn-secondary btn-sm" type="button">上限額を入力</button>
+                  <button id="clear-donation-btn" class="btn-secondary btn-sm" type="button" disabled>入力をクリア</button>
+                </div>
+                <p id="donation-error" class="error-message" role="alert" hidden></p>
+              </div>
+
+              <!-- 6. リセット -->
+              <div class="form-footer">
+                <button id="reset-btn" class="btn-secondary" type="button">条件をリセット</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 右：結果パネル＋超過警告＋控除内訳 -->
+          <div class="result-col">
+            <!-- (a) 控除上限額の目安（深紺反転パネル） -->
+            <div class="result-panel" aria-live="polite">
+              <p class="result-kicker">控除上限額の目安｜<span class="result-kicker-year">令和8年分（2026年分）</span></p>
+              <p id="limit-amount" class="result-amount">61,000 円</p>
+              <div class="result-metrics">
+                <p class="result-subline">安全ライン（90%目安）：<strong id="safe-limit-amount" class="tnum">54,000 円</strong></p>
+                <p id="loan-impact-line" class="result-subline" hidden></p>
+              </div>
+              <p class="result-anchor-row">
+                ※令和8年分（2026年分）の一般的な仮定に基づく目安です（税務助言ではありません・<a class="result-anchor-link" href="#disclaimer">免責事項を読む↓</a>）
+              </p>
+            </div>
+
+            <!-- (c) 上限超過警告（超過時のみ表示） -->
+            <div id="over-limit-warning" class="over-warning" role="status" aria-live="polite" hidden>
+              <p id="over-limit-title" class="over-warning-title"></p>
+              <p id="over-limit-body" class="over-warning-body"></p>
+            </div>
+
+            <!-- (b) 控除内訳カード -->
+            <div class="card">
+              <h2 class="card-title">控除内訳</h2>
+              <p id="breakdown-context" class="breakdown-context">例：上限目安 61,000円 を寄付した場合（参考内訳）</p>
+              <table class="breakdown-table" aria-label="寄付予定額に対する控除内訳">
+                <tbody>
+                  <tr>
+                    <th scope="row">所得税からの控除（確定申告の場合・還付）</th>
+                    <td id="bd-income-tax">3,012 円</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">住民税からの控除（基本分）</th>
+                    <td id="bd-resident-basic">5,900 円</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">住民税からの控除（特例分）</th>
+                    <td id="bd-resident-special">47,076 円</td>
+                  </tr>
+                  <tr class="row-subtotal">
+                    <th scope="row">控除合計</th>
+                    <td id="bd-total">55,988 円</td>
+                  </tr>
+                  <tr id="bd-self-row" class="row-final">
+                    <th scope="row">
+                      実質自己負担額
+                      <span id="bd-self-detail" class="self-detail">（基本 2,000円 + 税率差による自己負担 3,012円）</span>
+                    </th>
+                    <td id="bd-self">5,012 円</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p id="bd-rate-note" class="breakdown-note">※この条件では、所得税の税率（5%）と、住民税特例分の計算に使う税率（10%）が異なります。確定申告では自己負担が約5,012円、ワンストップ特例なら約2,000円になる目安です。</p>
+              <p class="breakdown-note">※ワンストップ特例を適用した場合は、所得税からの控除相当額も含めて全額が翌年度の住民税から減額されます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 節2：計算の前提・制度注記・使い方・目安表との関係（白） -->
+    <section class="band-guide" aria-labelledby="guide-heading">
+      <div class="container">
+        <h2 id="guide-heading" class="section-title">計算の前提と制度上の注意点</h2>
+        <div class="guide-split">
+          <div>
+            <h3 class="card-title">計算の前提｜令和8年分（2026年分）</h3>
+            <dl class="premise-list">
+              <div class="premise-row">
+                <dt>対象所得の前提</dt>
+                <dd>給与収入のみ・他に控除がない場合の概算です。</dd>
+              </div>
+              <div class="premise-row">
+                <dt>給与所得控除</dt>
+                <dd>令和8年分速算表（220万円以下74万円〜850万円超195万円）を用いて給与所得を算出します。</dd>
+              </div>
+              <div class="premise-row">
+                <dt>基礎控除</dt>
+                <dd>所得税は合計所得金額に応じ104万円〜0円（令和8年度税制改正）、住民税は43万円〜0円として計算します（特例分用所得税率の判定には地方税法どおり人的控除差5万円据え置きを適用）。</dd>
+              </div>
+              <div class="premise-row">
+                <dt>社会保険料控除</dt>
+                <dd>給与収入の 15% を概算額として一律に織り込んでいます。</dd>
+              </div>
+              <div class="premise-row">
+                <dt>配偶者・扶養控除</dt>
+                <dd>配偶者控除（合計所得金額900万円以下は所得税38万円／住民税33万円、900万円超で段階縮小し1,000万円超〔給与収入1,195万円超〕で0円）、高校生（38万円／33万円）、大学生・特定扶養（63万円／45万円）、16歳未満は0円として計算します。</dd>
+              </div>
+              <div class="premise-row">
+                <dt>調整控除</dt>
+                <dd>課税所得200万円以下は人的控除差額と課税所得の小さい方の5%、200万円超は人的控除差額から200万円超過分を引いた額（下限5万円）の5%（合計所得2,500万円超は0円）を差し引きます。</dd>
+              </div>
+              <div class="premise-row">
+                <dt>住宅ローン控除</dt>
+                <dd>年間控除額をまず所得税額から控除し、控除しきれない残額を住民税所得割額から控除して上限額を再計算します。上限：課税総所得金額等の5%・最高97,500円（令和4年以降入居の原則に基づく簡易概算。令和3年以前入居の特例対象は7%・最高136,500円）。</dd>
+              </div>
+              <div class="premise-row">
+                <dt>端数処理</dt>
+                <dd>控除上限額の目安・安全ライン（90%目安）ともに 1,000円未満を切り捨てています。</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div>
+            <h3 class="card-title">申告方式と制度変更の注意点</h3>
+            <div class="rule-stack">
+              <div class="rule-item">
+                <h4 class="rule-item-title">ワンストップ特例と確定申告の違い</h4>
+                <p>ワンストップ特例を利用できるのは、確定申告が不要な給与所得者等で、年間の寄付先が5自治体以内の場合に限られます。6自治体以上へ寄付した場合や、医療費控除の申告・住宅ローン控除の初年度などで確定申告を行う場合は特例が無効となり、すべてのふるさと納税分を含めて確定申告が必要です。</p>
+                <p>ワンストップ特例を適用した場合は、所得税からの還付は行われず、所得税控除相当額も含めて全額が翌年度の住民税から減額されます。</p>
+              </div>
+              <div class="rule-item">
+                <h4 class="rule-item-title">2025年10月1日からのポイント付与禁止について</h4>
+                <p>令和7年（2025年）10月1日より、ふるさと納税の仲介サイト独自によるポイント付与は禁止されています（一般的なクレジットカードやキャッシュレス決済に伴う通常決済ポイント等は除きます）。寄付額の判断はポイント還元に頼らず、ご自身の控除上限額を基準に確認してください。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="guide-divider">
+
+        <h2 class="section-title">使い方</h2>
+        <ol class="steps-list">
+          <li class="step-item">
+            <span class="step-num">01</span>
+            <h3 class="step-title">年収を入力する</h3>
+            <p class="step-desc">源泉徴収票の「支払金額」や見込み年収を万円または円で入力します。代表的な年収はクイック選択ピルから1タップで選べます。</p>
+          </li>
+          <li class="step-item">
+            <span class="step-num">02</span>
+            <h3 class="step-title">家族構成と控除を選ぶ</h3>
+            <p class="step-desc">配偶者の控除対象有無と、年齢区分ごとの扶養人数を選びます。住宅ローン控除がある場合はチェックを入れて年間控除額を入力します。</p>
+          </li>
+          <li class="step-item">
+            <span class="step-num">03</span>
+            <h3 class="step-title">上限額と内訳を確認する</h3>
+            <p class="step-desc">控除上限額の目安と安全ライン（90%目安）が即時に更新されます。寄付予定額を入力すると、3区分の控除内訳と上限超過の有無を確認できます。</p>
+          </li>
+        </ol>
+
+        <div class="table-relation">
+          <h3 class="card-title">総務省の計算式および各社目安表との関係</h3>
+          <p>2026年12月時点で、総務省ふるさと納税ポータルサイトには年収×家族構成別の早見表が掲載されていません。本ツールは総務省が公開している控除計算式（住民税所得割額の20%上限からの逆算式）に基づき、早見表に載っていない家族構成や住宅ローン控除の併用も含めて直接算出しています。</p>
+          <p>楽天ふるさと納税やふるさとチョイス等のポータルサイトに掲載されている目安表と数千円程度の差が出る場合がありますが、主な要因は社会保険料率の仮定差（15%固定か実績率か）および令和7〜8年度税制改正の反映差によるものです。上限ぎりぎりを避けたい場合は安全ライン（90%目安）をご活用ください。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 節3：Pro版 Fake Door（クリーム帯上に直接配置） -->
+    <section class="band-fakedoor" aria-labelledby="fake-door-heading">
+      <div class="container">
+        <div class="fake-door">
+          <div class="fake-door-grid">
+            <div>
+              <h2 id="fake-door-heading" class="fake-door-title">Pro版（先行案内）</h2>
+              <p class="fake-door-lead">このページのシミュレーターは無料で使えます。寄付先の比較・限度額の保存・年またぎ管理に対応した有料版（買い切り¥1,000）を準備中です。公開が決まりましたら、登録いただいた方にメールでお知らせします。</p>
+              <p class="fake-door-price">¥1,000（買い切り・税込）</p>
+              <p class="fake-door-hint">登録は無料です。料金は発生しません。</p>
+            </div>
+            <div>
+              <a class="btn-primary fake-door-cta" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E5%85%AC%E9%96%8B%E6%A1%88%E5%86%85%E5%B8%8C%E6%9C%9B%E3%80%91%E3%81%B5%E3%82%8B%E3%81%95%E3%81%A8%E7%B4%8D%E7%A8%8E%20%E9%99%90%E5%BA%A6%E9%A1%8D%E3%82%B7%E3%83%9F%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%BC&amp;body=%E3%83%A1%E3%83%BC%E3%83%AB%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%EF%BC%88%E4%BB%BB%E6%84%8F%EF%BC%89%EF%BC%9A%0D%0A%E3%81%A9%E3%82%93%E3%81%AA%E5%A0%B4%E9%9D%A2%E3%81%A7%E4%BD%BF%E3%81%84%E3%81%9F%E3%81%84%E3%81%A7%E3%81%99%E3%81%8B%EF%BC%881%E8%A1%8C%EF%BC%89%EF%BC%9A%0D%0A%C2%A51%2C000%E3%81%A7%E8%B2%B7%E3%81%84%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%88%E3%81%AF%E3%81%84%E3%83%BB%E3%81%84%E3%81%84%E3%81%88%E3%83%BB%E6%A4%9C%E8%A8%8E%E4%B8%AD%EF%BC%89%EF%BC%9A">先行案内をメールで受け取る</a>
+            </div>
+          </div>
+          <div class="fake-door-meta">
+            <p class="fake-door-hint">登録メールには「メールアドレス（任意）」「どんな場面で使いたいですか（1行）」「¥1,000で買いますか（はい・いいえ・検討中）」をお書き添えください。</p>
+            <p class="fake-door-hint">いただいたメールアドレスは、公開のお知らせにだけ使います。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 節4：免責帯・フッター（薄青灰） -->
+  <footer id="disclaimer" class="site-footer">
+    <div class="container">
+      <h2 class="disclaimer-title">ご注意（免責事項）</h2>
+      <p class="disclaimer-body">本シミュレーターの計算結果は、入力された条件と一般的な仮定に基づく控除上限額の目安であり、実際の控除額を保証するものではありません。また、本ツールは情報提供を目的としており、個別の税務相談・税務助言を行うものではありません。</p>
+      <p class="disclaimer-body">実際の控除上限額は、社会保険料の正確な支払額、各種所得控除・税額控除（住宅ローン控除・医療費控除・iDeCo等）、お住まいの自治体の税率や最新の税制改正により変動します。正確な金額については、お住まいの市区町村の住民税担当窓口、所轄の税務署、税理士、または各公式シミュレーターにてご確認ください。</p>
+      <div class="footer-meta">
+        <p>対象年分：令和8年分（2026年分）※2026年1月1日〜12月31日寄附対象（令和8年分所得税・令和9年度分住民税）</p>
+        <p>入力内容はブラウザ内でのみ処理され、外部に送信されません。</p>
+      </div>
+      <nav class="fake-door-nav" aria-label="関連ページ">
+        <a href="../index.html">無料ツール一覧へ戻る</a>
+        <a href="https://fairblue.github.io/">ポートフォリオトップへ</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+       * ふるさと納税 控除上限額・控除内訳 計算モジュール｜令和8年分（2026年分）
+       *
+       * 出典（一次情報）：
+       *   総務省「ふるさと納税のしくみ｜税金の控除について」(deduction.html)
+       *   国税庁「令和8年分 年末調整のしかた」・「令和8年4月 源泉所得税の改正のあらまし」
+       *   令和8年度税制改正・地方税法（人的控除差・調整控除・特例控除割合）
+       *
+       * 主計算式（自己負担2,000円で収まる控除上限額の逆算式）：
+       *   X = 住民税所得割額 × 20% ÷ (100% − 10% − 所得税率 × 1.021) ＋ 2,000円
+       *   ※復興特別所得税（2.1%）を加味し、所得税率に 1.021 を乗じる。
+       *   ※特例分用所得税率の判定には、地方税法どおり「課税総所得金額等 − 人的控除差調整額」
+       *     （基礎控除の人的控除差は合計所得2,400万円以下で50,000円据え置き）を用い、
+       *     実際の所得税額・還付上限の計算用課税所得には令和8年分基礎控除を用いる。
+       *   ※算出した X は安全側のため 1,000円未満を切り捨てる。
+       *
+       * 給与所得控除（令和8・9年分速算表）：
+       *   220万円以下：74万円（収入が74万円未満の場合は収入額）
+       *   220万円超〜360万円以下：収入 × 30% ＋ 8万円
+       *   360万円超〜660万円以下：収入 × 20% ＋ 44万円
+       *   660万円超〜850万円以下：収入 × 10% ＋ 110万円
+       *   850万円超：195万円（上限）
+       *
+       * 所得控除（所得税ベース ／ 住民税ベース）：
+       *   基礎控除（合計所得金額基準・令和8年分）：
+       *     所得税：489万円以下104万円／655万円以下67万円／2,350万円以下62万円／
+       *             2,400万円以下48万円／2,450万円以下32万円／2,500万円以下16万円／超0円
+       *     住民税：2,400万円以下43万円／2,450万円以下29万円／2,500万円以下15万円／超0円
+       *   社会保険料控除：給与収入 × 15%（概算）
+       *   配偶者控除（合計所得金額基準・段階逓減）：
+       *     900万円以下：38万円 ／ 33万円
+       *     900万円超〜950万円以下：26万円 ／ 22万円
+       *     950万円超〜1,000万円以下：13万円 ／ 11万円
+       *     1,000万円超（給与収入1,195万円超）：0円 ／ 0円
+       *   扶養控除：
+       *     16歳未満：0円 ／ 0円
+       *     高校生（16〜18歳・一般扶養）：38万円 ／ 33万円
+       *     大学生・特定扶養（19〜22歳）：63万円 ／ 45万円
+       *
+       * 調整控除（地方税法式）：
+       *   課税所得200万円以下：min(人的控除差額, 課税所得) × 5%
+       *   課税所得200万円超：max(50,000円, 人的控除差額 − (課税所得 − 200万円)) × 5%
+       *   ※合計所得2,500万円超は0円。
+       *
+       * 住宅ローン控除（簡易概算）：
+       *   入力された年間控除額をまず概算所得税額から控除し、控除しきれない残額を
+       *   住民税所得割額から控除する（上限：課税総所得金額等の5%・最高97,500円、
+       *   令和4年以降入居の原則）。調整後の住民税所得割額で上限 X を再計算する。
+       * ========================================================================= */
+
+      var MAX_INCOME_YEN = 100000000;
+      var MIN_INCOME_YEN = 10000;
+      var MAX_DONATION_YEN = 100000000;
+      var MAX_HOUSING_LOAN_YEN = 10000000;
+      var SELF_BURDEN_BASE = 2000;
+      var RECONSTRUCTION_MULTIPLIER = 1.021;
+      var SOCIAL_INSURANCE_RATE = 0.15;
+
+      var HIGH_SCHOOL_DEDUCTION_IT = 380000;
+      var HIGH_SCHOOL_DEDUCTION_RT = 330000;
+      var UNIVERSITY_DEDUCTION_IT = 630000;
+      var UNIVERSITY_DEDUCTION_RT = 450000;
+      var RESIDENT_LOAN_CAP_YEN = 97500;
+      var RESIDENT_LOAN_RATE = 0.05;
+
+      /**
+       * 給与所得控除額を令和8・9年分速算表から算出する。
+       * 出典：国税庁「令和8年分 年末調整のしかた」・令和8年度税制改正
+       * @param {number} annualIncome 給与収入（円）
+       * @returns {number} 給与所得控除額（円）
+       */
+      function getEmploymentIncomeDeduction(annualIncome) {
+        if (!Number.isFinite(annualIncome) || annualIncome <= 0) return 0;
+        if (annualIncome <= 2200000) return Math.min(annualIncome, 740000);
+        if (annualIncome <= 3600000) return Math.floor(annualIncome * 0.3 + 80000);
+        if (annualIncome <= 6600000) return Math.floor(annualIncome * 0.2 + 440000);
+        if (annualIncome <= 8500000) return Math.floor(annualIncome * 0.1 + 1100000);
+        return 1950000;
+      }
+
+      /**
+       * 所得税の基礎控除額を合計所得金額から算出する（令和8年分）。
+       * 出典：国税庁「令和8年分 年末調整のしかた」・令和8年度税制改正
+       * @param {number} totalIncome 合計所得金額（円）
+       * @returns {number} 基礎控除額（円）
+       */
+      function getBasicDeductionIt(totalIncome) {
+        if (totalIncome <= 4890000) return 1040000;
+        if (totalIncome <= 6550000) return 670000;
+        if (totalIncome <= 23500000) return 620000;
+        if (totalIncome <= 24000000) return 480000;
+        if (totalIncome <= 24500000) return 320000;
+        if (totalIncome <= 25000000) return 160000;
+        return 0;
+      }
+
+      /**
+       * 住民税の基礎控除額を合計所得金額から算出する。
+       * @param {number} totalIncome 合計所得金額（円）
+       * @returns {number} 基礎控除額（円）
+       */
+      function getBasicDeductionRt(totalIncome) {
+        if (totalIncome <= 24000000) return 430000;
+        if (totalIncome <= 24500000) return 290000;
+        if (totalIncome <= 25000000) return 150000;
+        return 0;
+      }
+
+      /**
+       * 配偶者控除額を合計所得金額基準の段階逓減で算出する。
+       * @param {string} spouseType "none" | "dependent" | "dual"
+       * @param {number} totalIncome 合計所得金額（円）
+       * @returns {{ it: number, rt: number, applied: boolean }}
+       */
+      function getSpouseDeduction(spouseType, totalIncome) {
+        if (spouseType !== "dependent" || totalIncome > 10000000) {
+          return { it: 0, rt: 0, applied: false };
+        }
+        if (totalIncome <= 9000000) return { it: 380000, rt: 330000, applied: true };
+        if (totalIncome <= 9500000) return { it: 260000, rt: 220000, applied: true };
+        return { it: 130000, rt: 110000, applied: true };
+      }
+
+      /**
+       * 課税所得金額（所得税ベース）から所得税率と速算控除額を返す。
+       * ※人的控除差調整額により境界付近で1段ずれる場合がある。
+       * @param {number} taxableIncome 課税所得金額（円）
+       * @returns {{ rate: number, quickDeduction: number }}
+       */
+      function getIncomeTaxRateInfo(taxableIncome) {
+        if (taxableIncome <= 1950000) {
+          return { rate: 0.05, quickDeduction: 0 };
+        }
+        if (taxableIncome <= 3300000) {
+          return { rate: 0.10, quickDeduction: 97500 };
+        }
+        if (taxableIncome <= 6950000) {
+          return { rate: 0.20, quickDeduction: 427500 };
+        }
+        if (taxableIncome <= 9000000) {
+          return { rate: 0.23, quickDeduction: 636000 };
+        }
+        if (taxableIncome <= 18000000) {
+          return { rate: 0.33, quickDeduction: 1536000 };
+        }
+        if (taxableIncome <= 40000000) {
+          return { rate: 0.40, quickDeduction: 2796000 };
+        }
+        return { rate: 0.45, quickDeduction: 4796000 };
+      }
+
+      function computeSingleLimit(params, applyLoan) {
+        var income = Math.max(0, Number(params.annualIncome) || 0);
+        var spouseType = params.spouseType || "none";
+        var hsCount = Math.max(0, Math.floor(Number(params.dependentsHighSchool) || 0));
+        var univCount = Math.max(0, Math.floor(Number(params.dependentsUniversity) || 0));
+        var loanAmount = applyLoan && params.hasHousingLoan
+          ? Math.max(0, Number(params.housingLoanAmount) || 0)
+          : 0;
+
+        var empDed = getEmploymentIncomeDeduction(income);
+        var empIncome = Math.max(0, income - empDed);
+        var socialInsurance = Math.floor(income * SOCIAL_INSURANCE_RATE);
+
+        // 基礎控除（国税庁「令和8年分 年末調整のしかた」・令和8年度税制改正）
+        var basicIt = getBasicDeductionIt(empIncome);
+        var basicRt = getBasicDeductionRt(empIncome);
+
+        var spouseInfo = getSpouseDeduction(spouseType, empIncome);
+        var spouseDeductionApplied = spouseInfo.applied;
+        var spouseIt = spouseInfo.it;
+        var spouseRt = spouseInfo.rt;
+
+        var depIt = hsCount * HIGH_SCHOOL_DEDUCTION_IT + univCount * UNIVERSITY_DEDUCTION_IT;
+        var depRt = hsCount * HIGH_SCHOOL_DEDUCTION_RT + univCount * UNIVERSITY_DEDUCTION_RT;
+
+        // 実際の所得税額・還付計算用の課税所得には令和8年分基礎控除 getBasicDeductionIt(empIncome) を使用
+        var totalDedIt = basicIt + socialInsurance + spouseIt + depIt;
+        var totalDedRt = basicRt + socialInsurance + spouseRt + depRt;
+
+        var incomeTaxable = Math.floor(Math.max(0, empIncome - totalDedIt) / 1000) * 1000;
+        var residentTaxable = Math.floor(Math.max(0, empIncome - totalDedRt) / 1000) * 1000;
+
+        // 調整控除（地方税法式・基礎控除の人的控除差は合計所得2,400万円以下で50,000円据え置き）
+        var basicDiff = empIncome <= 24000000 ? 50000 : (empIncome <= 24500000 ? 30000 : (empIncome <= 25000000 ? 10000 : 0));
+        var personalDiff = basicDiff + (spouseIt - spouseRt) + (depIt - depRt);
+        var adjustmentDeduction = 0;
+        if (residentTaxable > 0 && empIncome <= 25000000) {
+          if (residentTaxable <= 2000000) {
+            adjustmentDeduction = Math.floor(Math.min(personalDiff, residentTaxable) * 0.05);
+          } else {
+            adjustmentDeduction = Math.floor(Math.max(50000, personalDiff - (residentTaxable - 2000000)) * 0.05);
+          }
+        }
+
+        var baseResidentLevy = Math.max(0, Math.floor(residentTaxable * 0.10) - adjustmentDeduction);
+
+        // 特例分用所得税率の判定は地方税法どおり「residentTaxable - personalDiff」を使用
+        var specialTaxable = Math.max(0, residentTaxable - personalDiff);
+        var rateInfo = getIncomeTaxRateInfo(specialTaxable);
+        var effectiveIncomeTaxRate = rateInfo.rate * RECONSTRUCTION_MULTIPLIER;
+
+        // 実際の所得税額・住宅ローン控除後の残所得税額は incomeTaxable を用いて算出
+        var actualItRateInfo = getIncomeTaxRateInfo(incomeTaxable);
+        var incomeTaxAmount = incomeTaxable > 0
+          ? Math.max(0, Math.floor((incomeTaxable * actualItRateInfo.rate - actualItRateInfo.quickDeduction) * RECONSTRUCTION_MULTIPLIER))
+          : 0;
+        var remainingIncomeTax = Math.max(0, incomeTaxAmount - loanAmount);
+
+        var residentLoanDeduction = 0;
+        var residentIncomeLevy = baseResidentLevy;
+        if (loanAmount > 0 && residentIncomeLevy > 0) {
+          var remainingLoan = Math.max(0, loanAmount - incomeTaxAmount);
+          var residentLoanCap = Math.min(RESIDENT_LOAN_CAP_YEN, Math.floor(incomeTaxable * RESIDENT_LOAN_RATE));
+          residentLoanDeduction = Math.min(remainingLoan, residentLoanCap, residentIncomeLevy);
+          residentIncomeLevy = Math.max(0, residentIncomeLevy - residentLoanDeduction);
+        }
+
+        // 総務省公式の逆算式：X = 住民税所得割額 × 20% ÷ (100% − 10% − 所得税率 × 1.021) ＋ 2,000円
+        var denominator = 1 - 0.10 - effectiveIncomeTaxRate;
+        var rawLimit = residentIncomeLevy > 0 && denominator > 0
+          ? (residentIncomeLevy * 0.20) / denominator + SELF_BURDEN_BASE
+          : 0;
+        var limit = rawLimit > SELF_BURDEN_BASE ? Math.floor(rawLimit / 1000) * 1000 : 0;
+        var safeLimit = limit > 0 ? Math.floor((limit * 0.90) / 1000) * 1000 : 0;
+
+        return {
+          limit: limit,
+          safeLimit: safeLimit,
+          rawLimit: rawLimit,
+          employmentIncomeDeduction: empDed,
+          employmentIncome: empIncome,
+          socialInsurance: socialInsurance,
+          incomeTaxable: incomeTaxable,
+          residentTaxable: residentTaxable,
+          incomeTaxRate: rateInfo.rate,
+          effectiveIncomeTaxRate: effectiveIncomeTaxRate,
+          actualIncomeTaxRate: actualItRateInfo.rate,
+          incomeTaxAmount: incomeTaxAmount,
+          remainingIncomeTax: remainingIncomeTax,
+          adjustmentDeduction: adjustmentDeduction,
+          residentIncomeLevy: residentIncomeLevy,
+          residentLoanDeduction: residentLoanDeduction,
+          spouseDeductionApplied: spouseDeductionApplied,
+          spouseDeductionIt: spouseIt,
+          spouseDeductionRt: spouseRt
+        };
+      }
+
+      /**
+       * ふるさと納税の控除上限額の目安を算出する。
+       * @param {Object} params
+       * @returns {Object}
+       */
+      function calculateLimit(params) {
+        var safeParams = params || {};
+        var withLoan = computeSingleLimit(safeParams, true);
+        var withoutLoan = safeParams.hasHousingLoan
+          ? computeSingleLimit(safeParams, false)
+          : withLoan;
+
+        return {
+          limit: withLoan.limit,
+          safeLimit: withLoan.safeLimit,
+          rawLimit: withLoan.rawLimit,
+          limitWithoutLoan: withoutLoan.limit,
+          loanImpact: withLoan.limit - withoutLoan.limit,
+          employmentIncomeDeduction: withLoan.employmentIncomeDeduction,
+          employmentIncome: withLoan.employmentIncome,
+          socialInsurance: withLoan.socialInsurance,
+          incomeTaxable: withLoan.incomeTaxable,
+          residentTaxable: withLoan.residentTaxable,
+          incomeTaxRate: withLoan.incomeTaxRate,
+          effectiveIncomeTaxRate: withLoan.effectiveIncomeTaxRate,
+          actualIncomeTaxRate: withLoan.actualIncomeTaxRate,
+          incomeTaxAmount: withLoan.incomeTaxAmount,
+          remainingIncomeTax: withLoan.remainingIncomeTax,
+          adjustmentDeduction: withLoan.adjustmentDeduction,
+          residentIncomeLevy: withLoan.residentIncomeLevy,
+          residentLoanDeduction: withLoan.residentLoanDeduction,
+          spouseDeductionApplied: withLoan.spouseDeductionApplied,
+          spouseDeductionIt: withLoan.spouseDeductionIt,
+          spouseDeductionRt: withLoan.spouseDeductionRt
+        };
+      }
+
+      /**
+       * 寄付予定額に対する3区分控除内訳と実質自己負担額を算出する（確定申告ベース）。
+       * 出典：総務省「税金の控除について」・地方税法第37条の2、附則第5条の6・第5条の7
+       *   所得税控除 = (寄付額 − 2,000) × 実際の所得税の限界税率 × 1.021
+       *     （税率は所得税の課税所得 incomeTaxable で判定。対象寄付額上限：総所得金額等の40%。残所得税額で頭打ち）
+       *   住民税基本分 = (寄付額 − 2,000) × 10%（対象寄付額上限：総所得金額等の30%）
+       *   住民税特例分 = (寄付額 − 2,000) × (90% − 特例分用の所得税率 × 1.021)（上限：住民税所得割額 × 20%）
+       *     （特例分用の税率は「住民税課税所得 − 人的控除差調整額」で判定）
+       *   ワンストップ特例の申告特例控除 = 住民税特例分 × 特例分用の所得税率 × 1.021 ÷ (90% − 特例分用の所得税率 × 1.021)
+       * 2つの税率が食い違う場合（令和8年分は所得税104万円・住民税43万円と基礎控除が大きく離れ、
+       * 独身・年収およそ450〜530万円などで起きる）、確定申告の自己負担は上限以内でも2,000円を超える。
+       * ワンストップ特例なら、上限以内で2,000円に収まる。
+       * @param {Object} limitResult calculateLimit() の戻り値
+       * @param {number} donationAmount 寄付予定額（円）
+       * @returns {Object} 既存フィールドはすべて確定申告ベース（名前は従来どおり）。追加フィールド：
+       *   actualIncomeTaxRate / specialIncomeTaxRate … 所得税控除用・特例分用の税率（復興税を掛ける前）
+       *   rateMismatch … 2つの税率が食い違うか
+       *   filingOutOfPocket … 確定申告ベースの実質自己負担（= outOfPocket）
+       *   oneStopOutOfPocket … ワンストップ特例ベースの実質自己負担（上限以内なら 2,000円）
+       *   rateGapOutOfPocket … extraOutOfPocket のうち税率差による分
+       *   overLimitOutOfPocket … extraOutOfPocket のうち上限を超えた分
+       */
+      function calculateBreakdown(limitResult, donationAmount) {
+        var donation = Math.max(0, Math.floor(Number(donationAmount) || 0));
+        var limit = limitResult ? limitResult.limit : 0;
+        var isOverLimit = donation > limit && donation > 0;
+        var overLimitAmount = Math.max(0, donation - limit);
+        var specialItRate = limitResult ? (limitResult.incomeTaxRate || 0) : 0;
+        var actualItRate = limitResult && typeof limitResult.actualIncomeTaxRate === "number"
+          ? limitResult.actualIncomeTaxRate
+          : specialItRate;
+        var rateMismatch = actualItRate !== specialItRate;
+
+        if (donation <= SELF_BURDEN_BASE) {
+          return {
+            donationAmount: donation,
+            incomeTaxDeduction: 0,
+            residentBasic: 0,
+            residentSpecial: 0,
+            totalDeduction: 0,
+            outOfPocket: donation,
+            isOverLimit: isOverLimit,
+            overLimitAmount: overLimitAmount,
+            extraOutOfPocket: 0,
+            actualIncomeTaxRate: actualItRate,
+            specialIncomeTaxRate: specialItRate,
+            rateMismatch: rateMismatch,
+            filingOutOfPocket: donation,
+            oneStopOutOfPocket: donation,
+            rateGapOutOfPocket: 0,
+            overLimitOutOfPocket: 0
+          };
+        }
+
+        var totalIncome = limitResult.employmentIncome || 0;
+        // 特例分用（×1.021済み）。住民税特例分・申告特例控除にだけ使う
+        var effectiveRate = limitResult.effectiveIncomeTaxRate || 0;
+        // 所得税控除用（×1.021）。確定申告での実際の還付額は実際の限界税率で決まる
+        var actualEffectiveRate = actualItRate * RECONSTRUCTION_MULTIPLIER;
+        var specialRate = Math.max(0, 1 - 0.10 - effectiveRate);
+        var specialCap = Math.floor((limitResult.residentIncomeLevy || 0) * 0.20);
+
+        var rawExcess = donation - SELF_BURDEN_BASE;
+        var itCapDonation = Math.floor(totalIncome * 0.40);
+        var rtBasicCapDonation = Math.floor(totalIncome * 0.30);
+
+        var itBase = Math.max(0, Math.min(donation, itCapDonation) - SELF_BURDEN_BASE);
+        var rtBasicBase = Math.max(0, Math.min(donation, rtBasicCapDonation) - SELF_BURDEN_BASE);
+
+        var maxIncomeTax = limitResult ? Math.max(0, limitResult.remainingIncomeTax || 0) : 0;
+        var maxResidentLevy = limitResult ? Math.max(0, limitResult.residentIncomeLevy || 0) : 0;
+        var rawIncomeTaxDeduction = Math.round(itBase * actualEffectiveRate);
+        var incomeTaxDeduction = Math.min(maxIncomeTax, rawIncomeTaxDeduction);
+        var residentBasic = Math.min(maxResidentLevy, Math.round(rtBasicBase * 0.10));
+        var residentSpecialRaw = Math.round(rawExcess * specialRate);
+        var residentSpecial = Math.min(specialCap, Math.max(0, maxResidentLevy - residentBasic), residentSpecialRaw);
+        // 丸め調整の前の、計算式どおりの特例分（申告特例控除の計算に使う）
+        var residentSpecialStatutory = residentSpecial;
+
+        var withinCaps =
+          donation <= limit &&
+          donation <= rtBasicCapDonation &&
+          residentSpecialRaw <= specialCap &&
+          maxIncomeTax >= rawIncomeTaxDeduction &&
+          maxResidentLevy >= residentBasic;
+
+        // 上限以内で、総所得上限にも税額キャップにも届かない時は、端数丸めの1円差を特例分で調整し、
+        // 実質自己負担を2,000円にそろえる。
+        // 2つの税率が食い違う時は調整しない。食い違いで生じる差は丸め誤差ではなく本当の負担増なので、
+        // 特例分で埋めると specialCap（所得割×20%）に届くまで自己負担2,000円に見せかけてしまう。
+        // 例：年収500万・独身・寄付50,000円では、特例分が 38,299円→40,750円に水増しされ、自己負担が 4,451円→2,000円と偽装される。
+        // 上限ちょうどの61,000円では cap の47,100円で止まるが、それでも 47,076円→47,100円の24円を根拠なく足してしまう。
+        if (withinCaps && !rateMismatch) {
+          residentSpecial = Math.min(
+            specialCap,
+            Math.max(0, maxResidentLevy - residentBasic),
+            Math.max(0, rawExcess - incomeTaxDeduction - residentBasic)
+          );
+        }
+
+        var totalDeduction = Math.min(rawExcess, incomeTaxDeduction + residentBasic + residentSpecial);
+        var outOfPocket = Math.max(0, donation - totalDeduction);
+        var extraOutOfPocket = Math.max(0, outOfPocket - SELF_BURDEN_BASE);
+
+        // ワンストップ特例ベースの自己負担
+        // 上限以内でキャップに届かない時は「基本分 + 特例分 + 申告特例控除 = 寄付額 − 2,000円」が式の上で成り立つので、
+        // 端数1円の差は2,000円にそろえる。それ以外は申告特例控除を計算式どおりに出す。
+        var oneStopOutOfPocket;
+        if (withinCaps) {
+          oneStopOutOfPocket = SELF_BURDEN_BASE;
+        } else {
+          var declarationSpecial = specialRate > 0
+            ? Math.round(residentSpecialStatutory * effectiveRate / specialRate)
+            : 0;
+          declarationSpecial = Math.min(
+            declarationSpecial,
+            Math.max(0, maxResidentLevy - residentBasic - residentSpecialStatutory)
+          );
+          var oneStopTotal = Math.min(rawExcess, residentBasic + residentSpecialStatutory + declarationSpecial);
+          oneStopOutOfPocket = Math.max(0, donation - oneStopTotal);
+        }
+
+        // extraOutOfPocket を「税率差による分」と「上限を超えた分」に分ける
+        // 上限を超えた時は、上限ちょうどを寄付した場合（確定申告ベース）の上乗せ分を税率差による分とし、残りを上限を超えた分とする。
+        // 上限ちょうどで呼び直すので isOverLimit は false になり、再帰は1段で止まる。
+        var rateGapOutOfPocket = 0;
+        if (isOverLimit) {
+          if (rateMismatch && limit > SELF_BURDEN_BASE) {
+            var atLimit = calculateBreakdown(limitResult, limit);
+            rateGapOutOfPocket = Math.min(extraOutOfPocket, atLimit.extraOutOfPocket);
+          }
+        } else if (rateMismatch) {
+          rateGapOutOfPocket = extraOutOfPocket;
+        }
+        var overLimitOutOfPocket = isOverLimit ? Math.max(0, extraOutOfPocket - rateGapOutOfPocket) : 0;
+
+        return {
+          donationAmount: donation,
+          incomeTaxDeduction: incomeTaxDeduction,
+          residentBasic: residentBasic,
+          residentSpecial: residentSpecial,
+          totalDeduction: totalDeduction,
+          outOfPocket: outOfPocket,
+          isOverLimit: isOverLimit,
+          overLimitAmount: overLimitAmount,
+          extraOutOfPocket: extraOutOfPocket,
+          actualIncomeTaxRate: actualItRate,
+          specialIncomeTaxRate: specialItRate,
+          rateMismatch: rateMismatch,
+          filingOutOfPocket: outOfPocket,
+          oneStopOutOfPocket: oneStopOutOfPocket,
+          rateGapOutOfPocket: rateGapOutOfPocket,
+          overLimitOutOfPocket: overLimitOutOfPocket
+        };
+      }
+
+      /**
+       * カンマ・空白を含む数値文字列を厳密にパースする。
+       * 空文字は null、不正文字列は NaN を返す。
+       * @param {string} rawText
+       * @returns {number|null}
+       */
+      function parseNumericInput(rawText) {
+        var str = String(rawText == null ? "" : rawText).trim();
+        if (str === "") {
+          return null;
+        }
+        if (str.indexOf(",") !== -1 && !/^-?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(str)) {
+          return NaN;
+        }
+        var cleaned = str.replace(/,/g, "");
+        if (!/^-?\d+(?:\.\d+)?$/.test(cleaned)) {
+          return NaN;
+        }
+        var num = Number(cleaned);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      /**
+       * フォーム入力全体を検証し、エラー文と正規化済み数値を返す。
+       * @param {Object} raw
+       * @returns {Object}
+       */
+      function validateInputs(raw) {
+        var errors = {
+          income: "",
+          housingLoan: "",
+          donation: ""
+        };
+        var unit = raw.incomeUnit === "yen" ? "yen" : "man";
+        var parsedIncome = parseNumericInput(raw.incomeText);
+        var annualIncome = NaN;
+
+        if (parsedIncome === null || Number.isNaN(parsedIncome) || parsedIncome <= 0) {
+          errors.income = "[入力エラー] 年収は1万円（または10,000円）以上の半角数字で入力してください。";
+        } else {
+          annualIncome = unit === "man" ? Math.round(parsedIncome * 10000) : Math.round(parsedIncome);
+          if (annualIncome < MIN_INCOME_YEN) {
+            errors.income = "[入力エラー] 年収は1万円（または10,000円）以上の半角数字で入力してください。";
+          } else if (annualIncome > MAX_INCOME_YEN) {
+            errors.income = "[入力エラー] 本ツールの試算対象は年収1億円以下です。1億円以下の数値に修正してください。";
+          }
+        }
+
+        var housingLoanAmount = 0;
+        if (raw.hasHousingLoan) {
+          var parsedLoan = parseNumericInput(raw.housingLoanText);
+          if (parsedLoan === null) {
+            housingLoanAmount = 0;
+          } else if (Number.isNaN(parsedLoan) || parsedLoan < 0) {
+            errors.housingLoan = "[入力エラー] 0以上の半角数字で入力してください（カンマは自動で処理されます）。";
+          } else {
+            housingLoanAmount = Math.round(parsedLoan);
+            if (housingLoanAmount > MAX_HOUSING_LOAN_YEN) {
+              errors.housingLoan = "[入力エラー] 住宅ローン控除額は1,000万円以下の半角数字で入力してください。";
+            }
+          }
+        }
+
+        var donationAmount = null;
+        var parsedDonation = parseNumericInput(raw.donationText);
+        if (parsedDonation === null) {
+          donationAmount = null;
+        } else if (Number.isNaN(parsedDonation) || parsedDonation < 0) {
+          errors.donation = "[入力エラー] 0以上の半角数字で入力してください（カンマは自動で処理されます）。";
+        } else {
+          donationAmount = Math.round(parsedDonation);
+          if (donationAmount > MAX_DONATION_YEN) {
+            errors.donation = "[入力エラー] 寄付予定額は1億円以下の半角数字で入力してください。";
+          }
+        }
+
+        var valid = !errors.income && !errors.housingLoan && !errors.donation;
+        return {
+          valid: valid,
+          errors: errors,
+          annualIncome: valid ? annualIncome : NaN,
+          housingLoanAmount: housingLoanAmount,
+          donationAmount: donationAmount
+        };
+      }
+
+      var api = {
+        getEmploymentIncomeDeduction: getEmploymentIncomeDeduction,
+        getBasicDeductionIt: getBasicDeductionIt,
+        getBasicDeductionRt: getBasicDeductionRt,
+        getSpouseDeduction: getSpouseDeduction,
+        getIncomeTaxRateInfo: getIncomeTaxRateInfo,
+        calculateLimit: calculateLimit,
+        calculateBreakdown: calculateBreakdown,
+        parseNumericInput: parseNumericInput,
+        validateInputs: validateInputs
+      };
+
+      if (typeof module !== "undefined" && module.exports) {
+        module.exports = api;
+      }
+
+      if (typeof document === "undefined") {
+        return;
+      }
+
+      /* =========================================================================
+       * UI 制御（ブラウザ実行時のみ初期化・textContent ベースで安全に更新）
+       * ========================================================================= */
+
+      function formatYen(value) {
+        return Math.round(value).toLocaleString("ja-JP") + " 円";
+      }
+
+      function formatYenCompact(value) {
+        return Math.round(value).toLocaleString("ja-JP") + "円";
+      }
+
+      var state = {
+        incomeUnit: "man",
+        spouseType: "none",
+        dependentsUnder16: 0,
+        dependentsHighSchool: 0,
+        dependentsUniversity: 0,
+        hasHousingLoan: false,
+        lastValidLimit: 61000
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var incomeInput = $("income-input");
+      var incomeUnitLabel = $("income-unit-label");
+      var incomeConverted = $("income-converted");
+      var incomeError = $("income-error");
+      var unitManBtn = $("unit-man-btn");
+      var unitYenBtn = $("unit-yen-btn");
+      var quickIncomeBtns = Array.prototype.slice.call(document.querySelectorAll(".quick-income-btn"));
+      var spouseBtns = Array.prototype.slice.call(document.querySelectorAll(".spouse-btn"));
+      var spouseCapNote = $("spouse-cap-note");
+
+      var depConfig = {
+        under16: {
+          key: "dependentsUnder16",
+          countEl: $("dep-u16-count"),
+          minusEl: $("dep-u16-minus"),
+          plusEl: $("dep-u16-plus")
+        },
+        highSchool: {
+          key: "dependentsHighSchool",
+          countEl: $("dep-hs-count"),
+          minusEl: $("dep-hs-minus"),
+          plusEl: $("dep-hs-plus")
+        },
+        university: {
+          key: "dependentsUniversity",
+          countEl: $("dep-univ-count"),
+          minusEl: $("dep-univ-minus"),
+          plusEl: $("dep-univ-plus")
+        }
+      };
+
+      var housingLoanCheck = $("housing-loan-check");
+      var housingLoanDetail = $("housing-loan-detail");
+      var housingLoanInput = $("housing-loan-input");
+      var housingLoanError = $("housing-loan-error");
+
+      var donationInput = $("donation-input");
+      var donationError = $("donation-error");
+      var fillLimitBtn = $("fill-limit-btn");
+      var clearDonationBtn = $("clear-donation-btn");
+      var resetBtn = $("reset-btn");
+
+      var limitAmountEl = $("limit-amount");
+      var safeLimitAmountEl = $("safe-limit-amount");
+      var loanImpactLine = $("loan-impact-line");
+
+      var overLimitWarning = $("over-limit-warning");
+      var overLimitTitle = $("over-limit-title");
+      var overLimitBody = $("over-limit-body");
+
+      var breakdownContext = $("breakdown-context");
+      var bdIncomeTax = $("bd-income-tax");
+      var bdResidentBasic = $("bd-resident-basic");
+      var bdResidentSpecial = $("bd-resident-special");
+      var bdTotal = $("bd-total");
+      var bdSelf = $("bd-self");
+      var bdSelfRow = $("bd-self-row");
+      var bdSelfDetail = $("bd-self-detail");
+      var bdRateNote = $("bd-rate-note");
+
+      function setFieldError(inputEl, errorEl, message) {
+        if (message) {
+          inputEl.setAttribute("aria-invalid", "true");
+          errorEl.textContent = message;
+          errorEl.hidden = false;
+        } else {
+          inputEl.removeAttribute("aria-invalid");
+          errorEl.textContent = "";
+          errorEl.hidden = true;
+        }
+      }
+
+      function syncUnitButtons() {
+        var isMan = state.incomeUnit === "man";
+        unitManBtn.setAttribute("aria-pressed", isMan ? "true" : "false");
+        unitYenBtn.setAttribute("aria-pressed", isMan ? "false" : "true");
+        incomeUnitLabel.textContent = isMan ? "万円" : "円";
+      }
+
+      function syncQuickIncomeButtons(annualIncomeYen) {
+        quickIncomeBtns.forEach(function (btn) {
+          var targetYen = Number(btn.getAttribute("data-income-man")) * 10000;
+          var matched = Number.isFinite(annualIncomeYen) && annualIncomeYen === targetYen;
+          btn.setAttribute("aria-pressed", matched ? "true" : "false");
+        });
+      }
+
+      function syncSpouseButtons() {
+        spouseBtns.forEach(function (btn) {
+          var matched = btn.getAttribute("data-spouse") === state.spouseType;
+          btn.setAttribute("aria-pressed", matched ? "true" : "false");
+        });
+      }
+
+      function syncDependentSteppers() {
+        Object.keys(depConfig).forEach(function (type) {
+          var cfg = depConfig[type];
+          var val = state[cfg.key];
+          cfg.countEl.textContent = val + "人";
+          cfg.minusEl.disabled = val <= 0;
+          cfg.plusEl.disabled = val >= 10;
+        });
+      }
+
+      function renderErrorState() {
+        state.lastValidLimit = null;
+        limitAmountEl.textContent = "— 円";
+        safeLimitAmountEl.textContent = "— 円";
+        loanImpactLine.hidden = true;
+        loanImpactLine.textContent = "";
+        overLimitWarning.hidden = true;
+
+        breakdownContext.textContent = "入力エラーを修正すると控除内訳が表示されます。";
+        bdIncomeTax.textContent = "— 円";
+        bdResidentBasic.textContent = "— 円";
+        bdResidentSpecial.textContent = "— 円";
+        bdTotal.textContent = "— 円";
+        bdSelf.textContent = "— 円";
+        bdSelfRow.classList.remove("row-over");
+        bdSelfDetail.hidden = true;
+        bdSelfDetail.textContent = "";
+        bdRateNote.hidden = true;
+        bdRateNote.textContent = "";
+        fillLimitBtn.disabled = true;
+      }
+
+      function update() {
+        var parsedIncomeRaw = parseNumericInput(incomeInput.value);
+        if (parsedIncomeRaw !== null && !Number.isNaN(parsedIncomeRaw) && parsedIncomeRaw > 0) {
+          var previewYen = state.incomeUnit === "man"
+            ? Math.round(parsedIncomeRaw * 10000)
+            : Math.round(parsedIncomeRaw);
+          incomeConverted.textContent = "= " + formatYenCompact(previewYen);
+          syncQuickIncomeButtons(previewYen);
+          var previewEmpIncome = Math.max(0, previewYen - getEmploymentIncomeDeduction(previewYen));
+          if (state.spouseType === "dependent" && previewEmpIncome > 10000000) {
+            spouseCapNote.textContent = "※合計所得金額が1,000万円超（給与収入1,195万円超）のため、配偶者控除は0円として計算しています。";
+            spouseCapNote.hidden = false;
+          } else if (state.spouseType === "dependent" && previewEmpIncome > 9000000) {
+            spouseCapNote.textContent = "※合計所得金額が900万円超〜1,000万円以下のため、配偶者控除は段階縮小して計算しています。";
+            spouseCapNote.hidden = false;
+          } else {
+            spouseCapNote.hidden = true;
+          }
+        } else {
+          incomeConverted.textContent = "= — 円";
+          syncQuickIncomeButtons(NaN);
+          spouseCapNote.hidden = true;
+        }
+
+        clearDonationBtn.disabled = donationInput.value.trim() === "";
+
+        var validation = validateInputs({
+          incomeText: incomeInput.value,
+          incomeUnit: state.incomeUnit,
+          hasHousingLoan: state.hasHousingLoan,
+          housingLoanText: housingLoanInput.value,
+          donationText: donationInput.value
+        });
+
+        setFieldError(incomeInput, incomeError, validation.errors.income);
+        setFieldError(housingLoanInput, housingLoanError, validation.errors.housingLoan);
+        setFieldError(donationInput, donationError, validation.errors.donation);
+
+        if (!validation.valid) {
+          renderErrorState();
+          return;
+        }
+
+        var result = calculateLimit({
+          annualIncome: validation.annualIncome,
+          spouseType: state.spouseType,
+          dependentsUnder16: state.dependentsUnder16,
+          dependentsHighSchool: state.dependentsHighSchool,
+          dependentsUniversity: state.dependentsUniversity,
+          hasHousingLoan: state.hasHousingLoan,
+          housingLoanAmount: validation.housingLoanAmount
+        });
+
+        state.lastValidLimit = result.limit;
+        fillLimitBtn.disabled = false;
+
+        limitAmountEl.textContent = formatYen(result.limit);
+        safeLimitAmountEl.textContent = formatYen(result.safeLimit);
+
+        if (state.hasHousingLoan && validation.housingLoanAmount > 0) {
+          loanImpactLine.hidden = false;
+          if (result.loanImpact < 0) {
+            loanImpactLine.textContent = "住宅ローン控除なしの場合より " + Math.round(result.loanImpact).toLocaleString("ja-JP") + "円（目安）";
+          } else {
+            loanImpactLine.textContent = "住宅ローン控除なしの場合と変動なし（概算所得税内で控除完了）";
+          }
+        } else {
+          loanImpactLine.hidden = true;
+          loanImpactLine.textContent = "";
+        }
+
+        var isReferenceMode = validation.donationAmount === null;
+        var targetDonation = isReferenceMode ? result.limit : validation.donationAmount;
+        var breakdown = calculateBreakdown(result, targetDonation);
+
+        if (isReferenceMode) {
+          breakdownContext.textContent = "例：上限目安 " + formatYenCompact(result.limit) + " を寄付した場合（参考内訳）";
+        } else {
+          breakdownContext.textContent = "寄付予定額 " + formatYenCompact(targetDonation) + " の場合の控除内訳";
+        }
+
+        bdIncomeTax.textContent = formatYen(breakdown.incomeTaxDeduction);
+        bdResidentBasic.textContent = formatYen(breakdown.residentBasic);
+        bdResidentSpecial.textContent = formatYen(breakdown.residentSpecial);
+        bdTotal.textContent = formatYen(breakdown.totalDeduction);
+        bdSelf.textContent = formatYen(breakdown.outOfPocket);
+
+        if (!isReferenceMode && breakdown.isOverLimit) {
+          overLimitWarning.hidden = false;
+          overLimitTitle.textContent = "[上限超過] 寄付予定額が控除上限額の目安を " + formatYenCompact(breakdown.overLimitAmount) + " 超えています。";
+          if (breakdown.outOfPocket > SELF_BURDEN_BASE) {
+            if (breakdown.rateMismatch) {
+              // 税率が食い違う時は、起点が2,000円ではない（上限以内でも確定申告では2,000円を超える）
+              overLimitBody.textContent = "確定申告の場合、自己負担は合計 " + formatYen(breakdown.outOfPocket) + " になる目安です（ワンストップ特例なら " + formatYen(breakdown.oneStopOutOfPocket) + "）。";
+            } else {
+              overLimitBody.textContent = "自己負担が2,000円から合計 " + formatYen(breakdown.outOfPocket) + " に増える目安です。";
+            }
+          } else {
+            overLimitBody.textContent = "1,000円未満切捨ての端数範囲内ですが、自己負担が2,000円を超える恐れがあるため上限目安以内をおすすめします。";
+          }
+        } else {
+          overLimitWarning.hidden = true;
+          overLimitTitle.textContent = "";
+          overLimitBody.textContent = "";
+        }
+
+        // 行を赤くするのは、寄付予定額を入れて上限を超えた時だけ（税率差だけの時は赤くしない）
+        if (!isReferenceMode && breakdown.isOverLimit && breakdown.extraOutOfPocket > 0) {
+          bdSelfRow.classList.add("row-over");
+        } else {
+          bdSelfRow.classList.remove("row-over");
+        }
+
+        // 自己負担の内訳：基本 2,000円 + 税率差による分 + 上限を超えた分（+ 税額キャップ等で控除しきれない分）
+        var selfParts = [];
+        if (breakdown.rateGapOutOfPocket > 0) {
+          selfParts.push("税率差による自己負担 " + formatYenCompact(breakdown.rateGapOutOfPocket));
+        }
+        if (breakdown.overLimitOutOfPocket > 0) {
+          selfParts.push("上限を超えた分の自己負担 " + formatYenCompact(breakdown.overLimitOutOfPocket));
+        }
+        var otherExtra = breakdown.extraOutOfPocket - breakdown.rateGapOutOfPocket - breakdown.overLimitOutOfPocket;
+        if (otherExtra > 0) {
+          selfParts.push("控除しきれない分 " + formatYenCompact(otherExtra));
+        }
+        if (selfParts.length > 0 && (!isReferenceMode || breakdown.rateGapOutOfPocket > 0)) {
+          bdSelfDetail.hidden = false;
+          bdSelfDetail.textContent = "（基本 2,000円 + " + selfParts.join(" + ") + "）";
+        } else {
+          bdSelfDetail.hidden = true;
+          bdSelfDetail.textContent = "";
+        }
+
+        // 2つの税率が食い違う時の注記（参考内訳・寄付予定額入力の両方で表示）
+        if (breakdown.rateMismatch && breakdown.outOfPocket !== breakdown.oneStopOutOfPocket) {
+          bdRateNote.hidden = false;
+          bdRateNote.textContent = "※この条件では、所得税の税率（" + Math.round(breakdown.actualIncomeTaxRate * 100) +
+            "%）と、住民税特例分の計算に使う税率（" + Math.round(breakdown.specialIncomeTaxRate * 100) +
+            "%）が異なります。確定申告では自己負担が約" + formatYenCompact(breakdown.outOfPocket) +
+            "、ワンストップ特例なら約" + formatYenCompact(breakdown.oneStopOutOfPocket) + "になる目安です。";
+        } else {
+          bdRateNote.hidden = true;
+          bdRateNote.textContent = "";
+        }
+      }
+
+      unitManBtn.addEventListener("click", function () {
+        if (state.incomeUnit === "man") {
+          return;
+        }
+        var current = parseNumericInput(incomeInput.value);
+        state.incomeUnit = "man";
+        syncUnitButtons();
+        if (current !== null && !Number.isNaN(current) && current > 0) {
+          var inMan = current / 10000;
+          incomeInput.value = Number.isInteger(inMan) ? String(inMan) : String(Math.round(inMan * 100) / 100);
+        }
+        update();
+      });
+
+      unitYenBtn.addEventListener("click", function () {
+        if (state.incomeUnit === "yen") {
+          return;
+        }
+        var current = parseNumericInput(incomeInput.value);
+        state.incomeUnit = "yen";
+        syncUnitButtons();
+        if (current !== null && !Number.isNaN(current) && current > 0) {
+          incomeInput.value = Math.round(current * 10000).toLocaleString("ja-JP");
+        }
+        update();
+      });
+
+      quickIncomeBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var man = Number(btn.getAttribute("data-income-man"));
+          incomeInput.value = state.incomeUnit === "man"
+            ? String(man)
+            : (man * 10000).toLocaleString("ja-JP");
+          update();
+        });
+      });
+
+      spouseBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.spouseType = btn.getAttribute("data-spouse");
+          syncSpouseButtons();
+          update();
+        });
+      });
+
+      Array.prototype.slice.call(document.querySelectorAll(".stepper-btn")).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var depType = btn.getAttribute("data-dep");
+          var delta = Number(btn.getAttribute("data-delta"));
+          var cfg = depConfig[depType];
+          if (!cfg) {
+            return;
+          }
+          var next = Math.min(10, Math.max(0, state[cfg.key] + delta));
+          state[cfg.key] = next;
+          syncDependentSteppers();
+          update();
+        });
+      });
+
+      housingLoanCheck.addEventListener("change", function () {
+        state.hasHousingLoan = housingLoanCheck.checked;
+        housingLoanDetail.hidden = !state.hasHousingLoan;
+        if (!state.hasHousingLoan) {
+          setFieldError(housingLoanInput, housingLoanError, "");
+        }
+        update();
+      });
+
+      incomeInput.addEventListener("input", update);
+      housingLoanInput.addEventListener("input", update);
+      donationInput.addEventListener("input", update);
+
+      fillLimitBtn.addEventListener("click", function () {
+        if (state.lastValidLimit === null) {
+          return;
+        }
+        donationInput.value = state.lastValidLimit.toLocaleString("ja-JP");
+        update();
+      });
+
+      clearDonationBtn.addEventListener("click", function () {
+        donationInput.value = "";
+        update();
+      });
+
+      resetBtn.addEventListener("click", function () {
+        state.incomeUnit = "man";
+        state.spouseType = "none";
+        state.dependentsUnder16 = 0;
+        state.dependentsHighSchool = 0;
+        state.dependentsUniversity = 0;
+        state.hasHousingLoan = false;
+
+        incomeInput.value = "500";
+        housingLoanCheck.checked = false;
+        housingLoanDetail.hidden = true;
+        housingLoanInput.value = "";
+        donationInput.value = "";
+
+        syncUnitButtons();
+        syncSpouseButtons();
+        syncDependentSteppers();
+        update();
+      });
+
+      $("sim-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        update();
+      });
+
+      syncUnitButtons();
+      syncSpouseButtons();
+      syncDependentSteppers();
+      update();
+    })();
+  </script>
+  <script data-goatcounter="https://fairblue.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
