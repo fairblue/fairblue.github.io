@@ -1,0 +1,2915 @@
+<!-- 公開用コピー（2026-12-10 夜間開発パイプライン「経営論の内容をしっかり学習＋導入」で作成）。原本：~/workspace/goals/ai/経営論フレームワーク実践ノート/index.html。
+ 原本との差分は GoatCounter 計測タグ、先頭コメントのみ（OGメタは原本に含まれる）。 -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>経営論フレームワーク実践ノート</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:title" content="経営論フレームワーク実践ノート">
+  <meta property="og:description" content="6つの型を読み、自分の事業アイデアを書き込むと、強み・弱み・次の打ち手を1枚にまとめます。">
+  <meta property="og:url" content="https://fairblue.github.io/tools/経営論フレームワーク実践ノート/">
+  <meta property="og:image" content="https://fairblue.github.io/tools/経営論フレームワーク実践ノート/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    /* ============================================================
+       トークン体系
+       ============================================================ */
+    :root {
+      /* v2 固定6トークン（無改変） */
+      --bg: #F5F5F7;
+      --paper: #FFFFFF;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --line: #D2D2D7;
+      --accent: #0066CC;
+
+      /* Intercom 様式から（名前空間 --p-） */
+      --p-canvas: #FAF9F6;          /* ページの地 */
+      --p-hairline: #DEDBD6;        /* 表と行の1px罫線、反転面の補助文字 */
+      --p-cta: var(--ink);          /* 主ボタンの地 */
+      --p-cta-press: #000000;       /* 主ボタンの押下 */
+
+      /* Stripe プロファイルから */
+      --p-band: #F5E9D4;            /* 例題の節の地 */
+
+      /* 役割の別名（生の hex を増やさない） */
+      --p-invert: var(--ink);       /* スコアカードの反転面 */
+      --p-on-invert: var(--p-canvas);
+      --p-on-invert-muted: var(--p-hairline);
+      --p-input-border: var(--sub);
+      --p-disabled-bg: var(--bg);
+
+      /* 書体 */
+      --p-font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      --p-font-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      --p-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* 余白（Stripe の段） */
+      --p-s-2: 2px;
+      --p-s-4: 4px;
+      --p-s-8: 8px;
+      --p-s-12: 12px;
+      --p-s-16: 16px;
+      --p-s-24: 24px;
+      --p-s-32: 32px;
+      --p-s-64: 64px;
+      --p-section: 96px;            /* 640px 以下は 64px */
+
+      /* 角丸 */
+      --p-r-tag: 4px;               /* 静的タグ・表の飾り */
+      --p-r-input: 6px;             /* 入力欄 */
+      --p-r-panel: 12px;            /* 手順シート・先行案内の2か所だけ */
+      --p-r-pill: 9999px;           /* すべてのボタン・手順タブ */
+
+      /* 幅 */
+      --p-max: 1200px;              /* 全体 */
+      --p-measure: 40em;            /* 本文1行 35〜45文字 */
+    }
+
+    /* ============================================================
+       ベース・リセット
+       ============================================================ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background-color: var(--p-canvas);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:active {
+      text-decoration-thickness: 2px;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: var(--p-r-tag);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* ============================================================
+       タイポグラフィ
+       ============================================================ */
+    .score {
+      font-family: var(--p-font-sans);
+      font-size: 80px;
+      font-weight: 300;
+      line-height: 1.0;
+      letter-spacing: -2.4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .display,
+    h1 {
+      font-family: var(--p-font-sans);
+      font-size: 54px;
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: -1.4px;
+    }
+
+    h2 {
+      font-family: var(--p-font-sans);
+      font-size: 32px;
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: -0.64px;
+    }
+
+    h3,
+    .h3 {
+      font-family: var(--p-font-sans);
+      font-size: 24px;
+      font-weight: 300;
+      line-height: 1.3;
+      letter-spacing: -0.26px;
+    }
+
+    .lead {
+      font-family: var(--p-font-sans);
+      font-size: 20px;
+      font-weight: 300;
+      line-height: 1.4;
+      letter-spacing: -0.2px;
+      overflow-wrap: anywhere;
+    }
+
+    .body-text,
+    p {
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.6;
+      letter-spacing: 0;
+    }
+
+    .ui {
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    .voice {
+      font-family: var(--p-font-serif);
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    .button-text {
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: 0;
+    }
+
+    .numeric {
+      font-family: var(--p-font-sans);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -0.42px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .caption {
+      font-family: var(--p-font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -0.39px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono-label {
+      font-family: var(--p-font-mono);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: 1.2px;
+    }
+
+    .mono-step {
+      font-family: var(--p-font-mono);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: 0.7px;
+    }
+
+    /* ============================================================
+       レイアウト・ユーティリティ
+       ============================================================ */
+    .container {
+      max-width: var(--p-max);
+      margin: 0 auto;
+      padding-left: var(--p-s-24);
+      padding-right: var(--p-s-24);
+    }
+
+    .section {
+      padding-top: var(--p-section);
+      padding-bottom: var(--p-section);
+    }
+
+    @media (max-width: 640px) {
+      .section {
+        padding-top: var(--p-s-64);
+        padding-bottom: var(--p-s-64);
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .no-print {
+      display: block;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    /* ============================================================
+       ボタン（ピル・4状態）
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--p-r-pill);
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: 0;
+      text-decoration: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+    }
+
+    /* 主ボタン */
+    .btn-primary {
+      background-color: var(--p-cta);
+      color: var(--paper);
+    }
+
+    .btn-primary:active {
+      background-color: var(--p-cta-press);
+    }
+
+    .btn-primary:disabled {
+      background-color: var(--p-disabled-bg);
+      color: var(--sub);
+    }
+
+    /* 副ボタン */
+    .btn-secondary {
+      background-color: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+    }
+
+    .btn-secondary:active {
+      background-color: var(--p-hairline);
+    }
+
+    .btn-secondary:disabled {
+      background-color: transparent;
+      color: var(--sub);
+      border-color: var(--p-hairline);
+    }
+
+    /* 反転面のボタン */
+    .btn-on-invert {
+      background-color: var(--paper);
+      color: var(--ink);
+    }
+
+    .btn-on-invert:active {
+      background-color: var(--p-hairline);
+    }
+
+    .btn-on-invert:focus-visible {
+      outline: 3px solid var(--paper);
+      outline-offset: 2px;
+    }
+
+    /* ============================================================
+       手順タブ（ピル・現在状態あり）
+       ============================================================ */
+    .step-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 12px 20px;
+      border: 1px solid var(--sub);
+      border-radius: var(--p-r-pill);
+      background-color: transparent;
+      color: var(--sub);
+      font-family: var(--p-font-mono);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: 0.7px;
+      text-decoration: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .step-tab:active {
+      background-color: var(--p-hairline);
+    }
+
+    .step-tab:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .step-tab[aria-current="step"],
+    .step-tab.is-current {
+      background-color: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    /* ============================================================
+       根拠／仮定の切替（ラジオ2択・ピル）
+       ============================================================ */
+    .pill-radio {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      border: 1px solid var(--sub);
+      border-radius: var(--p-r-pill);
+      overflow: hidden;
+      background-color: transparent;
+    }
+
+    .pill-radio input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .pill-radio label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 12px 20px;
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      color: var(--ink);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .pill-radio label:first-of-type {
+      border-right: 1px solid var(--sub);
+    }
+
+    .pill-radio input:checked + label {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .pill-radio input:focus-visible + label {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+    }
+
+    .pill-radio input:active + label {
+      background-color: var(--p-hairline);
+    }
+
+    .pill-radio input:checked:active + label {
+      background-color: var(--p-cta-press);
+    }
+
+    /* ============================================================
+       入力欄
+       ============================================================ */
+    .form-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 12px 16px;
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--p-r-input);
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form-control::placeholder {
+      color: var(--sub);
+    }
+
+    .form-control:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .form-control:disabled {
+      background-color: var(--p-disabled-bg);
+      color: var(--sub);
+      cursor: not-allowed;
+    }
+
+    .form-control[aria-invalid="true"] {
+      border-width: 2px;
+      border-color: var(--ink);
+      padding: 11px 15px;
+    }
+
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    select.form-control {
+      padding-right: 32px;
+      background-image: none;
+      cursor: pointer;
+    }
+
+    /* ラベル */
+    .form-label {
+      display: block;
+      margin-bottom: var(--p-s-8);
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      color: var(--ink);
+    }
+
+    .form-field {
+      margin-bottom: var(--p-s-24);
+    }
+
+    /* ============================================================
+       エラー表示（role="alert"）
+       ============================================================ */
+    .wizard-error {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--p-s-8);
+      min-height: 44px;
+      padding: 12px 16px;
+      border: 2px solid var(--ink);
+      border-radius: var(--p-r-input);
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    .wizard-error:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ============================================================
+       静的タグ（4px角丸・等幅）
+       ============================================================ */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 12px;
+      border-radius: var(--p-r-tag);
+      font-family: var(--p-font-mono);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: 1.2px;
+      text-decoration: none;
+      color: inherit;
+      background-color: transparent;
+      border: 1px solid transparent;
+    }
+
+    .tag:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ============================================================
+       パネル（手順シート・先行案内の2か所のみ）
+       ============================================================ */
+    .panel {
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-r-panel);
+      background-color: var(--paper);
+      padding: var(--p-s-24);
+    }
+
+    /* ============================================================
+       面の役割
+       ============================================================ */
+    .bg-canvas {
+      background-color: var(--p-canvas);
+      color: var(--ink);
+    }
+
+    .bg-paper {
+      background-color: var(--paper);
+      color: var(--ink);
+    }
+
+    .bg-band {
+      background-color: var(--p-band);
+      color: var(--ink);
+    }
+
+    .bg-invert {
+      background-color: var(--p-invert);
+      color: var(--p-on-invert);
+    }
+
+    /* ============================================================
+       見開き（左：図、右：解説）
+       ============================================================ */
+    .spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+      padding-top: var(--p-s-64);
+      padding-bottom: var(--p-s-64);
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .spread:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 960px) {
+      .spread {
+        grid-template-columns: 1fr;
+        gap: var(--p-s-24);
+        padding-top: var(--p-s-32);
+        padding-bottom: var(--p-s-32);
+      }
+    }
+
+    /* ============================================================
+       図（figure）と voice-slot
+       ============================================================ */
+    .figure {
+      position: relative;
+      display: block;
+      width: 100%;
+      font-family: var(--p-font-sans);
+      color: var(--ink);
+    }
+
+    .voice-slot {
+      display: inline-block;
+      font-family: var(--p-font-serif);
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 1.5;
+      letter-spacing: 0;
+      color: var(--ink);
+    }
+
+    .voice-slot.placeholder {
+      font-family: var(--p-font-sans);
+      font-weight: 400;
+      color: var(--sub);
+    }
+
+    .voice-input-animate {
+      animation: voice-fade-in 0.12s ease-out;
+    }
+
+    @keyframes voice-fade-in {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* 図の中の実線（根拠）と破線（仮定） */
+    .solid-line {
+      border: 1px solid var(--ink);
+    }
+
+    .dashed-line {
+      border: 1px dashed var(--ink);
+    }
+
+    .filled-cell {
+      background-color: var(--ink);
+    }
+
+    .empty-cell {
+      background-color: var(--paper);
+    }
+
+    .figure-note {
+      font-family: var(--p-font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -0.39px;
+      font-variant-numeric: tabular-nums;
+      color: var(--sub);
+      margin-top: var(--p-s-8);
+    }
+
+    /* ============================================================
+       スコアカード
+       ============================================================ */
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: var(--p-s-12);
+      min-height: 44px;
+    }
+
+    .score-row-label {
+      min-width: 120px;
+      flex: 0 0 auto;
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: inherit;
+    }
+
+    .score-row-points {
+      min-width: 64px;
+      flex: 0 0 auto;
+      font-family: var(--p-font-mono);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.6;
+      letter-spacing: 0.7px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .score-row-note {
+      flex: 1 1 auto;
+      font-family: var(--p-font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -0.39px;
+      font-variant-numeric: tabular-nums;
+      color: var(--p-on-invert-muted);
+    }
+
+    .score-bar {
+      display: flex;
+      gap: var(--p-s-4);
+    }
+
+    .score-dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--p-on-invert-muted);
+      background-color: transparent;
+    }
+
+    .score-dot.filled {
+      background-color: var(--p-on-invert);
+      border-color: var(--p-on-invert);
+    }
+
+    .score-dot.empty {
+      background-color: transparent;
+      border-color: var(--p-on-invert-muted);
+    }
+
+    .score-dot.assumption {
+      background-color: var(--p-on-invert);
+      border: 1px dashed var(--p-on-invert-muted);
+    }
+
+    .score-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: var(--p-s-24);
+      border-top: 1px solid var(--p-hairline);
+      padding-top: var(--p-s-24);
+    }
+
+    @media (max-width: 960px) {
+      .score-columns {
+        grid-template-columns: 1fr;
+        gap: var(--p-s-16);
+      }
+    }
+
+    .score-column h3 {
+      color: var(--p-on-invert);
+    }
+
+    /* ============================================================
+       反転面の文字色
+       ============================================================ */
+    .text-on-invert {
+      color: var(--p-on-invert);
+    }
+
+    .text-on-invert-muted {
+      color: var(--p-on-invert-muted);
+    }
+
+    /* ============================================================
+       保存通知
+       ============================================================ */
+    .save-notice {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--p-r-input);
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       先行案内のパネル
+       ============================================================ */
+    .pro-panel {
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-r-panel);
+      background-color: var(--paper);
+      padding: var(--p-s-24);
+    }
+
+    .pro-panel .price-row {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       ヘッダーとナビ
+       ============================================================ */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--p-s-16);
+      flex-wrap: wrap;
+      min-height: 64px;
+      padding-top: var(--p-s-12);
+      padding-bottom: var(--p-s-12);
+    }
+
+    .page-header .brand {
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .page-header .brand {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .page-header .brand:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: var(--p-s-8);
+      flex-wrap: wrap;
+    }
+
+    .nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 16px;
+      font-family: var(--p-font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: 0;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .nav a:active {
+      background-color: var(--p-hairline);
+    }
+
+    .nav a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ============================================================
+       ヒーロー
+       ============================================================ */
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .hero-layout {
+        grid-template-columns: 1fr;
+        gap: var(--p-s-24);
+      }
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-s-12);
+      margin-top: var(--p-s-24);
+    }
+
+    .hero-actions .btn {
+      min-width: 200px;
+    }
+
+    @media (max-width: 375px) {
+      .hero-actions .btn {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+
+    /* ============================================================
+       学習セクション
+       ============================================================ */
+    .learn-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-s-8);
+      margin-top: var(--p-s-16);
+      margin-bottom: var(--p-s-24);
+    }
+
+    /* ============================================================
+       ウィザード
+       ============================================================ */
+    .wizard-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-s-8);
+      margin-bottom: var(--p-s-24);
+    }
+
+    @media (max-width: 375px) {
+      .wizard-tabs {
+        gap: var(--p-s-4);
+      }
+      .wizard-tabs .step-tab {
+        padding: 12px 16px;
+      }
+    }
+
+    .wizard-sheet {
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--p-r-panel);
+      background-color: var(--paper);
+      padding: var(--p-s-24);
+    }
+
+    .wizard-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--p-s-12);
+      margin-top: var(--p-s-24);
+    }
+
+    .save-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-s-12);
+      margin-top: var(--p-s-24);
+    }
+
+    /* ============================================================
+       例題
+       ============================================================ */
+    .example-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--p-s-24);
+    }
+
+    @media (max-width: 960px) {
+      .example-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .example-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--p-s-16);
+    }
+
+    .example-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-s-12);
+      margin-top: auto;
+    }
+
+    /* ============================================================
+       フッター
+       ============================================================ */
+    .page-footer {
+      font-family: var(--p-font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: -0.39px;
+      font-variant-numeric: tabular-nums;
+      color: var(--sub);
+    }
+
+    .page-footer .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--p-s-12);
+      margin-top: var(--p-s-16);
+    }
+
+    /* ============================================================
+       レスポンシブ調整
+       ============================================================ */
+    @media (max-width: 640px) {
+      .score {
+        font-size: 54px;
+        letter-spacing: -1.4px;
+      }
+
+      .display,
+      h1 {
+        font-size: 32px;
+        letter-spacing: -0.64px;
+      }
+
+      h2 {
+        font-size: 28px;
+        letter-spacing: -0.5px;
+      }
+
+      h3,
+      .h3 {
+        font-size: 22px;
+        letter-spacing: -0.2px;
+      }
+
+      .lead {
+        font-size: 18px;
+        letter-spacing: -0.1px;
+      }
+
+      .btn,
+      .btn-primary,
+      .btn-secondary,
+      .btn-on-invert {
+        width: 100%;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .nav a {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 12px;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .container {
+        padding-left: var(--p-s-16);
+        padding-right: var(--p-s-16);
+      }
+
+      .panel,
+      .wizard-sheet,
+      .pro-panel {
+        padding: var(--p-s-16);
+      }
+
+      .pill-radio label {
+        padding: 12px 16px;
+      }
+    }
+
+    /* ============================================================
+       動きを止める設定
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .voice-input-animate {
+        animation: none;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+
+    /* ============================================================
+       印刷用 CSS
+       ============================================================ */
+    @page {
+      margin: 20mm;
+    }
+
+    @media print {
+      /* 非印刷要素を隠す */
+      .no-print,
+      .page-header,
+      .hero-actions,
+      .learn-tags,
+      .learn-text,
+      .example-section,
+      .wizard-tabs,
+      .wizard-controls,
+      .save-actions,
+      .wizard-error,
+      .pro-section,
+      .pro-panel,
+      .page-footer,
+      #hero,
+      #learn,
+      #wizard > .container > h2,
+      #wizard > .container > p.lead,
+      nav,
+      button,
+      input,
+      select,
+      textarea,
+      .btn,
+      .form-control,
+      .pill-radio,
+      .step-tab {
+        display: none !important;
+      }
+
+      /* 図とスコアカードだけを表示 */
+      #wizard .figure,
+      #wizard .figure svg,
+      #wizard .figure .voice-slot,
+      #scorecard,
+      #scorecard .score-dot {
+        display: block !important;
+      }
+
+      /* 図の改ページを避ける */
+      .figure {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      #scorecard {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      /* 反転面を白地に置き換える */
+      .bg-invert,
+      #scorecard {
+        background-color: #FFFFFF !important;
+        color: #1D1D1F !important;
+        border: 1px solid #1D1D1F !important;
+      }
+
+      #scorecard .text-on-invert {
+        color: #1D1D1F !important;
+      }
+
+      #scorecard .text-on-invert-muted {
+        color: #6E6E73 !important;
+      }
+
+      #scorecard h3,
+      #scorecard .score-column h3 {
+        color: #1D1D1F !important;
+      }
+
+      .wizard-sheet {
+        border: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+
+      #scorecard .score-dot.filled {
+        background-color: #1D1D1F;
+        border-color: #1D1D1F;
+      }
+
+      #scorecard .score-dot.empty {
+        background-color: transparent;
+        border-color: #6E6E73;
+      }
+
+      #scorecard .score-dot.assumption {
+        background-color: #1D1D1F;
+        border: 1px dashed #6E6E73;
+      }
+
+      /* 本文は小さく */
+      body {
+        font-size: 12px;
+        line-height: 1.5;
+        color: #1D1D1F;
+        background-color: #FFFFFF;
+      }
+    }
+
+    @media print {
+      #hero,
+      #learn .figure,
+      .form-field,
+      .form-label,
+      .pro-section,
+      .pro-panel,
+      .page-header,
+      .page-footer,
+      .hero-actions,
+      .learn-tags,
+      .learn-text,
+      .example-section,
+      .wizard-tabs,
+      .wizard-controls,
+      .save-actions,
+      .wizard-error,
+      nav,
+      button,
+      input,
+      select,
+      textarea,
+      .btn,
+      .form-control,
+      .pill-radio,
+      .step-tab,
+      #scorecard .hero-actions {
+        display: none !important;
+      }
+
+      .wizard-sheet[hidden] {
+        display: block !important;
+        border: none;
+        padding: 0;
+      }
+
+      .wizard-sheet .spread {
+        display: block !important;
+        border-bottom: none;
+        padding: 0;
+      }
+
+      .wizard-sheet .figure {
+        display: block !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      #scorecard .score-row-note {
+        color: #6E6E73 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="bg-canvas">
+    <div class="container page-header">
+      <a href="#" class="brand">経営論フレームワーク実践ノート</a>
+      <nav class="nav" aria-label="目次">
+        <a href="#learn">学ぶ</a>
+        <a href="#examples">例題</a>
+        <a href="#wizard">診断</a>
+        <a href="#pro">先行案内</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================================================
+         ヒーロー
+         ============================================================ -->
+    <section class="bg-canvas section" id="hero">
+      <div class="container hero-layout">
+        <div>
+          <h1>経営論フレームワーク<br>実践ノート</h1>
+          <p class="lead" style="margin-top: var(--p-s-24);">
+            6つの型を読み、自分の事業アイデアを書き込むと、強み・弱み・次の打ち手を1枚にまとめます。
+          </p>
+          <div class="hero-actions">
+            <a href="#wizard" class="btn btn-primary">自分の事業で診断する</a>
+            <a href="#learn" class="btn btn-secondary">型を読む</a>
+          </div>
+        </div>
+        <div>
+          <figure class="figure" aria-label="SWOTの図の見本">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap: var(--p-s-8);">
+              <div class="solid-line" style="padding: var(--p-s-12); min-height:120px;">
+                <p class="mono-label">強み</p>
+                <span class="voice-slot">毎日ボタン1つ</span>
+              </div>
+              <div class="solid-line" style="padding: var(--p-s-12); min-height:120px;">
+                <p class="mono-label">機会</p>
+                <span class="voice-slot placeholder">外部の変化で追い風になりそうなことは何ですか？</span>
+              </div>
+              <div style="padding: var(--p-s-12); min-height:120px; border:1px solid var(--ink); border-top:3px solid var(--ink);">
+                <p class="mono-label">弱み</p>
+                <span class="voice-slot">災害のとき以外は価値が見えにくい</span>
+              </div>
+              <div style="padding: var(--p-s-12); min-height:120px; border:1px solid var(--ink); border-top:3px solid var(--ink);">
+                <p class="mono-label">脅威</p>
+                <span class="voice-slot placeholder">無料の代替や競合で、事業を危うくするものは何ですか？</span>
+              </div>
+            </div>
+            <figcaption class="figure-note">実線は根拠、破線は仮定。明朝の文字は本人の声です。</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         学ぶ：6つのフレームワーク
+         ============================================================ -->
+    <section class="bg-paper section" id="learn">
+      <div class="container">
+        <h2>学ぶ：6つの型</h2>
+        <p class="lead" style="margin-top: var(--p-s-8);">
+          左に型の図、右に読み方のコツを置きます。型の形が意味を運ぶように描いています。
+        </p>
+        <div class="learn-tags">
+          <a href="#learn-3c" class="tag">3C</a>
+          <a href="#learn-swot" class="tag">SWOT</a>
+          <a href="#learn-stp" class="tag">STP</a>
+          <a href="#learn-4p" class="tag">4P</a>
+          <a href="#learn-tam" class="tag">TAM/SAM/SOM</a>
+          <a href="#learn-price" class="tag">価格と収益</a>
+        </div>
+
+        <!-- 3C -->
+        <section class="spread" id="learn-3c">
+          <figure class="figure" id="fig-3c" aria-label="3C分析の図">
+            <div style="position:relative; min-height:280px;">
+              <div style="position:absolute; top:0; left:50%; transform:translateX(-50%); width:150px; height:150px; border-radius:50%; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; background:var(--paper);">
+                <span class="voice-slot">災害が多い地域に住み、親と別居している子世代</span>
+              </div>
+              <div style="position:absolute; bottom:0; left:10%; width:150px; height:150px; border-radius:50%; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; background:var(--paper);">
+                <span class="voice-slot">毎日のボタン1つ、押されなければ家族へ連絡、常時の位置追跡はしない</span>
+              </div>
+              <div style="position:absolute; bottom:0; right:10%; width:150px; height:150px; border-radius:50%; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; background:var(--paper);">
+                <span class="voice-slot">LINE・電話・防災アプリ、センサーや駆けつけ付きの有料見守り</span>
+              </div>
+              <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:12px; height:12px; border-radius:50%; background-color:var(--ink);" aria-label="勝ち筋の点"></div>
+            </div>
+            <figcaption class="figure-note">顧客・自社・競合が重なる所に、勝ち筋を1つ打ちます。</figcaption>
+          </figure>
+          <div class="learn-text">
+            <p class="mono-label" style="color:var(--sub);">3C</p>
+            <h3 style="margin-top: var(--p-s-8);">何を見る型か</h3>
+            <p class="body-text">顧客・自社・競合の3つを並べ、どこで勝てるかを見ます。3つが重なる点が1つだけあるかどうかを確かめる型です。</p>
+            <h3 style="margin-top: var(--p-s-16);">使う順番</h3>
+            <p class="body-text">先に顧客を書き、次に自社のできること、最後に競合を書きます。競合を無料の代替まで含めると、勝ち筋が見つかりやすくなります。</p>
+            <h3 style="margin-top: var(--p-s-16);">つまずきやすい所</h3>
+            <p class="body-text">自社の自慢を書きがちですが、顧客の困りごとと比べて自社が特別なかを確認することが大切です。</p>
+            <h3 style="margin-top: var(--p-s-16);">自分の事業なら、こう書く</h3>
+            <p class="body-text">顧客の困りごとを1つ短く書き、自社はその困りごとをどう解くか、競合は無料・有料を問わず並べます。</p>
+          </div>
+        </section>
+
+        <!-- SWOT -->
+        <section class="spread" id="learn-swot">
+          <figure class="figure" id="fig-swot" aria-label="SWOT分析の図">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap: var(--p-s-8);">
+              <div class="solid-line" style="padding: var(--p-s-12); min-height:140px;">
+                <p class="mono-label" style="color:var(--sub);">内部・プラス</p>
+                <span class="voice-slot">毎日のボタン1つで安否を確かめる</span>
+              </div>
+              <div class="solid-line" style="padding: var(--p-s-12); min-height:140px;">
+                <p class="mono-label" style="color:var(--sub);">外部・プラス</p>
+                <span class="voice-slot placeholder">好機になる外部の変化は何ですか？</span>
+              </div>
+              <div style="padding: var(--p-s-12); min-height:140px; border:1px solid var(--ink); border-top:3px solid var(--ink);">
+                <p class="mono-label" style="color:var(--sub);">内部・マイナス</p>
+                <span class="voice-slot">災害のとき以外は価値が見えにくい。月100円でも毎月払う理由が薄い。</span>
+              </div>
+              <div style="padding: var(--p-s-12); min-height:140px; border:1px solid var(--ink); border-top:3px solid var(--ink);">
+                <p class="mono-label" style="color:var(--sub);">外部・マイナス</p>
+                <span class="voice-slot placeholder">事業を危うくする競合や代替は何ですか？</span>
+              </div>
+            </div>
+            <figcaption class="figure-note">左の列が内部、右の列が外部。上の段がプラスで実線、下の段がマイナスで上辺を太くします。</figcaption>
+          </figure>
+          <div class="learn-text">
+            <p class="mono-label" style="color:var(--sub);">SWOT</p>
+            <h3 style="margin-top: var(--p-s-8);">何を見る型か</h3>
+            <p class="body-text">強み・弱み・機会・脅威の4つに分け、自分で変えられる所と変えられない所を分けて書きます。左が内部、右が外部です。</p>
+            <h3 style="margin-top: var(--p-s-16);">使う順番</h3>
+            <p class="body-text">先に弱みと脅威を書き出し、目を背けたい所を先に外へ出します。その後、強みと機会を足します。</p>
+            <h3 style="margin-top: var(--p-s-16);">つまずきやすい所</h3>
+            <p class="body-text">強みだと思ったことが、顧客から見ると弱みの場合があります。書き終えたら、外から見た自分として読み返してみます。</p>
+            <h3 style="margin-top: var(--p-s-16);">自分の事業なら、こう書く</h3>
+            <p class="body-text">弱みは隠さず書き、強みは顧客の困りごとに効く1つを書きます。脅威には無料の代替も入れます。</p>
+          </div>
+        </section>
+
+        <!-- STP -->
+        <section class="spread" id="learn-stp">
+          <figure class="figure" id="fig-stp" aria-label="STPの図">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap: var(--p-s-16);">
+              <div>
+                <p class="mono-label" style="color:var(--sub); margin-bottom: var(--p-s-8);">S</p>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap: var(--p-s-4);">
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                </div>
+                <p class="caption" style="margin-top: var(--p-s-8);">市場を分ける</p>
+              </div>
+              <div>
+                <p class="mono-label" style="color:var(--sub); margin-bottom: var(--p-s-8);">T</p>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap: var(--p-s-4);">
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                  <div class="filled-cell" style="aspect-ratio:1;"></div>
+                  <div class="solid-line" style="aspect-ratio:1;"></div>
+                </div>
+                <p class="caption" style="margin-top: var(--p-s-8);">1つ選ぶ</p>
+              </div>
+              <div>
+                <p class="mono-label" style="color:var(--sub); margin-bottom: var(--p-s-8);">P</p>
+                <div style="position:relative; min-height:120px; border-left:1px solid var(--ink); border-bottom:1px solid var(--ink);">
+                  <div style="position:absolute; top:40%; left:50%; width:10px; height:10px; border-radius:50%; background-color:var(--ink); transform:translate(-50%,-50%);" aria-label="立ち位置の点"></div>
+                </div>
+                <p class="caption" style="margin-top: var(--p-s-8);">立ち位置を点で打つ</p>
+              </div>
+            </div>
+            <figcaption class="figure-note">Sで分け、Tで1つ選び、Pで2つの軸に点を打ちます。</figcaption>
+          </figure>
+          <div class="learn-text">
+            <p class="mono-label" style="color:var(--sub);">STP</p>
+            <h3 style="margin-top: var(--p-s-8);">何を見る型か</h3>
+            <p class="body-text">大きな市場を分け、狙う相手を1つ選び、その相手から見た立ち位置を点で打ちます。</p>
+            <h3 style="margin-top: var(--p-s-16);">使う順番</h3>
+            <p class="body-text">Sで分けた後、自分が一番役に立てる相手をTで選びます。Pでは「何をしないか」も決めると点が打ちやすくなります。</p>
+            <h3 style="margin-top: var(--p-s-16);">つまずきやすい所</h3>
+            <p class="body-text">全員を狙いたくなりますが、それでは立ち位置の点が真ん中になり、誰の心にも刺さらなくなります。</p>
+            <h3 style="margin-top: var(--p-s-16);">自分の事業なら、こう書く</h3>
+            <p class="body-text">狙う相手の条件を「地域・状況・払える額」などで具体的に書き、立ち位置は別の言葉で言い換えられるかを試します。</p>
+          </div>
+        </section>
+
+        <!-- 4P -->
+        <section class="spread" id="learn-4p">
+          <figure class="figure" id="fig-4p" aria-label="4Pの図">
+            <div style="position:relative; min-height:320px;">
+              <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:110px; height:110px; border-radius:50%; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; background:var(--paper);">
+                <span class="voice-slot">顧客</span>
+              </div>
+              <div class="solid-line" style="position:absolute; top:0; left:50%; transform:translateX(-50%); width:170px; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                <span class="voice-slot">業務の棚卸しから仕組み化までの伴走、成果物を必ず出す</span>
+              </div>
+              <div class="solid-line" style="position:absolute; top:50%; right:0; transform:translateY(-50%); width:170px; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                <span class="voice-slot">価格：<br>スポット相談60分 ¥9,800<br>AI活用診断 ¥49,800<br>仕組み化パック ¥98,000〜<br>月額伴走ライト ¥29,800</span>
+              </div>
+              <div class="solid-line" style="position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:170px; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                <span class="voice-slot">チャット中心</span>
+              </div>
+              <div class="dashed-line" style="position:absolute; top:50%; left:0; transform:translateY(-50%); width:170px; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                <span class="voice-slot placeholder">未確定</span>
+              </div>
+            </div>
+            <figcaption class="figure-note">中央に顧客。4つのPは顧客の方を向きます。破線は仮定のままの項目です。</figcaption>
+          </figure>
+          <div class="learn-text">
+            <p class="mono-label" style="color:var(--sub);">4P</p>
+            <h3 style="margin-top: var(--p-s-8);">何を見る型か</h3>
+            <p class="body-text">作るもの・価格・届け方・知らせ方の4つを、顧客を中心にして見ます。顧客の方を向いていないPは、破線のままにします。</p>
+            <h3 style="margin-top: var(--p-s-16);">使う順番</h3>
+            <p class="body-text">作るもの、価格、届け方、知らせ方の順に書きます。価格を先に書くと、作るものを大きくしすぎずに済みます。</p>
+            <h3 style="margin-top: var(--p-s-16);">つまずきやすい所</h3>
+            <p class="body-text">知らせ方を後回しにしがちです。小さくても良いので、どう見つけてもらうかまで書いて初めて収益になります。</p>
+            <h3 style="margin-top: var(--p-s-16);">自分の事業なら、こう書く</h3>
+            <p class="body-text">価格には根拠か仮定かを選び、知らせ方が未確定なら破線のまま残します。実線と破線を分けないと、仮定を根拠と見間違えます。</p>
+          </div>
+        </section>
+
+        <!-- TAM/SAM/SOM -->
+        <section class="spread" id="learn-tam">
+          <figure class="figure" id="fig-tam" aria-label="TAM SAM SOMの図">
+            <div style="position:relative; min-height:260px; border:1px solid var(--ink);">
+              <div class="solid-line" style="position:absolute; bottom:0; left:0; width:100%; padding: var(--p-s-12); background:var(--paper);">
+                <p class="mono-label" style="color:var(--sub);">TAM</p>
+                <span class="voice-slot">65歳以上の者のいる世帯 2,760万世帯（令和6年）</span>
+              </div>
+              <div class="dashed-line" style="position:absolute; bottom:0; left:0; width:60%; padding: var(--p-s-12); background:var(--paper);">
+                <p class="mono-label" style="color:var(--sub);">SAM</p>
+                <span class="voice-slot placeholder">未確定</span>
+              </div>
+              <div class="dashed-line" style="position:absolute; bottom:0; left:0; width:30%; padding: var(--p-s-12); background:var(--paper);">
+                <p class="mono-label" style="color:var(--sub);">SOM</p>
+                <span class="voice-slot placeholder">未確定</span>
+              </div>
+            </div>
+            <figcaption class="figure-note">左下の角をそろえた入れ子の正方形です。これは例題の書き方の見本で、このツールの市場規模ではありません。実線は根拠、破線は仮定です。</figcaption>
+          </figure>
+          <div class="learn-text">
+            <p class="mono-label" style="color:var(--sub);">TAM/SAM/SOM</p>
+            <h3 style="margin-top: var(--p-s-8);">何を見る型か</h3>
+            <p class="body-text">市場を3つの大きさで見ます。TAMは全体、SAMは手が届く範囲、SOMは本当に取れる1歩目です。</p>
+            <h3 style="margin-top: var(--p-s-16);">使う順番</h3>
+            <p class="body-text">TAMから順に絞ります。TAMが大きくても、SAMとSOMが出せなければ数字は絵に描いた餅です。</p>
+            <h3 style="margin-top: var(--p-s-16);">つまずきやすい所</h3>
+            <p class="body-text">数字の根拠を確認せずに並べると、計画が破線だらけになります。根拠と仮定を分けることが大切です。</p>
+            <h3 style="margin-top: var(--p-s-16);">自分の事業なら、こう書く</h3>
+            <p class="body-text">根拠のある数字を実線で書き、推計や仮定は破線で書きます。破線のまま先へ進む場合は、小さい1歩から確かめます。</p>
+          </div>
+        </section>
+
+        <!-- 価格と収益 -->
+        <section class="spread" id="learn-price">
+          <figure class="figure" id="fig-price" aria-label="価格と収益の図">
+            <div style="min-height:240px; display:flex; flex-direction:column; justify-content:flex-end; gap: var(--p-s-8);">
+              <div class="solid-line" style="width:100%; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                <span class="voice-slot">単価：¥9,800・¥49,800・¥98,000〜・月額伴走ライト ¥29,800</span>
+              </div>
+              <div class="dashed-line" style="width:50%; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                <span class="voice-slot placeholder">件数：仮定</span>
+              </div>
+              <div style="width:100%; height:80px; border:1px solid var(--ink); background:var(--paper); display:flex; align-items:center; justify-content:center;">
+                <span class="voice-slot">長方形の面積 = 売上（単価×件数）</span>
+              </div>
+            </div>
+            <figcaption class="figure-note">長方形の幅が単価、高さが件数。面積が売上です。件数は分からないので破線です。</figcaption>
+          </figure>
+          <div class="learn-text">
+            <p class="mono-label" style="color:var(--sub);">価格と収益</p>
+            <h3 style="margin-top: var(--p-s-8);">何を見る型か</h3>
+            <p class="body-text">単価と件数の掛け算で売上を考えます。長方形の面積が売上になる、とても単純な見方です。</p>
+            <h3 style="margin-top: var(--p-s-16);">使う順番</h3>
+            <p class="body-text">単価を先に描き、件数を仮定として重ねます。利益が出るには、売上から費用を引いた残りが十分かを確認します。</p>
+            <h3 style="margin-top: var(--p-s-16);">つまずきやすい所</h3>
+            <p class="body-text">単価の根拠はあるのに、件数だけ願望になりがちです。件数を破線で描き、小さい1歩から証明していきます。</p>
+            <h3 style="margin-top: var(--p-s-16);">自分の事業なら、こう書く</h3>
+            <p class="body-text">単価に根拠があれば実線、件数がまだ証明できていなければ破線で書きます。面積を小さく描いて、そこから広げます。</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         例題2件
+         ============================================================ -->
+    <section class="bg-band section example-section" id="examples">
+      <div class="container">
+        <h2>例題：2つの事業で見る</h2>
+        <p class="lead" style="margin-top: var(--p-s-8);">
+          自分の言葉で書き直した例題です。弱みと仮定を隠さず、実線と破線を分けて示します。
+        </p>
+        <div class="example-grid" style="margin-top: var(--p-s-24);">
+          <!-- 例題A -->
+          <article class="example-card" id="example-a">
+            <p class="mono-label" style="color:var(--sub);">例題A</p>
+            <h3>家族見守りループ</h3>
+            <p class="voice">「災害の夜、離れて暮らす親の安否が分からない不安」</p>
+            <p class="body-text">離れて暮らす家族の安否を、毎日のボタン押し1つで確かめる。ボタンが押されなければ家族へ連絡がつながる。常時位置追跡はしない。</p>
+            <p class="body-text" style="font-weight:400;">狙う相手：災害が多い地域に住み、親と別居している、見守りにお金を払える子世代。立ち位置は「家族の防災・見守り」。</p>
+            <p class="body-text" style="font-weight:400;">正直な弱み：災害のとき以外は価値が見えにくい。月100円でも毎月払う理由が薄い。無料の代替が強い。ボタンと通知だけの仕組みにお金を払った証拠はまだない。センサーや駆けつけ付きの有料見守り（月539円〜5,610円程度）と比べると、安心の幅が狭い。</p>
+            <div class="example-actions">
+              <button type="button" class="btn btn-secondary" id="load-example-a">例題Aを診断に読み込む</button>
+            </div>
+          </article>
+
+          <!-- 例題B -->
+          <article class="example-card" id="example-b">
+            <p class="mono-label" style="color:var(--sub);">例題B</p>
+            <h3>AI活用コンサル</h3>
+            <p class="voice">「AIの使い方に悩む人や小さな事業者に、業務の棚卸しから仕組み化までを伴走する」</p>
+            <p class="body-text">チャット中心で、成果物を必ず出す。立ち位置は「AI活用の相談相手と仕組み化の伴走者」。UI・デザインのコンサルは専門外のため扱わない。</p>
+            <p class="body-text" style="font-weight:400;">価格：</p>
+            <p class="numeric" style="line-height:1.8;">スポット相談60分 ¥9,800（事例3件を超えたら¥16,500）<br>業務棚卸し・AI活用診断 ¥49,800<br>仕組み化パック ¥98,000〜<br>月額伴走ライト ¥29,800（同時2件まで）</p>
+            <div class="example-actions">
+              <button type="button" class="btn btn-secondary" id="load-example-b">例題Bを診断に読み込む</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         実践：診断ウィザード
+         ============================================================ -->
+    <section class="bg-canvas section" id="wizard">
+      <div class="container">
+        <h2>診断：自分の事業で確かめる</h2>
+        <p class="lead" style="margin-top: var(--p-s-8);">
+          3C→SWOT→STP→4P→TAM/SAM/SOMの順に問いに答えると、25点満点のスコアカードが出ます。
+        </p>
+
+        <div class="wizard-tabs" role="tablist" aria-label="診断の手順">
+          <button type="button" class="step-tab" id="tab-3c" role="tab" aria-current="step">1 / 5 3C</button>
+          <button type="button" class="step-tab" id="tab-swot" role="tab">2 / 5 SWOT</button>
+          <button type="button" class="step-tab" id="tab-stp" role="tab">3 / 5 STP</button>
+          <button type="button" class="step-tab" id="tab-4p" role="tab">4 / 5 4P</button>
+          <button type="button" class="step-tab" id="tab-tam" role="tab">5 / 5 TAM/SAM/SOM</button>
+        </div>
+
+        <!-- 手順1：3C -->
+        <div class="wizard-sheet" id="panel-3c" role="tabpanel" aria-labelledby="tab-3c">
+          <div class="spread" style="border-bottom:none; padding:0;">
+            <figure class="figure" aria-label="3C分析の図（入力で埋まる）">
+              <div style="position:relative; min-height:260px;">
+                <div style="position:absolute; top:0; left:50%; transform:translateX(-50%); width:150px; height:150px; border-radius:50%; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; background:var(--paper);">
+                  <span class="voice-slot placeholder">顧客</span>
+                </div>
+                <div style="position:absolute; bottom:0; left:8%; width:150px; height:150px; border-radius:50%; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; background:var(--paper);">
+                  <span class="voice-slot placeholder">自社</span>
+                </div>
+                <div style="position:absolute; bottom:0; right:8%; width:150px; height:150px; border-radius:50%; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; background:var(--paper);">
+                  <span class="voice-slot placeholder">競合</span>
+                </div>
+                <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:12px; height:12px; border-radius:50%; background-color:var(--ink);" aria-label="勝ち筋の点"></div>
+              </div>
+            </figure>
+            <div>
+              <div class="form-field">
+                <label class="form-label" for="idea">事業アイデアを1文で（必須）</label>
+                <input type="text" id="idea" class="form-control" autocomplete="off">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="customer">顧客</label>
+                <input type="text" id="customer" class="form-control" autocomplete="off">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="pain">顧客の困りごと</label>
+                <textarea id="pain" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="competitor">競合</label>
+                <textarea id="competitor" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="strength">自社の強み</label>
+                <textarea id="strength" class="form-control" autocomplete="off"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 手順2：SWOT -->
+        <div class="wizard-sheet" id="panel-swot" role="tabpanel" aria-labelledby="tab-swot" hidden>
+          <div class="spread" style="border-bottom:none; padding:0;">
+            <figure class="figure" aria-label="SWOT分析の図（入力で埋まる）">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap: var(--p-s-8);">
+                <div class="solid-line" style="padding: var(--p-s-12); min-height:120px;">
+                  <p class="mono-label" style="color:var(--sub);">内部・プラス</p>
+                  <span class="voice-slot placeholder">強み</span>
+                </div>
+                <div class="solid-line" style="padding: var(--p-s-12); min-height:120px;">
+                  <p class="mono-label" style="color:var(--sub);">外部・プラス</p>
+                  <span class="voice-slot placeholder">機会</span>
+                </div>
+                <div style="padding: var(--p-s-12); min-height:120px; border:1px solid var(--ink); border-top:3px solid var(--ink);">
+                  <p class="mono-label" style="color:var(--sub);">内部・マイナス</p>
+                  <span class="voice-slot placeholder">弱み</span>
+                </div>
+                <div style="padding: var(--p-s-12); min-height:120px; border:1px solid var(--ink); border-top:3px solid var(--ink);">
+                  <p class="mono-label" style="color:var(--sub);">外部・マイナス</p>
+                  <span class="voice-slot placeholder">脅威</span>
+                </div>
+              </div>
+            </figure>
+            <div>
+              <div class="form-field">
+                <label class="form-label" for="sw-strength">強み</label>
+                <textarea id="sw-strength" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="sw-weakness">弱み</label>
+                <textarea id="sw-weakness" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="sw-opportunity">機会</label>
+                <textarea id="sw-opportunity" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="sw-threat">脅威</label>
+                <textarea id="sw-threat" class="form-control" autocomplete="off"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 手順3：STP -->
+        <div class="wizard-sheet" id="panel-stp" role="tabpanel" aria-labelledby="tab-stp" hidden>
+          <div class="spread" style="border-bottom:none; padding:0;">
+            <figure class="figure" aria-label="STPの図（入力で埋まる）">
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap: var(--p-s-16);">
+                <div>
+                  <p class="mono-label" style="color:var(--sub); margin-bottom: var(--p-s-8);">S</p>
+                  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap: var(--p-s-4);">
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                  </div>
+                  <p class="caption" style="margin-top: var(--p-s-8);">市場を分ける</p>
+                </div>
+                <div>
+                  <p class="mono-label" style="color:var(--sub); margin-bottom: var(--p-s-8);">T</p>
+                  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap: var(--p-s-4);">
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                    <div class="filled-cell" style="aspect-ratio:1;"></div>
+                    <div class="solid-line" style="aspect-ratio:1;"></div>
+                  </div>
+                  <p class="caption" style="margin-top: var(--p-s-8);">1つ選ぶ</p>
+                </div>
+                <div>
+                  <p class="mono-label" style="color:var(--sub); margin-bottom: var(--p-s-8);">P</p>
+                  <div style="position:relative; min-height:120px; border-left:1px solid var(--ink); border-bottom:1px solid var(--ink);">
+                    <div style="position:absolute; top:40%; left:50%; width:10px; height:10px; border-radius:50%; background-color:var(--ink); transform:translate(-50%,-50%);" aria-label="立ち位置の点"></div>
+                  </div>
+                  <p class="caption" style="margin-top: var(--p-s-8);">立ち位置を点で打つ</p>
+                </div>
+              </div>
+            </figure>
+            <div>
+              <div class="form-field">
+                <label class="form-label" for="stp-segments">分ける市場</label>
+                <textarea id="stp-segments" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="stp-target">狙う相手</label>
+                <textarea id="stp-target" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="stp-position">立ち位置</label>
+                <textarea id="stp-position" class="form-control" autocomplete="off"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 手順4：4P -->
+        <div class="wizard-sheet" id="panel-4p" role="tabpanel" aria-labelledby="tab-4p" hidden>
+          <div class="spread" style="border-bottom:none; padding:0;">
+            <figure class="figure" aria-label="4Pの図（入力で埋まる）">
+              <div style="position:relative; min-height:300px;">
+                <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:100px; height:100px; border-radius:50%; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; text-align:center; background:var(--paper);">
+                  <span class="voice-slot placeholder">顧客</span>
+                </div>
+                <div class="solid-line" style="position:absolute; top:0; left:50%; transform:translateX(-50%); width:170px; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                  <span class="voice-slot placeholder">作るもの</span>
+                </div>
+                <div class="solid-line" style="position:absolute; top:50%; right:0; transform:translateY(-50%); width:170px; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                  <span class="voice-slot placeholder">価格</span>
+                </div>
+                <div class="solid-line" style="position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:170px; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                  <span class="voice-slot placeholder">届け方</span>
+                </div>
+                <div class="solid-line" style="position:absolute; top:50%; left:0; transform:translateY(-50%); width:170px; padding: var(--p-s-8); text-align:center; background:var(--paper);">
+                  <span class="voice-slot placeholder">知らせ方</span>
+                </div>
+              </div>
+            </figure>
+            <div>
+              <div class="form-field">
+                <label class="form-label" for="4p-product">作るもの</label>
+                <textarea id="4p-product" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="4p-price">価格</label>
+                <input type="text" id="4p-price" class="form-control" autocomplete="off">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="4p-price-basis">価格の根拠</label>
+                <div class="pill-radio" id="4p-price-basis">
+                  <input type="radio" id="4p-price-basis-evidence" name="4p-price-basis" value="evidence">
+                  <label for="4p-price-basis-evidence">根拠あり</label>
+                  <input type="radio" id="4p-price-basis-assumption" name="4p-price-basis" value="assumption">
+                  <label for="4p-price-basis-assumption">仮定</label>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="4p-place">届け方</label>
+                <textarea id="4p-place" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="4p-promotion">知らせ方</label>
+                <textarea id="4p-promotion" class="form-control" autocomplete="off"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="4p-effort">作る手間</label>
+                <select id="4p-effort" class="form-control">
+                  <option value="">選んでください</option>
+                  <option value="low">ほぼ0円で作れる</option>
+                  <option value="mid">少し費用がかかる</option>
+                  <option value="high">大きな費用がかかる</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 手順5：TAM/SAM/SOM -->
+        <div class="wizard-sheet" id="panel-tam" role="tabpanel" aria-labelledby="tab-tam" hidden>
+          <div class="spread" style="border-bottom:none; padding:0;">
+            <figure class="figure" aria-label="TAM SAM SOMの図（入力で埋まる）">
+              <div style="position:relative; min-height:240px; border:1px solid var(--ink);">
+                <div class="solid-line" style="position:absolute; bottom:0; left:0; width:100%; padding: var(--p-s-12); background:var(--paper);">
+                  <p class="mono-label" style="color:var(--sub);">TAM</p>
+                  <span class="voice-slot placeholder">全体</span>
+                </div>
+                <div class="dashed-line" style="position:absolute; bottom:0; left:0; width:60%; padding: var(--p-s-12); background:var(--paper);">
+                  <p class="mono-label" style="color:var(--sub);">SAM</p>
+                  <span class="voice-slot placeholder">手が届く範囲</span>
+                </div>
+                <div class="dashed-line" style="position:absolute; bottom:0; left:0; width:30%; padding: var(--p-s-12); background:var(--paper);">
+                  <p class="mono-label" style="color:var(--sub);">SOM</p>
+                  <span class="voice-slot placeholder">1歩目</span>
+                </div>
+              </div>
+            </figure>
+            <div>
+              <div class="form-field">
+                <label class="form-label" for="tam-value">TAM（全体）</label>
+                <input type="text" id="tam-value" class="form-control" autocomplete="off">
+                <div class="pill-radio" id="tam-basis" style="margin-top: var(--p-s-8);">
+                  <input type="radio" id="tam-basis-evidence" name="tam-basis" value="evidence">
+                  <label for="tam-basis-evidence">根拠あり</label>
+                  <input type="radio" id="tam-basis-assumption" name="tam-basis" value="assumption">
+                  <label for="tam-basis-assumption">仮定</label>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="sam-value">SAM（手が届く範囲）</label>
+                <input type="text" id="sam-value" class="form-control" autocomplete="off">
+                <div class="pill-radio" id="sam-basis" style="margin-top: var(--p-s-8);">
+                  <input type="radio" id="sam-basis-evidence" name="sam-basis" value="evidence">
+                  <label for="sam-basis-evidence">根拠あり</label>
+                  <input type="radio" id="sam-basis-assumption" name="sam-basis" value="assumption">
+                  <label for="sam-basis-assumption">仮定</label>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="som-value">SOM（1歩目）</label>
+                <input type="text" id="som-value" class="form-control" autocomplete="off">
+                <div class="pill-radio" id="som-basis" style="margin-top: var(--p-s-8);">
+                  <input type="radio" id="som-basis-evidence" name="som-basis" value="evidence">
+                  <label for="som-basis-evidence">根拠あり</label>
+                  <input type="radio" id="som-basis-assumption" name="som-basis" value="assumption">
+                  <label for="som-basis-assumption">仮定</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-controls">
+          <button type="button" class="btn btn-secondary" id="wizard-prev">前へ：3C</button>
+          <button type="button" class="btn btn-primary" id="wizard-next">次へ：SWOT</button>
+          <button type="button" class="btn btn-primary" id="wizard-score" hidden>スコアカードを作る</button>
+        </div>
+        <div id="wizard-error" class="wizard-error" role="alert" style="margin-top: var(--p-s-16);" hidden></div>
+
+        <div class="save-actions">
+          <button type="button" class="btn btn-secondary" id="save-local">この端末に保存</button>
+          <button type="button" class="btn btn-secondary" id="save-text">テキストで保存</button>
+          <button type="button" class="btn btn-secondary" id="save-json">JSONで保存</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         スコアカード
+         ============================================================ -->
+    <section class="bg-invert section" id="scorecard">
+      <div class="container">
+        <h2 class="text-on-invert">スコアカード</h2>
+        <div id="score-empty" style="margin-top: var(--p-s-16);">
+          <p class="text-on-invert">診断を最後まで進めると、ここにスコアカードが出ます。例題を読み込んで、先に見ることもできます。</p>
+        </div>
+        <div id="score-total" style="margin-top: var(--p-s-16); display: flex; align-items: baseline; gap: var(--p-s-12);">
+          <span id="score-total-label" class="ui text-on-invert">合計</span>
+          <span id="score-total-value" class="score text-on-invert" aria-live="polite">0 / 25</span>
+        </div>
+        <div id="score-rows" style="margin-top: var(--p-s-24); display:grid; gap: var(--p-s-12);"></div>
+        <div class="score-columns" style="margin-top: var(--p-s-32);">
+          <div class="score-column">
+            <h3>強み</h3>
+            <div id="score-strengths" style="margin-top: var(--p-s-8);"></div>
+          </div>
+          <div class="score-column">
+            <h3>弱み</h3>
+            <div id="score-weaknesses" style="margin-top: var(--p-s-8);"></div>
+          </div>
+          <div class="score-column">
+            <h3>次の打ち手</h3>
+            <div id="score-actions" style="margin-top: var(--p-s-8);"></div>
+          </div>
+        </div>
+        <div class="hero-actions" style="margin-top: var(--p-s-32);">
+          <button type="button" class="btn btn-on-invert" id="print-score">印刷する</button>
+          <a href="#wizard" class="btn btn-on-invert">診断に戻る</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         先行案内（Fake Door）
+         ============================================================ -->
+    <section class="bg-paper section pro-section" id="pro">
+      <div class="container">
+        <h2>先行案内</h2>
+        <div class="pro-panel" style="margin-top: var(--p-s-24);">
+          <p class="body-text">提供を準備中です。登録しても料金は発生しません。</p>
+          <p class="numeric" style="margin-top: var(--p-s-16); font-weight:400;">AI活用コンサル診断 ¥49,800（税込）</p>
+          <p class="numeric" style="margin-top: var(--p-s-8); font-weight:400;">スポット相談60分 ¥9,800（税込）</p>
+          <a href="mailto:velvet-orbit-317@muse.ai" class="btn btn-primary" id="pro-mailto" style="margin-top: var(--p-s-24);">先行案内をメールで受け取る</a>
+          <p class="caption" style="margin-top: var(--p-s-8);">メールソフトが開きます。診断の内容は送られません。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       フッター
+       ============================================================ -->
+  <footer class="bg-canvas section page-footer" id="page-footer">
+    <div class="container">
+      <h2 class="h3" style="font-weight:300; color:var(--ink);">出典とデータの扱い</h2>
+      <p style="margin-top: var(--p-s-8);">例題Aの市場数字：65歳以上の者のいる世帯は2,760万世帯（令和6年）。出典：内閣府 令和8年版高齢社会白書（原資料：厚生労働省 国民生活基礎調査）。</p>
+      <p style="margin-top: var(--p-s-8);">有料見守りの料金 月539円〜5,610円（税込）：KDDI auかんたん見守りプラグ 月額539円、セコム 親の見守りプラン（レンタル）月額5,610円。出典：各社公式料金表（2026年11月確認）。</p>
+      <p style="margin-top: var(--p-s-8);">例題Bの価格は本人の決定によるものです。</p>
+      <p style="margin-top: var(--p-s-16);">入力した内容はこの端末の中だけに保存し、外部には送りません。</p>
+      <p>公開版ではアクセス解析（GoatCounter）を使用しています。入力した内容は解析には含まれません。</p>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-secondary" id="clear-local">この端末の保存を消す</button>
+      </div>
+    </div>
+  </footer>
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'keieiron-practice-note-v1';
+  var STEP_IDS = ['panel-3c', 'panel-swot', 'panel-stp', 'panel-4p', 'panel-tam'];
+  var TAB_IDS = ['tab-3c', 'tab-swot', 'tab-stp', 'tab-4p', 'tab-tam'];
+  var STEP_NAMES = ['3C', 'SWOT', 'STP', '4P', 'TAM/SAM/SOM'];
+  var currentStep = 0;
+
+  var basisText = {
+    evidence: '根拠あり',
+    assumption: '仮定',
+    '': '未選択'
+  };
+
+  var effortText = {
+    low: 'ほぼ0円で作れる',
+    mid: '少し費用がかかる',
+    high: '大きな費用がかかる',
+    '': '未選択'
+  };
+
+  var ITEM_DEFS = [
+    {
+      key: 'market',
+      label: '市場規模',
+      max: 4,
+      phrase: '市場規模の数字を1つだけでも入れると、話が具体的になります。TAMからでよいので、根拠のある数を書きましょう。'
+    },
+    {
+      key: 'pain',
+      label: '痛み',
+      max: 4,
+      phrase: '顧客の困りごとから始めると、誰に何を売るかがはっきりします。まず顧客の困りごとを1文で書きましょう。'
+    },
+    {
+      key: 'payment',
+      label: '支払い証拠',
+      max: 4,
+      phrase: '価格に数字を入れると、支払ってもらえるか確かめる土台になります。価格を書いてみましょう。'
+    },
+    {
+      key: 'differentiation',
+      label: '差別化',
+      max: 4,
+      phrase: '自社の強みと競合を書くと、なぜ選ばれるかが見えます。強みを1つ出しましょう。'
+    },
+    {
+      key: 'acquisition',
+      label: '集客経路',
+      max: 3,
+      phrase: '知らせ方を書くと、収益までの道筋ができます。無料の導線から考えましょう。'
+    },
+    {
+      key: 'effort',
+      label: '開発コスト',
+      max: 3,
+      phrase: '作る手間を選ぶと、次の行動が小さくなります。3つのうち近いものを選びましょう。'
+    },
+    {
+      key: 'connection',
+      label: '強みとの接続',
+      max: 3,
+      phrase: 'SWOTの強みと立ち位置をつなぐと、使える強みが見えます。両方を埋めましょう。'
+    }
+  ];
+
+  var FIELD_LABELS = {
+    idea: '事業アイデア',
+    customer: '顧客',
+    pain: '顧客の困りごと',
+    competitor: '競合',
+    strength: '自社の強み',
+    swStrength: 'SWOT 強み',
+    swWeakness: 'SWOT 弱み',
+    swOpportunity: 'SWOT 機会',
+    swThreat: 'SWOT 脅威',
+    stpSegments: '分ける市場',
+    stpTarget: '狙う相手',
+    stpPosition: '立ち位置',
+    p4Product: '作るもの',
+    p4Price: '価格',
+    p4PriceBasis: '価格の根拠',
+    p4Place: '届け方',
+    p4Promotion: '知らせ方',
+    p4Effort: '作る手間',
+    tamValue: 'TAM（全体）',
+    tamBasis: 'TAMの根拠',
+    samValue: 'SAM（手が届く範囲）',
+    samBasis: 'SAMの根拠',
+    somValue: 'SOM（1歩目）',
+    somBasis: 'SOMの根拠'
+  };
+
+  function hasDigit(str) {
+    return /[0-9０-９]/.test(String(str || ''));
+  }
+
+  function isFilled(str) {
+    return typeof str === 'string' && str.trim().length > 0;
+  }
+
+  function countNonEmptyLines(str) {
+    if (!str) return 0;
+    return String(str)
+      .split(/\r?\n/)
+      .map(function (line) { return line.trim(); })
+      .filter(Boolean).length;
+  }
+
+  function computeScoreItems(answers) {
+    var a = answers || {};
+
+    var tamCount = [a.tamValue, a.samValue, a.somValue].filter(hasDigit).length;
+    var market = 0;
+    if (tamCount === 3) market = 4;
+    else if (tamCount === 2) market = 3;
+    else if (tamCount === 1) market = 2;
+    else market = 0;
+
+    var anyMarketEvidence = [a.tamBasis, a.samBasis, a.somBasis].some(function (value) {
+      return value === 'evidence';
+    });
+    if (!anyMarketEvidence) {
+      market = Math.max(0, market - 1);
+    }
+
+    var pain = 0;
+    if (isFilled(a.pain)) pain += 2;
+    if (isFilled(a.swOpportunity)) pain += 1;
+    if (isFilled(a.swThreat)) pain += 1;
+
+    var payment = 0;
+    if (hasDigit(a.p4Price)) payment += 2;
+    if (anyMarketEvidence) payment += 1;
+    if (isFilled(a.stpTarget)) payment += 1;
+
+    var differentiation = 0;
+    if (isFilled(a.strength)) differentiation += 2;
+    if (isFilled(a.competitor)) differentiation += 1;
+    if (countNonEmptyLines(a.swStrength) >= 2) differentiation += 1;
+
+    var acquisition = 0;
+    if (isFilled(a.p4Promotion)) {
+      acquisition += 2;
+      if (a.p4PriceBasis === 'evidence') acquisition += 1;
+    }
+
+    var effort = { low: 3, mid: 2, high: 1 }[a.p4Effort] || 0;
+
+    var connection = 0;
+    if (isFilled(a.swStrength) && isFilled(a.stpPosition)) connection = 3;
+    else if (isFilled(a.swStrength) || isFilled(a.stpPosition)) connection = 2;
+    else connection = 0;
+
+    return {
+      market: market,
+      pain: pain,
+      payment: payment,
+      differentiation: differentiation,
+      acquisition: acquisition,
+      effort: effort,
+      connection: connection
+    };
+  }
+
+  function computeScore(answers) {
+    var items = computeScoreItems(answers);
+    return Object.values(items).reduce(function (sum, value) {
+      return sum + value;
+    }, 0);
+  }
+
+  // 例題Aの合計点：15（市場規模2・痛み3・支払い証拠4・差別化3・集客経路0・開発コスト0・強みとの接続3）
+  // 例題Bの合計点：12（市場規模0・痛み2・支払い証拠3・差別化2・集客経路0・開発コスト2・強みとの接続3）
+  var EXAMPLE_A = {
+    idea: '離れて暮らす親の安否を、毎日のボタン押し1つで確かめる',
+    customer: '災害が多い地域に住み、親と別居している子世代',
+    pain: '災害の夜、離れて暮らす親の安否が分からない不安',
+    competitor: 'LINE・電話・防災アプリ、センサーや駆けつけ付きの有料見守り',
+    strength: '毎日のボタン1つ、押されなければ家族へ連絡、常時の位置追跡はしない',
+    swStrength: '毎日のボタン1つで安否を確かめる',
+    swWeakness: '災害のとき以外は価値が見えにくい。\n月100円でも毎月払う理由が薄い。\n無料の代替が強い。\nボタンと通知だけの仕組みにお金を払った証拠はまだない。\nセンサーや駆けつけ付きの有料見守り（月539円〜5,610円程度）と比べると、安心の幅が狭い。',
+    swOpportunity: '',
+    swThreat: '無料の代替が強い。有料見守りと比べると安心の幅が狭い。',
+    stpSegments: '離れて暮らす家族の安否を気にする子世代、防災アプリ利用者など',
+    stpTarget: '災害が多い地域に住み、親と別居している、見守りにお金を払える子世代',
+    stpPosition: '家族の防災・見守り',
+    p4Product: '毎日のボタン押し1つで安否を確かめ、押されなければ家族へ連絡。常時位置追跡はしない。',
+    p4Price: '月100円想定（有料見守りは月539円〜5,610円程度）',
+    p4PriceBasis: 'assumption',
+    p4Place: '',
+    p4Promotion: '',
+    p4Effort: '',
+    tamValue: '65歳以上の者のいる世帯 2,760万世帯（令和6年）',
+    tamBasis: 'evidence',
+    samValue: '',
+    samBasis: 'assumption',
+    somValue: '',
+    somBasis: 'assumption'
+  };
+
+  var EXAMPLE_B = {
+    idea: 'AIの使い方に悩む人や小さな事業者に、業務の棚卸しから仕組み化までを伴走する',
+    customer: 'AIの使い方に悩む人や小さな事業者',
+    pain: 'AIの使い方に悩んでいる',
+    competitor: '',
+    strength: '業務の棚卸しから仕組み化までの伴走、成果物を必ず出す',
+    swStrength: '成果物を必ず出す',
+    swWeakness: '',
+    swOpportunity: '',
+    swThreat: '',
+    stpSegments: 'AI活用に悩む人、小さな事業者、業務効率化したい事業者',
+    stpTarget: 'AIの使い方に悩む人や小さな事業者',
+    stpPosition: 'AI活用の相談相手と仕組み化の伴走者',
+    p4Product: '業務の棚卸しから仕組み化までの伴走、成果物を必ず出す',
+    p4Price: 'スポット相談60分 ¥9,800（事例3件を超えたら¥16,500）\n業務棚卸し・AI活用診断 ¥49,800\n仕組み化パック ¥98,000〜\n月額伴走ライト ¥29,800（同時2件まで）',
+    p4PriceBasis: 'evidence',
+    p4Place: 'チャット中心',
+    p4Promotion: '',
+    p4Effort: 'mid',
+    tamValue: '',
+    tamBasis: 'assumption',
+    samValue: '',
+    samBasis: 'assumption',
+    somValue: '',
+    somBasis: 'assumption'
+  };
+
+  function fieldValue(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+
+  function getRadioValue(name) {
+    var checked = document.querySelector('input[name="' + name + '"]:checked');
+    return checked ? checked.value : '';
+  }
+
+  function setRadioValue(name, value) {
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function (radio) {
+      radio.checked = radio.value === value;
+    });
+  }
+
+  function getAnswers() {
+    return {
+      idea: fieldValue('idea'),
+      customer: fieldValue('customer'),
+      pain: fieldValue('pain'),
+      competitor: fieldValue('competitor'),
+      strength: fieldValue('strength'),
+      swStrength: fieldValue('sw-strength'),
+      swWeakness: fieldValue('sw-weakness'),
+      swOpportunity: fieldValue('sw-opportunity'),
+      swThreat: fieldValue('sw-threat'),
+      stpSegments: fieldValue('stp-segments'),
+      stpTarget: fieldValue('stp-target'),
+      stpPosition: fieldValue('stp-position'),
+      p4Product: fieldValue('4p-product'),
+      p4Price: fieldValue('4p-price'),
+      p4PriceBasis: getRadioValue('4p-price-basis'),
+      p4Place: fieldValue('4p-place'),
+      p4Promotion: fieldValue('4p-promotion'),
+      p4Effort: fieldValue('4p-effort'),
+      tamValue: fieldValue('tam-value'),
+      tamBasis: getRadioValue('tam-basis'),
+      samValue: fieldValue('sam-value'),
+      samBasis: getRadioValue('sam-basis'),
+      somValue: fieldValue('som-value'),
+      somBasis: getRadioValue('som-basis')
+    };
+  }
+
+  function hasAnyWizardInput() {
+    var answers = getAnswers();
+    return Object.values(answers).some(function (value) {
+      return typeof value === 'string' && value.trim() !== '';
+    });
+  }
+
+  function setSlot(slot, value, placeholder) {
+    if (!slot) return;
+    var text = String(value || '').trim();
+    if (text) {
+      slot.textContent = text;
+      slot.classList.remove('placeholder');
+      slot.classList.remove('voice-input-animate');
+      void slot.offsetWidth;
+      slot.classList.add('voice-input-animate');
+      if (slot._voiceTimer) {
+        clearTimeout(slot._voiceTimer);
+      }
+      slot._voiceTimer = setTimeout(function () {
+        slot.classList.remove('voice-input-animate');
+      }, 120);
+    } else {
+      slot.textContent = placeholder;
+      slot.classList.add('placeholder');
+    }
+    slot.style.whiteSpace = /\r|\n/.test(value || '') ? 'pre-wrap' : 'normal';
+  }
+
+  function update3cFigure() {
+    var panel = document.getElementById('panel-3c');
+    if (!panel) return;
+    var slots = panel.querySelectorAll('.figure .voice-slot');
+    setSlot(slots[0], fieldValue('customer'), '顧客');
+    setSlot(slots[1], fieldValue('strength'), '自社');
+    setSlot(slots[2], fieldValue('competitor'), '競合');
+  }
+
+  function updateSwotFigure() {
+    var panel = document.getElementById('panel-swot');
+    if (!panel) return;
+    var slots = panel.querySelectorAll('.figure .voice-slot');
+    setSlot(slots[0], fieldValue('sw-strength'), '強み');
+    setSlot(slots[1], fieldValue('sw-opportunity'), '機会');
+    setSlot(slots[2], fieldValue('sw-weakness'), '弱み');
+    setSlot(slots[3], fieldValue('sw-threat'), '脅威');
+  }
+function updateStpFigure() {
+  var panel = document.getElementById('panel-stp');
+  if (!panel) return;
+  var figure = panel.querySelector('.figure');
+  if (!figure) return;
+  var slots = panel.querySelectorAll('.figure .voice-slot');
+  var values = [fieldValue('stp-segments'), fieldValue('stp-target'), fieldValue('stp-position')];
+  var placeholders = ['市場を分ける', '狙う相手', '立ち位置'];
+
+  if (slots.length >= 3) {
+    for (var i = 0; i < 3; i++) {
+      setSlot(slots[i], values[i], placeholders[i]);
+    }
+    return;
+  }
+
+  var columns = figure.firstElementChild ? figure.firstElementChild.children : [];
+  for (var j = 0; j < 3; j++) {
+    var column = columns[j];
+    if (!column) continue;
+    var slot = column.querySelector('.voice-slot');
+    if (!slot) {
+      slot = document.createElement('span');
+      slot.className = 'voice-slot';
+      slot.style.display = 'block';
+      slot.style.marginTop = 'var(--p-s-8)';
+      column.appendChild(slot);
+    }
+    setSlot(slot, values[j], placeholders[j]);
+  }
+}
+
+function update4pFigure() {
+  var panel = document.getElementById('panel-4p');
+  if (!panel) return;
+  var slots = panel.querySelectorAll('.figure .voice-slot');
+  if (slots.length < 5) return;
+
+  setSlot(slots[1], fieldValue('4p-product'), '作るもの');
+  setSlot(slots[2], fieldValue('4p-price'), '価格');
+  setSlot(slots[3], fieldValue('4p-place'), '届け方');
+  setSlot(slots[4], fieldValue('4p-promotion'), '知らせ方');
+
+  var basis = getRadioValue('4p-price-basis');
+  var priceSlot = slots[2];
+  if (priceSlot) {
+    priceSlot.setAttribute('data-basis', basis || '');
+    var wrapper = priceSlot.parentElement;
+    if (wrapper) {
+      wrapper.setAttribute('data-basis', basis || '');
+      wrapper.classList.toggle('solid-line', basis === 'evidence');
+      wrapper.classList.toggle('dashed-line', basis !== 'evidence');
+    }
+  }
+}
+
+function updateTamFigure() {
+  var panel = document.getElementById('panel-tam');
+  if (!panel) return;
+  var slots = panel.querySelectorAll('.figure .voice-slot');
+  if (slots.length < 3) return;
+
+  var items = [
+    {
+      slot: slots[0],
+      value: fieldValue('tam-value'),
+      basis: getRadioValue('tam-basis'),
+      placeholder: '全体'
+    },
+    {
+      slot: slots[1],
+      value: fieldValue('sam-value'),
+      basis: getRadioValue('sam-basis'),
+      placeholder: '手が届く範囲'
+    },
+    {
+      slot: slots[2],
+      value: fieldValue('som-value'),
+      basis: getRadioValue('som-basis'),
+      placeholder: '1歩目'
+    }
+  ];
+
+  items.forEach(function (item) {
+    setSlot(item.slot, item.value, item.placeholder);
+    item.slot.setAttribute('data-basis', item.basis || '');
+    var wrapper = item.slot.parentElement;
+    if (wrapper) {
+      wrapper.setAttribute('data-basis', item.basis || '');
+      var isEvidence = item.basis === 'evidence';
+      wrapper.classList.toggle('solid-line', isEvidence);
+      wrapper.classList.toggle('dashed-line', !isEvidence);
+    }
+  });
+}
+
+function getAssumptionDots(key, answers, scoreItems) {
+  var score = scoreItems[key];
+  if (!score) return 0;
+  if (key === 'market') {
+    var anyMarketEvidence = [answers.tamBasis, answers.samBasis, answers.somBasis].some(function (value) {
+      return value === 'evidence';
+    });
+    if (!anyMarketEvidence) {
+      return Math.min(score, [answers.tamValue, answers.samValue, answers.somValue].filter(hasDigit).length);
+    }
+  }
+  if (key === 'payment') {
+    if (answers.p4PriceBasis === 'assumption' && hasDigit(answers.p4Price)) {
+      return Math.min(score, 2);
+    }
+  }
+  return 0;
+}
+
+function renderScore() {
+  var empty = document.getElementById('score-empty');
+  var totalEl = document.getElementById('score-total');
+  var totalValueEl = document.getElementById('score-total-value');
+  var rowsEl = document.getElementById('score-rows');
+  var strengthsEl = document.getElementById('score-strengths');
+  var weaknessesEl = document.getElementById('score-weaknesses');
+  var actionsEl = document.getElementById('score-actions');
+
+  if (!empty || !totalEl || !rowsEl || !strengthsEl || !weaknessesEl || !actionsEl) return;
+
+  var answers = getAnswers();
+  var scoreItems = computeScoreItems(answers);
+  var total = computeScore(answers);
+  var itemOrder = ['market', 'pain', 'payment', 'differentiation', 'acquisition', 'effort', 'connection'];
+
+  var SCORE_NOTES = {
+    market: 'TAM・SAM・SOMの数字が入っている欄の数で決まります。3つ=4点、2つ=3点、1つ=2点。根拠ありが1つもなければ1点引きます。',
+    pain: '顧客の困りごとが埋まっていれば2点。機会が入ると+1点、脅威が入ると+1点です。',
+    payment: '価格に数字が入っていれば2点。市場の数字に根拠ありが1つでもあれば+1点、狙う相手が入っていれば+1点です。',
+    differentiation: '自社の強みが埋まっていれば2点。競合が入ると+1点、SWOTの強みが2行以上なら+1点です。',
+    acquisition: '知らせ方が埋まっていれば2点。さらに価格の根拠が「根拠あり」なら+1点です。',
+    effort: '作る手間で決まります。ほぼ0円で作れる=3点、少し費用がかかる=2点、大きな費用がかかる=1点、未選択=0点です。',
+    connection: 'SWOTの強みと立ち位置の両方が埋まっていれば3点、片方だけなら2点、両方空なら0点です。'
+  };
+
+  empty.hidden = true;
+  if (totalValueEl) {
+    totalValueEl.textContent = total + ' / 25';
+  } else if (totalEl) {
+    totalEl.textContent = '合計 ' + total + ' / 25';
+  }
+  rowsEl.textContent = '';
+
+  itemOrder.forEach(function (key) {
+    var def = null;
+    for (var k = 0; k < ITEM_DEFS.length; k++) {
+      if (ITEM_DEFS[k].key === key) {
+        def = ITEM_DEFS[k];
+        break;
+      }
+    }
+    if (!def) return;
+
+    var score = scoreItems[key];
+
+    var row = document.createElement('div');
+    row.className = 'score-row';
+
+    var label = document.createElement('div');
+    label.className = 'score-row-label';
+    label.textContent = def.label;
+
+    var meter = document.createElement('div');
+    meter.className = 'score-bar';
+    meter.setAttribute('aria-label', def.label + ' ' + score + '点 / ' + def.max + '点');
+
+    var assumptionDots = getAssumptionDots(key, answers, scoreItems);
+    for (var i = 0; i < def.max; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'score-dot';
+      if (i < score) {
+        if (i < assumptionDots) {
+          dot.classList.add('assumption');
+        } else {
+          dot.classList.add('filled');
+        }
+      } else {
+        dot.classList.add('empty');
+      }
+      meter.appendChild(dot);
+    }
+
+    var points = document.createElement('div');
+    points.className = 'score-row-points';
+    points.textContent = score + ' / ' + def.max;
+
+    var note = document.createElement('div');
+    note.className = 'score-row-note';
+    note.textContent = SCORE_NOTES[key] || def.phrase;
+
+    row.appendChild(label);
+    row.appendChild(meter);
+    row.appendChild(points);
+    row.appendChild(note);
+    rowsEl.appendChild(row);
+  });
+
+  function appendLines(container, text, emptyText) {
+    container.textContent = '';
+    var lines = String(text || '').split(/\r?\n/).map(function (line) {
+      return line.trim();
+    }).filter(Boolean);
+
+    if (lines.length === 0) {
+      var p = document.createElement('p');
+      p.className = 'score-empty-line';
+      p.textContent = emptyText;
+      container.appendChild(p);
+      return;
+    }
+
+    lines.forEach(function (line) {
+      var p = document.createElement('p');
+      p.className = 'score-line';
+      p.textContent = line;
+      container.appendChild(p);
+    });
+  }
+
+  appendLines(strengthsEl, answers.swStrength, '強みの行がありません');
+  appendLines(weaknessesEl, answers.swWeakness, '弱みの行がありません');
+
+  actionsEl.textContent = '';
+
+  var lowestKey = itemOrder[0];
+  itemOrder.forEach(function (key) {
+    if (scoreItems[key] < scoreItems[lowestKey]) {
+      lowestKey = key;
+    }
+  });
+
+  var lowestDef = null;
+  for (var d = 0; d < ITEM_DEFS.length; d++) {
+    if (ITEM_DEFS[d].key === lowestKey) {
+      lowestDef = ITEM_DEFS[d];
+      break;
+    }
+  }
+
+  var action1 = document.createElement('p');
+  action1.className = 'score-action';
+  action1.textContent = '低い項目を埋める：' + (lowestDef ? lowestDef.label : '未診断') + ' - ' + (lowestDef ? lowestDef.phrase : '');
+  actionsEl.appendChild(action1);
+
+  var action2 = document.createElement('p');
+  action2.className = 'score-action';
+  action2.textContent = '「根拠あり」の数値を1つ増やす：TAM・SAM・SOMか価格の根拠を、今は仮定のものを1つ根拠ありに変える。';
+  actionsEl.appendChild(action2);
+
+  var action3 = document.createElement('p');
+  action3.className = 'score-action';
+  action3.textContent = '先行案内に登録する：AI活用コンサル診断 ¥49,800（税込）／スポット相談60分 ¥9,800（税込）。';
+  actionsEl.appendChild(action3);
+}
+
+function updateAllFigures() {
+  update3cFigure();
+  updateSwotFigure();
+  updateStpFigure();
+  update4pFigure();
+  updateTamFigure();
+}
+function showStep(step) {
+  var index = typeof step === 'number' ? step : -1;
+  if (typeof step === 'string') {
+    var key = String(step).toLowerCase();
+    for (var i = 0; i < STEP_IDS.length; i++) {
+      if (STEP_IDS[i] === 'panel-' + key) {
+        index = i;
+        break;
+      }
+    }
+  }
+  if (index < 0) index = 0;
+  if (index >= STEP_IDS.length) index = STEP_IDS.length - 1;
+  currentStep = index;
+
+  STEP_IDS.forEach(function (id, i) {
+    var panel = document.getElementById(id);
+    if (panel) {
+      panel.hidden = i !== index;
+    }
+  });
+
+  TAB_IDS.forEach(function (id, i) {
+    var tab = document.getElementById(id);
+    if (!tab) return;
+    if (i === index) {
+      tab.setAttribute('aria-current', 'step');
+      tab.setAttribute('aria-selected', 'true');
+    } else {
+      tab.removeAttribute('aria-current');
+      tab.setAttribute('aria-selected', 'false');
+    }
+  });
+
+  var prevBtn = document.getElementById('wizard-prev');
+  var nextBtn = document.getElementById('wizard-next');
+  var scoreBtn = document.getElementById('wizard-score');
+
+  if (prevBtn) {
+    prevBtn.hidden = index === 0;
+    if (index > 0) {
+      prevBtn.textContent = '前へ：' + STEP_NAMES[index - 1];
+    }
+  }
+
+  if (nextBtn && scoreBtn) {
+    if (index === STEP_IDS.length - 1) {
+      nextBtn.hidden = true;
+      scoreBtn.hidden = false;
+    } else {
+      nextBtn.hidden = false;
+      scoreBtn.hidden = true;
+      nextBtn.textContent = '次へ：' + STEP_NAMES[index + 1];
+    }
+  }
+}
+
+function applyAnswers(answers) {
+  var source = answers || {};
+  var fieldMap = {
+    idea: 'idea',
+    customer: 'customer',
+    pain: 'pain',
+    competitor: 'competitor',
+    strength: 'strength',
+    swStrength: 'sw-strength',
+    swWeakness: 'sw-weakness',
+    swOpportunity: 'sw-opportunity',
+    swThreat: 'sw-threat',
+    stpSegments: 'stp-segments',
+    stpTarget: 'stp-target',
+    stpPosition: 'stp-position',
+    p4Product: '4p-product',
+    p4Price: '4p-price',
+    p4Place: '4p-place',
+    p4Promotion: '4p-promotion',
+    p4Effort: '4p-effort',
+    tamValue: 'tam-value',
+    samValue: 'sam-value',
+    somValue: 'som-value'
+  };
+
+  Object.keys(fieldMap).forEach(function (key) {
+    var field = document.getElementById(fieldMap[key]);
+    if (field) {
+      field.value = source[key] || '';
+    }
+  });
+
+  setRadioValue('4p-price-basis', source.p4PriceBasis || '');
+  setRadioValue('tam-basis', source.tamBasis || '');
+  setRadioValue('sam-basis', source.samBasis || '');
+  setRadioValue('som-basis', source.somBasis || '');
+}
+
+var EXAMPLES = { a: EXAMPLE_A, b: EXAMPLE_B };
+
+function loadExample(key) {
+  var example = EXAMPLES[key];
+  if (!example) return;
+  if (hasAnyWizardInput()) {
+    var confirmedSave = window.confirm('今の入力を例題で置き換えます。先にこの端末へ保存しますか？');
+    if (confirmedSave) {
+      saveLocal();
+    } else {
+      var confirmedReplace = window.confirm('保存せずに置き換えますか？');
+      if (!confirmedReplace) {
+        return;
+      }
+    }
+  }
+  applyAnswers(example);
+  updateAllFigures();
+  renderScore();
+}
+
+function showNotice(message) {
+  var notice = document.getElementById('save-notice');
+  if (!notice) {
+    notice = document.createElement('div');
+    notice.id = 'save-notice';
+    notice.setAttribute('role', 'status');
+    notice.style.marginTop = '12px';
+    notice.style.padding = '8px 12px';
+    notice.style.border = '1px solid var(--p-hairline)';
+    notice.style.background = 'var(--paper)';
+    notice.style.color = 'var(--ink)';
+    notice.style.fontSize = '0.9rem';
+    notice.style.lineHeight = '1.6';
+    var target = document.querySelector('.save-actions') || document.body;
+    target.appendChild(notice);
+  }
+  notice.textContent = message;
+  notice.hidden = false;
+  if (showNotice._timer) {
+    clearTimeout(showNotice._timer);
+  }
+  showNotice._timer = setTimeout(function () {
+    notice.hidden = true;
+  }, 5000);
+}
+
+function downloadBlob(content, filename, mime) {
+  var blob = new Blob([content], { type: mime });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(function () {
+    URL.revokeObjectURL(url);
+  }, 0);
+}
+
+function buildText() {
+  var answers = getAnswers();
+  var lines = [];
+  lines.push('経営論フレームワーク実践ノート');
+  lines.push('作成日：' + new Date().toLocaleDateString('ja-JP'));
+  lines.push('');
+  Object.keys(FIELD_LABELS).forEach(function (key) {
+    var label = FIELD_LABELS[key];
+    var value = answers[key] || '';
+    if (key === 'p4PriceBasis' || key === 'tamBasis' || key === 'samBasis' || key === 'somBasis') {
+      value = basisText[value] || basisText[''];
+    } else if (key === 'p4Effort') {
+      value = effortText[value] || effortText[''];
+    }
+    lines.push(label + '：' + value);
+  });
+  return lines.join('\n');
+}
+
+function saveLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(getAnswers()));
+    showNotice('この端末に保存しました');
+  } catch (e) {
+    showNotice('この端末に保存できませんでした');
+  }
+}
+
+function saveText() {
+  var text = buildText();
+  downloadBlob(text, 'keieiron-practice-note.txt', 'text/plain;charset=utf-8');
+}
+
+function saveJson() {
+  var json = JSON.stringify(getAnswers(), null, 2);
+  downloadBlob(json, 'keieiron-practice-note.json', 'application/json;charset=utf-8');
+}
+
+function clearLocal() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    showNotice('この端末の保存を消しました');
+  } catch (e) {
+    showNotice('この端末の保存を消せませんでした');
+  }
+}
+
+function handleScoreClick() {
+  var ideaEl = document.getElementById('idea');
+  var errorEl = document.getElementById('wizard-error');
+  if (!ideaEl || !errorEl) return;
+  if (!ideaEl.value.trim()) {
+    errorEl.hidden = false;
+    errorEl.textContent = '！ 事業アイデアが空です。1文で書くと、スコアカードを作れます。';
+    ideaEl.setAttribute('aria-invalid', 'true');
+    ideaEl.setAttribute('aria-describedby', 'wizard-error');
+  } else {
+    errorEl.hidden = true;
+    errorEl.textContent = '';
+    ideaEl.removeAttribute('aria-invalid');
+    ideaEl.removeAttribute('aria-describedby');
+    renderScore();
+  }
+}
+
+function loadLocal() {
+  var saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) return;
+  try {
+    var answers = JSON.parse(saved);
+    applyAnswers(answers);
+    updateAllFigures();
+    renderScore();
+  } catch (e) {}
+}
+
+function bindInputs() {
+  var textFields = document.querySelectorAll('#wizard input, #wizard textarea');
+  Array.prototype.forEach.call(textFields, function (field) {
+    field.addEventListener('input', updateAllFigures);
+  });
+
+  var selects = document.querySelectorAll('#wizard select');
+  Array.prototype.forEach.call(selects, function (select) {
+    select.addEventListener('change', updateAllFigures);
+  });
+
+  var radios = document.querySelectorAll('#wizard input[type="radio"]');
+  Array.prototype.forEach.call(radios, function (radio) {
+    radio.addEventListener('change', updateAllFigures);
+  });
+}
+
+function bindButtons() {
+  var prevBtn = document.getElementById('wizard-prev');
+  var nextBtn = document.getElementById('wizard-next');
+  var scoreBtn = document.getElementById('wizard-score');
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      showStep(Math.max(0, currentStep - 1));
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      showStep(Math.min(STEP_IDS.length - 1, currentStep + 1));
+    });
+  }
+
+  if (scoreBtn) {
+    scoreBtn.addEventListener('click', handleScoreClick);
+  }
+
+  var loadA = document.getElementById('load-example-a');
+  if (loadA) {
+    loadA.addEventListener('click', function () {
+      loadExample('a');
+    });
+  }
+
+  var loadB = document.getElementById('load-example-b');
+  if (loadB) {
+    loadB.addEventListener('click', function () {
+      loadExample('b');
+    });
+  }
+
+  var saveLocalBtn = document.getElementById('save-local');
+  if (saveLocalBtn) {
+    saveLocalBtn.addEventListener('click', saveLocal);
+  }
+
+  var saveTextBtn = document.getElementById('save-text');
+  if (saveTextBtn) {
+    saveTextBtn.addEventListener('click', saveText);
+  }
+
+  var saveJsonBtn = document.getElementById('save-json');
+  if (saveJsonBtn) {
+    saveJsonBtn.addEventListener('click', saveJson);
+  }
+
+  var printBtn = document.getElementById('print-score');
+  if (printBtn) {
+    printBtn.addEventListener('click', function () {
+      window.print();
+    });
+  }
+
+  var clearBtn = document.getElementById('clear-local');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', clearLocal);
+  }
+
+  TAB_IDS.forEach(function (id, index) {
+    var tab = document.getElementById(id);
+    if (tab) {
+      tab.addEventListener('click', function () {
+        showStep(index);
+      });
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  loadLocal();
+  bindInputs();
+  bindButtons();
+  showStep('3c');
+});
+
+window.__KEIEIRON__ = {
+  computeScore: computeScore,
+  computeScoreItems: computeScoreItems
+};
+})();
+</script><script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
