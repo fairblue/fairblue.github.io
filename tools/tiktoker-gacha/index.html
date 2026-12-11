@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTokerガチャ | フォロワー数でレア度が決まる非公式ファンメイド</title>
+<meta name="description" content="TikTokerをフォロワー数でレア度判定して引く非公式ガチャ。コレクション図鑑、Xシェア、カード画像生成対応。">
+<meta property="og:title" content="TikTokerガチャ">
+<meta property="og:description" content="フォロワー数でレア度が決まる非公式TikTokerガチャ。推しを引いて図鑑を埋めよう。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fairblue.github.io/tools/tiktoker-gacha/">
+<meta property="og:image" content="https://fairblue.github.io/tools/tiktoker-gacha/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TikTokerガチャ">
+<meta name="twitter:description" content="フォロワー数でレア度が決まる非公式TikTokerガチャ。">
+<meta name="twitter:image" content="https://fairblue.github.io/tools/tiktoker-gacha/og.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; connect-src https://fairblue.goatcounter.com; img-src data: blob: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
+<style>
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  --bg: #040506;
+  --surface-1: #0c0d0f;
+  --surface-2: #15161a;
+  --surface-3: #1e1f23;
+  --text-1: #e6e6e6;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
+  --mist: #e6e6e6;
+  --iron: #454647;
+  --hairline: rgba(255,255,255,0.06);
+  --coral: #ff6363;
+  --r-ur: #f2c14e;
+  --r-ssr: #b48cff;
+  --r-sr: #5aa9ff;
+  --r-r: #4fd18b;
+  --r-n: #8b8d90;
+  --key-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.25), inset 0 -2px 0 rgba(0,0,0,0.2);
+  --key-shadow-static: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.08), inset 0 -2px 0 rgba(0,0,0,0.2);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100dvh;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  font-feature-settings: "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+}
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #f4f4f5;
+  border-radius: 4px;
+}
+.header { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+.logo { display: flex; align-items: center; gap: 8px; }
+.logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); display: inline-block; }
+.logo-word { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; color: var(--text-1); }
+.collection-badge { font-size: 12px; color: var(--text-2); border: 1px solid var(--hairline); border-radius: 9999px; padding: 4px 10px; }
+.hero { padding: 24px 0 28px; text-align: center; }
+.hero h1 { font-size: 34px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: var(--text-1); }
+.hero .lead { font-size: 15px; color: var(--text-2); margin-top: 8px; }
+.gacha-wrap { margin: 24px auto 12px; position: relative; width: 168px; height: 168px; }
+#gachaKey {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  background: var(--mist);
+  color: var(--iron);
+  font-size: 20px;
+  font-weight: 500;
+  border: none;
+  box-shadow: var(--key-shadow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  transition: transform 100ms cubic-bezier(.2,.8,.2,1), box-shadow 100ms cubic-bezier(.2,.8,.2,1);
+}
+#gachaKey:active {
+  transform: translateY(4px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.25), inset 0 0 0 rgba(0,0,0,0.2);
+}
+.gacha-glow {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  width: 80%;
+  height: 12px;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.1);
+  filter: blur(16px);
+  animation: glowPulse 4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes glowPulse { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
+details { text-align: left; margin: 12px auto 0; max-width: 320px; }
+summary { cursor: pointer; color: var(--text-2); font-size: 13px; list-style: none; user-select: none; }
+summary::before { content: "▸ "; }
+details[open] summary::before { content: "▾ "; }
+.rate-table { width: 100%; margin-top: 8px; border-collapse: collapse; color: var(--text-2); font-size: 13px; }
+.rate-table th, .rate-table td { padding: 8px 4px; border-top: 1px solid var(--hairline); text-align: left; font-weight: 400; }
+.rate-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.rate-note { color: var(--text-3); font-size: 12px; margin-top: 4px; }
+.section { padding: 24px 0; border-top: 1px solid var(--hairline); }
+.section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+.section-title { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--text-1); }
+.completion-text { color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.progress-wrap { position: relative; height: 8px; background: var(--surface-3); border-radius: 9999px; margin: 12px 0 4px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: var(--coral); border-radius: 9999px; transition: width .2s; }
+.progress-segments { position: absolute; inset: 0; display: flex; }
+.progress-segments span { flex: 1; border-left: 1px solid var(--bg); }
+.progress-segments span:first-child { border-left: none; }
+.rarity-counts { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-2); margin-bottom: 12px; }
+.rarity-counts span { border: 1px solid var(--hairline); border-radius: 9999px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.key-card {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: none;
+  box-shadow: var(--key-shadow-static);
+  color: var(--text-1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  position: relative;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  width: 100%;
+}
+.key-card[data-owned="true"] { box-shadow: var(--key-shadow); }
+.key-card .key-initial { font-size: 20px; line-height: 1.2em; }
+.key-card .key-emoji { font-size: 14px; line-height: 1; }
+.key-card .dupe-count { position: absolute; top: 4px; right: 4px; font-size: 12px; color: var(--text-2); }
+.key-card .rarity-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; border-radius: 0 0 12px 12px; }
+.key-card[data-owned="false"] .rarity-bar { background: var(--text-3); }
+.empty-state { color: var(--text-3); font-size: 13px; text-align: center; padding: 24px 0; }
+.pro-panel { border: 1px solid var(--hairline); border-radius: 16px; background: var(--surface-1); padding: 16px; margin: 24px 0; }
+.pro-badge { display: inline-block; background: var(--coral); color: #fff; font-size: 12px; border-radius: 9999px; padding: 2px 8px; font-weight: 500; }
+.pro-title { font-size: 20px; font-weight: 500; margin: 8px 0 4px; color: var(--text-1); }
+.pro-price { font-size: 15px; color: var(--text-2); }
+.pro-benefits { margin: 8px 0 0; padding-left: 20px; color: var(--text-2); font-size: 13px; }
+.pro-btn { margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; background: var(--mist); color: var(--iron); border-radius: 8px; text-decoration: none; font-weight: 500; box-shadow: var(--key-shadow); }
+.pro-note { color: var(--text-3); font-size: 12px; margin-top: 8px; }
+.footer-note { border-top: 1px solid var(--hairline); padding: 16px 0 24px; color: var(--text-3); font-size: 12px; line-height: 1.5; }
+.action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(64px + env(safe-area-inset-bottom));
+  background: var(--surface-1);
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  z-index: 20;
+}
+.action-bar-inner { width: 100%; max-width: 560px; display: flex; gap: 12px; }
+.btn, .btn-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+}
+.btn { flex: 1; min-height: 44px; border-radius: 8px; border: none; font-size: 15px; font-weight: 500; cursor: pointer; }
+.btn-ghost { background: var(--surface-3); color: var(--text-1); border: 1px solid rgba(255,255,255,0.12); }
+.btn-primary { background: var(--mist); color: var(--iron); box-shadow: var(--key-shadow); }
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.86);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+.overlay-panel {
+  position: relative;
+  z-index: 1;
+  background: var(--surface-1);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 360px;
+  padding: 20px;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.open-area { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 250px; }
+.open-key {
+  width: 140px;
+  height: 140px;
+  border-radius: 20px;
+  background: var(--mist);
+  color: var(--iron);
+  font-size: 20px;
+  font-weight: 500;
+  box-shadow: var(--key-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  transition: transform .1s cubic-bezier(.2,.8,.2,1), box-shadow .1s cubic-bezier(.2,.8,.2,1);
+}
+.open-key.pressed { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.25), inset 0 0 0 rgba(0,0,0,0.2); }
+.open-key.opening { animation: flipOpen .13s ease-in forwards; }
+@keyframes flipOpen { from { transform: rotateX(0); opacity: 1; } to { transform: rotateX(180deg); opacity: 0; } }
+.open-glow { width: 80%; height: 12px; background: rgba(255,255,255,0.12); filter: blur(16px); animation: glowPulse 1s ease-in-out infinite; }
+.open-area.glow-color .open-glow { background: var(--glow-color, #fff); filter: blur(16px); }
+.result-content { margin-top: 8px; }
+.result-card {
+  position: relative;
+  background: var(--surface-2);
+  border-radius: 20px;
+  box-shadow: var(--key-shadow-static);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.result-card::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--rarity-color, var(--r-n));
+  border-radius: 0 0 20px 20px;
+}
+.rarity-pill { background: var(--surface-3); color: var(--rarity-color, var(--r-n)); font-size: 12px; font-weight: 500; border-radius: 9999px; padding: 2px 12px; }
+.new-badge { position: absolute; top: 12px; right: 12px; background: var(--coral); color: #fff; font-size: 11px; border-radius: 9999px; padding: 2px 8px; }
+.avatar { display: flex; flex-direction: column; align-items: center; }
+.avatar-initial { font-size: 56px; line-height: 1; }
+.avatar-emoji { font-size: 32px; margin-top: -8px; }
+.result-name { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--text-1); }
+.result-username { font-size: 13px; color: var(--text-2); }
+.result-genre { font-size: 13px; color: var(--text-2); }
+.result-followers { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.first-note, .dupe-note { font-size: 12px; color: var(--text-3); }
+.profile-link { color: var(--text-2); font-size: 13px; text-decoration: none; border-bottom: 1px solid var(--hairline); padding-bottom: 2px; }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.result-grid .result-card { padding: 12px; gap: 4px; }
+.result-grid .avatar-initial { font-size: 36px; }
+.result-grid .avatar-emoji { font-size: 24px; }
+.result-grid .result-name { font-size: 16px; }
+.overlay-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.btn-overlay { width: 100%; min-height: 44px; border-radius: 8px; border: none; font-size: 15px; font-weight: 500; cursor: pointer; text-decoration: none; }
+.btn-ghost-overlay { background: var(--surface-3); color: var(--text-1); border: 1px solid rgba(255,255,255,0.12); }
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.sheet { background: var(--surface-1); border-radius: 20px; max-width: 340px; width: 100%; padding: 20px; }
+.sheet-title { font-size: 20px; font-weight: 500; margin-bottom: 12px; color: var(--text-1); }
+.sheet-row { display: flex; justify-content: space-between; border-top: 1px solid var(--hairline); padding: 8px 0; font-size: 13px; color: var(--text-2); }
+.sheet-row:first-of-type { border-top: none; }
+.sheet-row dt { color: var(--text-3); }
+.sheet-row dd { color: var(--text-1); text-align: right; }
+.sheet-close { margin-top: 16px; width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid var(--hairline); background: transparent; color: var(--text-1); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (min-width: 768px) {
+  .hero h1 { font-size: 48px; line-height: 1.1; }
+  #app { padding: 0 20px; }
+  .grid { grid-template-columns: repeat(6,1fr); }
+  .action-bar-inner { max-width: 720px; }
+  .result-grid { grid-template-columns: repeat(2,1fr); }
+  .overlay-panel { max-width: 420px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gacha-glow, .open-glow { animation: none; }
+  #gachaKey, .open-key { transition: none; }
+  .open-key.opening { animation: none; }
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="header">
+    <div class="logo"><span class="logo-dot"></span><span class="logo-word">TikTokerガチャ</span></div>
+    <span class="collection-badge" id="headerCount">図鑑 0/70</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>TikTokerを引いて、<br>図鑑を埋める</h1>
+      <p class="lead">フォロワー数でレア度が決まります</p>
+      <div class="gacha-wrap">
+        <button id="gachaKey" aria-label="TikTokerを1人引く">引く</button>
+        <div class="gacha-glow" aria-hidden="true"></div>
+      </div>
+      <details>
+        <summary>排出率を見る</summary>
+        <table class="rate-table">
+          <tr><th>UR</th><td>フォロワー1,000万人以上</td><td>1%</td></tr>
+          <tr><th>SSR</th><td>フォロワー300万人以上</td><td>4%</td></tr>
+          <tr><th>SR</th><td>フォロワー100万人以上</td><td>15%</td></tr>
+          <tr><th>R</th><td>フォロワー30万人以上</td><td>35%</td></tr>
+          <tr><th>N</th><td>フォロワー30万人未満</td><td>45%</td></tr>
+        </table>
+        <p class="rate-note">排出率は1回ごとに独立しています。10回引いても確定枠はありません。</p>
+      </details>
+    </section>
+
+    <section class="section" id="collectionSection">
+      <div class="section-header">
+        <h2 class="section-title">図鑑</h2>
+        <span class="completion-text" id="completionText">コンプ率 0%</span>
+      </div>
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-segments"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="rarity-counts" id="rarityCounts"></div>
+      <div class="grid" id="collectionGrid"></div>
+      <p class="empty-state" id="emptyState">まだ1人もいません。上のキーを押すと、ここに並びます。</p>
+    </section>
+
+    <section class="pro-panel">
+      <span class="pro-badge">Pro</span>
+      <h2 class="pro-title">TikTokerガチャ Pro</h2>
+      <p class="pro-price">月額300円（仮）</p>
+      <ul class="pro-benefits">
+        <li>図鑑コンプ支援（未所持ヒント強化）</li>
+        <li>限定ジャンルガチャ</li>
+        <li>広告なし</li>
+      </ul>
+      <a class="pro-btn" id="proBtn" href="mailto:velvet-orbit-317@muse.ai?subject=TikTokerガチャPro申込希望">Proを申し込む</a>
+      <p class="pro-note">Proはまだ準備中です。関心を寄せてくださった方の数を見て、提供するか決めます。</p>
+    </section>
+
+    <footer class="footer-note">
+      非公式ファンメイドです。TikTok公式とは関係ありません。フォロワー数は2026年11月頃の公開情報に基づく概数で変動します。掲載削除依頼は velvet-orbit-317@muse.ai まで。
+    </footer>
+  </main>
+</div>
+
+<nav class="action-bar" aria-label="ガチャ操作">
+  <div class="action-bar-inner">
+    <button class="btn btn-ghost" id="action1">1回引く</button>
+    <button class="btn btn-primary" id="action10">10回引く</button>
+  </div>
+</nav>
+
+<div class="overlay" id="resultOverlay" hidden>
+  <div class="overlay-panel">
+    <div class="open-area" id="openArea">
+      <div class="open-key" id="openKey">引く</div>
+      <div class="open-glow"></div>
+    </div>
+    <div class="result-content" id="resultContent" aria-live="polite" hidden></div>
+    <div class="overlay-actions" id="overlayActions">
+      <a class="btn btn-primary btn-overlay" id="shareX" href="#" target="_blank" rel="noopener">Xでシェア</a>
+      <button class="btn btn-ghost-overlay btn-overlay" id="downloadImage">画像を保存</button>
+      <button class="btn btn-ghost-overlay btn-overlay" id="closeResult">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="detailSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <h3 class="sheet-title" id="detailTitle">図鑑詳細</h3>
+    <dl id="detailContent"></dl>
+    <button class="sheet-close" id="detailClose">閉じる</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="proModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <h3 class="sheet-title" id="proModalTitle">Pro準備中</h3>
+    <p style="color:var(--text-2); font-size:14px;">Proはまだ準備中です。関心を寄せてくださった方の数を見て、提供するか決めます。</p>
+    <button class="sheet-close" id="proModalClose">閉じる</button>
+  </div>
+</div>
+
+<script>
+(function() {
+'use strict';
+
+const PUBLIC_URL = 'https://fairblue.github.io/tools/tiktoker-gacha/';
+const STORAGE_KEY = 'tiktoker-gacha-v1';
+const DATA = [{"name":"バヤシ","username":"@bayashi.tiktok","genre":"料理","followers_man":5441,"url":"https://www.tiktok.com/@bayashi.tiktok"},{"name":"Junya／じゅんや","username":"@junya1gou","genre":"コメディ","followers_man":4447,"url":"https://www.tiktok.com/@junya1gou"},{"name":"Saito","username":"@saito09","genre":"コメディ","followers_man":1685,"url":"https://www.tiktok.com/@saito09"},{"name":"ウエスP","username":"@uespiiiii.1115","genre":"コメディ","followers_man":1412,"url":"https://www.tiktok.com/@uespiiiii.1115"},{"name":"マイケル・ジャクトン","username":"@michael.jackton.official","genre":"ダンス","followers_man":1356,"url":"https://www.tiktok.com/@michael.jackton.official"},{"name":"Majimero","username":"@majimero.1217","genre":"実験・チャレンジ","followers_man":1253,"url":"https://www.tiktok.com/@majimero.1217"},{"name":"ISSEI","username":"@issei0806","genre":"コメディ","followers_man":1245,"url":"https://www.tiktok.com/@issei0806"},{"name":"Yuji Beleza","username":"@yuji_beleza","genre":"教育・語学","followers_man":1149,"url":"https://www.tiktok.com/@yuji_beleza"},{"name":"しゅん（おおしま兄妹）","username":"@oshima_","genre":"コメディ・日常","followers_man":1104,"url":"https://www.tiktok.com/@oshima_"},{"name":"SATOYU","username":"@satoyu727","genre":"コメディ","followers_man":1099,"url":"https://www.tiktok.com/@satoyu727"},{"name":"はやたく","username":"@wd7754","genre":"ダンス・日常","followers_man":1091,"url":"https://www.tiktok.com/@wd7754"},{"name":"内山さん","username":"@uchiyamasan7322","genre":"ダンス","followers_man":1056,"url":"https://www.tiktok.com/@uchiyamasan7322"},{"name":"景井ひな","username":"@kageihina","genre":"日常・美容","followers_man":1012,"url":"https://www.tiktok.com/@kageihina"},{"name":"マジシャン シン","username":"@magicianshin","genre":"マジック","followers_man":964,"url":"https://www.tiktok.com/@magicianshin"},{"name":"コグミ","username":"@kogumipip","genre":"アニメ・コマ撮り","followers_man":894,"url":"https://www.tiktok.com/@kogumipip"},{"name":"大平修蔵","username":"@shuzo__3120","genre":"モデル・ダンス","followers_man":752,"url":"https://www.tiktok.com/@shuzo__3120"},{"name":"レミたん","username":"@anriremi","genre":"コメディ・コスプレ","followers_man":671,"url":"https://www.tiktok.com/@anriremi"},{"name":"ゆーり","username":"@0906yu_rin","genre":"音楽・ゲーム","followers_man":663,"url":"https://www.tiktok.com/@0906yu_rin"},{"name":"Jay Fujiwara","username":"@jayfujiwara","genre":"教育・英語","followers_man":648,"url":"https://www.tiktok.com/@jayfujiwara"},{"name":"炭火倶楽部","username":"@sumibi_club","genre":"料理","followers_man":610,"url":"https://www.tiktok.com/@sumibi_club"},{"name":"Takuya（REGATEドリブル塾）","username":"@regate_takuya","genre":"スポーツ・サッカー","followers_man":608,"url":"https://www.tiktok.com/@regate_takuya"},{"name":"スザキ","username":"@suzaki65","genre":"料理・グルメ","followers_man":587,"url":"https://www.tiktok.com/@suzaki65"},{"name":"篠原枝令菜（Elena Shinohara）","username":"@elenashinohara","genre":"スポーツ・新体操","followers_man":560,"url":"https://www.tiktok.com/@elenashinohara"},{"name":"深田えいみ","username":"@fukada0318","genre":"日常・美容","followers_man":546,"url":"https://www.tiktok.com/@fukada0318"},{"name":"ケンティー健人","username":"@kenty_cook","genre":"料理","followers_man":535,"url":"https://www.tiktok.com/@kenty_cook"},{"name":"Ado","username":"@ado1024osenbei","genre":"音楽","followers_man":511,"url":"https://www.tiktok.com/@ado1024osenbei"},{"name":"むめい","username":"@mumeixxx","genre":"音楽・コスプレ","followers_man":490,"url":"https://www.tiktok.com/@mumeixxx"},{"name":"なえなの","username":"@naenano","genre":"日常・美容","followers_man":370,"url":"https://www.tiktok.com/@naenano"},{"name":"MINAMI","username":"@minami.0819","genre":"ダンス・日常","followers_man":310,"url":"https://www.tiktok.com/@minami.0819"},{"name":"lindow___ozaki","username":"@ozaki_dayoooooo","genre":"日常・ファッション","followers_man":260,"url":"https://www.tiktok.com/@ozaki_dayoooooo"},{"name":"ウンパルンパ","username":"@unparunpa1028","genre":"スポーツ・コメディ","followers_man":238,"url":"https://www.tiktok.com/@unparunpa1028"},{"name":"伊吹とよへ","username":"@ibukitoyohedayo","genre":"コメディ・ゲーム","followers_man":200,"url":"https://www.tiktok.com/@ibukitoyohedayo"},{"name":"しなこ","username":"@ssshinako","genre":"日常・美容","followers_man":181,"url":"https://www.tiktok.com/@ssshinako"},{"name":"yuraneko","username":"@yuraneko_","genre":"日常・ゲーム","followers_man":160,"url":"https://www.tiktok.com/@yuraneko_"},{"name":"すみぽん","username":"@sumiponp","genre":"スポーツ・ダンス","followers_man":150,"url":"https://www.tiktok.com/@sumiponp"},{"name":"そば湯","username":"@sobayu8055","genre":"コメディ","followers_man":140,"url":"https://www.tiktok.com/@sobayu8055"},{"name":"ラブマツ (LOVEMATSU)","username":"@matsu_kusarine","genre":"ゲーム・ダンス","followers_man":140,"url":"https://www.tiktok.com/@matsu_kusarine"},{"name":"ひなた","username":"@imomuhinata","genre":"日常・ファッション","followers_man":130,"url":"https://www.tiktok.com/@imomuhinata"},{"name":"2人目のエガチャン","username":"@egachannel1","genre":"美容","followers_man":120,"url":"https://www.tiktok.com/@egachannel1"},{"name":"駒沢アイソレーション","username":"@kmzwisolation","genre":"ゲーム・コメディ","followers_man":120,"url":"https://www.tiktok.com/@kmzwisolation"},{"name":"大坂なおみ","username":"@naomiosaka","genre":"スポーツ・テニス","followers_man":85.9,"url":"https://www.tiktok.com/@naomiosaka"},{"name":"やみちゃん","username":"@ayami_yamichan","genre":"美容","followers_man":85.73,"url":"https://www.tiktok.com/@ayami_yamichan"},{"name":"フゥジ（Fuuji）","username":"@fuuji__","genre":"美容","followers_man":78,"url":"https://www.tiktok.com/@fuuji__"},{"name":"Zutti Mattia","username":"@zutti_tok","genre":"美容","followers_man":78,"url":"https://www.tiktok.com/@zutti_tok"},{"name":"せよ","username":"@emiiseyo","genre":"美容","followers_man":76.13,"url":"https://www.tiktok.com/@emiiseyo"},{"name":"たけたろう TTちゃん","username":"@taketaroutime","genre":"美容","followers_man":70.96,"url":"https://www.tiktok.com/@taketaroutime"},{"name":"【レイクレ】Lazy Lie Crazy","username":"@lie_lazy","genre":"ゲーム・コメディ","followers_man":67.62,"url":"https://www.tiktok.com/@lie_lazy"},{"name":"はうはる","username":"@hauharu2828","genre":"ゲーム・日常","followers_man":65.54,"url":"https://www.tiktok.com/@hauharu2828"},{"name":"flute arisa","username":"@flute.arisa1106","genre":"音楽・フルート","followers_man":64.1,"url":"https://www.tiktok.com/@flute.arisa1106"},{"name":"渋谷のじょーじ","username":"@shibuya.iam.jouji","genre":"日常","followers_man":62,"url":"https://www.tiktok.com/@shibuya.iam.jouji"},{"name":"あきとんとん","username":"@akitonton","genre":"教育","followers_man":51.3,"url":"https://www.tiktok.com/@akitonton"},{"name":"REGATEドリブル塾TOWA","username":"@regate_towa","genre":"スポーツ・サッカー","followers_man":51.1,"url":"https://www.tiktok.com/@regate_towa"},{"name":"StudyInネイティブ英会話","username":"@studyin.jp","genre":"教育・英語","followers_man":48.1,"url":"https://www.tiktok.com/@studyin.jp"},{"name":"華世／KAYO","username":"@_kayodoll_","genre":"美容","followers_man":45.49,"url":"https://www.tiktok.com/@_kayodoll_"},{"name":"ブレイクスルー佐々木","username":"@breakthroughssk","genre":"教育","followers_man":38.8,"url":"https://www.tiktok.com/@breakthroughssk"},{"name":"ラオ先生","username":"@rai_teacher","genre":"教育","followers_man":38.7,"url":"https://www.tiktok.com/@rai_teacher"},{"name":"おもち","username":"@omochi_527","genre":"美容・日常","followers_man":38.23,"url":"https://www.tiktok.com/@omochi_527"},{"name":"きりまる","username":"@kirimaruuu","genre":"日常・ファッション","followers_man":37.32,"url":"https://www.tiktok.com/@kirimaruuu"},{"name":"そーちゃん","username":"@sohei.japan","genre":"美容","followers_man":27,"url":"https://www.tiktok.com/@sohei.japan"},{"name":"ゴリランド","username":"@gorilland_","genre":"ゲーム・アート","followers_man":26.9,"url":"https://www.tiktok.com/@gorilland_"},{"name":"Rino","username":"@riiinodesu","genre":"美容","followers_man":19.45,"url":"https://www.tiktok.com/@riiinodesu"},{"name":"ちょぶり【イーフト解説】","username":"@choburi9","genre":"ゲーム・スポーツ","followers_man":18.91,"url":"https://www.tiktok.com/@choburi9"},{"name":"オオカミくん／男磨きマン","username":"@kaito_wolf_512","genre":"美容","followers_man":18,"url":"https://www.tiktok.com/@kaito_wolf_512"},{"name":"【お金の学校】ライオン兄さん","username":"@takalion23","genre":"教育・お金","followers_man":17.4,"url":"https://www.tiktok.com/@takalion23"},{"name":"マメソラ","username":"@mamoura13","genre":"ゲーム","followers_man":14.99,"url":"https://www.tiktok.com/@mamoura13"},{"name":"えばそん","username":"@ebason_ent","genre":"ゲーム・スポーツ","followers_man":11.13,"url":"https://www.tiktok.com/@ebason_ent"},{"name":"ぴの／Pino","username":"@_xlixrz","genre":"ゲーム","followers_man":8.6,"url":"https://www.tiktok.com/@_xlixrz"},{"name":"大関ゲーム","username":"@ozekigame","genre":"ゲーム","followers_man":7.67,"url":"https://www.tiktok.com/@ozekigame"},{"name":"めるも","username":"@melt__make","genre":"美容","followers_man":7.49,"url":"https://www.tiktok.com/@melt__make"},{"name":"MIYU","username":"@miyu_npc","genre":"ゲーム","followers_man":5.83,"url":"https://www.tiktok.com/@miyu_npc"}];
+
+const RATES = { UR: 0.01, SSR: 0.04, SR: 0.15, R: 0.35, N: 0.45 };
+const RARITY_ORDER = ['N','R','SR','SSR','UR'];
+const RARITY_RANK = { N:0, R:1, SR:2, SSR:3, UR:4 };
+const RARITY_COLORS = { UR:'#f2c14e', SSR:'#b48cff', SR:'#5aa9ff', R:'#4fd18b', N:'#8b8d90' };
+const TOTAL_COUNT = DATA.length;
+
+const $ = (sel) => document.querySelector(sel);
+const gachaKey = $('#gachaKey');
+const action1 = $('#action1');
+const action10 = $('#action10');
+const resultOverlay = $('#resultOverlay');
+const openArea = $('#openArea');
+const openKey = $('#openKey');
+const resultContent = $('#resultContent');
+const overlayActions = $('#overlayActions');
+const shareX = $('#shareX');
+const downloadImage = $('#downloadImage');
+const closeResultBtn = $('#closeResult');
+const detailSheet = $('#detailSheet');
+const detailContent = $('#detailContent');
+const detailClose = $('#detailClose');
+const proModal = $('#proModal');
+const proModalClose = $('#proModalClose');
+const proBtn = $('#proBtn');
+const collectionGrid = $('#collectionGrid');
+const emptyState = $('#emptyState');
+const headerCount = $('#headerCount');
+const completionText = $('#completionText');
+const progressFill = $('#progressFill');
+const rarityCounts = $('#rarityCounts');
+
+let currentCards = null;
+let currentNewFlags = null;
+let activeAnim = null;
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function delayWithSkip(ms, anim) {
+  return new Promise(resolve => {
+    if (anim && anim.done) { resolve(); return; }
+    const start = Date.now();
+    const timer = setInterval(() => {
+      if (anim && anim.skip) { clearInterval(timer); resolve(); }
+      else if (Date.now() - start >= ms) { clearInterval(timer); resolve(); }
+    }, 30);
+  });
+}
+function vibrate(pattern) {
+  try { if (navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(pattern); } catch(e) {}
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, function(m) {
+    return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m];
+  });
+}
+function escapeAttr(str) { return escapeHTML(str); }
+
+function initialOf(name) {
+  const cleaned = String(name).replace(/^【.*?】/, '').trim();
+  const chars = Array.from(cleaned);
+  return chars[0] || '?';
+}
+function genreEmoji(genre) {
+  const g = String(genre);
+  if (g.includes('料理')) return '🍳';
+  if (g.includes('コメディ')) return '😂';
+  if (g.includes('ダンス')) return '💃';
+  if (g.includes('実験')) return '🧪';
+  if (g.includes('教育') || g.includes('英語') || g.includes('語学')) return '📚';
+  if (g.includes('美容')) return '💄';
+  if (g.includes('マジック')) return '🎩';
+  if (g.includes('アニメ')) return '🎬';
+  if (g.includes('モデル')) return '👗';
+  if (g.includes('音楽')) return '🎵';
+  if (g.includes('ゲーム')) return '🎮';
+  if (g.includes('スポーツ') || g.includes('サッカー') || g.includes('テニス')) return '⚽';
+  if (g.includes('新体操')) return '🤸';
+  if (g.includes('ファッション')) return '👗';
+  if (g.includes('アート')) return '🎨';
+  if (g.includes('日常')) return '😊';
+  if (g.includes('お金') || g.includes('学校')) return '💰';
+  return '📱';
+}
+function formatFollowers(man) {
+  const formatted = Number(man).toLocaleString('ja-JP', { maximumFractionDigits: 2 });
+  return `${formatted}万人`;
+}
+function getCollection() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch(e) { return {}; }
+}
+function saveCollection(coll) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(coll)); } catch(e) {}
+}
+function rarityOf(followersMan) {
+  if (followersMan >= 1000) return 'UR';
+  if (followersMan >= 300) return 'SSR';
+  if (followersMan >= 100) return 'SR';
+  if (followersMan >= 30) return 'R';
+  return 'N';
+}
+function drawOneFromRarity(rarity) {
+  const pool = DATA.filter(t => rarityOf(t.followers_man) === rarity);
+  if (!pool.length) return DATA[Math.floor(Math.random() * DATA.length)];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function drawOne() {
+  const r = Math.random();
+  let rarity;
+  if (r < RATES.UR) rarity = 'UR';
+  else if (r < RATES.UR + RATES.SSR) rarity = 'SSR';
+  else if (r < RATES.UR + RATES.SSR + RATES.SR) rarity = 'SR';
+  else if (r < RATES.UR + RATES.SSR + RATES.SR + RATES.R) rarity = 'R';
+  else rarity = 'N';
+  return drawOneFromRarity(rarity);
+}
+function drawCard() {
+  const base = drawOne();
+  return { ...base, rarity: rarityOf(base.followers_man) };
+}
+function drawMany(n) {
+  return Array.from({ length: n }, drawCard);
+}
+function recordDraws(cards) {
+  const coll = getCollection();
+  const now = Date.now();
+  for (const c of cards) {
+    const key = c.username;
+    if (coll[key]) {
+      coll[key].count += 1;
+    } else {
+      coll[key] = { count: 1, firstAt: now };
+    }
+  }
+  saveCollection(coll);
+}
+function ownedUniqueCount() {
+  return Object.keys(getCollection()).filter(u => DATA.some(d => d.username === u)).length;
+}
+function completionRate() {
+  return (ownedUniqueCount() / TOTAL_COUNT) * 100;
+}
+function cardHTML(card, isNew, dupeCount, mini) {
+  const rarity = card.rarity;
+  const color = RARITY_COLORS[rarity] || RARITY_COLORS.N;
+  const initial = escapeHTML(initialOf(card.name));
+  const emoji = escapeHTML(genreEmoji(card.genre));
+  const name = escapeHTML(card.name);
+  const username = escapeHTML(card.username);
+  const genre = escapeHTML(card.genre);
+  const followers = escapeHTML(formatFollowers(card.followers_man));
+  const url = escapeAttr(card.url);
+  const newBadge = isNew ? '<span class="new-badge">NEW</span>' : '';
+  const note = isNew ? '<div class="first-note">初めて引きました</div>' : (dupeCount > 1 ? `<div class="dupe-note">×${dupeCount} 所持</div>` : '');
+  const initialSize = mini ? '36px' : '56px';
+  const emojiSize = mini ? '24px' : '32px';
+  const nameSize = mini ? '16px' : '20px';
+  return `
+    <article class="result-card" style="--rarity-color:${color}">
+      ${newBadge}
+      <span class="rarity-pill" style="--rarity-color:${color}">${rarity}</span>
+      <div class="avatar">
+        <span class="avatar-initial" style="font-size:${initialSize}">${initial}</span>
+        <span class="avatar-emoji" style="font-size:${emojiSize}">${emoji}</span>
+      </div>
+      <div class="result-name" style="font-size:${nameSize}">${name}</div>
+      <div class="result-username">${username}</div>
+      <div class="result-genre">${genre}</div>
+      <div class="result-followers">${followers}</div>
+      ${note}
+      <a class="profile-link" href="${url}" target="_blank" rel="noopener">公式プロフィール</a>
+    </article>`;
+}
+function renderResults(cards, newFlags) {
+  resultContent.innerHTML = '';
+  const tiny = cards.length > 1;
+  if (cards.length === 1) {
+    const c = cards[0];
+    const coll = getCollection();
+    const dupe = coll[c.username] ? coll[c.username].count : 1;
+    resultContent.innerHTML = cardHTML(c, newFlags[0], dupe, false);
+  } else {
+    const grid = document.createElement('div');
+    grid.className = 'result-grid';
+    cards.forEach((c, i) => {
+      const coll = getCollection();
+      const dupe = coll[c.username] ? coll[c.username].count : 1;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'result-grid-item';
+      wrapper.innerHTML = cardHTML(c, newFlags[i], dupe, true);
+      grid.appendChild(wrapper);
+    });
+    resultContent.appendChild(grid);
+  }
+}
+function shareText(cards) {
+  const total = ownedUniqueCount();
+  if (cards.length === 1) {
+    const c = cards[0];
+    return `TikTokerガチャで【${c.rarity}】${c.name}を引いた（図鑑 ${total}/${TOTAL_COUNT}）`;
+  } else {
+    const summary = cards.map(c => `【${c.rarity}】${c.name}`).join(' ');
+    return `TikTokerガチャで10回引いた！\n${summary}\n（図鑑 ${total}/${TOTAL_COUNT}）`;
+  }
+}
+function updateShareUI(cards) {
+  const text = shareText(cards);
+  const full = `${text} ${PUBLIC_URL} #TikTokerガチャ`;
+  shareX.href = `https://x.com/intent/post?text=${encodeURIComponent(full)}`;
+  downloadImage.onclick = () => generateShareImage(cards);
+}
+function updateCollectionUI() {
+  const coll = getCollection();
+  const totalOwned = ownedUniqueCount();
+  const rate = completionRate();
+  headerCount.textContent = `図鑑 ${totalOwned}/${TOTAL_COUNT}`;
+  completionText.textContent = `コンプ率 ${rate.toFixed(1)}%`;
+  progressFill.style.width = `${rate}%`;
+
+  const counts = { UR:0, SSR:0, SR:0, R:0, N:0 };
+  const totals = { UR:0, SSR:0, SR:0, R:0, N:0 };
+  DATA.forEach(t => {
+    const r = rarityOf(t.followers_man);
+    totals[r] = (totals[r] || 0) + 1;
+    if (coll[t.username]) counts[r] = (counts[r] || 0) + 1;
+  });
+  rarityCounts.innerHTML = Object.keys(RATES).map(r => {
+    return `<span>${r} ${counts[r]}/${totals[r]}</span>`;
+  }).join('');
+  emptyState.style.display = totalOwned === 0 ? 'block' : 'none';
+
+  collectionGrid.innerHTML = '';
+  DATA.forEach(t => {
+    const r = rarityOf(t.followers_man);
+    const owned = Boolean(coll[t.username]);
+    const btn = document.createElement('button');
+    btn.className = 'key-card';
+    btn.setAttribute('data-owned', owned ? 'true' : 'false');
+    btn.setAttribute('aria-label', owned ? `${t.name} レア度${r} 所持数${coll[t.username].count}` : `未所持 レア度${r} ジャンル${t.genre}`);
+    btn.dataset.username = t.username;
+    if (owned) {
+      const dupe = coll[t.username].count;
+      btn.innerHTML = `
+        <span class="key-initial">${escapeHTML(initialOf(t.name))}</span>
+        <span class="key-emoji">${escapeHTML(genreEmoji(t.genre))}</span>
+        ${dupe > 1 ? `<span class="dupe-count">×${dupe}</span>` : ''}
+        <span class="rarity-bar" style="background:${RARITY_COLORS[r]}"></span>
+      `;
+    } else {
+      btn.innerHTML = `
+        <span class="key-initial" style="color:var(--text-3)">?</span>
+        <span class="rarity-bar" style="background:var(--text-3)"></span>
+      `;
+    }
+    btn.addEventListener('click', () => openDetail(t.username));
+    collectionGrid.appendChild(btn);
+  });
+}
+function openDetail(username) {
+  const coll = getCollection();
+  const t = DATA.find(d => d.username === username);
+  if (!t) return;
+  const r = rarityOf(t.followers_man);
+  const owned = coll[username];
+  let rows = '';
+  if (owned) {
+    const firstAt = new Date(owned.firstAt).toLocaleString('ja-JP', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+    rows = `
+      <div class="sheet-row"><dt>レア度</dt><dd>${r}</dd></div>
+      <div class="sheet-row"><dt>名前</dt><dd>${escapeHTML(t.name)}</dd></div>
+      <div class="sheet-row"><dt>ユーザー名</dt><dd>${escapeHTML(t.username)}</dd></div>
+      <div class="sheet-row"><dt>ジャンル</dt><dd>${escapeHTML(t.genre)}</dd></div>
+      <div class="sheet-row"><dt>フォロワー数</dt><dd>${escapeHTML(formatFollowers(t.followers_man))}</dd></div>
+      <div class="sheet-row"><dt>所持数</dt><dd>${owned.count}</dd></div>
+      <div class="sheet-row"><dt>初めて引いた日時</dt><dd>${firstAt}</dd></div>
+      <div class="sheet-row"><dt>公式プロフィール</dt><dd><a href="${escapeAttr(t.url)}" target="_blank" rel="noopener" style="color:var(--text-2)">開く</a></dd></div>
+    `;
+  } else {
+    rows = `
+      <div class="sheet-row"><dt>レア度</dt><dd>${r}</dd></div>
+      <div class="sheet-row"><dt>ジャンル</dt><dd>${escapeHTML(t.genre)}</dd></div>
+      <div class="sheet-row"><dt>名前</dt><dd>？？？</dd></div>
+    `;
+  }
+  detailContent.innerHTML = rows;
+  detailSheet.hidden = false;
+}
+function finishAnim(cards, newFlags) {
+  if (!activeAnim) return;
+  if (activeAnim.done) return;
+  activeAnim.done = true;
+  openArea.style.display = 'none';
+  renderResults(cards, newFlags);
+  resultContent.hidden = false;
+  resultContent.classList.add('reveal');
+  updateShareUI(cards);
+  activeAnim = null;
+}
+function skipAnim() {
+  if (activeAnim && !activeAnim.done) {
+    activeAnim.skip = true;
+    finishAnim(currentCards, currentNewFlags);
+  }
+}
+async function openResult(cards, newFlags) {
+  resultOverlay.hidden = false;
+  resultContent.hidden = true;
+  openArea.style.display = 'flex';
+  openArea.classList.remove('glow-color');
+  openKey.className = 'open-key';
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  activeAnim = { skip:false, done:false };
+
+  if (reduced) {
+    await delay(120);
+    if (activeAnim && activeAnim.done) return;
+    finishAnim(cards, newFlags);
+    return;
+  }
+
+  const highestRank = cards.reduce((max,c) => Math.max(max, RARITY_RANK[c.rarity] || 0), 0);
+  const highestRarity = RARITY_ORDER[highestRank];
+  const hasColor = ['SR','SSR','UR'].includes(highestRarity);
+  const color = hasColor ? RARITY_COLORS[highestRarity] : null;
+
+  openKey.classList.add('pressed');
+  vibrate(10);
+  await delayWithSkip(120, activeAnim);
+  if (activeAnim.done) return;
+  if (activeAnim.skip) { finishAnim(cards,newFlags); return; }
+
+  openKey.classList.remove('pressed');
+  openKey.classList.add('charging');
+  await delayWithSkip(580, activeAnim);
+  if (activeAnim.done) return;
+  if (activeAnim.skip) { finishAnim(cards,newFlags); return; }
+
+  if (hasColor) {
+    openArea.style.setProperty('--glow-color', color);
+    openArea.classList.add('glow-color');
+  }
+  await delayWithSkip(200, activeAnim);
+  if (activeAnim.done) return;
+  if (activeAnim.skip) { finishAnim(cards,newFlags); return; }
+
+  openKey.classList.remove('charging');
+  openKey.classList.add('opening');
+  vibrate(20);
+  await delayWithSkip(130, activeAnim);
+  if (activeAnim.done) return;
+  if (activeAnim.skip) { finishAnim(cards,newFlags); return; }
+
+  finishAnim(cards, newFlags);
+
+  if (cards.length === 1) {
+    const r = cards[0].rarity;
+    if (r === 'UR') {
+      vibrate([20,40,20]);
+      resultContent.querySelector('.result-card')?.classList.add('rarity-ur');
+      await delayWithSkip(1600, activeAnim);
+    } else if (r === 'SSR') {
+      vibrate([20,40,20]);
+      resultContent.querySelector('.result-card')?.classList.add('rarity-ssr');
+      await delayWithSkip(800, activeAnim);
+    } else if (r === 'SR') {
+      resultContent.querySelector('.result-card')?.classList.add('rarity-sr');
+      await delayWithSkip(400, activeAnim);
+    } else if (r === 'R') {
+      resultContent.querySelector('.result-card')?.classList.add('rarity-r');
+      await delayWithSkip(200, activeAnim);
+    }
+  } else if (cards.length > 1) {
+    const items = Array.from(resultContent.querySelectorAll('.result-grid-item'));
+    items.forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.animation = `fadeIn .2s ease forwards`;
+      el.style.animationDelay = `${i*80}ms`;
+    });
+  }
+  activeAnim = null;
+}
+async function handleDraw(count) {
+  if (activeAnim) return;
+  const previous = getCollection();
+  let cards = drawMany(count);
+  let newFlags = cards.map(c => !previous[c.username]);
+  if (count === 10) {
+    const indexed = cards.map((c, i) => ({ c, flag: newFlags[i] }));
+    indexed.sort((a,b) => RARITY_RANK[a.c.rarity] - RARITY_RANK[b.c.rarity]);
+    cards = indexed.map(x => x.c);
+    newFlags = indexed.map(x => x.flag);
+  }
+  currentCards = cards;
+  currentNewFlags = newFlags;
+  recordDraws(cards);
+  updateCollectionUI();
+  await openResult(cards, newFlags);
+}
+function generateShareImage(cards) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 630;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#040506';
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = '#0c0d0f';
+  roundRect(ctx, 40, 40, 1120, 550, 24);
+  ctx.fill();
+  const total = ownedUniqueCount();
+  const rate = completionRate().toFixed(1);
+  ctx.fillStyle = '#f4f4f5';
+  ctx.font = 'bold 40px -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif';
+  ctx.fillText('TikTokerガチャ', 80, 120);
+  ctx.fillStyle = '#9c9c9d';
+  ctx.font = '28px -apple-system, "Hiragino Sans", sans-serif';
+  ctx.fillText(`図鑑 ${total}/${TOTAL_COUNT}・コンプ率 ${rate}%`, 80, 180);
+
+  function drawCanvasCard(ctx, card, x, y, w, h) {
+    const color = RARITY_COLORS[card.rarity] || RARITY_COLORS.N;
+    ctx.fillStyle = '#15161a';
+    roundRect(ctx, x, y, w, h, 16);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y + h - 4, w, 4);
+    ctx.fillStyle = color;
+    ctx.font = 'bold 36px -apple-system, "Hiragino Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(card.rarity, x + w/2, y + 50);
+    ctx.fillStyle = '#f4f4f5';
+    ctx.font = '48px -apple-system, sans-serif';
+    ctx.fillText(initialOf(card.name), x + w/2, y + 130);
+    ctx.font = '28px -apple-system, "Segoe UI Emoji", sans-serif';
+    ctx.fillText(genreEmoji(card.genre), x + w/2, y + 170);
+    ctx.font = '26px -apple-system, "Hiragino Sans", sans-serif';
+    ctx.fillStyle = '#f4f4f5';
+    ctx.fillText(card.name.length > 12 ? card.name.slice(0,12)+'…' : card.name, x + w/2, y + 215);
+    ctx.fillStyle = '#9c9c9d';
+    ctx.font = '20px -apple-system, sans-serif';
+    ctx.fillText(formatFollowers(card.followers_man), x + w/2, y + 250);
+  }
+
+  if (cards.length === 1) {
+    drawCanvasCard(ctx, cards[0], 80, 220, 340, 330);
+  } else {
+    const cols = 5, rows = 2, gapX = 20, gapY = 16;
+    const cardW = 150, cardH = 170;
+    cards.slice(0, 10).forEach((c, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      drawCanvasCard(ctx, c, 80 + col*(cardW+gapX), 220 + row*(cardH+gapY), cardW, cardH);
+    });
+  }
+  ctx.textAlign = 'left';
+  const a = document.createElement('a');
+  a.download = `tiktoker-gacha-${Date.now()}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+gachaKey.addEventListener('click', () => handleDraw(1));
+action1.addEventListener('click', () => handleDraw(1));
+action10.addEventListener('click', () => handleDraw(10));
+closeResultBtn.addEventListener('click', () => {
+  resultOverlay.hidden = true;
+  resultContent.hidden = true;
+  openArea.style.display = 'flex';
+  openArea.classList.remove('glow-color');
+  openKey.className = 'open-key';
+  activeAnim = null;
+});
+resultOverlay.addEventListener('click', (e) => {
+  if (e.target === resultOverlay) {
+    skipAnim();
+  }
+});
+detailClose.addEventListener('click', () => { detailSheet.hidden = true; });
+detailSheet.addEventListener('click', (e) => {
+  if (e.target === detailSheet) detailSheet.hidden = true;
+});
+proModalClose.addEventListener('click', () => { proModal.hidden = true; });
+proModal.addEventListener('click', (e) => {
+  if (e.target === proModal) proModal.hidden = true;
+});
+proBtn.addEventListener('click', (e) => {
+  if (window.goatcounter && window.goatcounter.count) {
+    window.goatcounter.count({ path: 'fake-door-click', event: true });
+  }
+  proModal.hidden = false;
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!resultOverlay.hidden) {
+      resultOverlay.hidden = true;
+      resultContent.hidden = true;
+      openArea.style.display = 'flex';
+      openArea.classList.remove('glow-color');
+      openKey.className = 'open-key';
+      activeAnim = null;
+    }
+    if (!detailSheet.hidden) detailSheet.hidden = true;
+    if (!proModal.hidden) proModal.hidden = true;
+  }
+  if (window.innerWidth >= 768) {
+    if (e.key === 'Enter' && !e.shiftKey && resultOverlay.hidden && detailSheet.hidden && proModal.hidden) {
+      e.preventDefault();
+      handleDraw(1);
+    } else if (e.key === 'Enter' && e.shiftKey && resultOverlay.hidden && detailSheet.hidden && proModal.hidden) {
+      e.preventDefault();
+      handleDraw(10);
+    }
+  }
+});
+
+updateCollectionUI();
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    rarityOf,
+    drawOne,
+    drawOneFromRarity,
+    drawCard,
+    drawMany,
+    formatFollowers,
+    initialOf,
+    genreEmoji,
+    RATES,
+    RARITY_COLORS,
+    RARITY_ORDER,
+    RARITY_RANK,
+    DATA
+  };
+}
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
