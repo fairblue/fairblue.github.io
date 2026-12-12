@@ -6,7 +6,7 @@
 <title>TikTokerガチャ | フォロワー数でレア度が決まる非公式ファンメイド</title>
 <meta name="description" content="TikTokerをフォロワー数でレア度判定して引く非公式ガチャ。コレクション図鑑、Xシェア、カード画像生成対応。">
 <meta property="og:title" content="TikTokerガチャ">
-<meta property="og:description" content="フォロワー数でレア度が決まる非公式TikTokerガチャ。推しを引いて図鑑を埋めよう。">
+<meta property="og:description" content="パックを開けてTikTokerのカードを引く非公式ガチャ。フォロワー数でレア度が決まる。推しを引いて図鑑を埋めよう。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fairblue.github.io/tools/tiktoker-gacha/">
 <meta property="og:image" content="https://fairblue.github.io/tools/tiktoker-gacha/og.png">
@@ -16,360 +16,1843 @@
 <meta name="twitter:image" content="https://fairblue.github.io/tools/tiktoker-gacha/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; connect-src https://fairblue.goatcounter.com; img-src data: blob: https://fairblue.goatcounter.com; base-uri 'none'; form-action 'none'">
 <style>
+@property --foil-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 :root {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
-  --bg: #040506;
-  --surface-1: #0c0d0f;
-  --surface-2: #15161a;
-  --surface-3: #1e1f23;
-  --text-1: #e6e6e6;
-  --text-2: #a1a1aa;
-  --text-3: #71717a;
-  --mist: #e6e6e6;
-  --iron: #454647;
-  --hairline: rgba(255,255,255,0.06);
-  --coral: #ff6363;
-  --r-ur: #f2c14e;
-  --r-ssr: #b48cff;
-  --r-sr: #5aa9ff;
-  --r-r: #4fd18b;
-  --r-n: #8b8d90;
-  --key-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.25), inset 0 -2px 0 rgba(0,0,0,0.2);
-  --key-shadow-static: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.08), inset 0 -2px 0 rgba(0,0,0,0.2);
-  color-scheme: dark;
+  /* 机と照明 */
+  --desk: #1B1830;
+  --desk-deep: #110F20;
+  --lamp: #FFF3D6;
+  --ink: #F2EFE8;
+  --ink-dim: #A9A4B8;
+
+  /* カード共通 */
+  --card-paper: #F7F4EC;
+  --card-ink: #1E1B26;
+  --window-glass: #0E1420;
+  --window-glow: #8FD3FF;
+
+  /* レア度 */
+  --r-n: #E8E2D4;
+  --r-r: #6FA8A2;
+  --r-sr: #C5CDD6;
+  --r-ssr: #D9AE48;
+  --r-ur: #15121C;
+  --foil-ur: conic-gradient(from var(--foil-angle, 0deg),
+              #FF8FA3, #FFD36E, #9CF0B5, #7FC8FF, #C59BFF, #FF8FA3);
+
+  /* 操作 */
+  --action: #F2EFE8;
+  --focus: #8FD3FF;
+
+  /* カード裏面 */
+  --card-back: #23204A;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-[hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  background: var(--bg);
-  color: var(--text-1);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.6;
-  min-height: 100dvh;
-  padding-bottom: calc(64px + env(safe-area-inset-bottom));
-  font-feature-settings: "tnum" 1;
-  -webkit-font-smoothing: antialiased;
+
+* {
+  box-sizing: border-box;
 }
-#app {
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 0 16px;
+
+[hidden] {
+  display: none !important;
 }
-button, a { -webkit-tap-highlight-color: transparent; }
-:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #f4f4f5;
-  border-radius: 4px;
-}
-.header { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
-.logo { display: flex; align-items: center; gap: 8px; }
-.logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); display: inline-block; }
-.logo-word { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; color: var(--text-1); }
-.collection-badge { font-size: 12px; color: var(--text-2); border: 1px solid var(--hairline); border-radius: 9999px; padding: 4px 10px; }
-.hero { padding: 24px 0 28px; text-align: center; }
-.hero h1 { font-size: 34px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: var(--text-1); }
-.hero .lead { font-size: 15px; color: var(--text-2); margin-top: 8px; }
-.gacha-wrap { margin: 24px auto 12px; position: relative; width: 168px; height: 168px; }
-#gachaKey {
-  width: 100%;
+
+html {
   height: 100%;
-  border-radius: 20px;
-  background: var(--mist);
-  color: var(--iron);
-  font-size: 20px;
-  font-weight: 500;
-  border: none;
-  box-shadow: var(--key-shadow);
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 243, 214, 0.14), transparent 34rem),
+    linear-gradient(180deg, var(--desk) 0%, var(--desk-deep) 100%);
+  color: var(--ink);
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font-family: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* ===== App shell ===== */
+#app {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  min-height: 100vh;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(27, 24, 48, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 243, 214, 0.08);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.logo-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--action);
+  box-shadow: 0 0 0 4px rgba(255, 243, 214, 0.12);
+  flex: 0 0 auto;
+}
+
+.logo-word {
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.collection-badge {
+  font-size: 12px;
+  color: var(--ink-dim);
+  background: rgba(255, 243, 214, 0.08);
+  border: 1px solid rgba(255, 243, 214, 0.1);
+  padding: 6px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pro-btn {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 243, 214, 0.25);
+  background: transparent;
   cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pro-btn:hover,
+.pro-btn:focus-visible {
+  background: var(--action);
+  color: var(--desk);
+}
+
+main {
+  position: relative;
+}
+
+/* ===== Views ===== */
+.view {
+  display: none;
+}
+
+.view.is-active {
+  display: block;
+}
+
+/* ===== Opening screen ===== */
+.hero {
+  position: relative;
+  padding: 28px 16px 40px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 12%, rgba(255, 243, 214, 0.12), transparent 55%);
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
+.gacha-wrap {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  line-height: 1.2;
-  transition: transform 100ms cubic-bezier(.2,.8,.2,1), box-shadow 100ms cubic-bezier(.2,.8,.2,1);
+  width: 180px;
+  height: 180px;
+  margin: 28px auto 0;
 }
-#gachaKey:active {
-  transform: translateY(4px);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.25), inset 0 0 0 rgba(0,0,0,0.2);
-}
+
 .gacha-glow {
   position: absolute;
-  bottom: -16px;
-  left: 50%;
-  width: 80%;
-  height: 12px;
-  transform: translateX(-50%);
-  background: rgba(255,255,255,0.1);
-  filter: blur(16px);
-  animation: glowPulse 4s ease-in-out infinite;
+  inset: 50% auto auto 50%;
+  width: 180px;
+  height: 180px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 243, 214, 0.22), rgba(255, 243, 214, 0.06) 55%, transparent 72%);
   pointer-events: none;
+  z-index: 0;
 }
-@keyframes glowPulse { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
-details { text-align: left; margin: 12px auto 0; max-width: 320px; }
-summary { cursor: pointer; color: var(--text-2); font-size: 13px; list-style: none; user-select: none; }
-summary::before { content: "▸ "; }
-details[open] summary::before { content: "▾ "; }
-.rate-table { width: 100%; margin-top: 8px; border-collapse: collapse; color: var(--text-2); font-size: 13px; }
-.rate-table th, .rate-table td { padding: 8px 4px; border-top: 1px solid var(--hairline); text-align: left; font-weight: 400; }
-.rate-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.rate-note { color: var(--text-3); font-size: 12px; margin-top: 4px; }
-.section { padding: 24px 0; border-top: 1px solid var(--hairline); }
-.section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
-.section-title { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--text-1); }
-.completion-text { color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
-.progress-wrap { position: relative; height: 8px; background: var(--surface-3); border-radius: 9999px; margin: 12px 0 4px; overflow: hidden; }
-.progress-fill { height: 100%; width: 0%; background: var(--coral); border-radius: 9999px; transition: width .2s; }
-.progress-segments { position: absolute; inset: 0; display: flex; }
-.progress-segments span { flex: 1; border-left: 1px solid var(--bg); }
-.progress-segments span:first-child { border-left: none; }
-.rarity-counts { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-2); margin-bottom: 12px; }
-.rarity-counts span { border: 1px solid var(--hairline); border-radius: 9999px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
-.grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
-.key-card {
-  aspect-ratio: 1;
-  border-radius: 12px;
-  background: var(--surface-2);
+
+#gachaKey {
+  position: relative;
+  z-index: 1;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
   border: none;
-  box-shadow: var(--key-shadow-static);
-  color: var(--text-1);
+  background: var(--action);
+  color: var(--desk);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 0 0 8px rgba(255, 243, 214, 0.1),
+    0 0 30px rgba(255, 243, 214, 0.22),
+    0 10px 24px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+#gachaKey:hover,
+#gachaKey:focus-visible {
+  transform: scale(1.03);
+  box-shadow:
+    0 0 0 10px rgba(255, 243, 214, 0.14),
+    0 0 36px rgba(255, 243, 214, 0.28),
+    0 10px 26px rgba(0, 0, 0, 0.4);
+  outline: none;
+}
+
+#gachaKey:active {
+  transform: scale(0.96);
+}
+
+#gachaKey:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.draw-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 26px;
+  padding: 0 4px;
+}
+
+.btn {
+  min-height: 56px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  text-decoration: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.btn-ghost {
+  background: rgba(255, 243, 214, 0.06);
+  color: var(--ink);
+  border: 1px solid rgba(255, 243, 214, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.btn-primary {
+  background: var(--action);
+  color: var(--desk);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.rate-panel {
+  margin: 28px 16px 0;
+  padding: 12px 16px;
+  text-align: left;
+  background: rgba(255, 243, 214, 0.045);
+  border: 1px solid rgba(255, 243, 214, 0.1);
+  border-radius: 16px;
+}
+
+.rate-panel summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  list-style: none;
+}
+
+.rate-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.rate-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.rate-table th {
+  color: var(--ink-dim);
+  text-align: left;
+  font-weight: 600;
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(255, 243, 214, 0.08);
+}
+
+.rate-table td {
+  color: var(--ink);
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(255, 243, 214, 0.08);
+  font-variant-numeric: tabular-nums;
+}
+
+.rate-note {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: var(--ink-dim);
+  line-height: 1.5;
+}
+
+/* ===== Pro panel ===== */
+.pro-panel {
+  margin: 32px 16px;
+  padding: 24px 20px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 243, 214, 0.07), rgba(255, 243, 214, 0.02));
+  border: 1px solid rgba(255, 243, 214, 0.12);
+}
+
+.pro-badge {
+  display: inline-block;
+  background: var(--action);
+  color: var(--desk);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.pro-title {
+  margin: 12px 0 4px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.pro-price {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-dim);
+}
+
+.pro-benefits {
+  list-style: none;
+  margin: 18px 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
-  position: relative;
-  cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
-  width: 100%;
+  gap: 10px;
 }
-.key-card[data-owned="true"] { box-shadow: var(--key-shadow); }
-.key-card .key-initial { font-size: 20px; line-height: 1.2em; }
-.key-card .key-emoji { font-size: 14px; line-height: 1; }
-.key-card .dupe-count { position: absolute; top: 4px; right: 4px; font-size: 12px; color: var(--text-2); }
-.key-card .rarity-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; border-radius: 0 0 12px 12px; }
-.key-card[data-owned="false"] .rarity-bar { background: var(--text-3); }
-.empty-state { color: var(--text-3); font-size: 13px; text-align: center; padding: 24px 0; }
-.pro-panel { border: 1px solid var(--hairline); border-radius: 16px; background: var(--surface-1); padding: 16px; margin: 24px 0; }
-.pro-badge { display: inline-block; background: var(--coral); color: #fff; font-size: 12px; border-radius: 9999px; padding: 2px 8px; font-weight: 500; }
-.pro-title { font-size: 20px; font-weight: 500; margin: 8px 0 4px; color: var(--text-1); }
-.pro-price { font-size: 15px; color: var(--text-2); }
-.pro-benefits { margin: 8px 0 0; padding-left: 20px; color: var(--text-2); font-size: 13px; }
-.pro-btn { margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; background: var(--mist); color: var(--iron); border-radius: 8px; text-decoration: none; font-weight: 500; box-shadow: var(--key-shadow); }
-.pro-note { color: var(--text-3); font-size: 12px; margin-top: 8px; }
-.footer-note { border-top: 1px solid var(--hairline); padding: 16px 0 24px; color: var(--text-3); font-size: 12px; line-height: 1.5; }
-.action-bar {
+
+.pro-benefits li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.pro-benefits li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--focus);
+}
+
+.pro-cta {
+  display: flex;
+  margin-top: 18px;
+}
+
+.pro-note {
+  margin: 14px 0 0;
+  font-size: 11px;
+  color: var(--ink-dim);
+  line-height: 1.6;
+}
+
+.footer-note {
+  padding: 24px 16px 40px;
+  margin: 0 16px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--ink-dim);
+  text-align: center;
+  border-top: 1px solid rgba(255, 243, 214, 0.08);
+}
+
+/* ===== Collection ===== */
+#collectionSection {
+  padding-top: 4px;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 8px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.completion-text {
+  font-size: 13px;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-wrap {
+  position: relative;
+  height: 10px;
+  margin: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 243, 214, 0.08);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--window-glow);
+  transition: width 0.35s ease;
+}
+
+.progress-segments {
+  display: none;
+}
+
+.rarity-counts {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 16px;
+  scrollbar-width: none;
+}
+
+.rarity-counts::-webkit-scrollbar {
+  display: none;
+}
+
+.rarity-count-chip {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(255, 243, 214, 0.06);
+  border: 1px solid rgba(255, 243, 214, 0.12);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.collection-filter {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 16px;
+  scrollbar-width: none;
+}
+
+.collection-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.collection-filter button {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-dim);
+  background: transparent;
+  border: 1px solid rgba(255, 243, 214, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.collection-filter button.is-active {
+  background: var(--action);
+  color: var(--desk);
+  border-color: var(--action);
+}
+
+.collection-filter button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 16px;
+}
+
+.collection-card {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  display: block;
+  cursor: pointer;
+  border-radius: 8px;
+  color: var(--ink);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.collection-card:hover {
+  transform: translateY(-3px);
+}
+
+.collection-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.empty-state {
+  display: none;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ===== Tab bar ===== */
+.tab-bar {
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
-  height: calc(64px + env(safe-area-inset-bottom));
-  background: var(--surface-1);
-  border-top: 1px solid var(--hairline);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  gap: 4px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: rgba(17, 15, 32, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 243, 214, 0.1);
+  z-index: 40;
+}
+
+.tab-bar__btn {
+  flex: 1 1 0;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  z-index: 20;
+  gap: 4px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
 }
-.action-bar-inner { width: 100%; max-width: 560px; display: flex; gap: 12px; }
-.btn, .btn-overlay {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  line-height: 1.2;
+
+.tab-bar__btn span {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.8;
 }
-.btn { flex: 1; min-height: 44px; border-radius: 8px; border: none; font-size: 15px; font-weight: 500; cursor: pointer; }
-.btn-ghost { background: var(--surface-3); color: var(--text-1); border: 1px solid rgba(255,255,255,0.12); }
-.btn-primary { background: var(--mist); color: var(--iron); box-shadow: var(--key-shadow); }
+
+.tab-bar__btn.is-active {
+  background: rgba(255, 243, 214, 0.08);
+  color: var(--ink);
+}
+
+.tab-bar__btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* ===== Overlay ===== */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.86);
-  z-index: 100;
+  z-index: 60;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 16px;
+  background: rgba(17, 15, 32, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   overflow-y: auto;
 }
+
 .overlay-panel {
-  position: relative;
-  z-index: 1;
-  background: var(--surface-1);
-  border-radius: 20px;
   width: 100%;
-  max-width: 360px;
-  padding: 20px;
-  max-height: 90dvh;
-  overflow-y: auto;
+  max-width: 480px;
+  margin: auto;
+  padding-bottom: 16px;
 }
-.open-area { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 250px; }
-.open-key {
-  width: 140px;
-  height: 140px;
-  border-radius: 20px;
-  background: var(--mist);
-  color: var(--iron);
-  font-size: 20px;
-  font-weight: 500;
-  box-shadow: var(--key-shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  line-height: 1.2;
-  transition: transform .1s cubic-bezier(.2,.8,.2,1), box-shadow .1s cubic-bezier(.2,.8,.2,1);
-}
-.open-key.pressed { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 1px rgba(255,255,255,0.25), inset 0 0 0 rgba(0,0,0,0.2); }
-.open-key.opening { animation: flipOpen .13s ease-in forwards; }
-@keyframes flipOpen { from { transform: rotateX(0); opacity: 1; } to { transform: rotateX(180deg); opacity: 0; } }
-.open-glow { width: 80%; height: 12px; background: rgba(255,255,255,0.12); filter: blur(16px); animation: glowPulse 1s ease-in-out infinite; }
-.open-area.glow-color .open-glow { background: var(--glow-color, #fff); filter: blur(16px); }
-.result-content { margin-top: 8px; }
-.result-card {
+
+/* ===== Open area ===== */
+.open-area {
   position: relative;
-  background: var(--surface-2);
-  border-radius: 20px;
-  box-shadow: var(--key-shadow-static);
-  padding: 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: 62vh;
+  width: 100%;
+  padding: 20px 0;
+}
+
+.open-glow {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 243, 214, 0.22), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pack-stage {
+  position: relative;
+  width: 200px;
+  height: 300px;
+  z-index: 1;
+  filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.4));
+}
+
+.pack-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 34%;
+  background: linear-gradient(180deg, #FFFFFF 0%, #C8D1DC 100%);
+  border-radius: 12px 12px 0 0;
+  clip-path: polygon(
+    0 18%, 10% 0, 20% 18%, 30% 0, 40% 18%, 50% 0,
+    60% 18%, 70% 0, 80% 18%, 90% 0, 100% 18%, 100% 100%, 0 100%
+  );
+  z-index: 2;
+  transform-origin: top center;
+}
+
+.pack-shell {
+  position: absolute;
+  top: 31%;
+  left: 0;
+  width: 100%;
+  height: 69%;
+  background: linear-gradient(135deg, #F4F5F8 0%, #AEB9C8 55%, #E9EBF0 100%);
+  border-radius: 0 0 14px 14px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 -24px 38px rgba(0, 0, 0, 0.18);
+  z-index: 1;
+}
+
+.pack-stage::before {
+  content: "";
+  position: absolute;
+  top: 31%;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(17, 15, 32, 0.55) 0 6px,
+    transparent 6px 12px
+  );
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+.open-key {
+  position: relative;
+  z-index: 4;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: none;
+  background: var(--action);
+  color: var(--desk);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 8px rgba(255, 243, 214, 0.1),
+    0 0 32px rgba(255, 243, 214, 0.25),
+    0 12px 26px rgba(0, 0, 0, 0.4);
+  transition: transform 0.14s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.open-key:hover {
+  transform: scale(1.03);
+}
+
+.open-key.pressed {
+  transform: scale(0.92);
+}
+
+.open-key.charging {
+  animation: keyCharge 280ms ease;
+}
+
+.open-key.opening {
+  transform: scale(0.82);
+  opacity: 0;
+}
+
+@keyframes keyCharge {
+  0% { transform: scale(1); }
+  55% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+.open-area.tearing .pack-top {
+  animation: packTopTear 420ms ease forwards;
+}
+
+.open-area.tearing .pack-shell {
+  animation: packShellTear 420ms ease forwards;
+}
+
+.open-area.is-open .pack-stage {
+  animation: packDrop 500ms ease forwards;
+}
+
+@keyframes packTopTear {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-160%) rotate(-16deg);
+    opacity: 0.65;
+  }
+}
+
+@keyframes packShellTear {
+  0% {
+    transform: translateY(0);
+  }
+  60% {
+    transform: translateY(7%);
+  }
+  100% {
+    transform: translateY(28%) scale(1.04);
+    opacity: 0.55;
+  }
+}
+
+@keyframes packDrop {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(85%) scale(0.62);
+    opacity: 0;
+  }
+}
+
+.open-area.card-back {
+  min-height: 52vh;
+}
+
+.open-area.card-back .pack-stage,
+.open-area.card-back .open-key,
+.open-area.card-back .open-glow {
+  display: none;
+}
+
+.open-area.card-back::after {
+  content: "";
+  position: relative;
+  z-index: 1;
+  width: min(280px, 82vw);
+  aspect-ratio: 63 / 88;
+  border-radius: 14px;
+  border: 3px solid var(--leak-color, rgba(255, 255, 255, 0.2));
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 10px),
+    #23204A;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 0 34px var(--leak-color, transparent),
+    0 20px 40px rgba(0, 0, 0, 0.55);
+  animation: cardBackEnter 500ms ease both;
+}
+
+.open-area.flipping::after {
+  animation: cardBackFlip 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes cardBackEnter {
+  from {
+    transform: translateY(38%) scale(0.82);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cardBackFlip {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+/* ===== Result content ===== */
+.result-content {
+  padding: 8px 0 0;
+}
+
+.result-content.reveal {
+  animation: resultReveal 0.35s ease both;
+}
+
+@keyframes resultReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
+  max-width: 375px;
+  margin: 8px auto 0;
+}
+
+.result-grid-item {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+}
+
+.result-grid-item > .tcg-card--mini,
+.result-grid-item > .tcg-card-back,
+.result-grid-item > .tcg-card-front,
+.result-grid-item > .tcg-flip {
+  width: 100%;
+  height: 100%;
+}
+
+.tcg-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  perspective: 800px;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tcg-flip.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.tcg-card-back,
+.tcg-card-front {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.tcg-card-front {
+  transform: rotateY(180deg);
+}
+
+.result-grid-item .tcg-card-back,
+.result-grid-item .tcg-card-front,
+.result-grid-item .tcg-card--mini {
+  border-radius: 8px;
+}
+
+/* ===== Overlay actions ===== */
+.overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+  padding: 0 4px;
+}
+
+.btn-overlay {
+  flex: 1 1 160px;
+}
+
+.btn-ghost-overlay {
+  background: rgba(255, 243, 214, 0.06);
+  color: var(--ink);
+  border: 1px solid rgba(255, 243, 214, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ===== Sheets ===== */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(17, 15, 32, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px 16px calc(20px + env(safe-area-inset-bottom));
+  background: var(--desk);
+  color: var(--ink);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.sheet-title {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.sheet-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 243, 214, 0.08);
+  font-size: 14px;
+}
+
+.sheet-row dt {
+  flex: 0 0 auto;
+  color: var(--ink-dim);
+  font-weight: 600;
+}
+
+.sheet-row dd {
+  margin: 0;
+  text-align: right;
+  color: var(--ink);
+  max-width: 60%;
+  overflow-wrap: anywhere;
+}
+
+.sheet-row a {
+  color: var(--focus);
+  text-decoration: none;
+}
+
+.sheet-close {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 243, 214, 0.2);
+  background: rgba(255, 243, 214, 0.08);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.sheet-close:hover {
+  background: rgba(255, 243, 214, 0.14);
+}
+
+.detail-rows {
+  margin-top: 18px;
+}
+
+.detail-card-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.detail-card-wrap .tcg-card--full {
+  width: 100%;
+  max-width: 280px;
+}
+
+#detailContent {
+  min-height: 120px;
+}
+
+/* ===== Trading cards ===== */
+.tcg-card {
+  --rarity-color: var(--r-n);
+  --tilt-max: 4deg;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  padding: 3.5%;
+  border-radius: 10px;
+  background: var(--rarity-color);
+  color: var(--card-ink);
+  container-type: inline-size;
+  overflow: visible;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+.tcg-card::before {
+  content: "";
+  position: absolute;
+  inset: 3.5%;
+  border-radius: 5px;
+  background: var(--card-paper);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.tcg-card--full {
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+  transform: perspective(900px) rotateX(0deg) rotateY(0deg);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.tcg-card--full.is-tilting {
+  transform: perspective(900px)
+    rotateX(calc((0.5 - var(--my, 0.5)) * var(--tilt-max, 8deg)))
+    rotateY(calc((var(--mx, 0.5) - 0.5) * var(--tilt-max, 8deg)));
+}
+
+.tcg-card--mini {
+  height: 100%;
+}
+
+.tcg-card__name,
+.tcg-card__illu,
+.tcg-card__info,
+.tcg-card__stats,
+.tcg-card__foot {
+  position: relative;
+  z-index: 2;
+}
+
+.tcg-card__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 9.5%;
+  padding: 0 4%;
+  background: var(--card-paper);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tcg-card__name-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-size: max(12px, 5.8cqw);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+
+.tcg-card__rarity-tab {
+  position: absolute;
+  right: -1%;
+  top: -14%;
+  min-width: 18%;
+  height: 132%;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rarity-color);
+  color: var(--card-paper);
+  font-size: 11px;
+  font-size: max(9px, 3.6cqw);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%, 0 12%);
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  z-index: 4;
+}
+
+.tcg-card.rarity-sr .tcg-card__rarity-tab,
+.tcg-card.rarity-ssr .tcg-card__rarity-tab,
+.tcg-card.rarity-ur .tcg-card__rarity-tab {
+  color: #1E1B26;
+}
+
+.tcg-card__illu {
+  height: 48%;
+  margin: 0;
+  background: var(--window-glass);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 0 0 1px rgba(143, 211, 255, 0.32),
+    inset 0 0 26px rgba(143, 211, 255, 0.16);
+}
+
+.tcg-card__illu-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(45deg, rgba(143, 211, 255, 0.13) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, rgba(143, 211, 255, 0.07) 0 1px, transparent 1px 14px);
+  opacity: 0.65;
+}
+
+.tcg-card--full .tcg-card__illu-pattern {
+  animation: patternDrift 18s linear infinite;
+}
+
+.tcg-card__initial {
+  position: relative;
+  z-index: 2;
+  font-size: 52px;
+  font-size: max(30px, 25cqw);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow:
+    0 0 20px var(--window-glow),
+    0 0 44px var(--window-glow);
+}
+
+.tcg-card__emoji {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  z-index: 2;
+  font-size: 20px;
+  font-size: max(14px, 12cqw);
+  filter: drop-shadow(0 0 10px var(--window-glow));
+}
+
+.tcg-card__illu::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%),
+      rgba(255, 255, 255, 0.3), transparent 45%),
+    linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.55) 42%, transparent 60%);
+  background-size: 100% 100%, 250% 100%;
+  background-position: 0 0, 130% 0;
+  mix-blend-mode: color-dodge;
+  opacity: 0.8;
+}
+
+.rarity-n .tcg-card__illu::after {
+  background:
+    radial-gradient(120% 80% at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%),
+      rgba(255, 255, 255, 0.18), transparent 45%);
+  background-size: 100% 100%;
+  background-position: 0 0;
+}
+
+.tcg-card--full.reveal-sr .tcg-card__illu::after,
+.tcg-card--full.reveal-ssr .tcg-card__illu::after,
+.tcg-card--full.reveal-ur .tcg-card__illu::after {
+  animation: scanSheen 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.tcg-card--full.reveal-ur .tcg-card__illu::after {
+  animation: scanSheen 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 2;
+}
+
+@keyframes patternDrift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 40px 0, -40px 0;
+  }
+}
+
+@keyframes scanSheen {
+  0% {
+    background-position: 0 0, 130% 0;
+  }
+  100% {
+    background-position: 0 0, -130% 0;
+  }
+}
+
+.tcg-card__info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 5.5%;
+  padding: 0 4%;
+  background: var(--card-paper);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--card-ink);
+  white-space: nowrap;
+}
+
+.tcg-card__info span:last-child {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 9px;
+  font-size: max(8px, 3.2cqw);
+  letter-spacing: 0.04em;
+}
+
+.tcg-card__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.2em;
+  height: 22%;
+  padding: 0 5%;
+  background: var(--card-paper);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  color: var(--card-ink);
+}
+
+.tcg-card__followers {
+  font-size: 20px;
+  font-size: max(16px, 9cqw);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tcg-card__followers-label {
+  font-size: 11px;
+  font-size: max(9px, 3.8cqw);
+  font-weight: 600;
+  color: #5A5A6A;
+}
+
+.tcg-card__threshold {
+  align-self: flex-end;
+  margin-top: auto;
+  font-size: 9px;
+  font-size: max(8px, 3.4cqw);
+  font-weight: 600;
+  color: #5A5A6A;
+}
+
+.tcg-card__foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 5.5%;
+  padding: 0 4%;
+  background: var(--card-paper);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  color: var(--card-ink);
+  font-size: 9px;
+  font-size: max(8px, 3.2cqw);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tcg-card__rarity-mark,
+.tcg-rarity-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tcg-rarity-mark__bar {
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.tcg-card__rate {
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tcg-card__nonofficial {
+  margin-left: auto;
+  font-size: 8px;
+  font-size: max(6px, 2.8cqw);
+  color: #5A5A6A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-link {
+  display: none;
+}
+
+.new-badge,
+.dupe-count {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  z-index: 6;
+  background: var(--action);
+  color: var(--desk);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26);
+  pointer-events: none;
+}
+
+.dupe-count {
+  top: 20px;
+  background: var(--card-paper);
+  color: var(--card-ink);
+}
+
+/* Rarity specific */
+.rarity-n .tcg-card {
+  background: var(--r-n);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.rarity-r .tcg-card {
+  background: var(--r-r);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.rarity-sr .tcg-card {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      #C5CDD6 0 2px,
+      #D9DFE6 2px 4px
+    );
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+}
+
+.rarity-ssr .tcg-card {
+  background: var(--r-ssr);
+  box-shadow:
+    inset 0 0 0 1px #B8892E,
+    inset 0 0 0 3px #FFE9A8,
+    0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.rarity-ur .tcg-card {
+  background: var(--foil-ur);
+  background-size: 300% 300%;
+  animation: foilTurn 8s linear infinite;
+  box-shadow:
+    inset 0 0 0 1px #D9AE48,
+    0 14px 38px rgba(0, 0, 0, 0.52);
+}
+
+@keyframes foilTurn {
+  from { --foil-angle: 0deg; }
+  to { --foil-angle: 360deg; }
+}
+
+/* Mini cards in result grid: hide long name, show initial/rarity only */
+.result-grid .tcg-card--mini .tcg-card__name {
+  justify-content: flex-end;
+  padding-right: 22%;
+}
+
+.result-grid .tcg-card--mini .tcg-card__name-text {
+  display: none;
+}
+
+.result-grid .tcg-card--mini .tcg-card__rarity-tab {
+  position: absolute;
+  right: -1%;
+  top: -14%;
+}
+
+/* ===== Card back ===== */
+.tcg-card-back {
+  --rarity-color: rgba(255, 255, 255, 0.2);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 10px;
+  border: 3px solid var(--rarity-color);
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 10px),
+    var(--card-back);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.32);
+  container-type: inline-size;
+}
+
+.tcg-card-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 243, 214, 0.08), transparent 60%);
+  pointer-events: none;
+}
+
+.tcg-card-back__no {
+  position: relative;
+  z-index: 1;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-size: max(11px, 5cqw);
+  letter-spacing: 0.16em;
+  color: var(--ink-dim);
+}
+
+.tcg-card-back__monogram {
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  font-size: 24px;
+  font-size: max(18px, 14cqw);
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 0 16px rgba(143, 211, 255, 0.25);
+}
+
+.tcg-card-back[data-rarity="UR"] {
+  border-color: var(--r-ur);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.36);
+}
+
+.collection-back {
+  width: 100%;
+}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .tcg-card--full,
+  .tcg-card--full.is-tilting {
+    transform: none;
+  }
+
+  .tcg-card__illu::after {
+    animation: none !important;
+    background-position: 0 0, -130% 0;
+  }
+
+  .tcg-card--full .tcg-card__illu-pattern {
+    animation: none !important;
+  }
+
+  .rarity-ur .tcg-card {
+    animation: none !important;
+    background: linear-gradient(135deg,
+      #FF8FA3, #FFD36E, #9CF0B5, #7FC8FF, #C59BFF, #FF8FA3);
+  }
+
+  .open-area.tearing .pack-top,
+  .open-area.tearing .pack-shell,
+  .open-area.is-open .pack-stage,
+  .open-area.card-back::after,
+  .open-area.flipping::after {
+    animation-duration: 0.01ms !important;
+  }
+
+  .open-area.card-back::after {
+    opacity: 1;
+  }
+
+  .open-area.flipping::after {
+    transform: none;
+  }
+}
+
+/* ===== Small screens and safe area ===== */
+@media (max-width: 360px) {
+  .hero h1 {
+    font-size: 24px;
+  }
+
+  .btn {
+    font-size: 14px;
+    padding: 12px 14px;
+    min-height: 50px;
+  }
+
+  .gacha-wrap {
+    width: 160px;
+    height: 160px;
+  }
+
+  .gacha-glow {
+    width: 160px;
+    height: 160px;
+  }
+
+  .pack-stage {
+    width: 170px;
+    height: 255px;
+  }
+
+  .tcg-card--full {
+    max-width: 230px;
+  }
+}
+
+@media (min-width: 700px) {
+  .overlay-panel {
+    padding-bottom: 0;
+  }
+
+  .open-area {
+    min-height: 70vh;
+  }
+
+  .result-grid {
+    gap: 12px;
+  }
+}
+/* mini-card fix */
+.tcg-card.tcg-card--mini {
+  position: relative;
   overflow: hidden;
 }
-.result-card::after {
-  content: '';
+
+.result-grid .tcg-card.tcg-card--mini,
+.collection-grid .tcg-card.tcg-card--mini {
+  width: 100%;
+  height: 100%;
+}
+
+.tcg-card.tcg-card--mini .tcg-card__rarity-tab {
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: auto;
+  min-width: 40%;
+  max-width: 60%;
+  height: 14px;
+  padding: 0 4px;
+  font-size: 9px;
+  line-height: 1;
+  border-radius: 0 0 0 4px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #fff;
+  background: var(--rarity-color);
+  z-index: 6;
+}
+
+.tcg-card.tcg-card--mini .new-badge {
   position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 2px;
-  background: var(--rarity-color, var(--r-n));
-  border-radius: 0 0 20px 20px;
+  top: 2px;
+  left: 2px;
+  right: auto;
+  bottom: auto;
+  display: inline-block;
+  font-size: 8px;
+  line-height: 1;
+  padding: 2px 3px;
+  border-radius: 2px;
+  background: #ff3b30;
+  color: #fff;
+  z-index: 7;
+  transform: none;
 }
-.rarity-pill { background: var(--surface-3); color: var(--rarity-color, var(--r-n)); font-size: 12px; font-weight: 500; border-radius: 9999px; padding: 2px 12px; }
-.new-badge { position: absolute; top: 12px; right: 12px; background: var(--coral); color: #fff; font-size: 11px; border-radius: 9999px; padding: 2px 8px; }
-.avatar { display: flex; flex-direction: column; align-items: center; }
-.avatar-initial { font-size: 56px; line-height: 1; }
-.avatar-emoji { font-size: 32px; margin-top: -8px; }
-.result-name { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--text-1); }
-.result-username { font-size: 13px; color: var(--text-2); }
-.result-genre { font-size: 13px; color: var(--text-2); }
-.result-followers { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.first-note, .dupe-note { font-size: 12px; color: var(--text-3); }
-.profile-link { color: var(--text-2); font-size: 13px; text-decoration: none; border-bottom: 1px solid var(--hairline); padding-bottom: 2px; }
-.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.result-grid .result-card { padding: 12px; gap: 4px; }
-.result-grid .avatar-initial { font-size: 36px; }
-.result-grid .avatar-emoji { font-size: 24px; }
-.result-grid .result-name { font-size: 16px; }
-.overlay-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-.btn-overlay { width: 100%; min-height: 44px; border-radius: 8px; border: none; font-size: 15px; font-weight: 500; cursor: pointer; text-decoration: none; }
-.btn-ghost-overlay { background: var(--surface-3); color: var(--text-1); border: 1px solid rgba(255,255,255,0.12); }
-.sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.sheet { background: var(--surface-1); border-radius: 20px; max-width: 340px; width: 100%; padding: 20px; }
-.sheet-title { font-size: 20px; font-weight: 500; margin-bottom: 12px; color: var(--text-1); }
-.sheet-row { display: flex; justify-content: space-between; border-top: 1px solid var(--hairline); padding: 8px 0; font-size: 13px; color: var(--text-2); }
-.sheet-row:first-of-type { border-top: none; }
-.sheet-row dt { color: var(--text-3); }
-.sheet-row dd { color: var(--text-1); text-align: right; }
-.sheet-close { margin-top: 16px; width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid var(--hairline); background: transparent; color: var(--text-1); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@media (min-width: 768px) {
-  .hero h1 { font-size: 48px; line-height: 1.1; }
-  #app { padding: 0 20px; }
-  .grid { grid-template-columns: repeat(6,1fr); }
-  .action-bar-inner { max-width: 720px; }
-  .result-grid { grid-template-columns: repeat(2,1fr); }
-  .overlay-panel { max-width: 420px; }
+
+.tcg-card.tcg-card--mini .tcg-card__illu {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
-@media (prefers-reduced-motion: reduce) {
-  .gacha-glow, .open-glow { animation: none; }
-  #gachaKey, .open-key { transition: none; }
-  .open-key.opening { animation: none; }
-  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+
+.tcg-card.tcg-card--mini .tcg-card__info {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2px 3px;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 7px;
+  line-height: 1.2;
+  text-align: center;
+  max-height: 14px;
+  flex: 0 0 auto;
+}
+
+.tcg-card.tcg-card--mini .tcg-card__info span:first-child {
+  display: none;
+}
+
+.result-grid .tcg-card.tcg-card--mini .tcg-card__name {
+  display: none;
 }
 </style>
 </head>
 <body>
 <div id="app">
   <header class="header">
-    <div class="logo"><span class="logo-dot"></span><span class="logo-word">TikTokerガチャ</span></div>
-    <span class="collection-badge" id="headerCount">図鑑 0/70</span>
+    <div class="logo">
+      <span class="logo-dot"></span>
+      <span class="logo-word">TikTokerガチャ</span>
+    </div>
+    <div class="header-actions">
+      <span class="collection-badge" id="headerCount">図鑑 0/70</span>
+      <a class="pro-btn" id="proBtn" href="mailto:velvet-orbit-317@muse.ai?subject=TikTokerガチャPro申込希望">Pro</a>
+    </div>
   </header>
 
   <main>
-    <section class="hero">
-      <h1>TikTokerを引いて、<br>図鑑を埋める</h1>
-      <p class="lead">フォロワー数でレア度が決まります</p>
-      <div class="gacha-wrap">
-        <button id="gachaKey" aria-label="TikTokerを1人引く">引く</button>
-        <div class="gacha-glow" aria-hidden="true"></div>
-      </div>
-      <details>
-        <summary>排出率を見る</summary>
-        <table class="rate-table">
-          <tr><th>UR</th><td>フォロワー1,000万人以上</td><td>1%</td></tr>
-          <tr><th>SSR</th><td>フォロワー300万人以上</td><td>4%</td></tr>
-          <tr><th>SR</th><td>フォロワー100万人以上</td><td>15%</td></tr>
-          <tr><th>R</th><td>フォロワー30万人以上</td><td>35%</td></tr>
-          <tr><th>N</th><td>フォロワー30万人未満</td><td>45%</td></tr>
-        </table>
-        <p class="rate-note">排出率は1回ごとに独立しています。10回引いても確定枠はありません。</p>
-      </details>
+    <section class="view is-active" id="gachaView">
+      <section class="hero">
+        <h1>TikTokerを引いて、<br>図鑑を埋める</h1>
+        <p class="lead">フォロワー数でレア度が決まります</p>
+
+        <div class="gacha-wrap">
+          <button id="gachaKey" aria-label="TikTokerを1人引く">引く</button>
+          <div class="gacha-glow" aria-hidden="true"></div>
+        </div>
+
+        <div class="draw-actions">
+          <button class="btn btn-ghost" id="action1">1パック開ける</button>
+          <button class="btn btn-primary" id="action10">10パック開ける</button>
+        </div>
+
+        <details class="rate-panel">
+          <summary>排出率を見る</summary>
+          <table class="rate-table">
+            <tr><th>UR</th><td>フォロワー1,000万人以上</td><td>1%</td></tr>
+            <tr><th>SSR</th><td>フォロワー300万人以上</td><td>4%</td></tr>
+            <tr><th>SR</th><td>フォロワー100万人以上</td><td>15%</td></tr>
+            <tr><th>R</th><td>フォロワー30万人以上</td><td>35%</td></tr>
+            <tr><th>N</th><td>フォロワー30万人未満</td><td>45%</td></tr>
+          </table>
+          <p class="rate-note">排出率は1回ごとに独立しています。10回引いても確定枠はありません。</p>
+        </details>
+      </section>
+
+      <section class="pro-panel">
+        <span class="pro-badge">Pro</span>
+        <h2 class="pro-title">TikTokerガチャ Pro</h2>
+        <p class="pro-price">月額300円（仮）</p>
+        <ul class="pro-benefits">
+          <li>図鑑コンプ支援（未所持ヒント強化）</li>
+          <li>限定ジャンルガチャ</li>
+          <li>広告なし</li>
+        </ul>
+        <a class="pro-btn pro-cta" href="mailto:velvet-orbit-317@muse.ai?subject=TikTokerガチャPro申込希望">Proを申し込む</a>
+        <p class="pro-note">Proはまだ準備中です。関心を寄せてくださった方の数を見て、提供するか決めます。</p>
+      </section>
+
+      <footer class="footer-note">
+        非公式ファンメイドです。TikTok公式とは関係ありません。フォロワー数は2026年11月頃の公開情報に基づく概数で変動します。掲載削除依頼は velvet-orbit-317@muse.ai まで。
+      </footer>
     </section>
 
-    <section class="section" id="collectionSection">
+    <section class="view" id="collectionSection">
       <div class="section-header">
         <h2 class="section-title">図鑑</h2>
         <span class="completion-text" id="completionText">コンプ率 0%</span>
       </div>
+
       <div class="progress-wrap" aria-hidden="true">
         <div class="progress-fill" id="progressFill"></div>
         <div class="progress-segments"><span></span><span></span><span></span><span></span><span></span></div>
       </div>
+
       <div class="rarity-counts" id="rarityCounts"></div>
-      <div class="grid" id="collectionGrid"></div>
-      <p class="empty-state" id="emptyState">まだ1人もいません。上のキーを押すと、ここに並びます。</p>
-    </section>
 
-    <section class="pro-panel">
-      <span class="pro-badge">Pro</span>
-      <h2 class="pro-title">TikTokerガチャ Pro</h2>
-      <p class="pro-price">月額300円（仮）</p>
-      <ul class="pro-benefits">
-        <li>図鑑コンプ支援（未所持ヒント強化）</li>
-        <li>限定ジャンルガチャ</li>
-        <li>広告なし</li>
-      </ul>
-      <a class="pro-btn" id="proBtn" href="mailto:velvet-orbit-317@muse.ai?subject=TikTokerガチャPro申込希望">Proを申し込む</a>
-      <p class="pro-note">Proはまだ準備中です。関心を寄せてくださった方の数を見て、提供するか決めます。</p>
-    </section>
+      <div class="collection-filter" role="group" aria-label="レア度絞り込み">
+        <button type="button" data-rarity-filter="all" class="is-active">すべて</button>
+        <button type="button" data-rarity-filter="UR">UR</button>
+        <button type="button" data-rarity-filter="SSR">SSR</button>
+        <button type="button" data-rarity-filter="SR">SR</button>
+        <button type="button" data-rarity-filter="R">R</button>
+        <button type="button" data-rarity-filter="N">N</button>
+      </div>
 
-    <footer class="footer-note">
-      非公式ファンメイドです。TikTok公式とは関係ありません。フォロワー数は2026年11月頃の公開情報に基づく概数で変動します。掲載削除依頼は velvet-orbit-317@muse.ai まで。
-    </footer>
+      <div class="grid collection-grid" id="collectionGrid"></div>
+      <p class="empty-state" id="emptyState">まだ1人もいません。上のパックを開けると、ここに並びます。</p>
+    </section>
   </main>
 </div>
 
-<nav class="action-bar" aria-label="ガチャ操作">
-  <div class="action-bar-inner">
-    <button class="btn btn-ghost" id="action1">1回引く</button>
-    <button class="btn btn-primary" id="action10">10回引く</button>
-  </div>
+<nav class="tab-bar" aria-label="画面切り替え">
+  <button class="tab-bar__btn is-active" data-tab="gachaView" type="button">開封</button>
+  <button class="tab-bar__btn" data-tab="collectionSection" type="button">図鑑 <span id="tabCount">0/70</span></button>
 </nav>
 
 <div class="overlay" id="resultOverlay" hidden>
   <div class="overlay-panel">
     <div class="open-area" id="openArea">
-      <div class="open-key" id="openKey">引く</div>
-      <div class="open-glow"></div>
+      <div class="pack-stage" aria-hidden="true">
+        <div class="pack-top"></div>
+        <div class="pack-shell"></div>
+      </div>
+      <button class="open-key" id="openKey" type="button" aria-label="パックを開ける">引く</button>
+      <div class="open-glow" aria-hidden="true"></div>
     </div>
+
     <div class="result-content" id="resultContent" aria-live="polite" hidden></div>
+
     <div class="overlay-actions" id="overlayActions">
       <a class="btn btn-primary btn-overlay" id="shareX" href="#" target="_blank" rel="noopener">Xでシェア</a>
       <button class="btn btn-ghost-overlay btn-overlay" id="downloadImage">画像を保存</button>
@@ -381,7 +1864,7 @@ details[open] summary::before { content: "▾ "; }
 <div class="sheet-backdrop" id="detailSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
     <h3 class="sheet-title" id="detailTitle">図鑑詳細</h3>
-    <dl id="detailContent"></dl>
+    <div id="detailContent"></div>
     <button class="sheet-close" id="detailClose">閉じる</button>
   </div>
 </div>
@@ -389,11 +1872,10 @@ details[open] summary::before { content: "▾ "; }
 <div class="sheet-backdrop" id="proModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
     <h3 class="sheet-title" id="proModalTitle">Pro準備中</h3>
-    <p style="color:var(--text-2); font-size:14px;">Proはまだ準備中です。関心を寄せてくださった方の数を見て、提供するか決めます。</p>
+    <p class="pro-modal-text">Proはまだ準備中です。関心を寄せてくださった方の数を見て、提供するか決めます。</p>
     <button class="sheet-close" id="proModalClose">閉じる</button>
   </div>
 </div>
-
 <script>
 (function() {
 'use strict';
@@ -548,58 +2030,748 @@ function ownedUniqueCount() {
 function completionRate() {
   return (ownedUniqueCount() / TOTAL_COUNT) * 100;
 }
+function getCardRarity(card) {
+  return card.rarity || rarityOf(card.followers_man);
+}
+
+function cardNo(card) {
+  const idx = DATA.findIndex((d) => d.username === card.username);
+  return idx >= 0 ? idx + 1 : 0;
+}
+
+function tiltFor(rarity) {
+  const angles = { N: 4, R: 6, SR: 8, SSR: 10, UR: 12 };
+  return angles[rarity] !== undefined ? angles[rarity] : angles.N;
+}
+
+function rarityMark(rarity) {
+  const count = Math.max(1, (RARITY_ORDER.indexOf(rarity) + 1) || 1);
+  return `<span class="tcg-rarity-mark" aria-hidden="true">${'<span class="tcg-rarity-mark__bar"></span>'.repeat(count)}</span>`;
+}
+
+function thresholdFor(rarity) {
+  const map = {
+    UR: '1,000万人以上',
+    SSR: '300万人以上',
+    SR: '100万人以上',
+    R: '30万人以上',
+    N: '30万人未満'
+  };
+  return map[rarity] || '';
+}
+
+function setDrawButtonsDisabled(disabled) {
+  if (action1) action1.disabled = disabled;
+  if (action10) action10.disabled = disabled;
+  if (gachaKey && gachaKey.tagName === 'BUTTON') gachaKey.disabled = disabled;
+}
+
 function cardHTML(card, isNew, dupeCount, mini) {
-  const rarity = card.rarity;
+  const rarity = getCardRarity(card);
   const color = RARITY_COLORS[rarity] || RARITY_COLORS.N;
+  const name = escapeHTML(card.name);
   const initial = escapeHTML(initialOf(card.name));
   const emoji = escapeHTML(genreEmoji(card.genre));
-  const name = escapeHTML(card.name);
-  const username = escapeHTML(card.username);
   const genre = escapeHTML(card.genre);
   const followers = escapeHTML(formatFollowers(card.followers_man));
   const url = escapeAttr(card.url);
+  const username = escapeAttr(card.username);
+  const no = String(cardNo(card)).padStart(3, '0');
+  const totalNo = String(TOTAL_COUNT).padStart(3, '0');
+  const tilt = tiltFor(rarity);
+
   const newBadge = isNew ? '<span class="new-badge">NEW</span>' : '';
-  const note = isNew ? '<div class="first-note">初めて引きました</div>' : (dupeCount > 1 ? `<div class="dupe-note">×${dupeCount} 所持</div>` : '');
-  const initialSize = mini ? '36px' : '56px';
-  const emojiSize = mini ? '24px' : '32px';
-  const nameSize = mini ? '16px' : '20px';
+  const dupeBadge = (!isNew && dupeCount > 1) ? `<span class="dupe-count">×${dupeCount}</span>` : '';
+  const rarityTab = `<span class="tcg-card__rarity-tab" aria-hidden="true">${rarity}</span>`;
+
+  if (mini) {
+    return `
+      <article class="tcg-card tcg-card--mini rarity-${rarity.toLowerCase()}" style="--rarity-color:${color}; --tilt-max:${tilt}deg;" data-rarity="${rarity}" data-username="${username}">
+        ${newBadge}${dupeBadge}
+        ${rarityTab}
+        <div class="tcg-card__name">
+          <span class="tcg-card__name-text">${name}</span>
+        </div>
+        <div class="tcg-card__illu">
+          <span class="tcg-card__illu-pattern" aria-hidden="true"></span>
+          <span class="tcg-card__initial">${initial}</span>
+          <span class="tcg-card__emoji">${emoji}</span>
+        </div>
+        <div class="tcg-card__info">
+          <span>${genre}</span>
+          <span>No.${no}/${totalNo}</span>
+        </div>
+      </article>`;
+  }
+
   return `
-    <article class="result-card" style="--rarity-color:${color}">
-      ${newBadge}
-      <span class="rarity-pill" style="--rarity-color:${color}">${rarity}</span>
-      <div class="avatar">
-        <span class="avatar-initial" style="font-size:${initialSize}">${initial}</span>
-        <span class="avatar-emoji" style="font-size:${emojiSize}">${emoji}</span>
+    <article class="tcg-card tcg-card--full rarity-${rarity.toLowerCase()} ${isNew ? 'is-new' : ''}" style="--rarity-color:${color}; --tilt-max:${tilt}deg;" data-rarity="${rarity}" data-username="${username}">
+      ${newBadge}${dupeBadge}
+      <div class="tcg-card__name">
+        <span class="tcg-card__name-text">${name}</span>
+        ${rarityTab}
       </div>
-      <div class="result-name" style="font-size:${nameSize}">${name}</div>
-      <div class="result-username">${username}</div>
-      <div class="result-genre">${genre}</div>
-      <div class="result-followers">${followers}</div>
-      ${note}
+      <div class="tcg-card__illu">
+        <span class="tcg-card__illu-pattern" aria-hidden="true"></span>
+        <span class="tcg-card__initial">${initial}</span>
+        <span class="tcg-card__emoji">${emoji}</span>
+      </div>
+      <div class="tcg-card__info">
+        <span>ジャンル：${genre}</span>
+        <span>No.${no}/${totalNo}</span>
+      </div>
+      <div class="tcg-card__stats">
+        <span class="tcg-card__followers">${followers}</span>
+        <span class="tcg-card__followers-label">フォロワー</span>
+        <span class="tcg-card__threshold">${thresholdFor(rarity)}</span>
+      </div>
+      <div class="tcg-card__foot">
+        <span class="tcg-card__rarity-mark">${rarityMark(rarity)}</span>
+        <span class="tcg-card__rate">${RATES[rarity] || 0}%</span>
+        <span class="tcg-card__nonofficial">非公式・ファンメイド</span>
+      </div>
       <a class="profile-link" href="${url}" target="_blank" rel="noopener">公式プロフィール</a>
     </article>`;
 }
+
 function renderResults(cards, newFlags) {
   resultContent.innerHTML = '';
-  const tiny = cards.length > 1;
+  const coll = getCollection();
+
   if (cards.length === 1) {
     const c = cards[0];
-    const coll = getCollection();
     const dupe = coll[c.username] ? coll[c.username].count : 1;
-    resultContent.innerHTML = cardHTML(c, newFlags[0], dupe, false);
-  } else {
-    const grid = document.createElement('div');
-    grid.className = 'result-grid';
-    cards.forEach((c, i) => {
-      const coll = getCollection();
-      const dupe = coll[c.username] ? coll[c.username].count : 1;
-      const wrapper = document.createElement('div');
-      wrapper.className = 'result-grid-item';
-      wrapper.innerHTML = cardHTML(c, newFlags[i], dupe, true);
-      grid.appendChild(wrapper);
-    });
-    resultContent.appendChild(grid);
+    resultContent.innerHTML = `<div class="result-stage">${cardHTML(c, newFlags[0], dupe, false)}</div>`;
+    requestAnimationFrame(() => initCardTilt());
+    return;
   }
+
+  const grid = document.createElement('div');
+  grid.className = 'result-grid result-grid--front';
+
+  cards.forEach((c, i) => {
+    const dupe = coll[c.username] ? coll[c.username].count : 1;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'result-grid-item';
+    wrapper.innerHTML = `<div class="tcg-card-front">${cardHTML(c, newFlags[i], dupe, true)}</div>`;
+    wrapper.addEventListener('click', () => openDetail(c.username));
+    grid.appendChild(wrapper);
+  });
+
+  resultContent.appendChild(grid);
+  requestAnimationFrame(() => initCardTilt());
+}
+
+function activeCollectionFilter() {
+  const active = document.querySelector('.collection-filter .is-active');
+  return active ? active.dataset.rarityFilter : 'all';
+}
+
+function applyCollectionFilter(filter) {
+  if (!collectionGrid) return;
+  let visibleCount = 0;
+
+  collectionGrid.querySelectorAll('.collection-card').forEach((el) => {
+    const rarity = el.dataset.rarity;
+    const show = filter === 'all' || rarity === filter;
+    el.style.display = show ? '' : 'none';
+    if (show) visibleCount += 1;
+  });
+
+  if (emptyState) {
+    emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+}
+
+function updateCollectionUI() {
+  const coll = getCollection();
+  const totalOwned = ownedUniqueCount();
+  const rate = completionRate();
+
+  headerCount.textContent = `図鑑 ${totalOwned}/${TOTAL_COUNT}`;
+
+  const tabCount = document.getElementById('tabCount');
+  if (tabCount) tabCount.textContent = `${totalOwned}/${TOTAL_COUNT}`;
+
+  completionText.textContent = `コンプ率 ${rate.toFixed(1)}%`;
+  progressFill.style.width = `${rate}%`;
+
+  const counts = { UR: 0, SSR: 0, SR: 0, R: 0, N: 0 };
+  const totals = { UR: 0, SSR: 0, SR: 0, R: 0, N: 0 };
+
+  DATA.forEach((t) => {
+    const r = getCardRarity(t);
+    totals[r] = (totals[r] || 0) + 1;
+    if (coll[t.username]) counts[r] = (counts[r] || 0) + 1;
+  });
+
+  rarityCounts.innerHTML = Object.keys(RATES).map((r) => {
+    return `<span class="rarity-count-chip">${r} ${counts[r]}/${totals[r]}</span>`;
+  }).join('');
+
+  emptyState.style.display = totalOwned === 0 ? 'block' : 'none';
+
+  collectionGrid.innerHTML = '';
+
+  DATA.forEach((t) => {
+    const r = getCardRarity(t);
+    const owned = Boolean(coll[t.username]);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `collection-card rarity-${r.toLowerCase()}`;
+    btn.dataset.rarity = r;
+    btn.dataset.username = t.username;
+    btn.setAttribute('data-owned', owned ? 'true' : 'false');
+    btn.setAttribute('aria-label', owned ? `${t.name} レア度${r} 所持数${coll[t.username].count}` : `未所持 レア度${r} ジャンル${t.genre}`);
+    btn.style.setProperty('--rarity-color', RARITY_COLORS[r] || RARITY_COLORS.N);
+
+    if (owned) {
+      const dupe = coll[t.username].count;
+      btn.innerHTML = cardHTML(t, false, dupe, true);
+    } else {
+      const no = String(cardNo(t)).padStart(3, '0');
+      btn.innerHTML = `
+        <span class="tcg-card-back collection-back">
+          <span class="tcg-card-back__no">${no}</span>
+          <span class="tcg-card-back__monogram">${escapeHTML(initialOf(t.name))}</span>
+        </span>`;
+    }
+
+    btn.addEventListener('click', () => openDetail(t.username));
+    collectionGrid.appendChild(btn);
+  });
+
+  applyCollectionFilter(activeCollectionFilter());
+}
+
+function openDetail(username) {
+  const coll = getCollection();
+  const t = DATA.find((d) => d.username === username);
+  if (!t) return;
+
+  const r = getCardRarity(t);
+  const owned = coll[username];
+  let rows = '';
+  let cardMarkup = '';
+
+  if (owned) {
+    const firstAt = new Date(owned.firstAt).toLocaleString('ja-JP', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    rows = `
+      <div class="sheet-row"><dt>レア度</dt><dd>${r}</dd></div>
+      <div class="sheet-row"><dt>名前</dt><dd>${escapeHTML(t.name)}</dd></div>
+      <div class="sheet-row"><dt>ユーザー名</dt><dd>${escapeHTML(t.username)}</dd></div>
+      <div class="sheet-row"><dt>ジャンル</dt><dd>${escapeHTML(t.genre)}</dd></div>
+      <div class="sheet-row"><dt>フォロワー数</dt><dd>${escapeHTML(formatFollowers(t.followers_man))}</dd></div>
+      <div class="sheet-row"><dt>所持数</dt><dd>${owned.count}</dd></div>
+      <div class="sheet-row"><dt>初めて引いた日時</dt><dd>${firstAt}</dd></div>
+      <div class="sheet-row"><dt>公式プロフィール</dt><dd><a href="${escapeAttr(t.url)}" target="_blank" rel="noopener" style="color:var(--text-2)">開く</a></dd></div>`;
+    cardMarkup = `<div class="detail-card-wrap">${cardHTML(t, false, owned.count, false)}</div>`;
+    detailTitle.textContent = t.name;
+  } else {
+    rows = `
+      <div class="sheet-row"><dt>レア度</dt><dd>${r}</dd></div>
+      <div class="sheet-row"><dt>ジャンル</dt><dd>${escapeHTML(t.genre)}</dd></div>
+      <div class="sheet-row"><dt>名前</dt><dd>？？？</dd></div>`;
+    detailTitle.textContent = '未所持詳細';
+  }
+
+  detailContent.innerHTML = cardMarkup + `<div class="detail-rows">${rows}</div>`;
+  detailSheet.hidden = false;
+  detailClose.onclick = () => { detailSheet.hidden = true; };
+  requestAnimationFrame(() => initCardTilt());
+}
+
+function finishAnim(cards, newFlags) {
+  if (!activeAnim) return;
+  if (activeAnim.done) return;
+
+  activeAnim.done = true;
+  openArea.style.display = 'none';
+  renderResults(cards, newFlags);
+  resultContent.hidden = false;
+  resultContent.classList.add('reveal');
+  updateShareUI(cards);
+  activeAnim = null;
+  setDrawButtonsDisabled(false);
+}
+
+function skipAnim() {
+  if (activeAnim && !activeAnim.done) {
+    activeAnim.skip = true;
+    finishAnim(activeAnim.cards || currentCards, activeAnim.flags || currentNewFlags);
+  }
+}
+
+function buildCardBackGrid(cards, newFlags) {
+  const coll = getCollection();
+  const items = cards.map((c, i) => {
+    const r = getCardRarity(c);
+    const color = RARITY_COLORS[r] || RARITY_COLORS.N;
+    const dupe = coll[c.username] ? coll[c.username].count : 1;
+    const front = cardHTML(c, newFlags[i], dupe, true);
+    const no = String(cardNo(c)).padStart(3, '0');
+    const monogram = escapeHTML(initialOf(c.name));
+
+    return `
+      <div class="result-grid-item">
+        <div class="tcg-flip" style="--rarity-color:${color}; --tilt-max:${tiltFor(r)}deg;">
+          <div class="tcg-card-back" data-rarity="${r}">
+            <span class="tcg-card-back__no">${no}</span>
+            <span class="tcg-card-back__monogram">${monogram}</span>
+          </div>
+          <div class="tcg-card-front">${front}</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `<div class="result-grid result-grid--back">${items}</div>`;
+}
+
+async function openResult(cards, newFlags) {
+  resultOverlay.hidden = false;
+  resultContent.hidden = true;
+  resultContent.classList.remove('reveal', 'all-revealed');
+  openArea.style.display = 'flex';
+  openArea.className = 'open-area';
+  openKey.className = 'open-key';
+  openArea.classList.remove('glow-color', 'card-back', 'flipping', 'is-open', 'tearing', 'pack-burst');
+  openArea.style.removeProperty('--glow-color');
+  openArea.style.removeProperty('--leak-color');
+
+  activeAnim = { skip: false, done: false, cards, flags: newFlags };
+  setDrawButtonsDisabled(true);
+
+  openArea.onclick = (e) => {
+    if (e.target.closest('.open-key')) return;
+    skipAnim();
+  };
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduced) {
+    openArea.classList.add('reduce-motion');
+    await delay(120);
+    if (!activeAnim || activeAnim.done) return;
+    finishAnim(cards, newFlags);
+    return;
+  }
+
+  openKey.classList.add('pressed');
+  vibrate(10);
+  await delayWithSkip(120, activeAnim);
+  if (!activeAnim || activeAnim.done) return;
+  if (activeAnim.skip) { finishAnim(cards, newFlags); return; }
+
+  openKey.classList.remove('pressed');
+  openKey.classList.add('charging');
+  await delayWithSkip(280, activeAnim);
+  if (!activeAnim || activeAnim.done) return;
+  if (activeAnim.skip) { finishAnim(cards, newFlags); return; }
+
+  openKey.classList.remove('charging');
+  openKey.classList.add('opening');
+  openArea.classList.add('tearing');
+  vibrate(20);
+  await delayWithSkip(420, activeAnim);
+  if (!activeAnim || activeAnim.done) return;
+  if (activeAnim.skip) { finishAnim(cards, newFlags); return; }
+
+  openArea.classList.add('is-open');
+  await delayWithSkip(500, activeAnim);
+  if (!activeAnim || activeAnim.done) return;
+  if (activeAnim.skip) { finishAnim(cards, newFlags); return; }
+
+  if (cards.length === 1) {
+    const r = getCardRarity(cards[0]);
+    const wait = { N: 200, R: 400, SR: 600, SSR: 900, UR: 1600 }[r] || 400;
+
+    openArea.classList.add('card-back');
+    if (r === 'SR' || r === 'SSR' || r === 'UR') {
+      openArea.style.setProperty('--leak-color', RARITY_COLORS[r]);
+    }
+
+    await delayWithSkip(wait, activeAnim);
+    if (!activeAnim || activeAnim.done) return;
+    if (activeAnim.skip) { finishAnim(cards, newFlags); return; }
+
+    openArea.classList.add('flipping');
+    await delayWithSkip(550, activeAnim);
+    if (!activeAnim || activeAnim.done) return;
+    if (activeAnim.skip) { finishAnim(cards, newFlags); return; }
+
+    finishAnim(cards, newFlags);
+
+    const cardEl = resultContent.querySelector('.tcg-card');
+    if (cardEl) cardEl.classList.add(`reveal-${r.toLowerCase()}`);
+    setDrawButtonsDisabled(false);
+    return;
+  }
+
+  openArea.style.display = 'none';
+  resultContent.hidden = false;
+  resultContent.classList.add('reveal');
+  resultContent.innerHTML = buildCardBackGrid(cards, newFlags);
+  resultContent.onclick = () => skipAnim();
+
+  await delayWithSkip(250, activeAnim);
+  if (!activeAnim || activeAnim.done) return;
+  if (activeAnim.skip) { finishAnim(cards, newFlags); return; }
+
+  const flips = Array.from(resultContent.querySelectorAll('.tcg-flip'));
+
+  for (let i = 0; i < flips.length; i += 1) {
+    const r = getCardRarity(cards[i]);
+
+    if (r === 'SSR' || r === 'UR') {
+      const extra = r === 'UR' ? 600 : 400;
+      await delayWithSkip(extra, activeAnim);
+      if (!activeAnim || activeAnim.done) return;
+      if (activeAnim.skip) { finishAnim(cards, newFlags); return; }
+    }
+
+    flips[i].classList.add('is-flipped');
+    if (r === 'SR' || r === 'SSR' || r === 'UR') vibrate(10);
+
+    await delayWithSkip(180, activeAnim);
+    if (!activeAnim || activeAnim.done) return;
+    if (activeAnim.skip) { finishAnim(cards, newFlags); return; }
+  }
+
+  resultContent.onclick = null;
+  resultContent.classList.add('all-revealed');
+
+  resultContent.querySelectorAll('.result-grid-item').forEach((item, i) => {
+    item.addEventListener('click', () => openDetail(cards[i] ? cards[i].username : null));
+  });
+
+  activeAnim = null;
+  setDrawButtonsDisabled(false);
+}
+
+async function handleDraw(count) {
+  if (activeAnim) return;
+
+  const previous = getCollection();
+  let cards = drawMany(count);
+  let newFlags = cards.map((c) => !previous[c.username]);
+
+  if (count === 10) {
+    const indexed = cards.map((c, i) => ({ c, flag: newFlags[i] }));
+    indexed.sort((a, b) => RARITY_RANK[getCardRarity(a.c)] - RARITY_RANK[getCardRarity(b.c)]);
+    cards = indexed.map((x) => x.c);
+    newFlags = indexed.map((x) => x.flag);
+  }
+
+  currentCards = cards;
+  currentNewFlags = newFlags;
+  recordDraws(cards);
+  updateCollectionUI();
+  await openResult(cards, newFlags);
+}
+
+function initCardTilt() {
+  document.querySelectorAll('.tcg-card--full:not([data-tilt-bound])').forEach((card) => {
+    card.dataset.tiltBound = 'true';
+
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const mx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      const my = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+      card.style.setProperty('--mx', mx.toFixed(3));
+      card.style.setProperty('--my', my.toFixed(3));
+      card.classList.add('is-tilting');
+    });
+
+    card.addEventListener('pointerleave', () => {
+      card.style.removeProperty('--mx');
+      card.style.removeProperty('--my');
+      card.classList.remove('is-tilting');
+    });
+
+    card.addEventListener('pointerup', () => {
+      card.style.removeProperty('--mx');
+      card.style.removeProperty('--my');
+      card.classList.remove('is-tilting');
+    });
+  });
+}
+
+function initTabs() {
+  const bar = document.querySelector('.tab-bar');
+  if (!bar || bar.dataset.tabsBound) return;
+  bar.dataset.tabsBound = 'true';
+
+  bar.querySelectorAll('.tab-bar__btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.tab;
+      document.querySelectorAll('.view').forEach((view) => view.classList.remove('is-active'));
+      bar.querySelectorAll('.tab-bar__btn').forEach((b) => b.classList.remove('is-active'));
+
+      const target = document.getElementById(targetId);
+      if (target) target.classList.add('is-active');
+      btn.classList.add('is-active');
+    });
+  });
+}
+
+function initCollectionFilters() {
+  const box = document.querySelector('.collection-filter');
+  if (!box || box.dataset.bound) return;
+  box.dataset.bound = 'true';
+
+  box.querySelectorAll('[data-rarity-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      box.querySelectorAll('[data-rarity-filter]').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      applyCollectionFilter(btn.dataset.rarityFilter);
+    });
+  });
+}
+
+function initAppShell() {
+  initTabs();
+  initCollectionFilters();
+  initCardTilt();
+}
+
+// Call initAppShell() after DOMContentLoaded, once all existing DOM consts and helpers are defined.
+
+function generateShareImage(cards) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 630;
+  const ctx = canvas.getContext('2d');
+  const publicUrl = typeof PUBLIC_URL !== 'undefined' ? PUBLIC_URL : '';
+  const total = ownedUniqueCount();
+  const rate = completionRate().toFixed(1);
+
+  const bg = ctx.createRadialGradient(600, 300, 60, 600, 300, 900);
+  bg.addColorStop(0, '#3B2F54');
+  bg.addColorStop(0.5, '#1B1830');
+  bg.addColorStop(1, '#110F20');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1200, 630);
+
+  ctx.fillStyle = '#F2EFE8';
+  ctx.font = 'bold 42px -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('TikTokerガチャ', 80, 78);
+
+  ctx.fillStyle = '#A9A4B8';
+  ctx.font = '24px -apple-system, "Hiragino Sans", sans-serif';
+  ctx.fillText(`図鑑 ${total}/${TOTAL_COUNT}・コンプ率 ${rate}%`, 80, 116);
+
+  function truncateText(text, maxWidth) {
+    const ellipsis = '…';
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let trim = text;
+    while (trim.length > 1 && ctx.measureText(trim + ellipsis).width > maxWidth) {
+      trim = trim.slice(0, -1);
+    }
+    return trim + ellipsis;
+  }
+
+  function drawBars(ctx, x, y, count, color, height) {
+    const gap = 4;
+    const barWidth = 3;
+    let sx = x;
+    ctx.fillStyle = color || '#1E1B26';
+    for (let i = 0; i < count; i += 1) {
+      ctx.fillRect(sx, y, barWidth, height);
+      sx += barWidth + gap;
+    }
+  }
+
+  function drawShareCard(ctx, card, x, y, w, h, compact) {
+    const rarity = getCardRarity(card);
+    const color = RARITY_COLORS[rarity] || RARITY_COLORS.N;
+    const inset = Math.max(2, h * 0.026);
+    const innerX = x + inset;
+    const innerY = y + inset;
+    const innerW = w - inset * 2;
+    const innerH = h - inset * 2;
+    const nameH = innerH * 0.095;
+    const infoH = innerH * 0.055;
+    const footH = innerH * 0.055;
+    const statsH = innerH * 0.22;
+    const illuH = innerH - nameH - infoH - statsH - footH;
+
+    ctx.fillStyle = color;
+    roundRect(ctx, x, y, w, h, Math.max(6, h * 0.026));
+    ctx.fill();
+
+    if (rarity === 'SSR' || rarity === 'UR') {
+      const foil = ctx.createLinearGradient(x, y, x + w, y + h);
+      foil.addColorStop(0, '#FFD36E');
+      foil.addColorStop(0.3, '#FFF3D6');
+      foil.addColorStop(0.55, '#D9AE48');
+      foil.addColorStop(1, '#FF8FA3');
+      ctx.strokeStyle = foil;
+      ctx.lineWidth = Math.max(2, h * 0.012);
+      roundRect(ctx, x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, w - ctx.lineWidth, h - ctx.lineWidth, Math.max(4, h * 0.02));
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#F7F4EC';
+    roundRect(ctx, innerX, innerY, innerW, innerH, Math.max(3, h * 0.01));
+    ctx.fill();
+
+    ctx.fillStyle = '#F7F4EC';
+    ctx.fillRect(innerX, innerY, innerW, nameH);
+    ctx.fillStyle = '#1E1B26';
+    ctx.font = `800 ${compact ? Math.max(11, h * 0.052) : Math.max(16, h * 0.062)}px -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(truncateText(card.name, innerW * 0.66), innerX + innerW * 0.04, innerY + nameH * 0.7);
+
+    ctx.fillStyle = color;
+    roundRect(ctx, x + w * 0.68, y + h * 0.012, w * 0.3, h * 0.07, 4);
+    ctx.fill();
+    ctx.fillStyle = '#1E1B26';
+    ctx.font = `700 ${Math.max(10, h * 0.045)}px -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(rarity, x + w * 0.83, y + h * 0.062);
+
+    const illuY = innerY + nameH;
+    ctx.fillStyle = '#0E1420';
+    ctx.fillRect(innerX, illuY, innerW, illuH);
+
+    ctx.fillStyle = '#F2EFE8';
+    ctx.font = `900 ${compact ? Math.max(18, h * 0.2) : Math.max(40, h * 0.26)}px -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(initialOf(card.name), innerX + innerW * 0.5, illuY + illuH * 0.56);
+
+    ctx.font = `${compact ? Math.max(11, h * 0.09) : Math.max(16, h * 0.11)}px -apple-system, "Segoe UI Emoji", sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText(genreEmoji(card.genre), innerX + innerW * 0.94, illuY + illuH * 0.88);
+
+    const infoY = illuY + illuH;
+    ctx.fillStyle = '#F7F4EC';
+    ctx.fillRect(innerX, infoY, innerW, infoH);
+    ctx.fillStyle = '#1E1B26';
+    ctx.font = `600 ${compact ? Math.max(8, h * 0.036) : Math.max(10, h * 0.039)}px -apple-system, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`ジャンル：${card.genre}`, innerX + innerW * 0.04, infoY + infoH * 0.7);
+    ctx.textAlign = 'right';
+    const noText = `No.${String(cardNo(card)).padStart(3, '0')}/${String(TOTAL_COUNT).padStart(3, '0')}`;
+    ctx.fillText(noText, innerX + innerW * 0.96, infoY + infoH * 0.7);
+
+    const statsY = infoY + infoH;
+    ctx.fillStyle = '#F7F4EC';
+    ctx.fillRect(innerX, statsY, innerW, statsH);
+    ctx.fillStyle = '#1E1B26';
+    ctx.font = `800 ${compact ? Math.max(12, h * 0.09) : Math.max(20, h * 0.093)}px -apple-system, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(formatFollowers(card.followers_man), innerX + innerW * 0.06, statsY + statsH * 0.56);
+
+    ctx.font = `600 ${compact ? Math.max(8, h * 0.04) : Math.max(11, h * 0.039)}px -apple-system, sans-serif`;
+    ctx.fillStyle = '#5A5A6A';
+    ctx.fillText('フォロワー', innerX + innerW * 0.06, statsY + statsH * 0.82);
+
+    ctx.fillStyle = '#1E1B26';
+    ctx.textAlign = 'right';
+    ctx.fillText(thresholdFor(rarity), innerX + innerW * 0.94, statsY + statsH * 0.7);
+
+    const footY = statsY + statsH;
+    ctx.fillStyle = '#F7F4EC';
+    ctx.fillRect(innerX, footY, innerW, footH);
+    ctx.fillStyle = '#1E1B26';
+    ctx.font = `600 ${compact ? Math.max(8, h * 0.035) : Math.max(10, h * 0.039)}px -apple-system, sans-serif`;
+    ctx.textAlign = 'left';
+    drawBars(ctx, innerX + innerW * 0.04, footY + footH * 0.25, Math.max(1, RARITY_ORDER.indexOf(rarity) + 1), '#1E1B26', Math.max(6, footH * 0.4));
+    ctx.fillText(`${RATES[rarity]}%`, innerX + innerW * 0.18, footY + footH * 0.7);
+    ctx.textAlign = 'right';
+    ctx.fillText('非公式・ファンメイド', innerX + innerW * 0.96, footY + footH * 0.7);
+  }
+
+  if (cards.length === 1) {
+    const c = cards[0];
+    const rarity = getCardRarity(c);
+    const color = RARITY_COLORS[rarity] || RARITY_COLORS.N;
+
+    drawShareCard(ctx, c, 96, 90, 357, 500, false);
+
+    ctx.fillStyle = '#F2EFE8';
+    ctx.font = 'bold 34px -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${rarity}を引いた`, 520, 150);
+
+    ctx.fillStyle = color;
+    ctx.font = '800 40px -apple-system, "Hiragino Sans", sans-serif';
+    ctx.fillText(truncateText(c.name, 560), 520, 220);
+
+    ctx.fillStyle = '#F2EFE8';
+    ctx.font = '26px -apple-system, sans-serif';
+    ctx.fillText(`フォロワー ${formatFollowers(c.followers_man)}`, 520, 270);
+
+    ctx.fillStyle = '#A9A4B8';
+    ctx.font = '22px -apple-system, sans-serif';
+    ctx.fillText(`図鑑 ${total}/${TOTAL_COUNT}・コンプ率 ${rate}%`, 520, 310);
+  } else {
+    const cols = 5;
+    const rows = 2;
+    const cardW = 150;
+    const cardH = 209;
+    const gapX = 16;
+    const gapY = 16;
+    const startX = Math.round((1200 - (cols * cardW + (cols - 1) * gapX)) / 2);
+    const startY = 140;
+    const drawn = cards.slice(0, 10);
+
+    drawn.forEach((c, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      drawShareCard(ctx, c, startX + col * (cardW + gapX), startY + row * (cardH + gapY), cardW, cardH, true);
+    });
+
+    const best = drawn.reduce((a, b) => {
+      return RARITY_RANK[getCardRarity(b)] > RARITY_RANK[getCardRarity(a)] ? b : a;
+    }, drawn[0]);
+
+    const bestIndex = drawn.indexOf(best);
+    const bx = startX + (bestIndex % cols) * (cardW + gapX);
+    const by = startY + Math.floor(bestIndex / cols) * (cardH + gapY);
+
+    ctx.strokeStyle = '#F2EFE8';
+    ctx.lineWidth = 4;
+    roundRect(ctx, bx - 6, by - 6, cardW + 12, cardH + 12, 12);
+    ctx.stroke();
+
+    ctx.fillStyle = '#F2EFE8';
+    ctx.font = 'bold 20px -apple-system, "Hiragino Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`最高 ${getCardRarity(best)}`, bx + cardW + 8, by - 10);
+  }
+
+  ctx.fillStyle = '#A9A4B8';
+  ctx.font = '18px -apple-system, "Hiragino Sans", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`TikTokerガチャ ${publicUrl}`, 80, 612);
+  ctx.textAlign = 'right';
+  ctx.fillText('非公式のファンメイドです', 1120, 612);
+  ctx.textAlign = 'left';
+
+  const a = document.createElement('a');
+  a.download = `tiktoker-gacha-${Date.now()}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
 }
 function shareText(cards) {
   const total = ownedUniqueCount();
@@ -617,263 +2789,6 @@ function updateShareUI(cards) {
   shareX.href = `https://x.com/intent/post?text=${encodeURIComponent(full)}`;
   downloadImage.onclick = () => generateShareImage(cards);
 }
-function updateCollectionUI() {
-  const coll = getCollection();
-  const totalOwned = ownedUniqueCount();
-  const rate = completionRate();
-  headerCount.textContent = `図鑑 ${totalOwned}/${TOTAL_COUNT}`;
-  completionText.textContent = `コンプ率 ${rate.toFixed(1)}%`;
-  progressFill.style.width = `${rate}%`;
-
-  const counts = { UR:0, SSR:0, SR:0, R:0, N:0 };
-  const totals = { UR:0, SSR:0, SR:0, R:0, N:0 };
-  DATA.forEach(t => {
-    const r = rarityOf(t.followers_man);
-    totals[r] = (totals[r] || 0) + 1;
-    if (coll[t.username]) counts[r] = (counts[r] || 0) + 1;
-  });
-  rarityCounts.innerHTML = Object.keys(RATES).map(r => {
-    return `<span>${r} ${counts[r]}/${totals[r]}</span>`;
-  }).join('');
-  emptyState.style.display = totalOwned === 0 ? 'block' : 'none';
-
-  collectionGrid.innerHTML = '';
-  DATA.forEach(t => {
-    const r = rarityOf(t.followers_man);
-    const owned = Boolean(coll[t.username]);
-    const btn = document.createElement('button');
-    btn.className = 'key-card';
-    btn.setAttribute('data-owned', owned ? 'true' : 'false');
-    btn.setAttribute('aria-label', owned ? `${t.name} レア度${r} 所持数${coll[t.username].count}` : `未所持 レア度${r} ジャンル${t.genre}`);
-    btn.dataset.username = t.username;
-    if (owned) {
-      const dupe = coll[t.username].count;
-      btn.innerHTML = `
-        <span class="key-initial">${escapeHTML(initialOf(t.name))}</span>
-        <span class="key-emoji">${escapeHTML(genreEmoji(t.genre))}</span>
-        ${dupe > 1 ? `<span class="dupe-count">×${dupe}</span>` : ''}
-        <span class="rarity-bar" style="background:${RARITY_COLORS[r]}"></span>
-      `;
-    } else {
-      btn.innerHTML = `
-        <span class="key-initial" style="color:var(--text-3)">?</span>
-        <span class="rarity-bar" style="background:var(--text-3)"></span>
-      `;
-    }
-    btn.addEventListener('click', () => openDetail(t.username));
-    collectionGrid.appendChild(btn);
-  });
-}
-function openDetail(username) {
-  const coll = getCollection();
-  const t = DATA.find(d => d.username === username);
-  if (!t) return;
-  const r = rarityOf(t.followers_man);
-  const owned = coll[username];
-  let rows = '';
-  if (owned) {
-    const firstAt = new Date(owned.firstAt).toLocaleString('ja-JP', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
-    rows = `
-      <div class="sheet-row"><dt>レア度</dt><dd>${r}</dd></div>
-      <div class="sheet-row"><dt>名前</dt><dd>${escapeHTML(t.name)}</dd></div>
-      <div class="sheet-row"><dt>ユーザー名</dt><dd>${escapeHTML(t.username)}</dd></div>
-      <div class="sheet-row"><dt>ジャンル</dt><dd>${escapeHTML(t.genre)}</dd></div>
-      <div class="sheet-row"><dt>フォロワー数</dt><dd>${escapeHTML(formatFollowers(t.followers_man))}</dd></div>
-      <div class="sheet-row"><dt>所持数</dt><dd>${owned.count}</dd></div>
-      <div class="sheet-row"><dt>初めて引いた日時</dt><dd>${firstAt}</dd></div>
-      <div class="sheet-row"><dt>公式プロフィール</dt><dd><a href="${escapeAttr(t.url)}" target="_blank" rel="noopener" style="color:var(--text-2)">開く</a></dd></div>
-    `;
-  } else {
-    rows = `
-      <div class="sheet-row"><dt>レア度</dt><dd>${r}</dd></div>
-      <div class="sheet-row"><dt>ジャンル</dt><dd>${escapeHTML(t.genre)}</dd></div>
-      <div class="sheet-row"><dt>名前</dt><dd>？？？</dd></div>
-    `;
-  }
-  detailContent.innerHTML = rows;
-  detailSheet.hidden = false;
-}
-function finishAnim(cards, newFlags) {
-  if (!activeAnim) return;
-  if (activeAnim.done) return;
-  activeAnim.done = true;
-  openArea.style.display = 'none';
-  renderResults(cards, newFlags);
-  resultContent.hidden = false;
-  resultContent.classList.add('reveal');
-  updateShareUI(cards);
-  activeAnim = null;
-}
-function skipAnim() {
-  if (activeAnim && !activeAnim.done) {
-    activeAnim.skip = true;
-    finishAnim(currentCards, currentNewFlags);
-  }
-}
-async function openResult(cards, newFlags) {
-  resultOverlay.hidden = false;
-  resultContent.hidden = true;
-  openArea.style.display = 'flex';
-  openArea.classList.remove('glow-color');
-  openKey.className = 'open-key';
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  activeAnim = { skip:false, done:false };
-
-  if (reduced) {
-    await delay(120);
-    if (activeAnim && activeAnim.done) return;
-    finishAnim(cards, newFlags);
-    return;
-  }
-
-  const highestRank = cards.reduce((max,c) => Math.max(max, RARITY_RANK[c.rarity] || 0), 0);
-  const highestRarity = RARITY_ORDER[highestRank];
-  const hasColor = ['SR','SSR','UR'].includes(highestRarity);
-  const color = hasColor ? RARITY_COLORS[highestRarity] : null;
-
-  openKey.classList.add('pressed');
-  vibrate(10);
-  await delayWithSkip(120, activeAnim);
-  if (activeAnim.done) return;
-  if (activeAnim.skip) { finishAnim(cards,newFlags); return; }
-
-  openKey.classList.remove('pressed');
-  openKey.classList.add('charging');
-  await delayWithSkip(580, activeAnim);
-  if (activeAnim.done) return;
-  if (activeAnim.skip) { finishAnim(cards,newFlags); return; }
-
-  if (hasColor) {
-    openArea.style.setProperty('--glow-color', color);
-    openArea.classList.add('glow-color');
-  }
-  await delayWithSkip(200, activeAnim);
-  if (activeAnim.done) return;
-  if (activeAnim.skip) { finishAnim(cards,newFlags); return; }
-
-  openKey.classList.remove('charging');
-  openKey.classList.add('opening');
-  vibrate(20);
-  await delayWithSkip(130, activeAnim);
-  if (activeAnim.done) return;
-  if (activeAnim.skip) { finishAnim(cards,newFlags); return; }
-
-  finishAnim(cards, newFlags);
-
-  if (cards.length === 1) {
-    const r = cards[0].rarity;
-    if (r === 'UR') {
-      vibrate([20,40,20]);
-      resultContent.querySelector('.result-card')?.classList.add('rarity-ur');
-      await delayWithSkip(1600, activeAnim);
-    } else if (r === 'SSR') {
-      vibrate([20,40,20]);
-      resultContent.querySelector('.result-card')?.classList.add('rarity-ssr');
-      await delayWithSkip(800, activeAnim);
-    } else if (r === 'SR') {
-      resultContent.querySelector('.result-card')?.classList.add('rarity-sr');
-      await delayWithSkip(400, activeAnim);
-    } else if (r === 'R') {
-      resultContent.querySelector('.result-card')?.classList.add('rarity-r');
-      await delayWithSkip(200, activeAnim);
-    }
-  } else if (cards.length > 1) {
-    const items = Array.from(resultContent.querySelectorAll('.result-grid-item'));
-    items.forEach((el, i) => {
-      el.style.opacity = '0';
-      el.style.animation = `fadeIn .2s ease forwards`;
-      el.style.animationDelay = `${i*80}ms`;
-    });
-  }
-  activeAnim = null;
-}
-async function handleDraw(count) {
-  if (activeAnim) return;
-  const previous = getCollection();
-  let cards = drawMany(count);
-  let newFlags = cards.map(c => !previous[c.username]);
-  if (count === 10) {
-    const indexed = cards.map((c, i) => ({ c, flag: newFlags[i] }));
-    indexed.sort((a,b) => RARITY_RANK[a.c.rarity] - RARITY_RANK[b.c.rarity]);
-    cards = indexed.map(x => x.c);
-    newFlags = indexed.map(x => x.flag);
-  }
-  currentCards = cards;
-  currentNewFlags = newFlags;
-  recordDraws(cards);
-  updateCollectionUI();
-  await openResult(cards, newFlags);
-}
-function generateShareImage(cards) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1200;
-  canvas.height = 630;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#040506';
-  ctx.fillRect(0, 0, 1200, 630);
-  ctx.fillStyle = '#0c0d0f';
-  roundRect(ctx, 40, 40, 1120, 550, 24);
-  ctx.fill();
-  const total = ownedUniqueCount();
-  const rate = completionRate().toFixed(1);
-  ctx.fillStyle = '#f4f4f5';
-  ctx.font = 'bold 40px -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif';
-  ctx.fillText('TikTokerガチャ', 80, 120);
-  ctx.fillStyle = '#9c9c9d';
-  ctx.font = '28px -apple-system, "Hiragino Sans", sans-serif';
-  ctx.fillText(`図鑑 ${total}/${TOTAL_COUNT}・コンプ率 ${rate}%`, 80, 180);
-
-  function drawCanvasCard(ctx, card, x, y, w, h) {
-    const color = RARITY_COLORS[card.rarity] || RARITY_COLORS.N;
-    ctx.fillStyle = '#15161a';
-    roundRect(ctx, x, y, w, h, 16);
-    ctx.fill();
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y + h - 4, w, 4);
-    ctx.fillStyle = color;
-    ctx.font = 'bold 36px -apple-system, "Hiragino Sans", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(card.rarity, x + w/2, y + 50);
-    ctx.fillStyle = '#f4f4f5';
-    ctx.font = '48px -apple-system, sans-serif';
-    ctx.fillText(initialOf(card.name), x + w/2, y + 130);
-    ctx.font = '28px -apple-system, "Segoe UI Emoji", sans-serif';
-    ctx.fillText(genreEmoji(card.genre), x + w/2, y + 170);
-    ctx.font = '26px -apple-system, "Hiragino Sans", sans-serif';
-    ctx.fillStyle = '#f4f4f5';
-    ctx.fillText(card.name.length > 12 ? card.name.slice(0,12)+'…' : card.name, x + w/2, y + 215);
-    ctx.fillStyle = '#9c9c9d';
-    ctx.font = '20px -apple-system, sans-serif';
-    ctx.fillText(formatFollowers(card.followers_man), x + w/2, y + 250);
-  }
-
-  if (cards.length === 1) {
-    drawCanvasCard(ctx, cards[0], 80, 220, 340, 330);
-  } else {
-    const cols = 5, rows = 2, gapX = 20, gapY = 16;
-    const cardW = 150, cardH = 170;
-    cards.slice(0, 10).forEach((c, i) => {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      drawCanvasCard(ctx, c, 80 + col*(cardW+gapX), 220 + row*(cardH+gapY), cardW, cardH);
-    });
-  }
-  ctx.textAlign = 'left';
-  const a = document.createElement('a');
-  a.download = `tiktoker-gacha-${Date.now()}.png`;
-  a.href = canvas.toDataURL('image/png');
-  a.click();
-}
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x+r, y);
-  ctx.arcTo(x+w, y, x+w, y+h, r);
-  ctx.arcTo(x+w, y+h, x, y+h, r);
-  ctx.arcTo(x, y+h, x, y, r);
-  ctx.arcTo(x, y, x+w, y, r);
-  ctx.closePath();
-}
-
 gachaKey.addEventListener('click', () => handleDraw(1));
 action1.addEventListener('click', () => handleDraw(1));
 action10.addEventListener('click', () => handleDraw(10));
@@ -929,6 +2844,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+if (typeof initAppShell === "function") initAppShell();
 updateCollectionUI();
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -953,3 +2869,4 @@ if (typeof module !== 'undefined' && module.exports) {
 <script data-goatcounter="https://fairblue.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
+
