@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シフト給料・深夜割増計算ツール</title>
+    <meta name="description" content="時給、シフトの開始・終了時刻、休憩から給料と深夜割増を自動計算。法定休日・時間外・深夜割増に対応。無料・登録不要・ブラウザ内処理。">
+    <meta property="og:title" content="シフト給料・深夜割増計算ツール">
+    <meta property="og:description" content="時給、シフトの開始・終了時刻、休憩から給料と深夜割増を自動計算。法定休日・時間外・深夜割増に対応。無料・登録不要・ブラウザ内処理。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fairblue.github.io/tools/shift-pay-calculator/">
+    <meta property="og:image" content="https://fairblue.github.io/tools/shift-pay-calculator/og.png">
+    <style>
+        :root {
+            --bg: #F5F5F7;
+            --paper: #FFFFFF;
+            --ink: #1D1D1F;
+            --sub: #6E6E73;
+            --line: #D2D2D7;
+            --accent: #0066CC;
+            --night: #2E3478;
+            --day: #D9E0EA;
+            --overtime: #D9792B;
+            --holiday: #C2344D;
+            --cool-bg: #F5F7FA;
+            --text-main: #18203A;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--cool-bg);
+            color: var(--text-main);
+            font-family: "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic UI", sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            padding: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        p, li {
+            font-size: 14px;
+            color: var(--sub);
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--ink);
+        }
+
+        input[type="number"],
+        input[type="time"],
+        input[type="text"] {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            font-size: 16px;
+            background: var(--paper);
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        button {
+            min-height: 44px;
+            padding: 0 16px;
+            background: var(--paper);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.1s ease;
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: white;
+            border: 1px solid var(--accent);
+        }
+        button.primary:hover {
+            background: #0055AA;
+        }
+
+        button.danger {
+            border-color: var(--line);
+            color: var(--sub);
+        }
+        button.danger:hover {
+            background: #F5F5F7;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .shift-row {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            background: var(--paper);
+        }
+
+        .row-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .date-label {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .row-header .delete-row {
+            white-space: nowrap;
+            min-width: 52px;
+            flex-shrink: 0;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 16px 12px;
+            margin-bottom: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .time-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .holiday-check {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            font-weight: 400;
+        }
+
+        .row-results {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+            color: var(--sub);
+            margin-bottom: 8px;
+        }
+
+        .error-message, .warning-message {
+            font-size: 14px;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        .error-message {
+            background: #FDECEA;
+            color: #C2344D;
+            border: 1px solid #C2344D;
+        }
+        .warning-message {
+            background: #FFF4E5;
+            color: #946200;
+            border: 1px solid #D9792B;
+        }
+
+        .ribbon {
+            margin-top: 16px;
+            overflow-x: auto;
+        }
+        .ribbon svg {
+            width: 100%;
+            min-width: 0;
+            height: auto;
+            display: block;
+        }
+
+        .ribbon-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 8px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: var(--sub);
+            line-height: 1.4;
+        }
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+        .legend-swatch {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            margin-right: 3px;
+            vertical-align: middle;
+        }
+        .legend-normal { background: #D9E0EA; border: 1px solid #B0B5BC; }
+        .legend-night { background: #2E3478; }
+        .legend-overtime { background: #D9792B; }
+        .legend-holiday { background: #C2344D; }
+
+        .summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .summary-item {
+            text-align: center;
+        }
+        #total-amount {
+            font-size: 40px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        #total-worked-min {
+            font-size: 28px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+        }
+        th, td {
+            padding: 12px 8px;
+            text-align: right;
+            border-bottom: 1px solid var(--line);
+        }
+        th:first-child, td:first-child {
+            text-align: left;
+        }
+        th {
+            color: var(--sub);
+            font-weight: 600;
+        }
+        td {
+            font-weight: 500;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        td:last-child,
+        th:last-child {
+            white-space: nowrap;
+        }
+
+        .fake-door {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 24px;
+            margin-top: 16px;
+            text-align: center;
+            background: var(--paper);
+        }
+        .fake-door ul {
+            list-style: none;
+            margin: 16px 0;
+            text-align: left;
+        }
+        .fake-door li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line);
+        }
+        .fake-door li:last-child {
+            border-bottom: none;
+        }
+        .fake-door a.primary {
+            white-space: nowrap;
+        }
+        .provider-note {
+            font-size: 12px;
+            color: var(--sub);
+            margin-top: 12px;
+        }
+
+        .notes {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--sub);
+        }
+        .notes ul {
+            padding-left: 20px;
+            margin-top: 8px;
+        }
+
+        footer {
+            margin-top: 24px;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--sub);
+            border-top: 1px solid var(--line);
+        }
+
+        @media (max-width: 390px) {
+            body {
+                padding: 10px;
+            }
+            .card {
+                padding: 12px;
+            }
+            .shift-row {
+                padding: 12px;
+            }
+            .row-header {
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .time-grid {
+                gap: 8px 6px;
+            }
+            input[type="time"] {
+                padding-left: 4px;
+                padding-right: 20px;
+                min-width: 0;
+                font-size: 16px;
+            }
+            .summary {
+                gap: 8px;
+            }
+            .ribbon svg {
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 360px) {
+            body {
+                padding: 8px;
+            }
+            .card {
+                padding: 10px;
+            }
+            .shift-row {
+                padding: 10px;
+            }
+            .time-grid {
+                gap: 8px 4px;
+            }
+            input[type="time"] {
+                padding-left: 2px;
+                padding-right: 18px;
+            }
+            #total-amount {
+                font-size: 28px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="card">
+            <h1>シフト給料・深夜割増計算ツール</h1>
+            <p>時給、シフトの開始・終了時刻、休憩から給料と深夜割増を自動計算します。無料・登録不要、すべてブラウザ内で処理します。</p>
+        </header>
+
+        <main>
+            <section class="card">
+                <h2>時給設定</h2>
+                <div>
+                    <label for="wage-input">時給（円）</label>
+                    <input type="number" id="wage-input" value="1200" min="1" step="1" required>
+                </div>
+                <p class="provider-note" style="margin-top:8px;">入力内容はこの端末のブラウザ（localStorage）に保存されます。サーバーには送信されません</p>
+            </section>
+
+            <section class="card">
+                <h2>シフト一覧</h2>
+                <p class="provider-note" style="margin-bottom: 16px;">※休憩開始時刻が空欄の場合、休憩はシフト中央（拘束時間の中央）に自動配置されます。</p>
+                <div class="ribbon-legend">
+                    <span>帯の太さ＝割増率（通常1.00／深夜1.25／時間外1.25／法定休日1.35など）。暗い背景は22時〜5時の深夜帯。『翌』は日をまたぐシフトです。</span>
+                    <span class="legend-item"><span class="legend-swatch legend-normal"></span>通常</span>
+                    <span class="legend-item"><span class="legend-swatch legend-night"></span>深夜</span>
+                    <span class="legend-item"><span class="legend-swatch legend-overtime"></span>時間外</span>
+                    <span class="legend-item"><span class="legend-swatch legend-holiday"></span>法定休日</span>
+                </div>
+                <div id="shift-list"></div>
+                <button id="add-shift" class="primary">＋ シフトを追加</button>
+            </section>
+
+            <section class="card">
+                <h2>月合計金額</h2>
+                <div class="summary">
+                    <div class="summary-item">
+                        <p>合計金額</p>
+                        <div id="total-amount">0円</div>
+                    </div>
+                    <div class="summary-item">
+                        <p>実働合計時間</p>
+                        <div id="total-worked-min">0:00</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>内訳</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>区分</th>
+                            <th>時間</th>
+                            <th>金額</th>
+                        </tr>
+                    </thead>
+                    <tbody id="breakdown-table">
+                        <tr data-category="normal">
+                            <td>通常 (1.00)</td>
+                            <td>0:00</td>
+                            <td>0円</td>
+                        </tr>
+                        <tr data-category="night">
+                            <td>深夜 (1.25)</td>
+                            <td>0:00</td>
+                            <td>0円</td>
+                        </tr>
+                        <tr data-category="overtime">
+                            <td>時間外 (1.25)</td>
+                            <td>0:00</td>
+                            <td>0円</td>
+                        </tr>
+                        <tr data-category="overtimeNight">
+                            <td>時間外+深夜 (1.50)</td>
+                            <td>0:00</td>
+                            <td>0円</td>
+                        </tr>
+                        <tr data-category="holiday">
+                            <td>法定休日 (1.35)</td>
+                            <td>0:00</td>
+                            <td>0円</td>
+                        </tr>
+                        <tr data-category="holidayNight">
+                            <td>法定休日+深夜 (1.60)</td>
+                            <td>0:00</td>
+                            <td>0円</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="fake-door">
+                <h2>シフト給料Pro</h2>
+                <p>月額¥300（税込・準備中）</p>
+                <ul>
+                    <li>
+                        <span>明細との照合・差額表示</span>
+                        <a href="mailto:velvet-orbit-317@muse.ai?subject=シフト給料Pro先行案内登録：明細との照合・差額表示" class="primary" style="display: inline-block; text-decoration: none; padding: 8px 16px; border-radius: 4px;">案内登録</a>
+                    </li>
+                    <li>
+                        <span>給料日リマインダー</span>
+                        <a href="mailto:velvet-orbit-317@muse.ai?subject=シフト給料Pro先行案内登録：給料日リマインダー" class="primary" style="display: inline-block; text-decoration: none; padding: 8px 16px; border-radius: 4px;">案内登録</a>
+                    </li>
+                    <li>
+                        <span>CSV出力</span>
+                        <a href="mailto:velvet-orbit-317@muse.ai?subject=シフト給料Pro先行案内登録：CSV出力" class="primary" style="display: inline-block; text-decoration: none; padding: 8px 16px; border-radius: 4px;">案内登録</a>
+                    </li>
+                </ul>
+                <p class="provider-note">提供を準備中・料金は発生しません</p>
+            </section>
+
+            <section class="notes">
+                <h2>注意事項</h2>
+                <ul>
+                    <li>対象外：週40時間超、月60時間超の時間外50%、変形労働時間制、所定8時間未満の法内残業、法定休日の暦日またぎの厳密処理。</li>
+                    <li>法定の最低割増率で計算する目安です。勤務先の就業規則を確認してください。</li>
+                    <li>18歳未満の方は原則として22時以降働くことができません。</li>
+                    <li>計算結果は参考値としてご利用ください。実際の給与計算には対応しておりません。</li>
+                    <li>法定休日のシフトが0時をまたぐ場合、翌日分も法定休日として計算されます（実際の法定最低額より高く出ることがあります）</li>
+                    <li>1日8時間の判定はシフトごとに行います。同じ日に複数のシフトがある場合の合算には対応していません</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p><a href="../">ツール集トップに戻る</a></p>
+            <p>公開版のみアクセス計測を行っています。</p>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'shift-salary-pro-v1';
+            const DEFAULT_WAGE = 1200;
+            const SAMPLE_SHIFTS = [
+                { date: '12/1', start: '18:00', end: '02:00', breakMin: 60, breakStart: '', holiday: false },
+                { date: '12/2', start: '09:00', end: '18:00', breakMin: 60, breakStart: '', holiday: false }
+            ];
+
+            // --- Pure calculation functions ---
+            function toMin(timeStr) {
+                if (!timeStr || typeof timeStr !== 'string') return null;
+                const parts = timeStr.split(':');
+                if (parts.length !== 2) return null;
+                const h = parseInt(parts[0], 10);
+                const m = parseInt(parts[1], 10);
+                if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+                return h * 60 + m;
+            }
+
+            function toHHMM(min) {
+                if (isNaN(min) || min < 0) return '0:00';
+                const h = Math.floor(min / 60);
+                const m = Math.floor(min % 60);
+                return `${h}:${m.toString().padStart(2, '0')}`;
+            }
+
+            function calcShift(wage, shift) {
+                const startMin = toMin(shift.start);
+                const endMin = toMin(shift.end);
+                const breakMin = parseInt(shift.breakMin, 10) || 0;
+                
+                if (startMin === null || endMin === null) {
+                    throw new Error('開始時刻または終了時刻が未入力です。時刻を入力してください。');
+                }
+                if (wage <= 0 || isNaN(wage)) {
+                    throw new Error('時給が0以下です。正しい時給を入力してください。');
+                }
+                if (startMin === endMin) {
+                    throw new Error('開始と終了が同じです。24時間勤務は対象外です。');
+                }
+                
+                let totalEnd = endMin;
+                if (totalEnd <= startMin) {
+                    totalEnd += 1440; // 翌日扱い
+                }
+                
+                const restraintMin = totalEnd - startMin;
+                if (breakMin >= restraintMin) {
+                    throw new Error('休憩が拘束時間以上です。休憩時間を短くしてください。');
+                }
+                
+                // 休憩開始の決定
+                let breakStartAbs = null;
+                let breakEndAbs = null;
+                
+                if (shift.breakStart) {
+                    breakStartAbs = toMin(shift.breakStart);
+                    if (breakStartAbs === null) {
+                        throw new Error('休憩開始時刻の形式が正しくありません。');
+                    }
+                    if (breakStartAbs < startMin) {
+                        breakStartAbs += 1440;
+                    }
+                    breakEndAbs = breakStartAbs + breakMin;
+                    
+                    if (breakStartAbs < startMin || breakEndAbs > totalEnd) {
+                        throw new Error('休憩時間が勤務時間外です。休憩開始時刻を確認してください。');
+                    }
+                } else {
+                    // シフト中央から休憩
+                    const center = startMin + restraintMin / 2;
+                    breakStartAbs = center - breakMin / 2;
+                    breakEndAbs = center + breakMin / 2;
+                }
+                
+                const result = {
+                    minutes: { normal: 0, night: 0, overtime: 0, overtimeNight: 0, holiday: 0, holidayNight: 0 },
+                    workedMin: 0,
+                    amount: 0
+                };
+                
+                let workedSoFar = 0;
+                
+                for (let t = startMin; t < totalEnd; t++) {
+                    // 休憩チェック
+                    if (t >= breakStartAbs && t < breakEndAbs) continue;
+                    
+                    workedSoFar++;
+                    result.workedMin++;
+                    
+                    const isNight = (t % 1440) >= 1320 || (t % 1440) < 300;
+                    const isOvertime = workedSoFar > 480;
+                    
+                    if (shift.holiday) {
+                        if (isNight) result.minutes.holidayNight++;
+                        else result.minutes.holiday++;
+                    } else {
+                        if (isOvertime && isNight) result.minutes.overtimeNight++;
+                        else if (isOvertime) result.minutes.overtime++;
+                        else if (isNight) result.minutes.night++;
+                        else result.minutes.normal++;
+                    }
+                }
+                
+                const w = Number(wage);
+                result.amount = 0;
+                result.amount += result.minutes.normal * (w / 60) * 1.0;
+                result.amount += result.minutes.night * (w / 60) * 1.25;
+                result.amount += result.minutes.overtime * (w / 60) * 1.25;
+                result.amount += result.minutes.overtimeNight * (w / 60) * 1.50;
+                result.amount += result.minutes.holiday * (w / 60) * 1.35;
+                result.amount += result.minutes.holidayNight * (w / 60) * 1.60;
+                
+                return result;
+            }
+
+            function calcAll(wage, shifts) {
+                const totals = {
+                    minutes: { normal: 0, night: 0, overtime: 0, overtimeNight: 0, holiday: 0, holidayNight: 0 },
+                    workedMin: 0,
+                    amount: 0
+                };
+                
+                for (const shift of shifts) {
+                    try {
+                        const result = calcShift(wage, shift);
+                        for (const key of Object.keys(result.minutes)) {
+                            totals.minutes[key] += result.minutes[key];
+                        }
+                        totals.workedMin += result.workedMin;
+                        totals.amount += result.amount;
+                    } catch (e) {
+                        // エラーはUI側で表示するためスキップ
+                    }
+                }
+                
+                totals.amount = Math.round(totals.amount); // 合計は円未満四捨五入
+                return totals;
+            }
+
+            // --- Expose pure functions for testing ---
+            window.__shiftPay = { calcShift, calcAll };
+
+            // --- UI State Management ---
+            let state = {
+                wage: DEFAULT_WAGE,
+                shifts: []
+            };
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && typeof parsed.wage === 'number' && Array.isArray(parsed.shifts)) {
+                            state.wage = parsed.wage;
+                            state.shifts = parsed.shifts;
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Failed to load state', e);
+                }
+                // 初期状態
+                state.wage = DEFAULT_WAGE;
+                state.shifts = JSON.parse(JSON.stringify(SAMPLE_SHIFTS));
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    console.warn('Failed to save state', e);
+                }
+            }
+
+            function clearState() {
+                localStorage.removeItem(STORAGE_KEY);
+                state.wage = DEFAULT_WAGE;
+                state.shifts = JSON.parse(JSON.stringify(SAMPLE_SHIFTS));
+                renderAll();
+            }
+
+            // --- DOM Elements ---
+            const wageInput = document.getElementById('wage-input');
+            const shiftList = document.getElementById('shift-list');
+            const addShiftBtn = document.getElementById('add-shift');
+            const totalAmountEl = document.getElementById('total-amount');
+            const totalWorkedMinEl = document.getElementById('total-worked-min');
+            const breakdownTable = document.getElementById('breakdown-table');
+
+            function createShiftRow(shift, index) {
+                const row = document.createElement('div');
+                row.className = 'shift-row';
+                row.dataset.index = index;
+
+                // Header
+                const header = document.createElement('div');
+                header.className = 'row-header';
+                
+                const dateInput = document.createElement('input');
+                dateInput.type = 'text';
+                dateInput.className = 'date-label';
+                dateInput.placeholder = '日付ラベル';
+                dateInput.value = shift.date || '';
+                dateInput.setAttribute('aria-label', '日付ラベル');
+                
+                const nextDayIndicator = document.createElement('span');
+                nextDayIndicator.className = 'next-day-indicator';
+                nextDayIndicator.style.display = 'none';
+                nextDayIndicator.style.fontSize = '12px';
+                nextDayIndicator.style.color = 'var(--accent)';
+                nextDayIndicator.style.fontWeight = 'bold';
+                nextDayIndicator.textContent = '翌';
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = '削除';
+                deleteBtn.className = 'delete-row';
+                deleteBtn.setAttribute('aria-label', '行を削除');
+                
+                header.appendChild(dateInput);
+                header.appendChild(nextDayIndicator);
+                header.appendChild(deleteBtn);
+                
+                // Time grid
+                const timeGrid = document.createElement('div');
+                timeGrid.className = 'time-grid';
+                
+                const startLabel = document.createElement('label');
+                startLabel.textContent = '開始';
+                const startInput = document.createElement('input');
+                startInput.type = 'time';
+                startInput.className = 'start-time';
+                startInput.value = shift.start || '';
+                startLabel.appendChild(startInput);
+                
+                const endLabel = document.createElement('label');
+                endLabel.textContent = '終了';
+                const endInput = document.createElement('input');
+                endInput.type = 'time';
+                endInput.className = 'end-time';
+                endInput.value = shift.end || '';
+                endLabel.appendChild(endInput);
+                
+                const breakMinLabel = document.createElement('label');
+                breakMinLabel.textContent = '休憩(分)';
+                const breakMinInput = document.createElement('input');
+                breakMinInput.type = 'number';
+                breakMinInput.className = 'break-min';
+                breakMinInput.value = shift.breakMin || 0;
+                breakMinInput.min = '0';
+                breakMinInput.step = '1';
+                breakMinLabel.appendChild(breakMinInput);
+                
+                const breakStartLabel = document.createElement('label');
+                breakStartLabel.textContent = '休憩開始';
+                const breakStartInput = document.createElement('input');
+                breakStartInput.type = 'time';
+                breakStartInput.className = 'break-start';
+                breakStartInput.value = shift.breakStart || '';
+                breakStartLabel.appendChild(breakStartInput);
+                
+                timeGrid.appendChild(startLabel);
+                timeGrid.appendChild(endLabel);
+                timeGrid.appendChild(breakMinLabel);
+                timeGrid.appendChild(breakStartLabel);
+                
+                // Holiday checkbox
+                const holidayLabel = document.createElement('label');
+                holidayLabel.className = 'holiday-check';
+                const holidayInput = document.createElement('input');
+                holidayInput.type = 'checkbox';
+                holidayInput.className = 'holiday';
+                holidayInput.checked = shift.holiday || false;
+                holidayLabel.appendChild(holidayInput);
+                holidayLabel.appendChild(document.createTextNode(' 法定休日'));
+                
+                // Row results
+                const rowResults = document.createElement('div');
+                rowResults.className = 'row-results';
+                const workedMinSpan = document.createElement('span');
+                workedMinSpan.className = 'row-worked-min';
+                workedMinSpan.textContent = '実働 0:00';
+                const amountSpan = document.createElement('span');
+                amountSpan.className = 'row-amount';
+                amountSpan.textContent = '金額 0円';
+                rowResults.appendChild(workedMinSpan);
+                rowResults.appendChild(amountSpan);
+                
+                // Error/Warning container
+                const messageContainer = document.createElement('div');
+                messageContainer.className = 'message-container';
+                
+                // Ribbon container
+                const ribbonContainer = document.createElement('div');
+                ribbonContainer.className = 'ribbon';
+                ribbonContainer.setAttribute('aria-label', '割増リボン');
+                
+                row.appendChild(header);
+                row.appendChild(timeGrid);
+                row.appendChild(holidayLabel);
+                row.appendChild(rowResults);
+                row.appendChild(messageContainer);
+                row.appendChild(ribbonContainer);
+                
+                // Event listeners
+                dateInput.addEventListener('input', (e) => {
+                    state.shifts[index].date = e.target.value;
+                    saveState();
+                    updateRowAndSummary(index);
+                });
+                
+                startInput.addEventListener('input', (e) => {
+                    state.shifts[index].start = e.target.value;
+                    saveState();
+                    updateRowAndSummary(index);
+                });
+                
+                endInput.addEventListener('input', (e) => {
+                    state.shifts[index].end = e.target.value;
+                    saveState();
+                    updateRowAndSummary(index);
+                });
+                
+                breakMinInput.addEventListener('input', (e) => {
+                    state.shifts[index].breakMin = parseInt(e.target.value, 10) || 0;
+                    saveState();
+                    updateRowAndSummary(index);
+                });
+                
+                breakStartInput.addEventListener('input', (e) => {
+                    state.shifts[index].breakStart = e.target.value;
+                    saveState();
+                    updateRowAndSummary(index);
+                });
+                
+                holidayInput.addEventListener('change', (e) => {
+                    state.shifts[index].holiday = e.target.checked;
+                    saveState();
+                    updateRowAndSummary(index);
+                });
+                
+                deleteBtn.addEventListener('click', () => {
+                    state.shifts.splice(index, 1);
+                    saveState();
+                    renderShiftList();
+                    updateSummary();
+                });
+                
+                return row;
+            }
+
+            function renderShiftList() {
+                shiftList.innerHTML = '';
+                state.shifts.forEach((shift, index) => {
+                    const row = createShiftRow(shift, index);
+                    shiftList.appendChild(row);
+                });
+                updateAllRowsAndSummary();
+            }
+
+            function updateRowAndSummary(index) {
+                if (index < 0 || index >= state.shifts.length) return;
+                const row = shiftList.querySelector(`[data-index="${index}"]`);
+                if (!row) return;
+                
+                const shift = state.shifts[index];
+                const wage = parseFloat(wageInput.value) || 0;
+                const bMinValue = parseInt(shift.breakMin, 10);
+                const isNegativeBreak = !isNaN(bMinValue) && bMinValue < 0;
+                
+                const workedMinSpan = row.querySelector('.row-worked-min');
+                const amountSpan = row.querySelector('.row-amount');
+                const messageContainer = row.querySelector('.message-container');
+                const ribbonContainer = row.querySelector('.ribbon');
+                const nextDayIndicator = row.querySelector('.next-day-indicator');
+                
+                messageContainer.innerHTML = '';
+                
+                // Next day indicator
+                const startMin = toMin(shift.start);
+                const endMin = toMin(shift.end);
+                if (startMin !== null && endMin !== null && endMin <= startMin) {
+                    nextDayIndicator.style.display = 'inline';
+                } else {
+                    nextDayIndicator.style.display = 'none';
+                }
+                
+                if (isNegativeBreak) {
+                    workedMinSpan.textContent = '実働 0:00';
+                    amountSpan.textContent = '金額 0円';
+                    ribbonContainer.innerHTML = '';
+                    
+                    const errorEl = document.createElement('div');
+                    errorEl.className = 'error-message';
+                    errorEl.textContent = 'エラー: 休憩時間が負の値です。正しい休憩時間を入力してください。';
+                    messageContainer.appendChild(errorEl);
+                } else {
+                    try {
+                        const result = calcShift(wage, shift);
+                        
+                        // Update row results
+                        workedMinSpan.textContent = `実働 ${formatWorkedTime(result.workedMin)}`;
+                        amountSpan.textContent = `金額 ${formatAmount(result.amount)}`;
+                        
+                        // Render ribbon
+                        renderRibbon(ribbonContainer, shift, result);
+                        
+                        // Check statutory break warnings
+                        let warning = null;
+                        const bMin = parseInt(shift.breakMin, 10) || 0;
+                        if (result.workedMin > 480 && bMin < 60) {
+                            warning = '注意: 実働8時間を超えているのに休憩が60分未満です。法定最低水準を満たしていません。';
+                        } else if (result.workedMin > 360 && bMin < 45) {
+                            warning = '注意: 実働6時間を超えているのに休憩が45分未満です。法定最低水準を満たしていません。';
+                        }
+                        
+                        if (warning) {
+                            const warnEl = document.createElement('div');
+                            warnEl.className = 'warning-message';
+                            warnEl.textContent = warning;
+                            messageContainer.appendChild(warnEl);
+                        }
+                        
+                    } catch (e) {
+                        workedMinSpan.textContent = '実働 0:00';
+                        amountSpan.textContent = '金額 0円';
+                        ribbonContainer.innerHTML = '';
+                        
+                        const errorEl = document.createElement('div');
+                        errorEl.className = 'error-message';
+                        errorEl.textContent = `エラー: ${e.message}`;
+                        messageContainer.appendChild(errorEl);
+                    }
+                }
+                
+                updateSummary();
+            }
+
+            function updateSummary() {
+                const wage = parseFloat(wageInput.value) || 0;
+                const shifts = state.shifts.filter(shift => {
+                    const breakMin = parseInt(shift.breakMin, 10);
+                    return !(breakMin < 0);
+                });
+                const totals = calcAll(wage, shifts);
+                
+                totalAmountEl.textContent = formatAmount(totals.amount);
+                totalWorkedMinEl.textContent = totals.workedMin > 0 ? formatWorkedTime(totals.workedMin) : '0:00';
+                
+                const categories = [
+                    { key: 'normal', label: '通常 (1.00)' },
+                    { key: 'night', label: '深夜 (1.25)' },
+                    { key: 'overtime', label: '時間外 (1.25)' },
+                    { key: 'overtimeNight', label: '時間外+深夜 (1.50)' },
+                    { key: 'holiday', label: '法定休日 (1.35)' },
+                    { key: 'holidayNight', label: '法定休日+深夜 (1.60)' }
+                ];
+                
+                const rows = breakdownTable.querySelectorAll('tr');
+                rows.forEach((row, index) => {
+                    if (index >= categories.length) return;
+                    const cat = categories[index];
+                    const minutes = totals.minutes[cat.key] || 0;
+                    const amount = minutes * (wage / 60) * getRateByKey(cat.key);
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length === 3) {
+                        cells[1].textContent = formatWorkedTime(minutes);
+                        cells[2].textContent = formatAmount(amount);
+                    }
+                });
+            }
+
+            function getRateByKey(key) {
+                switch (key) {
+                    case 'normal': return 1.0;
+                    case 'night': return 1.25;
+                    case 'overtime': return 1.25;
+                    case 'overtimeNight': return 1.50;
+                    case 'holiday': return 1.35;
+                    case 'holidayNight': return 1.60;
+                    default: return 0;
+                }
+            }
+
+            function formatWorkedTime(totalMin) {
+                const h = Math.floor(totalMin / 60);
+                const m = Math.floor(totalMin % 60);
+                return `${h}:${m.toString().padStart(2, '0')}`;
+            }
+
+            function formatAmount(value) {
+                return Math.round(value).toLocaleString('ja-JP') + '円';
+            }
+
+            function updateAllRowsAndSummary() {
+                const rows = shiftList.querySelectorAll('.shift-row');
+                rows.forEach((row) => {
+                    const index = parseInt(row.dataset.index, 10);
+                    if (!isNaN(index)) {
+                        updateRowAndSummary(index);
+                    }
+                });
+                updateSummary();
+            }
+
+            // --- SVG coordinate helpers ---
+            function posToXMinute(t) {
+                const pos = ((t - 720) % 1440 + 1440) % 1440 / 1440;
+                return -360 + pos * 720;
+            }
+
+            function isNoonBoundary(t) {
+                return ((t - 720) % 1440 + 1440) % 1440 === 0;
+            }
+
+            // --- Ribbon SVG Generation ---
+            function renderRibbon(container, shift, result) {
+                const startMin = toMin(shift.start);
+                const endMin = toMin(shift.end);
+                if (startMin === null || endMin === null) {
+                    container.innerHTML = '';
+                    return;
+                }
+                
+                let totalEnd = endMin;
+                if (totalEnd <= startMin) {
+                    totalEnd += 1440;
+                }
+                
+                const breakMin = parseInt(shift.breakMin, 10) || 0;
+                let breakStartAbs = null;
+                let breakEndAbs = null;
+                
+                if (shift.breakStart) {
+                    breakStartAbs = toMin(shift.breakStart);
+                    if (breakStartAbs < startMin) breakStartAbs += 1440;
+                    breakEndAbs = breakStartAbs + breakMin;
+                } else {
+                    const restraint = totalEnd - startMin;
+                    const center = startMin + restraint / 2;
+                    breakStartAbs = center - breakMin / 2;
+                    breakEndAbs = center + breakMin / 2;
+                }
+                
+                const svgNS = "http://www.w3.org/2000/svg";
+                const svg = document.createElementNS(svgNS, "svg");
+                svg.setAttribute("viewBox", "-360 0 720 100");
+                svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+                
+                // Defs for pattern
+                const defs = document.createElementNS(svgNS, "defs");
+                svg.appendChild(defs);
+                
+                const pattern = document.createElementNS(svgNS, "pattern");
+                pattern.setAttribute("id", "overtime-pattern");
+                pattern.setAttribute("patternUnits", "userSpaceOnUse");
+                pattern.setAttribute("width", "10");
+                pattern.setAttribute("height", "10");
+                const patternRect = document.createElementNS(svgNS, "rect");
+                patternRect.setAttribute("width", "10");
+                patternRect.setAttribute("height", "10");
+                patternRect.setAttribute("fill", "#D9792B");
+                const patternLine = document.createElementNS(svgNS, "line");
+                patternLine.setAttribute("x1", "0");
+                patternLine.setAttribute("y1", "0");
+                patternLine.setAttribute("x2", "10");
+                patternLine.setAttribute("y2", "10");
+                patternLine.setAttribute("stroke", "#FFFFFF");
+                patternLine.setAttribute("stroke-width", "2");
+                pattern.appendChild(patternRect);
+                pattern.appendChild(patternLine);
+                defs.appendChild(pattern);
+                
+                // Background
+                const bgRect = document.createElementNS(svgNS, "rect");
+                bgRect.setAttribute("x", "-360");
+                bgRect.setAttribute("y", "0");
+                bgRect.setAttribute("width", "720");
+                bgRect.setAttribute("height", "60");
+                bgRect.setAttribute("fill", "#F5F5F7");
+                svg.appendChild(bgRect);
+                
+                // Night zone 22:00 - 5:00 (single wrapped band)
+                const nightX1 = posToXMinute(1320); // 22:00
+                const nightX2 = posToXMinute(300); // 5:00
+                const nightRect = document.createElementNS(svgNS, "rect");
+                nightRect.setAttribute("x", nightX1);
+                nightRect.setAttribute("y", "0");
+                nightRect.setAttribute("width", nightX2 - nightX1);
+                nightRect.setAttribute("height", "60");
+                nightRect.setAttribute("fill", "#2E3478");
+                nightRect.setAttribute("opacity", "0.18");
+                svg.appendChild(nightRect);
+                
+                // Time scale lines (12,18,0,6,12 at pos 0,0.25,0.5,0.75,1.0)
+                const tickPositions = [0, 0.25, 0.5, 0.75, 1.0];
+                const tickLabels = ['12', '18', '0', '6', '12'];
+                for (let idx = 0; idx < tickPositions.length; idx++) {
+                    const x = -360 + tickPositions[idx] * 720;
+                    const line = document.createElementNS(svgNS, "line");
+                    line.setAttribute("x1", x);
+                    line.setAttribute("y1", "60");
+                    line.setAttribute("x2", x);
+                    line.setAttribute("y2", "70");
+                    line.setAttribute("stroke", "#3A3A3C");
+                    line.setAttribute("stroke-width", "1");
+                    svg.appendChild(line);
+                    
+                    const label = document.createElementNS(svgNS, "text");
+                    label.setAttribute("x", x);
+                    label.setAttribute("y", "85");
+                    label.setAttribute("font-size", "16");
+                    label.setAttribute("fill", "#1D1D1F");
+                    label.setAttribute("font-weight", "600");
+                    if (idx === 0) {
+                        label.setAttribute("text-anchor", "start");
+                    } else if (idx === tickPositions.length - 1) {
+                        label.setAttribute("text-anchor", "end");
+                    } else {
+                        label.setAttribute("text-anchor", "middle");
+                    }
+                    label.textContent = tickLabels[idx];
+                    svg.appendChild(label);
+                }
+                
+                // Generate blocks
+                let currentCategory = null;
+                let blockStart = startMin;
+                let workedSoFar = 0;
+                
+                for (let t = startMin; t < totalEnd; t++) {
+                    let category = null;
+                    
+                    if (t >= breakStartAbs && t < breakEndAbs) {
+                        category = 'break';
+                    } else {
+                        workedSoFar++;
+                        const isNight = (t % 1440) >= 1320 || (t % 1440) < 300;
+                        const isOvertime = workedSoFar > 480;
+                        
+                        if (shift.holiday) {
+                            if (isNight) category = 'holidayNight';
+                            else category = 'holiday';
+                        } else {
+                            if (isOvertime && isNight) category = 'overtimeNight';
+                            else if (isOvertime) category = 'overtime';
+                            else if (isNight) category = 'night';
+                            else category = 'normal';
+                        }
+                    }
+                    
+                    if (category !== currentCategory) {
+                        if (currentCategory && currentCategory !== 'break') {
+                            drawBlock(svg, blockStart, t, currentCategory);
+                        }
+                        currentCategory = category;
+                        blockStart = t;
+                    }
+                }
+                // Draw last block
+                if (currentCategory && currentCategory !== 'break') {
+                    drawBlock(svg, blockStart, totalEnd, currentCategory);
+                }
+                
+                container.innerHTML = '';
+                container.appendChild(svg);
+                
+                // Aria label
+                const categories = [];
+                for (const key of ['normal', 'night', 'overtime', 'overtimeNight', 'holiday', 'holidayNight']) {
+                    if (result.minutes[key] > 0) {
+                        const labels = {
+                            normal: '通常',
+                            night: '深夜',
+                            overtime: '時間外',
+                            overtimeNight: '時間外+深夜',
+                            holiday: '法定休日',
+                            holidayNight: '法定休日+深夜'
+                        };
+                        categories.push(`${labels[key]}: ${result.minutes[key]}分`);
+                    }
+                }
+                container.setAttribute('aria-label', `シフト ${shift.date || ''} ${shift.start}〜${shift.end}。${categories.join('、')}`);
+            }
+
+            function drawBlock(svg, startT, endT, category) {
+                const cuts = [startT];
+                const kStart = Math.ceil((startT - 720) / 1440);
+                const kEnd = Math.floor((endT - 720) / 1440);
+                for (let k = kStart; k <= kEnd; k++) {
+                    const boundary = 720 + k * 1440;
+                    if (boundary > startT && boundary < endT) {
+                        cuts.push(boundary);
+                    }
+                }
+                cuts.push(endT);
+                cuts.sort((a, b) => a - b);
+
+                for (let i = 0; i < cuts.length - 1; i++) {
+                    const a = cuts[i];
+                    const c = cuts[i + 1];
+                    if (a >= c) continue;
+
+                    const x1 = isNoonBoundary(a) ? -360 : posToXMinute(a);
+                    const x2 = isNoonBoundary(c) ? 360 : posToXMinute(c);
+                    if (x2 <= x1) continue;
+
+                    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    rect.setAttribute("x", x1);
+                    rect.setAttribute("y", 40);
+                    rect.setAttribute("width", x2 - x1);
+                    rect.setAttribute("height", 20);
+                    
+                    switch (category) {
+                        case 'normal':
+                            rect.setAttribute("fill", "#D9E0EA");
+                            rect.setAttribute("y", 40);
+                            rect.setAttribute("height", 20);
+                            break;
+                        case 'night':
+                            rect.setAttribute("fill", "#2E3478");
+                            rect.setAttribute("y", 35);
+                            rect.setAttribute("height", 25);
+                            break;
+                        case 'overtime':
+                            rect.setAttribute("fill", "url(#overtime-pattern)");
+                            rect.setAttribute("y", 35);
+                            rect.setAttribute("height", 25);
+                            break;
+                        case 'overtimeNight':
+                            rect.setAttribute("fill", "url(#overtime-pattern)");
+                            rect.setAttribute("y", 30);
+                            rect.setAttribute("height", 30);
+                            break;
+                        case 'holiday':
+                            rect.setAttribute("fill", "rgba(194,52,77,0.15)");
+                            rect.setAttribute("stroke", "#C2344D");
+                            rect.setAttribute("stroke-width", "2");
+                            rect.setAttribute("y", 30);
+                            rect.setAttribute("height", 27);
+                            break;
+                        case 'holidayNight':
+                            rect.setAttribute("fill", "rgba(194,52,77,0.15)");
+                            rect.setAttribute("stroke", "#C2344D");
+                            rect.setAttribute("stroke-width", "2");
+                            rect.setAttribute("y", 25);
+                            rect.setAttribute("height", 32);
+                            break;
+                    }
+                    svg.appendChild(rect);
+                }
+            }
+
+            // --- Main rendering ---
+            function renderAll() {
+                wageInput.value = state.wage;
+                renderShiftList();
+                updateSummary();
+            }
+
+            function handleAddShift() {
+                let newShift = { date: '', start: '', end: '', breakMin: 0, breakStart: '', holiday: false };
+                if (state.shifts.length > 0) {
+                    const last = state.shifts[state.shifts.length - 1];
+                    newShift = { ...last, date: '' };
+                }
+                state.shifts.push(newShift);
+                saveState();
+                renderShiftList();
+                // Focus the newly added row's first input
+                const rows = shiftList.querySelectorAll('.shift-row');
+                if (rows.length > 0) {
+                    const lastRow = rows[rows.length - 1];
+                    const dateInput = lastRow.querySelector('.date-label');
+                    if (dateInput) dateInput.focus();
+                }
+            }
+
+            // --- Event Listeners ---
+            wageInput.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                if (!isNaN(val)) {
+                    state.wage = val;
+                }
+                saveState();
+                updateAllRowsAndSummary();
+            });
+
+            addShiftBtn.addEventListener('click', handleAddShift);
+
+            // --- Initialize ---
+            function init() {
+                loadState();
+                renderAll();
+                
+                // Clear button logic
+                const clearBtn = document.createElement('button');
+                clearBtn.textContent = '保存データを消す';
+                clearBtn.className = 'danger';
+                clearBtn.style.marginTop = '16px';
+                clearBtn.addEventListener('click', () => {
+                    if (confirm('保存データを消去して初期状態に戻しますか？')) {
+                        clearState();
+                    }
+                });
+                document.querySelector('.card:nth-of-type(1)').appendChild(clearBtn);
+            }
+
+            init();
+        })();
+    </script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
