@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アンケート交換所｜互いに答え合うアンケート掲示板</title>
+<meta name="description" content="自作アンケートを持ち寄り、互いに答え合うアンケート掲示板。">
+<meta property="og:title" content="アンケート交換所｜互いに答え合うアンケート掲示板">
+<meta property="og:description" content="自作アンケートを持ち寄り、互いに答え合うアンケート掲示板。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fairblue.github.io/tools/survey-exchange/">
+<meta property="og:image" content="https://fairblue.github.io/tools/survey-exchange/og.png">
+<style>
+:root{
+  --bg:#F5F5F7;
+  --paper:#FFFFFF;
+  --ink:#1D1D1F;
+  --sub:#6E6E73;
+  --line:#D2D2D7;
+  --accent:#0066CC;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{
+  font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  font-size:16px;
+  line-height:1.7;
+}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+}
+.container{
+  max-width:880px;
+  margin:0 auto;
+  padding:0 20px;
+}
+h1{
+  font-size:28px;
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:-0.01em;
+}
+h2{
+  font-size:22px;
+  font-weight:700;
+  line-height:1.3;
+  margin:0 0 16px;
+}
+h3{
+  font-size:17px;
+  font-weight:600;
+  line-height:1.3;
+}
+p{
+  font-size:15px;
+  line-height:1.7;
+}
+a{
+  color:var(--accent);
+  text-decoration:none;
+}
+a:hover{
+  text-decoration:underline;
+}
+button,
+input,
+select,
+textarea{
+  font-family:inherit;
+  font-size:15px;
+  color:var(--ink);
+}
+input[type="text"],
+input[type="url"],
+input[type="number"],
+input[type="date"],
+select,
+textarea{
+  width:100%;
+  min-height:44px;
+  border:1px solid var(--sub);
+  background:var(--paper);
+  padding:10px 12px;
+  border-radius:6px;
+  appearance:auto;
+  font-size:15px;
+  line-height:1.4;
+}
+[aria-invalid="true"]{
+  border:2px solid var(--ink) !important;
+}
+fieldset[aria-invalid="true"]{
+  border-radius:6px;
+  padding:12px;
+}
+textarea{
+  min-height:100px;
+  resize:vertical;
+}
+input[type="checkbox"]{
+  width:22px;
+  height:22px;
+  accent-color:var(--accent);
+}
+label{
+  font-size:13px;
+  font-weight:600;
+}
+a[href^="http"]{
+  color:var(--accent);
+}
+a.button,
+button.button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:10px 16px;
+  border:1px solid var(--sub);
+  background:var(--paper);
+  color:var(--ink);
+  font-weight:600;
+  font-size:15px;
+  border-radius:6px;
+  cursor:pointer;
+  text-decoration:none;
+  line-height:1.2;
+}
+a.button:hover,
+button.button:hover{
+  border-color:var(--ink);
+  background:var(--ink);
+  color:var(--paper);
+  text-decoration:none;
+}
+a.button:active,
+button.button:active{
+  opacity:.85;
+}
+a.button.primary,
+button.button.primary{
+  background:var(--accent);
+  color:var(--paper);
+  border-color:var(--accent);
+  border-radius:6px;
+}
+a.button.primary:hover,
+button.button.primary:hover{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--paper);
+  opacity:.92;
+}
+a.button.primary:active,
+button.button.primary:active{
+  opacity:.85;
+}
+a.button.secondary,
+button.button.secondary{
+  background:var(--paper);
+  color:var(--ink);
+  border-color:var(--sub);
+}
+a.button.secondary:hover,
+button.button.secondary:hover{
+  border-color:var(--ink);
+  background:var(--ink);
+  color:var(--paper);
+}
+:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+  border-color:var(--accent);
+}
+.tag{
+  display:inline-block;
+  font-size:13px;
+  line-height:1.2;
+  font-weight:600;
+  color:var(--sub);
+  vertical-align:baseline;
+  white-space:nowrap;
+  margin-left:4px;
+}
+.site-header{
+  padding:32px 0 24px;
+  border-bottom:1px solid var(--line);
+  background:var(--paper);
+}
+.header-inner{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:14px;
+}
+.header-brand .subtitle{
+  margin-top:4px;
+}
+.header-inner .button{
+  flex-shrink:0;
+}
+@media (min-width:768px){
+  .header-inner{
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+  }
+}
+.subtitle{
+  color:var(--sub);
+  font-size:15px;
+}
+main{
+  padding:32px 0 48px;
+}
+section{
+  margin-bottom:48px;
+}
+.howto{
+  display:grid;
+  gap:16px;
+}
+.flow{
+  display:flex;
+  justify-content:center;
+}
+.flow svg{
+  max-width:420px;
+  width:100%;
+  height:auto;
+}
+.howto-body h2{
+  margin:0 0 10px;
+}
+@media (min-width:768px){
+  main{
+    padding:24px 0 48px;
+  }
+  .howto-section{
+    margin-bottom:32px;
+  }
+  .howto{
+    grid-template-columns:minmax(0,320px) minmax(0,1fr);
+    align-items:center;
+    gap:32px;
+  }
+  .flow svg{
+    max-width:320px;
+  }
+}
+.svg-num{
+  font-size:14px;
+  font-weight:600;
+  fill:var(--ink);
+  font-family:inherit;
+}
+.svg-label{
+  font-size:12px;
+  font-weight:600;
+  fill:var(--sub);
+  font-family:inherit;
+}
+.steps{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:6px;
+}
+.steps li{
+  font-size:15px;
+  line-height:1.5;
+}
+.board{
+  background:var(--paper);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:32px 0;
+}
+.filters{
+  display:grid;
+  gap:10px 12px;
+  margin-bottom:10px;
+  padding:0 0 12px;
+  border-bottom:1px solid var(--line);
+}
+.filter-row{
+  display:grid;
+  gap:4px;
+}
+.filter-row[hidden]{
+  display:none;
+}
+.filter-row.filter-toggle{
+  justify-items:start;
+}
+.filters .answer-check{
+  justify-content:flex-start;
+}
+@media (min-width:640px){
+  .filters{
+    grid-template-columns:1fr 1fr;
+    align-items:end;
+  }
+  .filter-row.wide,
+  .filter-row.filter-toggle{
+    grid-column:1 / -1;
+  }
+}
+@media (min-width:768px){
+  .filters{
+    grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));
+    align-items:end;
+  }
+  .filter-row.wide{
+    grid-column:auto;
+  }
+  .filter-row.filter-toggle{
+    grid-column:1 / -1;
+    justify-items:start;
+  }
+}
+.answer-count{
+  font-size:13px;
+  color:var(--sub);
+  margin:8px 0 14px;
+}
+.answer-count[hidden]{
+  display:none;
+}
+.sample-banner{
+  font-size:13px;
+  color:var(--sub);
+  border-left:2px solid var(--sub);
+  padding:4px 0 4px 10px;
+  margin:12px 0 16px;
+}
+.board-head{
+  display:none;
+}
+#board-list{
+  border-top:1px solid var(--ink);
+}
+.row{
+  display:grid;
+  grid-template-columns:64px minmax(0,1fr);
+  column-gap:12px;
+  row-gap:6px;
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+  align-items:start;
+  min-width:0;
+}
+.row-minutes{
+  grid-column:1;
+  grid-row:1 / span 3;
+  display:flex;
+  align-items:baseline;
+  justify-content:flex-end;
+  gap:2px;
+  padding-top:2px;
+}
+.row-minutes .figure{
+  font-size:32px;
+  font-weight:600;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+  letter-spacing:-0.02em;
+}
+.row-minutes .unit{
+  font-size:13px;
+  color:var(--sub);
+  font-weight:600;
+}
+.row-main{
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+}
+.row-titleline{
+  margin-bottom:4px;
+  line-height:1.3;
+}
+.row-titleline h3{
+  display:inline;
+}
+.row-desc{
+  margin-top:2px;
+  white-space:pre-line;
+  overflow-wrap:break-word;
+}
+.row-props{
+  grid-column:2;
+  grid-row:2;
+  display:flex;
+  flex-wrap:wrap;
+  gap:2px 12px;
+  font-size:13px;
+  color:var(--sub);
+}
+.row-meta{
+  display:inline-flex;
+  flex-wrap:wrap;
+  gap:2px 12px;
+  align-items:baseline;
+}
+.row-category,
+.row-id,
+.row-target,
+.row-deadline{
+  font-size:13px;
+  color:var(--sub);
+}
+.row-id,
+.row-deadline{
+  font-variant-numeric:tabular-nums;
+}
+.row-side{
+  grid-column:2;
+  grid-row:3;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+  min-width:0;
+}
+.row-actions{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 16px;
+  min-width:0;
+}
+@media (min-width:768px){
+  .board-head{
+    display:grid;
+    grid-template-columns:76px minmax(0,1fr) 110px 180px;
+    column-gap:16px;
+    padding:8px 0;
+    border-top:1px solid var(--ink);
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+    font-weight:600;
+    color:var(--sub);
+  }
+  .board-head .col-minutes{
+    text-align:right;
+  }
+  .board-head[hidden]{
+    display:none;
+  }
+  .board-head:not([hidden]) + #board-list{
+    border-top:0;
+  }
+  .row{
+    grid-template-columns:76px minmax(0,1fr) 110px 180px;
+    grid-template-rows:auto 1fr;
+    column-gap:16px;
+    row-gap:4px;
+  }
+  .row-minutes{
+    grid-column:1;
+    grid-row:1 / span 2;
+  }
+  .row-main{
+    grid-column:2;
+    grid-row:1;
+  }
+  .row-props{
+    display:contents;
+  }
+  .row-meta{
+    grid-column:2;
+    grid-row:2;
+    align-self:start;
+    display:flex;
+    flex-wrap:wrap;
+    gap:2px 12px;
+  }
+  .row-target{
+    grid-column:3;
+    grid-row:1 / span 2;
+    font-size:13px;
+    color:var(--sub);
+    padding-top:3px;
+    overflow-wrap:break-word;
+  }
+  .row-side{
+    grid-column:4;
+    grid-row:1 / span 2;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:4px;
+    padding-top:3px;
+  }
+  .target-prefix,
+  .deadline-prefix{
+    display:none;
+  }
+  .row-actions{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:2px;
+  }
+}
+.answer-link{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-weight:600;
+  font-size:15px;
+}
+.row-disabled{
+  color:var(--sub);
+  font-size:13px;
+  font-weight:600;
+}
+.answer-check{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:44px;
+  min-width:44px;
+  justify-content:flex-start;
+  cursor:pointer;
+  font-weight:600;
+  font-size:13px;
+}
+.answer-check input{
+  pointer-events:none;
+}
+.answer-check input:disabled + span{
+  color:var(--sub);
+}
+.report-link{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-size:12px;
+  color:var(--sub);
+}
+.inline-action{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-weight:600;
+  text-decoration:none;
+}
+.inline-action:hover,
+.inline-action:active{
+  text-decoration:underline;
+}
+.empty{
+  padding:24px 0;
+  border-bottom:1px solid var(--line);
+  display:grid;
+  gap:12px;
+  justify-items:start;
+}
+.fake-door{
+  padding:0;
+}
+.section-heading-row{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:0 0 16px;
+}
+.section-heading-row h2{
+  margin:0;
+}
+.status-label{
+  display:inline-block;
+  font-size:12px;
+  line-height:1.2;
+  font-weight:600;
+  color:var(--sub);
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:2px 6px;
+}
+.fake-door p{
+  margin-top:8px;
+}
+.rules{
+  padding:0;
+}
+.rules ul{
+  padding-left:20px;
+  margin-top:8px;
+}
+.rules li{
+  margin-bottom:6px;
+}
+.form-section{
+  background:var(--paper);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:32px 0;
+}
+.form-field{
+  margin-bottom:16px;
+}
+.form-field label,
+.check-group legend{
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:6px;
+}
+.form-field .note{
+  font-size:13px;
+  color:var(--sub);
+  margin-top:4px;
+}
+.form-field .error,
+.check-group .error{
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink);
+  border-left:2px solid var(--ink);
+  padding-left:8px;
+  margin-top:6px;
+}
+.form-field .error:empty,
+.check-group .error:empty{
+  display:none;
+}
+.check-group{
+  border:0;
+  margin:0 0 16px;
+  padding:0;
+}
+.check-group label{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  min-height:44px;
+  padding:8px 0;
+  font-weight:400;
+  font-size:15px;
+  line-height:1.5;
+  cursor:pointer;
+}
+.check-group input[type="checkbox"]{
+  flex-shrink:0;
+  margin-top:1px;
+}
+.check-item .error{
+  margin-top:0;
+  margin-bottom:8px;
+}
+.form-alert{
+  font-size:15px;
+  font-weight:600;
+  color:var(--ink);
+  border:2px solid var(--ink);
+  padding:10px 12px;
+  margin-bottom:16px;
+  background:var(--paper);
+}
+#application-result{
+  margin-top:24px;
+  border-top:1px solid var(--ink);
+  padding-top:20px;
+}
+#application-result .preview-heading{
+  font-size:17px;
+  font-weight:600;
+  margin:28px 0 12px;
+}
+#apply-text{
+  margin-top:10px;
+}
+#copy-btn{
+  margin-top:8px;
+}
+#copy-status{
+  font-size:13px;
+  color:var(--accent);
+  margin-left:8px;
+}
+#mailto-link{
+  margin-top:8px;
+}
+#preview-row{
+  border-top:1px solid var(--ink);
+}
+footer{
+  border-top:1px solid var(--line);
+  background:var(--paper);
+  padding:24px 0;
+}
+footer .container{
+  display:grid;
+  gap:8px;
+}
+footer p{
+  font-size:13px;
+  color:var(--sub);
+}
+footer a{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-size:15px;
+}
+@media (max-width:640px){
+  .row{
+    display:grid;
+    grid-template-columns:56px minmax(0,1fr);
+    column-gap:12px;
+  }
+  .row-minutes .figure{
+    font-size:28px;
+  }
+}
+@media (max-width:420px){
+  h1{font-size:24px}
+  .container{padding:0 12px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{
+    transition:none !important;
+    animation:none !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="header-brand">
+      <h1>アンケート交換所</h1>
+      <p class="subtitle">互いに答え合うアンケート掲示板</p>
+    </div>
+    <a class="button primary" href="#apply">掲載を申請する</a>
+  </div>
+</header>
+<main>
+  <section class="howto-section" aria-labelledby="flow-heading">
+    <div class="container howto">
+      <div class="flow">
+        <svg viewBox="0 0 380 192" role="img" aria-label="アンケート交換の循環図">
+          <defs>
+            <marker id="arrowSolid" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+            </marker>
+          </defs>
+          <rect x="44" y="66" width="56" height="64" fill="var(--ink)"/>
+          <line x1="54" y1="84" x2="90" y2="84" stroke="var(--paper)" stroke-width="2"/>
+          <line x1="54" y1="98" x2="90" y2="98" stroke="var(--paper)" stroke-width="2"/>
+          <line x1="54" y1="112" x2="80" y2="112" stroke="var(--paper)" stroke-width="2"/>
+          <rect x="280" y="66" width="56" height="64" fill="var(--paper)" stroke="var(--sub)" stroke-width="2"/>
+          <line x1="290" y1="84" x2="326" y2="84" stroke="var(--sub)" stroke-width="2"/>
+          <line x1="290" y1="98" x2="326" y2="98" stroke="var(--sub)" stroke-width="2"/>
+          <line x1="290" y1="112" x2="316" y2="112" stroke="var(--sub)" stroke-width="2"/>
+          <path d="M108,74 Q190,26 272,74" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrowSolid)"/>
+          <path d="M272,122 Q190,170 108,122" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrowSolid)"/>
+          <text x="72" y="54" text-anchor="middle" class="svg-num">①</text>
+          <text x="190" y="34" text-anchor="middle" class="svg-num">②</text>
+          <text x="308" y="54" text-anchor="middle" class="svg-num">③</text>
+          <text x="190" y="174" text-anchor="middle" class="svg-num">④</text>
+          <text x="72" y="148" text-anchor="middle" class="svg-label">あなた</text>
+          <text x="308" y="148" text-anchor="middle" class="svg-label">相手</text>
+        </svg>
+      </div>
+      <div class="howto-body">
+        <h2 id="flow-heading">使い方</h2>
+        <ol class="steps">
+          <li>①あなたのフォーム</li>
+          <li>②相手のアンケートに答える</li>
+          <li>③相手のフォーム</li>
+          <li>④あなたのフォームにも答えてもらえるかもしれません</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="board" class="board" aria-labelledby="board-heading">
+    <div class="container">
+      <h2 id="board-heading">掲示板</h2>
+      <div class="filters">
+        <div class="filter-row wide">
+          <label for="search">キーワード検索</label>
+          <input type="text" id="search" placeholder="題名・説明で絞り込み">
+        </div>
+        <div class="filter-row">
+          <label for="category-filter">用途</label>
+          <select id="category-filter">
+            <option value="すべて">すべて</option>
+            <option value="卒論・修論">卒論・修論</option>
+            <option value="授業課題">授業課題</option>
+            <option value="趣味・推し活">趣味・推し活</option>
+            <option value="仕事・副業">仕事・副業</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <label for="max-minutes-filter">所要時間</label>
+          <select id="max-minutes-filter">
+            <option value="すべて">すべて</option>
+            <option value="3">3分以内</option>
+            <option value="5">5分以内</option>
+            <option value="10">10分以内</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <label for="sort-filter">並び替え</label>
+          <select id="sort-filter">
+            <option value="deadline" selected>締切が近い順</option>
+            <option value="new">新着順</option>
+            <option value="short">短い順</option>
+          </select>
+        </div>
+        <div class="filter-row filter-toggle" id="hide-answered-row">
+          <label class="answer-check">
+            <input type="checkbox" id="hide-answered">
+            <span>回答済みを隠す</span>
+          </label>
+        </div>
+      </div>
+      <p class="answer-count" id="answered-count"></p>
+      <p class="sample-banner" id="sample-banner" hidden>現在は掲載イメージの見本を表示しています。実際の掲載が始まると、ここに回答できるアンケートが並びます。</p>
+      <div class="board-head" id="board-head" aria-hidden="true">
+        <span class="col-minutes">所要</span>
+        <span>題名・説明</span>
+        <span>対象</span>
+        <span>締切</span>
+      </div>
+      <div id="board-list"></div>
+    </div>
+  </section>
+
+  <section class="fake-door" aria-labelledby="priority-heading">
+    <div class="container">
+      <div class="section-heading-row">
+        <h2 id="priority-heading">優先掲載枠 1回¥300</h2>
+        <span class="status-label">準備中</span>
+      </div>
+      <p>提供を準備中です。希望を送っても料金は発生しません。</p>
+      <p><a class="inline-action" href="mailto:velvet-orbit-317@muse.ai?subject=%E5%84%AA%E5%85%88%E6%8E%B2%E8%BC%89%E5%B8%8C%E6%9C%9B%EF%BC%88%E6%BA%96%E5%82%99%E4%B8%AD%EF%BC%89&amp;body=%E5%B8%8C%E6%9C%9B%E5%86%85%E5%AE%B9%EF%BC%9A">優先掲載の希望を伝える→</a></p>
+    </div>
+  </section>
+
+  <section id="apply" class="form-section" aria-labelledby="apply-heading">
+    <div class="container">
+      <h2 id="apply-heading">掲載を申請する</h2>
+      <div id="form-alert" class="form-alert" role="alert" hidden></div>
+      <form id="apply-form" novalidate>
+        <div class="form-field" data-field="title">
+          <label for="title">題名（必須）</label>
+          <input id="title" name="title" type="text" maxlength="40" required>
+          <div class="error" id="title-error" hidden></div>
+        </div>
+        <div class="form-field" data-field="url">
+          <label for="url">フォームURL（必須）</label>
+          <input id="url" name="url" type="url" inputmode="url" required>
+          <p class="note" id="url-note" hidden>手動審査になります。</p>
+          <div class="error" id="url-error" hidden></div>
+        </div>
+        <div class="form-field" data-field="minutes">
+          <label for="minutes">所要時間（1〜30分・必須）</label>
+          <input id="minutes" name="minutes" type="number" min="1" max="30" step="1" required>
+          <div class="error" id="minutes-error" hidden></div>
+        </div>
+        <div class="form-field" data-field="category">
+          <label for="category">用途（必須）</label>
+          <select id="category" name="category" required>
+            <option value="">選択してください</option>
+            <option value="卒論・修論">卒論・修論</option>
+            <option value="授業課題">授業課題</option>
+            <option value="趣味・推し活">趣味・推し活</option>
+            <option value="仕事・副業">仕事・副業</option>
+            <option value="その他">その他</option>
+          </select>
+          <div class="error" id="category-error" hidden></div>
+        </div>
+        <div class="form-field" data-field="target">
+          <label for="target">対象（必須）</label>
+          <input id="target" name="target" type="text" maxlength="20" required>
+          <div class="error" id="target-error" hidden></div>
+        </div>
+        <div class="form-field" data-field="deadline">
+          <label for="deadline">締切（必須）</label>
+          <input id="deadline" name="deadline" type="date" required>
+          <div class="error" id="deadline-error" hidden></div>
+        </div>
+        <div class="form-field" data-field="description">
+          <label for="description">説明（任意）</label>
+          <textarea id="description" name="description" maxlength="120" rows="3"></textarea>
+          <div class="error" id="description-error" hidden></div>
+        </div>
+        <fieldset class="check-group" id="checks-group">
+          <legend>確認事項（必須）</legend>
+          <div class="check-item">
+            <label><input type="checkbox" id="check-noPersonal" name="noPersonal"><span>個人を特定する情報を集めていない</span></label>
+            <div class="error" id="noPersonal-error" hidden></div>
+          </div>
+          <div class="check-item">
+            <label><input type="checkbox" id="check-noReward" name="noReward"><span>謝礼の約束をしていない</span></label>
+            <div class="error" id="noReward-error" hidden></div>
+          </div>
+          <div class="check-item">
+            <label><input type="checkbox" id="check-agree" name="agree"><span>掲載ルールに同意する</span></label>
+            <div class="error" id="agree-error" hidden></div>
+          </div>
+        </fieldset>
+        <button type="submit" class="button primary">申請文を作成する</button>
+      </form>
+
+      <div id="application-result" hidden>
+        <h2>申請文プレビュー</h2>
+        <p>この内容をメールで送信します。メールアプリが開かない場合は、本文をコピーして velvet-orbit-317@muse.ai へ送ってください。</p>
+        <textarea id="apply-text" readonly rows="12"></textarea>
+        <div>
+          <button type="button" id="copy-btn" class="button secondary">本文をコピーする</button>
+          <span id="copy-status"></span>
+        </div>
+        <a id="mailto-link" class="button primary" href="#">メールで申請する</a>
+        <h3 class="preview-heading">掲載プレビュー</h3>
+        <div id="preview-row"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules" aria-labelledby="rules-heading">
+    <div class="container">
+      <h2 id="rules-heading">掲載ルール</h2>
+      <ul>
+        <li>個人を特定する情報（氏名・メール・学籍番号等）を集めるアンケートは掲載しない（フォームのメールアドレス収集・サインイン必須設定も個人特定に含む）</li>
+        <li>謝礼を約束するアンケートは掲載しない</li>
+        <li>勧誘・商材・成人向け・公序良俗に反するものは掲載しない</li>
+        <li>掲載は承認制で、内容により掲載しない場合がある</li>
+        <li>掲載期間は最長30日</li>
+        <li>交換で集めた回答は母集団が偏るため、卒論等での利用は指導教員に確認すること</li>
+        <li>回答のお返しは保証されません</li>
+        <li>運営はアンケート内容と回答結果を保証しない</li>
+        <li>回答先は各掲載者のフォームで、運営は回答を見ない</li>
+        <li>回答時に氏名等を聞かれたら答えず通報する</li>
+        <li>申請メールの送信者アドレスは掲載可否の連絡にのみ使う</li>
+        <li>通報・削除依頼は velvet-orbit-317@muse.ai（件名にアンケートID）。削除依頼は確認後7日以内を目安に対応する</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="container">
+    <div><a href="../index.html">無料ツール集へ戻る</a></div>
+    <div><a href="https://fairblue.github.io/">ポートフォリオ</a></div>
+    <p>入力内容はこのブラウザ内でのみ処理し、外部に送信しません（申請メールを送る場合を除く）。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+const LISTINGS = [
+  {
+    id: "sample-1",
+    title: "大学生の睡眠時間と朝食の関係",
+    category: "卒論・修論",
+    minutes: 3,
+    target: "大学生",
+    deadlineDaysFromToday: 14,
+    description: "朝食を食べる頻度と平均睡眠時間の関係を調べています。",
+    url: "",
+    sample: true,
+    createdDaysAgo: 7
+  },
+  {
+    id: "sample-2",
+    title: "推し活グッズの月予算",
+    category: "趣味・推し活",
+    minutes: 2,
+    target: "誰でも",
+    deadlineDaysFromToday: 10,
+    description: "推し関連グッズに使う月の金額を教えてください。",
+    url: "",
+    sample: true,
+    createdDaysAgo: 5
+  },
+  {
+    id: "sample-3",
+    title: "副業を始めたきっかけ",
+    category: "仕事・副業",
+    minutes: 5,
+    target: "社会人",
+    deadlineDaysFromToday: 21,
+    description: "副業を始めた理由や目的について。",
+    url: "",
+    sample: true,
+    createdDaysAgo: 3
+  }
+];
+
+function addDays(date, days) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+function isAllowedFormUrl(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    if (host === 'forms.gle') return true;
+    if (host === 'docs.google.com' && (u.pathname.startsWith('/forms/') || u.pathname === '/forms')) return true;
+    if (host === 'forms.office.com') return true;
+    return false;
+  } catch (e) {
+    return false;
+  }
+}
+
+function daysLeft(deadlineDate, today) {
+  const ms = deadlineDate - today;
+  return Math.ceil(ms / 86400000);
+}
+
+function validateApplication(input, today) {
+  const errors = {};
+  const title = (input.title || '').trim();
+  if (!title) {
+    errors.title = '題名を入力してください';
+  } else if (title.length < 4 || title.length > 40) {
+    errors.title = '4〜40文字で入力してください';
+  }
+
+  const url = (input.url || '').trim();
+  if (!url) {
+    errors.url = 'フォームURLを入力してください';
+  } else {
+    try {
+      const u = new URL(url);
+      if (u.protocol !== 'https:') {
+        errors.url = 'https のURLを入力してください';
+      }
+    } catch (e) {
+      errors.url = '有効なURLを入力してください';
+    }
+  }
+
+  const minutesRaw = (input.minutes || '').toString().trim();
+  const minutes = Number(minutesRaw);
+  if (!minutesRaw) {
+    errors.minutes = '所要時間を入力してください';
+  } else if (isNaN(minutes) || !Number.isInteger(minutes) || minutes < 1 || minutes > 30) {
+    errors.minutes = '1〜30分の整数で入力してください';
+  }
+
+  const categories = ['卒論・修論', '授業課題', '趣味・推し活', '仕事・副業', 'その他'];
+  if (!input.category || !categories.includes(input.category)) {
+    errors.category = '用途を選択してください';
+  }
+
+  const target = (input.target || '').trim();
+  if (!target) {
+    errors.target = '対象を入力してください';
+  } else if (target.length < 2 || target.length > 20) {
+    errors.target = '2〜20文字で入力してください';
+  }
+
+  const deadlineRaw = (input.deadline || '').trim();
+  if (!deadlineRaw) {
+    errors.deadline = '締切を入力してください';
+  } else {
+    const d = new Date(deadlineRaw + 'T00:00:00');
+    if (isNaN(d.getTime())) {
+      errors.deadline = '有効な日付を入力してください';
+    } else {
+      const diff = daysLeft(d, today);
+      if (diff < 1) {
+        errors.deadline = '締切は明日以降にしてください';
+      } else if (diff > 30) {
+        errors.deadline = '締切は30日以内にしてください';
+      }
+    }
+  }
+
+  const description = (input.description || '').trim();
+  if (description.length > 120) {
+    errors.description = '120文字以内で入力してください';
+  }
+
+  if (!input.checks) {
+    errors.noPersonal = '確認が必要です';
+    errors.noReward = '確認が必要です';
+    errors.agree = '確認が必要です';
+  } else {
+    if (!input.checks.noPersonal) errors.noPersonal = '個人を特定する情報を集めていないことを確認してください';
+    if (!input.checks.noReward) errors.noReward = '謝礼を約束していないことを確認してください';
+    if (!input.checks.agree) errors.agree = '掲載ルールに同意してください';
+  }
+
+  return {
+    ok: Object.keys(errors).length === 0,
+    errors: errors
+  };
+}
+
+function filterListings(listings, options) {
+  const opts = options || {};
+  const keyword = (opts.keyword || '').trim().toLowerCase();
+  const category = opts.category || 'すべて';
+  const maxMinutesRaw = opts.maxMinutes || 'すべて';
+  const hideAnswered = !!opts.hideAnswered;
+  const answeredIds = Array.isArray(opts.answeredIds) ? opts.answeredIds : [];
+  const today = opts.today || new Date();
+
+  return listings.filter(function(item) {
+    const deadlineDate = addDays(today, item.deadlineDaysFromToday);
+    if (daysLeft(deadlineDate, today) < 0) return false;
+
+    if (keyword) {
+      const haystack = (item.title + ' ' + (item.description || '')).toLowerCase();
+      if (!haystack.includes(keyword)) return false;
+    }
+
+    if (category !== 'すべて' && item.category !== category) return false;
+
+    if (maxMinutesRaw !== 'すべて') {
+      const max = parseInt(maxMinutesRaw, 10);
+      if (!isNaN(max) && item.minutes > max) return false;
+    }
+
+    if (hideAnswered && answeredIds.indexOf(item.id) !== -1) return false;
+
+    return true;
+  });
+}
+
+function sortListings(listings, mode) {
+  const arr = listings.slice();
+  if (mode === 'new') {
+    return arr.sort(function(a, b) { return a.createdDaysAgo - b.createdDaysAgo; });
+  }
+  if (mode === 'short') {
+    return arr.sort(function(a, b) { return a.minutes - b.minutes; });
+  }
+  return arr.sort(function(a, b) { return a.deadlineDaysFromToday - b.deadlineDaysFromToday; });
+}
+
+window.__surveyExchange = {
+  isAllowedFormUrl: isAllowedFormUrl,
+  validateApplication: validateApplication,
+  filterListings: filterListings,
+  sortListings: sortListings,
+  daysLeft: daysLeft,
+  LISTINGS: LISTINGS
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  const todayMidnight = new Date();
+  todayMidnight.setHours(0, 0, 0, 0);
+
+  // localStorage
+  function getAnsweredIds() {
+    try {
+      const raw = localStorage.getItem('survey-exchange-answered-v1');
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveAnsweredIds(ids) {
+    try {
+      localStorage.setItem('survey-exchange-answered-v1', JSON.stringify(ids));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function toggleAnswered(id) {
+    const ids = getAnsweredIds();
+    const idx = ids.indexOf(id);
+    if (idx === -1) {
+      ids.push(id);
+    } else {
+      ids.splice(idx, 1);
+    }
+    saveAnsweredIds(ids);
+  }
+
+  function updateAnsweredCount() {
+    const count = getAnsweredIds().length;
+    document.getElementById('answered-count').textContent =
+      'あなたが回答したアンケート：' + count + '件（このブラウザにのみ記録）';
+  }
+
+  // Filters state
+  const state = {
+    keyword: '',
+    category: 'すべて',
+    maxMinutes: 'すべて',
+    sortMode: 'deadline',
+    hideAnswered: false
+  };
+
+  const searchInput = document.getElementById('search');
+  const categorySelect = document.getElementById('category-filter');
+  const maxMinutesSelect = document.getElementById('max-minutes-filter');
+  const sortSelect = document.getElementById('sort-filter');
+  const hideAnsweredCheck = document.getElementById('hide-answered');
+  const hideAnsweredRow = document.getElementById('hide-answered-row');
+  const answeredCountEl = document.getElementById('answered-count');
+  const boardList = document.getElementById('board-list');
+  const boardHead = document.getElementById('board-head');
+  const sampleBanner = document.getElementById('sample-banner');
+
+  function createListingRow(item, options) {
+    const opts = options || {};
+    const today = opts.today || todayMidnight;
+    const answeredIds = opts.answeredIds || [];
+    const isPreview = !!opts.preview;
+
+    const row = document.createElement('article');
+    row.className = 'row';
+
+    const minuteBox = document.createElement('div');
+    minuteBox.className = 'row-minutes';
+    const numberSpan = document.createElement('span');
+    numberSpan.className = 'figure';
+    numberSpan.textContent = item.minutes;
+    const unitSpan = document.createElement('span');
+    unitSpan.className = 'unit';
+    unitSpan.textContent = '分';
+    minuteBox.append(numberSpan, unitSpan);
+    row.append(minuteBox);
+
+    const main = document.createElement('div');
+    main.className = 'row-main';
+
+    const titleLine = document.createElement('div');
+    titleLine.className = 'row-titleline';
+    const h = document.createElement('h3');
+    h.textContent = item.title;
+    titleLine.append(h);
+    if (item.sample) {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = '〔見本〕';
+      titleLine.append(tag);
+    }
+    main.append(titleLine);
+
+    if (item.description) {
+      const desc = document.createElement('p');
+      desc.className = 'row-desc';
+      desc.textContent = item.description;
+      main.append(desc);
+    }
+    row.append(main);
+
+    const props = document.createElement('div');
+    props.className = 'row-props';
+
+    const metaSpan = document.createElement('span');
+    metaSpan.className = 'row-meta';
+
+    const categorySpan = document.createElement('span');
+    categorySpan.className = 'row-category';
+    categorySpan.textContent = item.category;
+
+    const idSpan = document.createElement('span');
+    idSpan.className = 'row-id';
+    idSpan.textContent = isPreview ? 'ID：掲載時に付与' : 'ID：' + item.id;
+
+    metaSpan.append(categorySpan, idSpan);
+
+    const targetSpan = document.createElement('span');
+    targetSpan.className = 'row-target';
+    const targetPrefix = document.createElement('span');
+    targetPrefix.className = 'target-prefix';
+    targetPrefix.textContent = '対象：';
+    targetSpan.append(targetPrefix, document.createTextNode(item.target));
+
+    const deadlineSpan = document.createElement('span');
+    deadlineSpan.className = 'row-deadline';
+    const deadlineDate = addDays(today, item.deadlineDaysFromToday);
+    const m = deadlineDate.getMonth() + 1;
+    const d = deadlineDate.getDate();
+    const left = daysLeft(deadlineDate, today);
+    const deadlinePrefix = document.createElement('span');
+    deadlinePrefix.className = 'deadline-prefix';
+    deadlinePrefix.textContent = '締切 ';
+    deadlineSpan.append(deadlinePrefix, document.createTextNode(m + '/' + d + '（あと' + left + '日）'));
+
+    props.append(metaSpan, targetSpan);
+    row.append(props);
+
+    const side = document.createElement('div');
+    side.className = 'row-side';
+
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+
+    if (item.sample) {
+      const sampleNote = document.createElement('span');
+      sampleNote.className = 'row-disabled';
+      sampleNote.textContent = '見本のため回答できません';
+      actions.append(sampleNote);
+    } else {
+      if (item.url) {
+        const link = document.createElement('a');
+        link.className = 'answer-link';
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '回答する→';
+        actions.append(link);
+      }
+
+      const checkLabel = document.createElement('label');
+      checkLabel.className = 'answer-check';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.disabled = isPreview;
+      checkbox.checked = answeredIds.indexOf(item.id) !== -1;
+      if (!isPreview) {
+        checkbox.addEventListener('change', function() {
+          toggleAnswered(item.id);
+          updateAnsweredCount();
+          render();
+        });
+      }
+      const checkText = document.createElement('span');
+      checkText.textContent = '回答した';
+      checkLabel.append(checkbox, checkText);
+      actions.append(checkLabel);
+
+      if (!isPreview) {
+        const report = document.createElement('a');
+        report.className = 'report-link';
+        report.href = 'mailto:velvet-orbit-317@muse.ai?subject=' + encodeURIComponent('アンケートID:' + item.id);
+        report.textContent = '通報';
+        actions.append(report);
+      }
+    }
+
+    side.append(deadlineSpan, actions);
+    row.append(side);
+    return row;
+  }
+
+  function createEmptyState() {
+    const div = document.createElement('div');
+    div.className = 'empty';
+    const p = document.createElement('p');
+    p.textContent = 'いま条件に合うアンケートはありません。';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'button secondary';
+    btn.textContent = '絞り込みを解除する';
+    btn.addEventListener('click', resetFilters);
+    div.append(p, btn);
+    return div;
+  }
+
+  function resetFilters() {
+    state.keyword = '';
+    state.category = 'すべて';
+    state.maxMinutes = 'すべて';
+    state.sortMode = 'deadline';
+    state.hideAnswered = false;
+    searchInput.value = '';
+    categorySelect.value = 'すべて';
+    maxMinutesSelect.value = 'すべて';
+    sortSelect.value = 'deadline';
+    hideAnsweredCheck.checked = false;
+    render();
+  }
+
+  function render() {
+    const answeredIds = getAnsweredIds();
+    const filtered = filterListings(LISTINGS, {
+      keyword: state.keyword,
+      category: state.category,
+      maxMinutes: state.maxMinutes,
+      hideAnswered: state.hideAnswered,
+      answeredIds: answeredIds,
+      today: todayMidnight
+    });
+    const sorted = sortListings(filtered, state.sortMode);
+    const allSample = LISTINGS.length > 0 && LISTINGS.every(function(item) { return !!item.sample; });
+    sampleBanner.hidden = !allSample || sorted.length === 0;
+    hideAnsweredRow.hidden = allSample;
+    answeredCountEl.hidden = allSample;
+    boardHead.hidden = sorted.length === 0;
+    boardList.replaceChildren();
+    if (sorted.length === 0) {
+      boardList.append(createEmptyState());
+    } else {
+      sorted.forEach(function(item) {
+        boardList.append(createListingRow(item, { today: todayMidnight, answeredIds: answeredIds }));
+      });
+    }
+  }
+
+  searchInput.addEventListener('input', function() {
+    state.keyword = searchInput.value;
+    render();
+  });
+
+  categorySelect.addEventListener('change', function() {
+    state.category = categorySelect.value;
+    render();
+  });
+
+  maxMinutesSelect.addEventListener('change', function() {
+    state.maxMinutes = maxMinutesSelect.value;
+    render();
+  });
+
+  sortSelect.addEventListener('change', function() {
+    state.sortMode = sortSelect.value;
+    render();
+  });
+
+  hideAnsweredCheck.addEventListener('change', function() {
+    state.hideAnswered = hideAnsweredCheck.checked;
+    render();
+  });
+
+  updateAnsweredCount();
+  render();
+
+  // Application form
+  const form = document.getElementById('apply-form');
+  const formAlert = document.getElementById('form-alert');
+  const applicationResult = document.getElementById('application-result');
+  const applyText = document.getElementById('apply-text');
+  const copyBtn = document.getElementById('copy-btn');
+  const copyStatus = document.getElementById('copy-status');
+  const mailtoLink = document.getElementById('mailto-link');
+  const previewRow = document.getElementById('preview-row');
+
+  const deadlineInput = document.getElementById('deadline');
+  deadlineInput.min = toDateInputValue(addDays(todayMidnight, 1));
+  deadlineInput.max = toDateInputValue(addDays(todayMidnight, 30));
+
+  function toDateInputValue(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+
+  const fieldElements = {
+    title: document.getElementById('title'),
+    url: document.getElementById('url'),
+    minutes: document.getElementById('minutes'),
+    category: document.getElementById('category'),
+    target: document.getElementById('target'),
+    deadline: document.getElementById('deadline'),
+    description: document.getElementById('description'),
+    noPersonal: document.getElementById('check-noPersonal'),
+    noReward: document.getElementById('check-noReward'),
+    agree: document.getElementById('check-agree')
+  };
+
+  const errorElements = {
+    title: document.getElementById('title-error'),
+    url: document.getElementById('url-error'),
+    minutes: document.getElementById('minutes-error'),
+    category: document.getElementById('category-error'),
+    target: document.getElementById('target-error'),
+    deadline: document.getElementById('deadline-error'),
+    description: document.getElementById('description-error'),
+    noPersonal: document.getElementById('noPersonal-error'),
+    noReward: document.getElementById('noReward-error'),
+    agree: document.getElementById('agree-error')
+  };
+
+  function getFormInput() {
+    return {
+      title: document.getElementById('title').value,
+      url: document.getElementById('url').value.trim(),
+      minutes: document.getElementById('minutes').value.trim(),
+      category: document.getElementById('category').value,
+      target: document.getElementById('target').value.trim(),
+      deadline: document.getElementById('deadline').value,
+      description: document.getElementById('description').value.trim(),
+      checks: {
+        noPersonal: document.getElementById('check-noPersonal').checked,
+        noReward: document.getElementById('check-noReward').checked,
+        agree: document.getElementById('check-agree').checked
+      }
+    };
+  }
+
+  function clearAllErrors() {
+    Object.keys(errorElements).forEach(function(key) {
+      errorElements[key].hidden = true;
+      errorElements[key].textContent = '';
+    });
+    Object.keys(fieldElements).forEach(function(key) {
+      fieldElements[key].removeAttribute('aria-invalid');
+      fieldElements[key].removeAttribute('aria-describedby');
+    });
+  }
+
+  function clearFieldError(fieldName) {
+    const errorEl = errorElements[fieldName];
+    if (errorEl) {
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+    }
+    const inputEl = fieldElements[fieldName];
+    if (inputEl) {
+      inputEl.removeAttribute('aria-invalid');
+      inputEl.removeAttribute('aria-describedby');
+    }
+  }
+
+  function showFieldError(fieldName, message) {
+    if (fieldName === 'noPersonal' || fieldName === 'noReward' || fieldName === 'agree') {
+      message = '掲載には、この項目の確認が必要です。';
+    }
+    const errorEl = errorElements[fieldName];
+    if (errorEl) {
+      errorEl.textContent = '× ' + message;
+      errorEl.hidden = false;
+    }
+    const inputEl = fieldElements[fieldName];
+    if (inputEl) {
+      inputEl.setAttribute('aria-invalid', 'true');
+      inputEl.setAttribute('aria-describedby', errorEl ? errorEl.id : '');
+    }
+    return !!errorEl;
+  }
+
+  function validateField(fieldName) {
+    const input = getFormInput();
+    const result = validateApplication(input, todayMidnight);
+
+    if (result.errors[fieldName]) {
+      showFieldError(fieldName, result.errors[fieldName]);
+    } else {
+      clearFieldError(fieldName);
+    }
+  }
+
+  function updateUrlNote() {
+    const url = document.getElementById('url').value.trim();
+    const note = document.getElementById('url-note');
+    let show = false;
+    if (url) {
+      try {
+        const u = new URL(url);
+        if (u.protocol === 'https:' && !isAllowedFormUrl(url)) {
+          show = true;
+        }
+      } catch (e) {
+        show = false;
+      }
+    }
+    note.hidden = !show;
+  }
+
+  document.getElementById('url').addEventListener('input', updateUrlNote);
+
+  ['title', 'url', 'minutes', 'category', 'target', 'deadline', 'description'].forEach(function(fieldName) {
+    const el = document.getElementById(fieldName);
+    if (!el) return;
+    const eventType = fieldName === 'category' ? 'change' : 'blur';
+    el.addEventListener(eventType, function() {
+      validateField(fieldName);
+    });
+  });
+
+  ['noPersonal', 'noReward', 'agree'].forEach(function(fieldName) {
+    fieldElements[fieldName].addEventListener('change', function() {
+      validateField(fieldName);
+    });
+  });
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const input = getFormInput();
+    const result = validateApplication(input, todayMidnight);
+
+    clearAllErrors();
+    formAlert.hidden = true;
+
+    if (!result.ok) {
+      applicationResult.hidden = true;
+      applyText.value = '';
+      mailtoLink.href = '#';
+      previewRow.replaceChildren();
+      copyStatus.textContent = '';
+
+      let displayedCount = 0;
+      Object.keys(result.errors).forEach(function(key) {
+        if (showFieldError(key, result.errors[key])) {
+          displayedCount++;
+        }
+      });
+
+      formAlert.textContent = '入力エラーが' + displayedCount + '件あります。';
+      formAlert.hidden = false;
+
+      const order = ['title', 'url', 'minutes', 'category', 'target', 'deadline', 'description', 'noPersonal', 'noReward', 'agree'];
+      for (var i = 0; i < order.length; i++) {
+        var k = order[i];
+        if (result.errors[k]) {
+          fieldElements[k].focus();
+          break;
+        }
+      }
+      return;
+    }
+
+    generateApplication(input);
+  });
+
+  function generateApplication(input) {
+    const deadlineDate = new Date(input.deadline + 'T00:00:00');
+    const m = deadlineDate.getMonth() + 1;
+    const d = deadlineDate.getDate();
+    const deadlineDisplay = m + '/' + d;
+    const description = input.description || 'なし';
+    const text = '【アンケート掲載申請】\n' +
+      '題名：' + input.title + '\n' +
+      'フォームURL：' + input.url + '\n' +
+      '所要時間：' + input.minutes + '分\n' +
+      '用途：' + input.category + '\n' +
+      '対象：' + input.target + '\n' +
+      '締切：' + deadlineDisplay + ' (' + input.deadline + ')\n' +
+      '説明：' + description + '\n' +
+      '確認事項：\n' +
+      '- 個人を特定する情報を集めていない\n' +
+      '- 謝礼の約束をしていない\n' +
+      '- 掲載ルールに同意する';
+
+    applyText.value = text;
+
+    const subject = input.title;
+    const body = text;
+    mailtoLink.href = 'mailto:velvet-orbit-317@muse.ai?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+
+    const previewItem = {
+      id: 'preview',
+      title: input.title,
+      category: input.category,
+      minutes: Number(input.minutes),
+      target: input.target,
+      deadlineDaysFromToday: daysLeft(deadlineDate, todayMidnight),
+      description: input.description || '',
+      url: input.url,
+      sample: false,
+      createdDaysAgo: 0
+    };
+
+    previewRow.replaceChildren();
+    previewRow.append(createListingRow(previewItem, {
+      today: todayMidnight,
+      answeredIds: [],
+      preview: true
+    }));
+
+    applicationResult.hidden = false;
+    formAlert.hidden = true;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    applicationResult.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  copyBtn.addEventListener('click', function() {
+    copyStatus.textContent = '';
+    applyText.select();
+    applyText.setSelectionRange(0, 999999);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(applyText.value).then(function() {
+          copyStatus.textContent = 'コピーしました';
+        }, function() {
+          fallbackCopy();
+        });
+      } else {
+        fallbackCopy();
+      }
+    } catch (e) {
+      fallbackCopy();
+    }
+  });
+
+  function fallbackCopy() {
+    try {
+      const ok = document.execCommand('copy');
+      if (ok) {
+        copyStatus.textContent = 'コピーしました';
+      } else {
+        copyStatus.textContent = 'コピーに失敗しました。手動で選択してコピーしてください。';
+      }
+    } catch (e) {
+      copyStatus.textContent = 'コピーに失敗しました。手動で選択してコピーしてください。';
+    }
+  }
+});
+
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
