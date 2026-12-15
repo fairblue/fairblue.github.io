@@ -1,0 +1,3079 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>こたえメモ｜質問を聞くと、準備した答えの要点が出る練習ツール（練習・会議用）</title>
+  <meta name="description" content="こたえメモは、質問を聞くと準備した答えの要点が出る練習ツール（練習・会議用）です。面接練習・模擬面接、会議・発表の想定問答をリアルタイム文字起こしとキーワード検索で即時表示し、結論→経験→工夫→締めの骨子を大きな文字で確認できます。">
+  <meta property="og:title" content="こたえメモ｜練習・会議用 想定問答カンペ">
+  <meta property="og:description" content="質問を聞くと、準備した答えの要点が出る練習ツール。面接練習・模擬面接、会議・発表の想定問答を音声文字起こし・手入力から即時マッチング表示します。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://fairblue.github.io/tools/kanpe-practice/og.png">
+  <style>
+    :root {
+      --bg-page: #f7f9fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f6;
+      --border: #d5dde0;
+      --border-strong: #94a3a8;
+      --text-primary: #141c1f;
+      --text-secondary: #425257;
+      --text-muted: #5d6e74;
+      --accent: #0f6b6e;
+      --accent-hover: #0b5255;
+      --accent-soft: #e6f3f3;
+      --accent-border: #9fd0d2;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --danger-border: #f5c2be;
+      --focus-ring: #0f6b6e;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(20, 28, 31, 0.06);
+      --shadow-md: 0 6px 24px rgba(20, 28, 31, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      inset-inline-start: 16px;
+      inset-block-start: -64px;
+      z-index: 100;
+      padding: 8px 16px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .skip-link:focus {
+      inset-block-start: 16px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: 1.375rem;
+      line-height: 1.3;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .purpose-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .purpose-notice {
+      margin: 0;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border-inline-start: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* Main Layout */
+    .workspace {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .column-primary,
+    .column-secondary {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    /* Cards / Panels */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-block-end: 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .panel-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.25;
+      text-decoration: none;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--text-secondary);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-subtle {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      background: #d5ebeb;
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fde2e0;
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.875rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-block-end: 16px;
+    }
+
+    .field:last-child {
+      margin-block-end: 0;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .field-hint {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .field-error {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      padding: 10px 12px;
+      min-height: 44px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    input:user-invalid,
+    textarea:user-invalid,
+    [aria-invalid="true"] {
+      border-color: var(--danger);
+      background-color: var(--danger-soft);
+    }
+
+    /* Status Banners */
+    .notice-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-block-end: 16px;
+    }
+
+    .notice-box.is-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+    }
+
+    .notice-box.is-error {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    /* Speech Recognition Panel */
+    .speech-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-block-end: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.is-recording {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border-color: var(--accent);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-pill.is-recording .status-dot {
+      background: var(--accent);
+    }
+
+    .transcript-box {
+      display: grid;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-block-end: 16px;
+      min-height: 76px;
+    }
+
+    .transcript-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .transcript-final {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .transcript-interim {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+      font-style: italic;
+      word-break: break-word;
+    }
+
+    /* Large Outline Display (Hero Crib Sheet) */
+    .outline-hero {
+      border-top: 4px solid var(--accent);
+    }
+
+    .matched-question-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-block-end: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-block-end: 20px;
+    }
+
+    .matched-question-title {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .outline-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .outline-step {
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border-inline-start: 4px solid var(--accent);
+    }
+
+    .outline-step-label {
+      display: inline-block;
+      margin-block-end: 6px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      letter-spacing: 0.04em;
+    }
+
+    .outline-step-text {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+      line-height: 1.55;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .outline-step-text.is-empty {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 1.0625rem;
+    }
+
+    .outline-memo {
+      margin-block-start: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+
+    .outline-memo-label {
+      margin: 0 0 6px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .outline-memo-text {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .outline-hidden-cover {
+      padding: 32px 20px;
+      text-align: center;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+    }
+
+    /* Candidate List (#2, #3) */
+    .candidates-section {
+      margin-block-start: 20px;
+      padding-block-start: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .candidates-heading {
+      margin: 0 0 10px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .candidate-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .candidate-btn {
+      width: 100%;
+      text-align: start;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .candidate-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+    }
+
+    .candidate-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .candidate-q {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .candidate-score {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* AI Result Box */
+    .ai-output-card {
+      margin-block-start: 20px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .ai-output-card h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--accent-hover);
+    }
+
+    .ai-outline-list {
+      margin: 0 0 12px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .ai-outline-list li {
+      background: var(--bg-surface);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.9375rem;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      gap: 4px;
+      margin-block-end: 20px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent-hover);
+      border-bottom-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    /* Q&A List */
+    .qa-list {
+      list-style: none;
+      margin: 16px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .qa-item {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      display: grid;
+      gap: 8px;
+    }
+
+    .qa-item-q {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .qa-item-keywords {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kw-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .qa-item-preview {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    /* Editor Form */
+    .qa-form-box {
+      padding: 16px;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      margin-block-end: 16px;
+    }
+
+    .qa-form-box h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    fieldset.outline-fieldset {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin: 0 0 16px;
+      background: var(--bg-surface);
+    }
+
+    fieldset.outline-fieldset legend {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      padding: 0 6px;
+    }
+
+    /* Practice Mode */
+    .practice-question-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      margin-block-end: 16px;
+    }
+
+    .practice-question-label {
+      margin: 0 0 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+    }
+
+    .practice-question-text {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      letter-spacing: 0.04em;
+      margin: 8px 0 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-block-end: 16px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-item {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      display: grid;
+      gap: 6px;
+    }
+
+    .history-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .history-q {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+
+    .history-note {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Settings & Pro Card */
+    .settings-section {
+      padding-block-end: 20px;
+      margin-block-end: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-section:last-child {
+      padding-block-end: 0;
+      margin-block-end: 0;
+      border-bottom: none;
+    }
+
+    .settings-section h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .password-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .password-row input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .pro-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .pro-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--accent-hover);
+    }
+
+    .pro-card p {
+      margin: 0 0 12px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .pro-feature-list {
+      margin: 0 0 14px;
+      padding-inline-start: 20px;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+    }
+
+    /* Native Modal Dialog */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      max-width: 520px;
+      width: calc(100% - 32px);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    dialog[open] {
+      display: block;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(20, 28, 31, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-inner {
+      padding: 24px;
+    }
+
+    .dialog-title {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      line-height: 1.35;
+    }
+
+    .dialog-lead {
+      margin: 0 0 16px;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+    }
+
+    .dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-block-start: 20px;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 24px 32px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      font-size: 0.9375rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 16px;
+      }
+
+      .header-inner {
+        padding: 16px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .site-footer {
+        padding: 16px 16px 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .site-title {
+        font-size: 1.1875rem;
+      }
+
+      .outline-step {
+        padding: 14px;
+      }
+
+      .password-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-heading" class="skip-link">メインコンテンツへ移動</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <h1 id="main-heading" class="site-title" tabindex="-1">こたえメモ</h1>
+          <span class="purpose-badge">練習・会議用 想定問答カンペ</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="header-pro-btn" class="btn btn-subtle btn-sm">Pro版（月額480円・準備中）</button>
+        </div>
+      </div>
+      <p class="purpose-notice">
+        面接練習・模擬面接、会議・発表の想定問答用です。実際の選考での使用を想定していません。データはすべてお使いのブラウザ内（localStorage）に保存されます。
+      </p>
+    </div>
+  </header>
+
+  <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="live-alert" class="visually-hidden" role="alert" aria-atomic="true"></div>
+
+  <main class="workspace">
+    <!-- Left / Primary Column: Question Input & Large Outline Display -->
+    <div class="column-primary">
+      <!-- Speech & Question Input Panel -->
+      <section class="panel" aria-labelledby="input-panel-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="input-panel-title" class="panel-title">質問入力・リアルタイム文字起こし</h2>
+            <p class="panel-subtitle">音声認識はChrome前提（Web Speech API使用）。非対応環境や静かな場所では下の入力欄に手入力できます。</p>
+          </div>
+          <span id="speech-status-pill" class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="speech-status-text">待機中</span>
+          </span>
+        </div>
+
+        <div id="speech-fallback-notice" class="notice-box" hidden></div>
+        <div id="speech-error-notice" class="notice-box is-error" role="alert" hidden></div>
+
+        <div class="speech-status-row">
+          <div class="btn-row">
+            <button type="button" id="speech-toggle-btn" class="btn btn-primary" aria-pressed="false">音声認識を開始</button>
+            <button type="button" id="speech-clear-btn" class="btn">入力をクリア</button>
+            <button type="button" id="ai-generate-btn" class="btn btn-subtle" hidden>AI骨子候補を生成</button>
+          </div>
+        </div>
+
+        <div class="transcript-box" aria-label="文字起こし表示エリア">
+          <div>
+            <div class="transcript-label">確定テキスト</div>
+            <p id="transcript-final" class="transcript-final">（まだ音声入力はありません）</p>
+          </div>
+          <div>
+            <div class="transcript-label">暫定テキスト（認識中）</div>
+            <p id="transcript-interim" class="transcript-interim">（待機中）</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="query-input">質問文（手入力・編集で即時マッチング）</label>
+          <p id="query-input-hint" class="field-hint">文字起こし結果が自動で反映されます。直接入力や編集をすると即座に想定問答を検索します。</p>
+          <textarea
+            id="query-input"
+            name="query"
+            rows="2"
+            aria-describedby="query-input-hint"
+            placeholder="例: 学生時代に力を入れたことを教えてください"
+          ></textarea>
+        </div>
+
+        <div id="ai-status-box" class="notice-box" hidden></div>
+        <div id="ai-output-card" class="ai-output-card" hidden>
+          <h3>AI回答骨子候補（Gemini生成）</h3>
+          <ul id="ai-outline-list" class="ai-outline-list" role="list"></ul>
+          <div class="btn-row">
+            <button type="button" id="ai-save-qa-btn" class="btn btn-primary btn-sm">この候補を想定問答に追加</button>
+            <button type="button" id="ai-dismiss-btn" class="btn btn-sm">候補を閉じる</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Large Matched Outline Display Panel -->
+      <section class="panel outline-hero" aria-labelledby="outline-panel-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="outline-panel-title" class="panel-title">回答の骨子表示</h2>
+            <p class="panel-subtitle">結論 → 経験 → 工夫 → 締め の順で要点を大きく表示します。</p>
+          </div>
+          <button type="button" id="toggle-outline-mask-btn" class="btn btn-sm" aria-pressed="false">骨子を一時的に隠す</button>
+        </div>
+
+        <div id="outline-display-container">
+          <div class="empty-state">
+            質問を入力するか音声認識を開始すると、最も関連性の高い想定問答の骨子をここに大きく表示します。右側の「想定問答」一覧から選んで表示することもできます。
+          </div>
+        </div>
+
+        <div id="candidates-section" class="candidates-section" hidden>
+          <h3 class="candidates-heading">その他の候補（クリックで骨子を切替）</h3>
+          <ul id="candidate-list" class="candidate-list" role="list"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right / Secondary Column: Tabs for Q&A Manager, Practice Mode, Settings -->
+    <aside class="column-secondary" aria-label="想定問答管理・練習モード・設定">
+      <div class="panel">
+        <div class="tabs-bar" role="tablist" aria-label="ツール切替">
+          <button type="button" role="tab" id="tab-qa" class="tab-btn" aria-selected="true" aria-controls="panel-qa" tabindex="0">想定問答</button>
+          <button type="button" role="tab" id="tab-practice" class="tab-btn" aria-selected="false" aria-controls="panel-practice" tabindex="-1">練習モード</button>
+          <button type="button" role="tab" id="tab-settings" class="tab-btn" aria-selected="false" aria-controls="panel-settings" tabindex="-1">AI・設定</button>
+        </div>
+
+        <!-- Tab 1: Q&A CRUD & Export/Import -->
+        <section id="panel-qa" class="tab-panel" role="tabpanel" aria-labelledby="tab-qa">
+          <div class="panel-header">
+            <h2 class="panel-title">想定問答リスト（<span id="qa-count">0</span>件）</h2>
+            <button type="button" id="open-new-qa-btn" class="btn btn-primary btn-sm">新規追加</button>
+          </div>
+
+          <div id="qa-feedback" class="notice-box" hidden></div>
+
+          <!-- Q&A Create / Edit Form -->
+          <div id="qa-form-box" class="qa-form-box" hidden>
+            <h3 id="qa-form-heading">想定問答を新規登録</h3>
+            <form id="qa-form" novalidate>
+              <input type="hidden" id="qa-id" name="id" value="">
+
+              <div class="field">
+                <label for="qa-question">想定質問（必須）</label>
+                <input type="text" id="qa-question" name="question" required placeholder="例: 志望動機を教えてください">
+                <p id="qa-question-error" class="field-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="qa-keywords">キーワード（カンマ区切り）</label>
+                <p id="qa-keywords-hint" class="field-hint">マッチング精度を高める語句を「,」または「、」区切りで入力します。</p>
+                <input type="text" id="qa-keywords" name="keywords" aria-describedby="qa-keywords-hint" placeholder="例: 志望動機, 入社理由, なぜ御社">
+              </div>
+
+              <fieldset class="outline-fieldset">
+                <legend>回答の骨子（結論 → 経験 → 工夫 → 締め）</legend>
+                <div class="field">
+                  <label for="qa-conclusion">1. 結論</label>
+                  <textarea id="qa-conclusion" name="conclusion" rows="2" placeholder="最初に伝えたい要点・答え"></textarea>
+                </div>
+                <div class="field">
+                  <label for="qa-experience">2. 経験</label>
+                  <textarea id="qa-experience" name="experience" rows="2" placeholder="裏付けとなる具体的なエピソード・背景"></textarea>
+                </div>
+                <div class="field">
+                  <label for="qa-ingenuity">3. 工夫</label>
+                  <textarea id="qa-ingenuity" name="ingenuity" rows="2" placeholder="課題に対して自分が考えた行動や改善"></textarea>
+                </div>
+                <div class="field">
+                  <label for="qa-closing">4. 締め</label>
+                  <textarea id="qa-closing" name="closing" rows="2" placeholder="学び・今後にどう活かすかの結び"></textarea>
+                </div>
+              </fieldset>
+
+              <div class="field">
+                <label for="qa-answer">回答メモ（自由記述・任意）</label>
+                <textarea id="qa-answer" name="answer" rows="3" placeholder="補足データや言い回しメモなど"></textarea>
+              </div>
+
+              <div class="btn-row">
+                <button type="submit" id="qa-save-btn" class="btn btn-primary">保存する</button>
+                <button type="button" id="qa-cancel-btn" class="btn">キャンセル</button>
+              </div>
+            </form>
+          </div>
+
+          <search>
+            <div class="field">
+              <label for="qa-filter-input">リスト内を絞り込み</label>
+              <input type="search" id="qa-filter-input" name="filter" placeholder="質問やキーワードで絞り込み">
+            </div>
+          </search>
+
+          <div class="btn-row">
+            <button type="button" id="export-json-btn" class="btn btn-sm">JSONエクスポート</button>
+            <button type="button" id="import-json-trigger" class="btn btn-sm">JSONインポート</button>
+            <input type="file" id="import-json-input" accept="application/json,.json" class="visually-hidden" aria-label="インポートするJSONファイルを選択">
+          </div>
+
+          <ul id="qa-list" class="qa-list" role="list"></ul>
+        </section>
+
+        <!-- Tab 2: Practice Mode -->
+        <section id="panel-practice" class="tab-panel" role="tabpanel" aria-labelledby="tab-practice" hidden>
+          <div class="panel-header">
+            <h2 class="panel-title">模擬練習モード</h2>
+            <button type="button" id="practice-random-btn" class="btn btn-primary btn-sm">ランダム出題</button>
+          </div>
+
+          <div class="practice-question-box">
+            <p class="practice-question-label">出題中の質問</p>
+            <p id="practice-current-question" class="practice-question-text">「ランダム出題」を押すと、登録済みの想定問答から1件出題され、左側の骨子表示と連動します。</p>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="practice-hide-outline-cb" name="hideOutline">
+            <label for="practice-hide-outline-cb">出題中は左側の骨子を隠して練習する</label>
+          </div>
+
+          <div>
+            <div class="transcript-label">回答時間タイマー</div>
+            <div id="practice-timer-display" class="timer-display" aria-live="off">00:00</div>
+            <div class="btn-row">
+              <button type="button" id="practice-start-btn" class="btn btn-primary btn-sm">計測開始</button>
+              <button type="button" id="practice-stop-save-btn" class="btn btn-subtle btn-sm" disabled>終了して履歴に保存</button>
+              <button type="button" id="practice-reset-btn" class="btn btn-sm">リセット</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-block-start: 16px;">
+            <label for="practice-answer-note">回答メモ / 振り返り（文字起こし取り込み可）</label>
+            <textarea id="practice-answer-note" name="practiceNote" rows="3" placeholder="話した内容や改善点を記録します"></textarea>
+            <div class="btn-row">
+              <button type="button" id="practice-pull-transcript-btn" class="btn btn-sm">文字起こしをメモに取り込む</button>
+            </div>
+          </div>
+
+          <div id="practice-feedback" class="notice-box" hidden></div>
+
+          <div class="panel-header" style="margin-block-start: 20px;">
+            <h3 class="panel-title">振り返り履歴（<span id="history-count">0</span>件）</h3>
+            <button type="button" id="history-clear-all-btn" class="btn btn-danger btn-sm">履歴を全削除</button>
+          </div>
+          <ul id="history-list" class="history-list" role="list"></ul>
+        </section>
+
+        <!-- Tab 3: AI BYOK & Pro Fake Door -->
+        <section id="panel-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+          <div class="settings-section">
+            <h3>AI回答骨子生成（任意・ご自身のAPIキー）</h3>
+            <p class="field-hint" style="margin-block-end: 12px;">
+              ご自身のGemini APIキーを設定すると、入力中の質問文から「結論→経験→工夫→締め」の骨子候補を生成できます。キー未設定でも音声認識・マッチング・練習モードなどの中核機能はすべて利用できます。
+            </p>
+            <div class="notice-box">
+              保存先: お使いのブラウザの localStorage のみ<br>
+              送信先: Google Generative Language API（<code>generativelanguage.googleapis.com</code> / ヘッダー <code>x-goog-api-key</code> で送信）
+            </div>
+
+            <form id="api-key-form" novalidate>
+              <div class="field">
+                <label for="gemini-api-key-input">Gemini APIキー</label>
+                <div class="password-row">
+                  <input
+                    type="password"
+                    id="gemini-api-key-input"
+                    name="apiKey"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="AIza..."
+                  >
+                  <button type="button" id="toggle-api-key-visibility" class="btn btn-sm" aria-pressed="false">表示</button>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary btn-sm">キーを保存</button>
+                <button type="button" id="delete-api-key-btn" class="btn btn-danger btn-sm">キーを削除</button>
+              </div>
+            </form>
+            <div id="api-key-feedback" class="notice-box" style="margin-block-start: 12px;" hidden></div>
+          </div>
+
+          <div class="settings-section">
+            <div class="pro-card">
+              <h3>Pro版のご案内（月額480円・想定 / 準備中）</h3>
+              <p>現在は無料MVP版（ローカル保存）のみ提供しています。Pro版は準備中のため、実際の課金は発生しません。</p>
+              <ul class="pro-feature-list">
+                <li>想定問答のクラウド同期（PC・スマホ間で自動共有）</li>
+                <li>AI回答骨子生成の内蔵（APIキー設定不要）</li>
+                <li>練習履歴の分析（回答時間の推移・キーワード傾向の可視化）</li>
+              </ul>
+              <button type="button" id="settings-pro-btn" class="btn btn-primary btn-sm">Pro版の詳細・興味登録（準備中）</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>データ管理</h3>
+            <p class="field-hint" style="margin-block-end: 10px;">
+              サンプル想定問答（5件）は初回訪問時のみ自動投入されます。すべて削除した場合は再読み込みしても再投入されません。
+            </p>
+            <button type="button" id="restore-samples-btn" class="btn btn-sm">サンプル想定問答5件を追加する</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    こたえメモ（練習・会議用） — 面接練習・模擬面接、会議・発表の想定問答整理ツール（実際の選考での不正利用を想定した機能はありません）。
+  </footer>
+
+  <!-- Native Modal Dialog for Pro Fake Door -->
+  <dialog id="pro-dialog" closedby="any" aria-labelledby="pro-dialog-title">
+    <div class="dialog-inner">
+      <h1 id="pro-dialog-title" class="dialog-title">Pro版（月額480円・想定）は現在準備中です</h1>
+      <p class="dialog-lead">
+        ご関心をお寄せいただきありがとうございます。Pro版は現在開発検討・準備中のため、決済や課金は一切発生しません。
+      </p>
+      <p style="margin: 0 0 8px; font-weight: 700; font-size: 0.9375rem;">Pro版で予定している機能（準備中）</p>
+      <ul class="pro-feature-list">
+        <li>想定問答のクラウド同期（複数端末での編集・閲覧）</li>
+        <li>AI回答骨子生成の内蔵（APIキー入力なしで骨子案を作成）</li>
+        <li>練習履歴の分析（回答時間の目標管理・振り返りサマリー）</li>
+      </ul>
+      <div id="pro-interest-status" class="notice-box is-accent" style="margin-block-end: 0;"></div>
+      <div class="dialog-actions">
+        <button type="button" id="pro-register-interest-btn" class="btn btn-primary" autofocus>興味ありを登録（無料・準備中）</button>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn">閉じる</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Core Pure Functions (Node-importable via vm / module.exports) -->
+  <script id="kanpe-core">
+    (function (root) {
+      'use strict';
+
+      var DEFAULT_SAMPLE_QA = [
+        {
+          id: 'sample-1',
+          question: '自己紹介をお願いします',
+          keywords: ['自己紹介', 'プロフィール', '経歴', '名前', '出身', '簡単に'],
+          outline: {
+            conclusion: '氏名・現在の所属（または担当領域）と、強みとなる専門テーマを一言で伝える',
+            experience: 'これまで取り組んできた主な研究・プロジェクト・業務の概要を30秒程度で示す',
+            ingenuity: '周囲と協力しながら成果を出すために意識してきた役割や進め方を添える',
+            closing: '本日はお時間をいただきありがとうございます、という挨拶で明るく結ぶ'
+          },
+          answer: '1分以内を目安に、結論ファーストで簡潔に話す。'
+        },
+        {
+          id: 'sample-2',
+          question: '志望動機を教えてください',
+          keywords: ['志望動機', '入社理由', 'なぜ弊社', 'なぜ御社', '応募理由', '興味'],
+          outline: {
+            conclusion: '貴社の事業・サービスで実現したい価値と、自分が貢献できる領域を端的に述べる',
+            experience: 'その領域に関心を持った原体験（学習・インターン・前職での課題意識）を語る',
+            ingenuity: '他社比較や説明会・記事調査を通じて見つけた貴社ならではの強みと接点を示す',
+            closing: '入社後にまず取り組みたいテーマと中長期的な貢献意欲で締める'
+          },
+          answer: '「なぜこの業界か」「なぜこの会社か」の2段構成を意識する。'
+        },
+        {
+          id: 'sample-3',
+          question: '学生時代に力を入れたことは何ですか',
+          keywords: ['ガクチカ', '学生時代', '力を入れた', '頑張った', '取り組み', '実績', '課題解決'],
+          outline: {
+            conclusion: '取り組んだテーマ・役割と、得られた定量的または具体的な成果を先に述べる',
+            experience: '直面した課題や目標とのギャップなど、当時の状況と難しさを共有する',
+            ingenuity: '課題の原因をどう分析し、どのような仮説・施策で周囲を巻き込み改善したか説明する',
+            closing: 'この経験から得た再現性のある学びと、今後の業務での活かし方で結ぶ'
+          },
+          answer: 'STAR法（状況・課題・行動・結果）のうち、特に「行動・工夫」を厚めに話す。'
+        },
+        {
+          id: 'sample-4',
+          question: 'ご自身の強みと弱みを教えてください',
+          keywords: ['強み', '弱み', '長所', '短所', '自己PR', '得意', '課題'],
+          outline: {
+            conclusion: '強みは「課題を構造化して前に進める力」、弱みは「細部に時間をかけすぎる傾向」と端的に示す',
+            experience: '強みが活きてチームの前進につながった具体的エピソードを1つ挙げる',
+            ingenuity: '弱みに対しては「タイムボックスを設けて8割で共有する」など実践中の対策を説明する',
+            closing: '強みを活かしつつ弱みを仕組みで補い、安定した成果を出したいと結ぶ'
+          },
+          answer: '弱みは言いっぱなしにせず、改善のために実行している具体策とセットで伝える。'
+        },
+        {
+          id: 'sample-5',
+          question: '最後に何か質問はありますか',
+          keywords: ['逆質問', '質問', '聞いておきたい', '気になること', '最後に', '確認'],
+          outline: {
+            conclusion: '入社後の活躍イメージやチーム文化を深く理解するための質問を1〜2点に絞って聞く',
+            experience: '事前の調べた内容や面接中の話題を踏まえた背景を一言添えて質問に入る',
+            ingenuity: '「活躍されている方に共通する姿勢」「現在チームが注力している課題」など前向きな観点を選ぶ',
+            closing: '回答への感謝を伝え、理解が深まった点と意欲を一言添えて礼儀正しく締める'
+          },
+          answer: '調べればすぐ分かる条件面だけでなく、仕事内容や期待役割に関する質問を用意しておく。'
+        }
+      ];
+
+      /**
+       * Normalize Japanese/Latin text for similarity matching.
+       * Keeps katakana prolonged sound mark (ー) while stripping spaces and punctuation.
+       */
+      function normalizeText(text) {
+        if (typeof text !== 'string') return '';
+        return text
+          .normalize('NFKC')
+          .toLowerCase()
+          .replace(/[\s\u3000、。，．,\.!?！？「」『』（）()【】［］\[\]・:：;；/／"'`~〜…—\-]+/g, '')
+          .trim();
+      }
+
+      /**
+       * Generate character n-grams (default bigrams) as an array (multiset).
+       * For short non-empty strings shorter than n, returns [normalized].
+       */
+      function getNgrams(text, n) {
+        var size = typeof n === 'number' && n >= 1 ? Math.floor(n) : 2;
+        var norm = normalizeText(text);
+        if (!norm) return [];
+        if (norm.length <= size) return [norm];
+        var grams = [];
+        for (var i = 0; i <= norm.length - size; i++) {
+          grams.push(norm.slice(i, i + size));
+        }
+        return grams;
+      }
+
+      /**
+       * Compute Sørensen–Dice coefficient over character n-grams in [0, 1].
+       */
+      function diceCoefficient(a, b, n) {
+        var normA = normalizeText(a);
+        var normB = normalizeText(b);
+        if (!normA || !normB) return 0;
+        if (normA === normB) return 1;
+
+        var gramsA = getNgrams(normA, n);
+        var gramsB = getNgrams(normB, n);
+        if (gramsA.length === 0 || gramsB.length === 0) return 0;
+
+        var counts = Object.create(null);
+        for (var i = 0; i < gramsA.length; i++) {
+          var g = gramsA[i];
+          counts[g] = (counts[g] || 0) + 1;
+        }
+
+        var intersection = 0;
+        for (var j = 0; j < gramsB.length; j++) {
+          var gb = gramsB[j];
+          if (counts[gb] > 0) {
+            intersection++;
+            counts[gb]--;
+          }
+        }
+
+        var score = (2 * intersection) / (gramsA.length + gramsB.length);
+        return Math.max(0, Math.min(1, score));
+      }
+
+      /**
+       * Extract meaningful tokens from query text (splits on spaces/punctuation/particles).
+       */
+      function extractQueryTokens(query) {
+        if (typeof query !== 'string') return [];
+        var norm = query.normalize('NFKC').toLowerCase().trim();
+        if (!norm) return [];
+        var rawTokens = norm.split(/[\s\u3000、。，．,\.!?！？「」『』（）()【】・:：;；/／]+/);
+        var tokens = [];
+        var seen = Object.create(null);
+        for (var i = 0; i < rawTokens.length; i++) {
+          var t = rawTokens[i].trim();
+          if (t && !seen[t]) {
+            seen[t] = true;
+            tokens.push(t);
+          }
+        }
+        return tokens;
+      }
+
+      /**
+       * Compute keyword match score in [0, 1] and return matched keywords.
+       */
+      function evaluateKeywords(query, keywords) {
+        var normQuery = normalizeText(query);
+        if (!normQuery || !Array.isArray(keywords) || keywords.length === 0) {
+          return { score: 0, matchedKeywords: [] };
+        }
+
+        var validKeywords = [];
+        var seenKw = Object.create(null);
+        for (var i = 0; i < keywords.length; i++) {
+          var rawKw = typeof keywords[i] === 'string' ? keywords[i].trim() : '';
+          var normKw = normalizeText(rawKw);
+          if (normKw && !seenKw[normKw]) {
+            seenKw[normKw] = true;
+            validKeywords.push({ raw: rawKw, norm: normKw });
+          }
+        }
+
+        if (validKeywords.length === 0) {
+          return { score: 0, matchedKeywords: [] };
+        }
+
+        var maxScore = 0;
+        var sumScore = 0;
+        var matchedKeywords = [];
+
+        for (var k = 0; k < validKeywords.length; k++) {
+          var kw = validKeywords[k];
+          var hitScore = 0;
+          if (normQuery.indexOf(kw.norm) !== -1) {
+            hitScore = 1.0;
+          } else if (normQuery.length >= 2 && kw.norm.indexOf(normQuery) !== -1) {
+            hitScore = 0.85;
+          } else {
+            var d = diceCoefficient(normQuery, kw.norm, 2);
+            if (d >= 0.45) {
+              hitScore = d * 0.7;
+            }
+          }
+
+          if (hitScore > 0) {
+            if (hitScore > maxScore) maxScore = hitScore;
+            sumScore += hitScore;
+            if (hitScore >= 0.5) {
+              matchedKeywords.push(kw.raw);
+            }
+          }
+        }
+
+        var denom = Math.min(validKeywords.length, 2);
+        var coverage = Math.min(1, sumScore / denom);
+        var combined = 0.55 * maxScore + 0.45 * coverage;
+        return {
+          score: Math.max(0, Math.min(1, combined)),
+          matchedKeywords: matchedKeywords
+        };
+      }
+
+      /**
+       * Score a single Q&A item against query text.
+       * Monotonically non-decreasing in both Dice similarity and keyword match.
+       * Guaranteed to return a score in [0, 1].
+       */
+      function scoreQuestionItem(query, item) {
+        if (!item || typeof item !== 'object') {
+          return { score: 0, diceScore: 0, keywordScore: 0, matchedKeywords: [] };
+        }
+        var normQuery = normalizeText(query);
+        if (!normQuery) {
+          return { score: 0, diceScore: 0, keywordScore: 0, matchedKeywords: [] };
+        }
+
+        var diceScore = diceCoefficient(normQuery, item.question || '', 2);
+        var kwEval = evaluateKeywords(normQuery, item.keywords || []);
+        var keywordScore = kwEval.score;
+
+        // Noisy-OR style combination: adding a matching keyword always increases score
+        // (until capped at 1.0) and never penalizes items with empty keyword lists.
+        var qComponent = 0.85 * diceScore;
+        var kwComponent = 0.75 * keywordScore;
+        var combined = 1 - (1 - qComponent) * (1 - kwComponent);
+        if (diceScore === 1 && keywordScore >= 0.75) {
+          combined = 1;
+        }
+        var score = Math.max(0, Math.min(1, combined));
+
+        return {
+          score: score,
+          diceScore: diceScore,
+          keywordScore: keywordScore,
+          matchedKeywords: kwEval.matchedKeywords
+        };
+      }
+
+      /**
+       * Match query string against Q&A items and return top candidates sorted descending.
+       */
+      function matchQuestions(query, items, options) {
+        var opts = options && typeof options === 'object' ? options : {};
+        var limit = typeof opts.limit === 'number' && opts.limit > 0 ? Math.floor(opts.limit) : 3;
+        var minScore = typeof opts.minScore === 'number' ? opts.minScore : 0.05;
+
+        if (!normalizeText(query) || !Array.isArray(items) || items.length === 0) {
+          return [];
+        }
+
+        var scored = [];
+        for (var i = 0; i < items.length; i++) {
+          var item = items[i];
+          var res = scoreQuestionItem(query, item);
+          if (res.score >= minScore) {
+            scored.push({
+              item: item,
+              score: res.score,
+              diceScore: res.diceScore,
+              keywordScore: res.keywordScore,
+              matchedKeywords: res.matchedKeywords
+            });
+          }
+        }
+
+        scored.sort(function (a, b) {
+          if (b.score !== a.score) return b.score - a.score;
+          if (b.keywordScore !== a.keywordScore) return b.keywordScore - a.keywordScore;
+          return b.diceScore - a.diceScore;
+        });
+
+        return scored.slice(0, limit);
+      }
+
+      /**
+       * Parse comma-separated keyword string into cleaned string array.
+       */
+      function parseKeywordsInput(str) {
+        if (typeof str !== 'string') return [];
+        var parts = str.split(/[,、，]+/);
+        var result = [];
+        var seen = Object.create(null);
+        for (var i = 0; i < parts.length; i++) {
+          var s = parts[i].trim();
+          if (s && !seen[s]) {
+            seen[s] = true;
+            result.push(s);
+          }
+        }
+        return result;
+      }
+
+      /**
+       * Validate and normalize imported JSON payload for Q&A items.
+       * Returns { ok: true, items: [...] } or { ok: false, error: string }.
+       */
+      function validateImportPayload(raw) {
+        var list = null;
+        if (Array.isArray(raw)) {
+          list = raw;
+        } else if (raw && typeof raw === 'object' && Array.isArray(raw.items)) {
+          list = raw.items;
+        } else {
+          return { ok: false, error: 'JSONは想定問答の配列、または { "items": [...] } 形式である必要があります。' };
+        }
+
+        if (list.length === 0) {
+          return { ok: false, error: 'インポート対象の想定問答が0件です。' };
+        }
+
+        var normalized = [];
+        for (var i = 0; i < list.length; i++) {
+          var entry = list[i];
+          if (!entry || typeof entry !== 'object') {
+            return { ok: false, error: (i + 1) + '件目のデータ形式が不正です。' };
+          }
+          var question = typeof entry.question === 'string' ? entry.question.trim() : '';
+          if (!question) {
+            return { ok: false, error: (i + 1) + '件目に「question（想定質問）」がありません。' };
+          }
+
+          var keywords = [];
+          if (Array.isArray(entry.keywords)) {
+            for (var k = 0; k < entry.keywords.length; k++) {
+              if (typeof entry.keywords[k] === 'string' && entry.keywords[k].trim()) {
+                keywords.push(entry.keywords[k].trim());
+              }
+            }
+          } else if (typeof entry.keywords === 'string') {
+            keywords = parseKeywordsInput(entry.keywords);
+          }
+
+          var outlineSrc = entry.outline && typeof entry.outline === 'object' ? entry.outline : {};
+          normalized.push({
+            id: typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim() : ('imp-' + Date.now() + '-' + i),
+            question: question,
+            keywords: keywords,
+            outline: {
+              conclusion: typeof outlineSrc.conclusion === 'string' ? outlineSrc.conclusion : '',
+              experience: typeof outlineSrc.experience === 'string' ? outlineSrc.experience : '',
+              ingenuity: typeof outlineSrc.ingenuity === 'string' ? outlineSrc.ingenuity : '',
+              closing: typeof outlineSrc.closing === 'string' ? outlineSrc.closing : ''
+            },
+            answer: typeof entry.answer === 'string' ? entry.answer : ''
+          });
+        }
+
+        return { ok: true, items: normalized };
+      }
+
+      /**
+       * Escape HTML special characters for safe interpolation when needed.
+       */
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      var exportsObj = {
+        DEFAULT_SAMPLE_QA: DEFAULT_SAMPLE_QA,
+        normalizeText: normalizeText,
+        getNgrams: getNgrams,
+        diceCoefficient: diceCoefficient,
+        extractQueryTokens: extractQueryTokens,
+        evaluateKeywords: evaluateKeywords,
+        scoreQuestionItem: scoreQuestionItem,
+        matchQuestions: matchQuestions,
+        parseKeywordsInput: parseKeywordsInput,
+        validateImportPayload: validateImportPayload,
+        escapeHtml: escapeHtml
+      };
+
+      if (typeof module !== 'undefined' && module.exports) {
+        module.exports = exportsObj;
+      } else {
+        root.KanpeCore = exportsObj;
+      }
+    })(typeof globalThis !== 'undefined' ? globalThis : this);
+  </script>
+
+  <!-- Browser Application Logic (Guarded so Node evaluation never runs DOM code) -->
+  <script id="kanpe-app">
+    (function () {
+      'use strict';
+      if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+      var Core = window.KanpeCore;
+      if (!Core) return;
+
+      var STORAGE_KEYS = {
+        QA_LIST: 'kanpe_practice_qa_v1',
+        INITIALIZED: 'kanpe_practice_initialized_v1',
+        HISTORY: 'kanpe_practice_history_v1',
+        API_KEY: 'kanpe_practice_gemini_key_v1',
+        PRO_CLICKS: 'kanpe_practice_pro_clicks_v1'
+      };
+
+      var GEMINI_MODEL = 'gemini-2.0-flash';
+      var GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent';
+
+      var state = {
+        qaList: [],
+        history: [],
+        apiKey: '',
+        proClicks: 0,
+        currentMatches: [],
+        selectedMatchId: null,
+        manualPreviewId: null,
+        outlineMasked: false,
+        editingId: null,
+        filterText: '',
+        aiCandidate: null,
+        speech: {
+          supported: false,
+          recognition: null,
+          isRunning: false,
+          manualStop: true,
+          finalTranscript: '',
+          interimTranscript: '',
+          restartTimestamps: []
+        },
+        practice: {
+          currentItem: null,
+          timerId: null,
+          startEpoch: 0,
+          elapsedSec: 0,
+          running: false
+        }
+      };
+
+      /* ---------- Safe localStorage helpers ---------- */
+      function safeGetItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetItem(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function safeRemoveItem(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+
+      function safeParseJson(str, fallback) {
+        if (!str) return fallback;
+        try {
+          return JSON.parse(str);
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function cloneSampleQa() {
+        return JSON.parse(JSON.stringify(Core.DEFAULT_SAMPLE_QA));
+      }
+
+      function loadInitialState() {
+        var initialized = safeGetItem(STORAGE_KEYS.INITIALIZED);
+        var rawQa = safeGetItem(STORAGE_KEYS.QA_LIST);
+
+        if (!initialized) {
+          state.qaList = cloneSampleQa();
+          safeSetItem(STORAGE_KEYS.QA_LIST, JSON.stringify(state.qaList));
+          safeSetItem(STORAGE_KEYS.INITIALIZED, '1');
+        } else {
+          var parsedQa = safeParseJson(rawQa, null);
+          if (Array.isArray(parsedQa)) {
+            state.qaList = parsedQa.filter(function (item) {
+              return item && typeof item === 'object' && typeof item.question === 'string';
+            }).map(function (item, idx) {
+              var o = item.outline && typeof item.outline === 'object' ? item.outline : {};
+              return {
+                id: typeof item.id === 'string' && item.id ? item.id : ('qa-' + Date.now() + '-' + idx),
+                question: item.question,
+                keywords: Array.isArray(item.keywords) ? item.keywords : [],
+                outline: {
+                  conclusion: typeof o.conclusion === 'string' ? o.conclusion : '',
+                  experience: typeof o.experience === 'string' ? o.experience : '',
+                  ingenuity: typeof o.ingenuity === 'string' ? o.ingenuity : '',
+                  closing: typeof o.closing === 'string' ? o.closing : ''
+                },
+                answer: typeof item.answer === 'string' ? item.answer : ''
+              };
+            });
+          } else {
+            // Corrupted JSON recovery: initialize safely without crashing
+            state.qaList = [];
+            safeSetItem(STORAGE_KEYS.QA_LIST, JSON.stringify([]));
+          }
+        }
+
+        var parsedHistory = safeParseJson(safeGetItem(STORAGE_KEYS.HISTORY), null);
+        if (Array.isArray(parsedHistory)) {
+          state.history = parsedHistory.filter(function (h) {
+            return h && typeof h === 'object' && typeof h.question === 'string';
+          });
+        } else {
+          state.history = [];
+          if (safeGetItem(STORAGE_KEYS.HISTORY) !== null) {
+            safeSetItem(STORAGE_KEYS.HISTORY, JSON.stringify([]));
+          }
+        }
+
+        state.apiKey = safeGetItem(STORAGE_KEYS.API_KEY) || '';
+        var parsedClicks = parseInt(safeGetItem(STORAGE_KEYS.PRO_CLICKS) || '0', 10);
+        state.proClicks = Number.isFinite(parsedClicks) && parsedClicks >= 0 ? parsedClicks : 0;
+      }
+
+      function persistQaList() {
+        safeSetItem(STORAGE_KEYS.QA_LIST, JSON.stringify(state.qaList));
+        safeSetItem(STORAGE_KEYS.INITIALIZED, '1');
+      }
+
+      function persistHistory() {
+        safeSetItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+      }
+
+      /* ---------- Live Region Announcements ---------- */
+      function announceStatus(message) {
+        var el = document.getElementById('live-status');
+        if (!el) return;
+        el.textContent = '';
+        window.setTimeout(function () {
+          el.textContent = message;
+        }, 30);
+      }
+
+      function announceAlert(message) {
+        var el = document.getElementById('live-alert');
+        if (!el) return;
+        el.textContent = '';
+        window.setTimeout(function () {
+          el.textContent = message;
+        }, 30);
+      }
+
+      function showInlineNotice(el, message, type) {
+        if (!el) return;
+        if (!message) {
+          el.hidden = true;
+          el.textContent = '';
+          el.className = 'notice-box';
+          return;
+        }
+        el.hidden = false;
+        el.textContent = message;
+        el.className = 'notice-box' + (type === 'error' ? ' is-error' : type === 'accent' ? ' is-accent' : '');
+      }
+
+      /* ---------- DOM References ---------- */
+      var dom = {
+        queryInput: document.getElementById('query-input'),
+        speechToggleBtn: document.getElementById('speech-toggle-btn'),
+        speechClearBtn: document.getElementById('speech-clear-btn'),
+        speechStatusPill: document.getElementById('speech-status-pill'),
+        speechStatusText: document.getElementById('speech-status-text'),
+        speechFallbackNotice: document.getElementById('speech-fallback-notice'),
+        speechErrorNotice: document.getElementById('speech-error-notice'),
+        transcriptFinal: document.getElementById('transcript-final'),
+        transcriptInterim: document.getElementById('transcript-interim'),
+        outlineDisplayContainer: document.getElementById('outline-display-container'),
+        candidatesSection: document.getElementById('candidates-section'),
+        candidateList: document.getElementById('candidate-list'),
+        toggleOutlineMaskBtn: document.getElementById('toggle-outline-mask-btn'),
+
+        aiGenerateBtn: document.getElementById('ai-generate-btn'),
+        aiStatusBox: document.getElementById('ai-status-box'),
+        aiOutputCard: document.getElementById('ai-output-card'),
+        aiOutlineList: document.getElementById('ai-outline-list'),
+        aiSaveQaBtn: document.getElementById('ai-save-qa-btn'),
+        aiDismissBtn: document.getElementById('ai-dismiss-btn'),
+
+        tabs: Array.prototype.slice.call(document.querySelectorAll('[role="tab"]')),
+        tabPanels: Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]')),
+
+        qaCount: document.getElementById('qa-count'),
+        qaList: document.getElementById('qa-list'),
+        qaFilterInput: document.getElementById('qa-filter-input'),
+        qaFeedback: document.getElementById('qa-feedback'),
+        openNewQaBtn: document.getElementById('open-new-qa-btn'),
+        qaFormBox: document.getElementById('qa-form-box'),
+        qaFormHeading: document.getElementById('qa-form-heading'),
+        qaForm: document.getElementById('qa-form'),
+        qaId: document.getElementById('qa-id'),
+        qaQuestion: document.getElementById('qa-question'),
+        qaQuestionError: document.getElementById('qa-question-error'),
+        qaKeywords: document.getElementById('qa-keywords'),
+        qaConclusion: document.getElementById('qa-conclusion'),
+        qaExperience: document.getElementById('qa-experience'),
+        qaIngenuity: document.getElementById('qa-ingenuity'),
+        qaClosing: document.getElementById('qa-closing'),
+        qaAnswer: document.getElementById('qa-answer'),
+        qaCancelBtn: document.getElementById('qa-cancel-btn'),
+        exportJsonBtn: document.getElementById('export-json-btn'),
+        importJsonTrigger: document.getElementById('import-json-trigger'),
+        importJsonInput: document.getElementById('import-json-input'),
+
+        practiceRandomBtn: document.getElementById('practice-random-btn'),
+        practiceCurrentQuestion: document.getElementById('practice-current-question'),
+        practiceHideOutlineCb: document.getElementById('practice-hide-outline-cb'),
+        practiceTimerDisplay: document.getElementById('practice-timer-display'),
+        practiceStartBtn: document.getElementById('practice-start-btn'),
+        practiceStopSaveBtn: document.getElementById('practice-stop-save-btn'),
+        practiceResetBtn: document.getElementById('practice-reset-btn'),
+        practiceAnswerNote: document.getElementById('practice-answer-note'),
+        practicePullTranscriptBtn: document.getElementById('practice-pull-transcript-btn'),
+        practiceFeedback: document.getElementById('practice-feedback'),
+        historyCount: document.getElementById('history-count'),
+        historyClearAllBtn: document.getElementById('history-clear-all-btn'),
+        historyList: document.getElementById('history-list'),
+
+        apiKeyForm: document.getElementById('api-key-form'),
+        geminiApiKeyInput: document.getElementById('gemini-api-key-input'),
+        toggleApiKeyVisibility: document.getElementById('toggle-api-key-visibility'),
+        deleteApiKeyBtn: document.getElementById('delete-api-key-btn'),
+        apiKeyFeedback: document.getElementById('api-key-feedback'),
+        restoreSamplesBtn: document.getElementById('restore-samples-btn'),
+
+        headerProBtn: document.getElementById('header-pro-btn'),
+        settingsProBtn: document.getElementById('settings-pro-btn'),
+        proDialog: document.getElementById('pro-dialog'),
+        proInterestStatus: document.getElementById('pro-interest-status'),
+        proRegisterInterestBtn: document.getElementById('pro-register-interest-btn')
+      };
+
+      /* ---------- Tabs (Accessible ARIA Pattern) ---------- */
+      function activateTab(targetTab, focusTab) {
+        dom.tabs.forEach(function (tab) {
+          var isSelected = tab === targetTab;
+          tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+          var panelId = tab.getAttribute('aria-controls');
+          var panel = document.getElementById(panelId);
+          if (panel) {
+            panel.hidden = !isSelected;
+          }
+        });
+        if (focusTab) {
+          targetTab.focus();
+        }
+      }
+
+      dom.tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () {
+          activateTab(tab, false);
+        });
+        tab.addEventListener('keydown', function (e) {
+          var nextIdx = null;
+          if (e.key === 'ArrowRight') nextIdx = (index + 1) % dom.tabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (index - 1 + dom.tabs.length) % dom.tabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = dom.tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            activateTab(dom.tabs[nextIdx], true);
+          }
+        });
+      });
+
+      /* ---------- Outline Rendering (DOM API / textContent safe) ---------- */
+      function buildOutlineStepEl(stepLabel, value) {
+        var box = document.createElement('div');
+        box.className = 'outline-step';
+
+        var label = document.createElement('div');
+        label.className = 'outline-step-label';
+        label.textContent = stepLabel;
+
+        var text = document.createElement('p');
+        var trimmed = typeof value === 'string' ? value.trim() : '';
+        text.className = 'outline-step-text' + (trimmed ? '' : ' is-empty');
+        text.textContent = trimmed || '（未入力）';
+
+        box.appendChild(label);
+        box.appendChild(text);
+        return box;
+      }
+
+      function renderOutlineArea() {
+        var container = dom.outlineDisplayContainer;
+        container.textContent = '';
+
+        var activeEntry = null;
+        var activeScore = null;
+
+        if (state.currentMatches.length > 0) {
+          activeEntry = state.currentMatches.find(function (m) {
+            return m.item.id === state.selectedMatchId;
+          }) || state.currentMatches[0];
+          state.selectedMatchId = activeEntry.item.id;
+          activeScore = activeEntry.score;
+          activeEntry = activeEntry.item;
+        } else if (state.manualPreviewId) {
+          activeEntry = state.qaList.find(function (q) {
+            return q.id === state.manualPreviewId;
+          }) || null;
+        }
+
+        if (!activeEntry) {
+          var empty = document.createElement('div');
+          empty.className = 'empty-state';
+          if (dom.queryInput.value.trim()) {
+            empty.textContent = '一致する想定問答が見つかりませんでした。別の表現で入力するか、右側の「想定問答」から新規登録してください。';
+          } else {
+            empty.textContent = '質問を入力するか音声認識を開始すると、最も関連性の高い想定問答の骨子をここに大きく表示します。右側の「想定問答」一覧から選んで表示することもできます。';
+          }
+          container.appendChild(empty);
+          dom.candidatesSection.hidden = true;
+          return;
+        }
+
+        var header = document.createElement('div');
+        header.className = 'matched-question-header';
+
+        var qTitle = document.createElement('h3');
+        qTitle.className = 'matched-question-title';
+        qTitle.textContent = activeEntry.question;
+        header.appendChild(qTitle);
+
+        var badge = document.createElement('span');
+        badge.className = 'score-badge';
+        badge.textContent = activeScore !== null
+          ? '一致度 ' + Math.round(activeScore * 100) + '%'
+          : '手動表示';
+        header.appendChild(badge);
+        container.appendChild(header);
+
+        if (state.outlineMasked) {
+          var cover = document.createElement('div');
+          cover.className = 'outline-hidden-cover';
+          var coverText = document.createElement('p');
+          coverText.style.margin = '0 0 12px';
+          coverText.textContent = '練習のため骨子を非表示にしています。';
+          var revealBtn = document.createElement('button');
+          revealBtn.type = 'button';
+          revealBtn.className = 'btn btn-subtle btn-sm';
+          revealBtn.textContent = '骨子を表示する';
+          revealBtn.addEventListener('click', function () {
+            setOutlineMasked(false);
+          });
+          cover.appendChild(coverText);
+          cover.appendChild(revealBtn);
+          container.appendChild(cover);
+        } else {
+          var grid = document.createElement('div');
+          grid.className = 'outline-grid';
+          var outline = activeEntry.outline || {};
+          grid.appendChild(buildOutlineStepEl('1. 結論', outline.conclusion));
+          grid.appendChild(buildOutlineStepEl('2. 経験', outline.experience));
+          grid.appendChild(buildOutlineStepEl('3. 工夫', outline.ingenuity));
+          grid.appendChild(buildOutlineStepEl('4. 締め', outline.closing));
+          container.appendChild(grid);
+
+          var memoWrap = document.createElement('div');
+          memoWrap.className = 'outline-memo';
+          var memoLabel = document.createElement('p');
+          memoLabel.className = 'outline-memo-label';
+          memoLabel.textContent = '回答メモ（補足）';
+          var memoText = document.createElement('p');
+          memoText.className = 'outline-memo-text';
+          memoText.textContent = activeEntry.answer && activeEntry.answer.trim() ? activeEntry.answer : '（未入力）';
+          memoWrap.appendChild(memoLabel);
+          memoWrap.appendChild(memoText);
+          container.appendChild(memoWrap);
+        }
+
+        // Render candidate list (up to 3 matches)
+        if (state.currentMatches.length > 1) {
+          dom.candidatesSection.hidden = false;
+          dom.candidateList.textContent = '';
+          state.currentMatches.forEach(function (match, idx) {
+            var li = document.createElement('li');
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'candidate-btn' + (match.item.id === activeEntry.id ? ' is-active' : '');
+            btn.setAttribute('aria-pressed', match.item.id === activeEntry.id ? 'true' : 'false');
+
+            var qSpan = document.createElement('span');
+            qSpan.className = 'candidate-q';
+            qSpan.textContent = '候補' + (idx + 1) + ': ' + match.item.question;
+
+            var sSpan = document.createElement('span');
+            sSpan.className = 'candidate-score';
+            sSpan.textContent = Math.round(match.score * 100) + '%';
+
+            btn.appendChild(qSpan);
+            btn.appendChild(sSpan);
+            btn.addEventListener('click', function () {
+              state.selectedMatchId = match.item.id;
+              renderOutlineArea();
+            });
+            li.appendChild(btn);
+            dom.candidateList.appendChild(li);
+          });
+        } else {
+          dom.candidatesSection.hidden = true;
+        }
+      }
+
+      function setOutlineMasked(masked) {
+        state.outlineMasked = Boolean(masked);
+        dom.toggleOutlineMaskBtn.setAttribute('aria-pressed', state.outlineMasked ? 'true' : 'false');
+        dom.toggleOutlineMaskBtn.textContent = state.outlineMasked ? '骨子を表示する' : '骨子を一時的に隠す';
+        dom.practiceHideOutlineCb.checked = state.outlineMasked;
+        renderOutlineArea();
+      }
+
+      dom.toggleOutlineMaskBtn.addEventListener('click', function () {
+        setOutlineMasked(!state.outlineMasked);
+      });
+
+      function runMatching(queryText) {
+        var text = typeof queryText === 'string' ? queryText : dom.queryInput.value;
+        state.currentMatches = Core.matchQuestions(text, state.qaList, { limit: 3, minScore: 0.05 });
+        if (state.currentMatches.length > 0) {
+          state.selectedMatchId = state.currentMatches[0].item.id;
+          state.manualPreviewId = null;
+        } else {
+          state.selectedMatchId = null;
+        }
+        renderOutlineArea();
+      }
+
+      dom.queryInput.addEventListener('input', function () {
+        runMatching(dom.queryInput.value);
+      });
+
+      /* ---------- Web Speech API (Japanese Real-time Recognition) ---------- */
+      function updateSpeechUi() {
+        if (state.speech.isRunning) {
+          dom.speechStatusPill.classList.add('is-recording');
+          dom.speechStatusText.textContent = '音声認識中（日本語）';
+          dom.speechToggleBtn.textContent = '音声認識を停止';
+          dom.speechToggleBtn.setAttribute('aria-pressed', 'true');
+        } else {
+          dom.speechStatusPill.classList.remove('is-recording');
+          dom.speechStatusText.textContent = state.speech.supported ? '待機中' : '手入力モード';
+          dom.speechToggleBtn.textContent = '音声認識を開始';
+          dom.speechToggleBtn.setAttribute('aria-pressed', 'false');
+        }
+        dom.transcriptFinal.textContent = state.speech.finalTranscript || '（まだ音声入力はありません）';
+        dom.transcriptInterim.textContent = state.speech.interimTranscript || (state.speech.isRunning ? '（話し声を待機中...）' : '（待機中）');
+      }
+
+      function mapSpeechErrorMessage(errorCode) {
+        switch (errorCode) {
+          case 'not-allowed':
+          case 'service-not-allowed':
+            return 'マイクの使用が許可されていません。ブラウザのマイク権限を確認するか、下の質問入力欄に手入力してください。';
+          case 'audio-capture':
+            return 'マイクが検出できませんでした。マイク接続を確認するか、手入力をご利用ください。';
+          case 'network':
+            return '音声認識のネットワーク通信に失敗しました。接続を確認して再度お試しください。';
+          case 'no-speech':
+            return '音声が検出されませんでした。話し始めると認識されます。';
+          case 'aborted':
+            return '音声認識が中断されました。';
+          default:
+            return '音声認識エラーが発生しました（' + errorCode + '）。手入力でマッチングを続けられます。';
+        }
+      }
+
+      function initSpeechRecognition() {
+        var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognitionCtor) {
+          state.speech.supported = false;
+          dom.speechToggleBtn.disabled = true;
+          showInlineNotice(
+            dom.speechFallbackNotice,
+            'お使いのブラウザは Web Speech API（音声認識）に対応していません。音声認識はChrome前提です。下の「質問文」欄に手入力すると、即座に想定問答をマッチング表示できます。',
+            'accent'
+          );
+          updateSpeechUi();
+          return;
+        }
+
+        state.speech.supported = true;
+        var recognition = new SpeechRecognitionCtor();
+        recognition.lang = 'ja-JP';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = function () {
+          state.speech.isRunning = true;
+          showInlineNotice(dom.speechErrorNotice, '', '');
+          updateSpeechUi();
+          announceStatus('音声認識を開始しました');
+        };
+
+        recognition.onresult = function (event) {
+          var finalChunk = '';
+          var interimChunk = '';
+          for (var i = event.resultIndex; i < event.results.length; i++) {
+            var res = event.results[i];
+            var text = res[0] ? res[0].transcript : '';
+            if (res.isFinal) {
+              finalChunk += text;
+            } else {
+              interimChunk += text;
+            }
+          }
+
+          if (finalChunk) {
+            state.speech.finalTranscript = (state.speech.finalTranscript + ' ' + finalChunk).trim();
+          }
+          state.speech.interimTranscript = interimChunk.trim();
+
+          var combined = (state.speech.finalTranscript + ' ' + state.speech.interimTranscript).trim();
+          if (combined) {
+            // Use the latest utterance portion when transcript grows long, while keeping full display
+            var matchingSource = state.speech.interimTranscript || finalChunk || combined;
+            dom.queryInput.value = combined;
+            runMatching(matchingSource.length >= 4 ? matchingSource : combined);
+          }
+          updateSpeechUi();
+        };
+
+        recognition.onerror = function (event) {
+          var code = event && event.error ? event.error : 'unknown';
+          if (code === 'no-speech') {
+            showInlineNotice(dom.speechErrorNotice, mapSpeechErrorMessage(code), '');
+            return;
+          }
+          var fatalErrors = ['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'];
+          if (fatalErrors.indexOf(code) !== -1) {
+            state.speech.manualStop = true;
+            state.speech.isRunning = false;
+          }
+          var msg = mapSpeechErrorMessage(code);
+          showInlineNotice(dom.speechErrorNotice, msg, 'error');
+          announceAlert(msg);
+          updateSpeechUi();
+        };
+
+        recognition.onend = function () {
+          state.speech.isRunning = false;
+          state.speech.interimTranscript = '';
+
+          // Never auto-restart if user stopped manually or a fatal error set manualStop
+          if (state.speech.manualStop) {
+            updateSpeechUi();
+            return;
+          }
+
+          // Guard against runaway restart loops (max 3 restarts within 8 seconds)
+          var now = Date.now();
+          state.speech.restartTimestamps = state.speech.restartTimestamps.filter(function (ts) {
+            return now - ts < 8000;
+          });
+          if (state.speech.restartTimestamps.length >= 3) {
+            state.speech.manualStop = true;
+            showInlineNotice(
+              dom.speechErrorNotice,
+              '音声認識が短時間に複数回終了したため自動停止しました。再開するには「音声認識を開始」を押してください。',
+              'error'
+            );
+            updateSpeechUi();
+            return;
+          }
+
+          state.speech.restartTimestamps.push(now);
+          window.setTimeout(function () {
+            if (!state.speech.manualStop && !state.speech.isRunning) {
+              try {
+                recognition.start();
+              } catch (e) {
+                state.speech.manualStop = true;
+                updateSpeechUi();
+              }
+            }
+          }, 300);
+        };
+
+        state.speech.recognition = recognition;
+        updateSpeechUi();
+      }
+
+      dom.speechToggleBtn.addEventListener('click', function () {
+        if (!state.speech.supported || !state.speech.recognition) return;
+        if (state.speech.isRunning) {
+          state.speech.manualStop = true;
+          try {
+            state.speech.recognition.stop();
+          } catch (e) {
+            // ignore stop errors
+          }
+          state.speech.isRunning = false;
+          updateSpeechUi();
+          announceStatus('音声認識を停止しました');
+        } else {
+          state.speech.manualStop = false;
+          state.speech.restartTimestamps = [];
+          showInlineNotice(dom.speechErrorNotice, '', '');
+          try {
+            state.speech.recognition.start();
+          } catch (e) {
+            state.speech.manualStop = true;
+            showInlineNotice(dom.speechErrorNotice, '音声認識を開始できませんでした。少し待ってから再度お試しください。', 'error');
+          }
+        }
+      });
+
+      dom.speechClearBtn.addEventListener('click', function () {
+        state.speech.finalTranscript = '';
+        state.speech.interimTranscript = '';
+        dom.queryInput.value = '';
+        state.currentMatches = [];
+        state.selectedMatchId = null;
+        state.manualPreviewId = null;
+        showInlineNotice(dom.speechErrorNotice, '', '');
+        updateSpeechUi();
+        renderOutlineArea();
+        announceStatus('質問入力と文字起こしをクリアしました');
+      });
+
+      /* ---------- Q&A CRUD & JSON Export / Import ---------- */
+      function renderQaList() {
+        dom.qaCount.textContent = String(state.qaList.length);
+        dom.qaList.textContent = '';
+
+        var filterNorm = Core.normalizeText(state.filterText);
+        var filtered = state.qaList.filter(function (item) {
+          if (!filterNorm) return true;
+          var target = Core.normalizeText(item.question + ' ' + (item.keywords || []).join(' ') + ' ' + (item.outline ? item.outline.conclusion : ''));
+          return target.indexOf(filterNorm) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          var emptyLi = document.createElement('li');
+          emptyLi.className = 'empty-state';
+          emptyLi.textContent = state.qaList.length === 0
+            ? '想定問答が登録されていません。「新規追加」または「設定」からサンプルを追加できます。'
+            : '絞り込み条件に一致する想定問答がありません。';
+          dom.qaList.appendChild(emptyLi);
+          return;
+        }
+
+        filtered.forEach(function (item) {
+          var li = document.createElement('li');
+          li.className = 'qa-item';
+
+          var qEl = document.createElement('p');
+          qEl.className = 'qa-item-q';
+          qEl.textContent = item.question;
+          li.appendChild(qEl);
+
+          if (Array.isArray(item.keywords) && item.keywords.length > 0) {
+            var kwWrap = document.createElement('div');
+            kwWrap.className = 'qa-item-keywords';
+            item.keywords.forEach(function (kw) {
+              var span = document.createElement('span');
+              span.className = 'kw-tag';
+              span.textContent = kw;
+              kwWrap.appendChild(span);
+            });
+            li.appendChild(kwWrap);
+          }
+
+          var preview = document.createElement('p');
+          preview.className = 'qa-item-preview';
+          var conclusionText = item.outline && item.outline.conclusion ? item.outline.conclusion.trim() : '';
+          preview.textContent = '結論: ' + (conclusionText || '（未入力）');
+          li.appendChild(preview);
+
+          var actions = document.createElement('div');
+          actions.className = 'btn-row';
+
+          var showBtn = document.createElement('button');
+          showBtn.type = 'button';
+          showBtn.className = 'btn btn-subtle btn-sm';
+          showBtn.textContent = '骨子を表示';
+          showBtn.setAttribute('aria-label', '骨子を表示: ' + item.question);
+          showBtn.addEventListener('click', function () {
+            state.currentMatches = [];
+            state.selectedMatchId = null;
+            state.manualPreviewId = item.id;
+            renderOutlineArea();
+            announceStatus('想定問答の骨子を表示しました: ' + item.question);
+          });
+
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-sm';
+          editBtn.textContent = '編集';
+          editBtn.setAttribute('aria-label', '編集: ' + item.question);
+          editBtn.addEventListener('click', function () {
+            openQaForm(item);
+          });
+
+          var deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'btn btn-danger btn-sm';
+          deleteBtn.textContent = '削除';
+          deleteBtn.setAttribute('aria-label', '削除: ' + item.question);
+          deleteBtn.addEventListener('click', function () {
+            state.qaList = state.qaList.filter(function (q) { return q.id !== item.id; });
+            if (state.manualPreviewId === item.id) state.manualPreviewId = null;
+            if (state.editingId === item.id) closeQaForm();
+            persistQaList();
+            renderQaList();
+            runMatching(dom.queryInput.value);
+            showInlineNotice(dom.qaFeedback, '想定問答を削除しました。', '');
+            announceStatus('想定問答を削除しました');
+          });
+
+          actions.appendChild(showBtn);
+          actions.appendChild(editBtn);
+          actions.appendChild(deleteBtn);
+          li.appendChild(actions);
+          dom.qaList.appendChild(li);
+        });
+      }
+
+      function clearQuestionError() {
+        dom.qaQuestion.removeAttribute('aria-invalid');
+        dom.qaQuestion.removeAttribute('aria-describedby');
+        dom.qaQuestionError.hidden = true;
+        dom.qaQuestionError.textContent = '';
+      }
+
+      function openQaForm(item) {
+        clearQuestionError();
+        dom.qaFormBox.hidden = false;
+        if (item) {
+          state.editingId = item.id;
+          dom.qaFormHeading.textContent = '想定問答を編集';
+          dom.qaId.value = item.id;
+          dom.qaQuestion.value = item.question || '';
+          dom.qaKeywords.value = Array.isArray(item.keywords) ? item.keywords.join(', ') : '';
+          dom.qaConclusion.value = item.outline ? (item.outline.conclusion || '') : '';
+          dom.qaExperience.value = item.outline ? (item.outline.experience || '') : '';
+          dom.qaIngenuity.value = item.outline ? (item.outline.ingenuity || '') : '';
+          dom.qaClosing.value = item.outline ? (item.outline.closing || '') : '';
+          dom.qaAnswer.value = item.answer || '';
+        } else {
+          state.editingId = null;
+          dom.qaFormHeading.textContent = '想定問答を新規登録';
+          dom.qaForm.reset();
+          dom.qaId.value = '';
+        }
+        dom.qaQuestion.focus();
+      }
+
+      function closeQaForm() {
+        state.editingId = null;
+        dom.qaFormBox.hidden = true;
+        dom.qaForm.reset();
+        clearQuestionError();
+      }
+
+      dom.openNewQaBtn.addEventListener('click', function () {
+        openQaForm(null);
+      });
+
+      dom.qaCancelBtn.addEventListener('click', function () {
+        closeQaForm();
+      });
+
+      dom.qaQuestion.addEventListener('input', function () {
+        if (dom.qaQuestion.value.trim()) {
+          clearQuestionError();
+        }
+      });
+
+      dom.qaForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var question = dom.qaQuestion.value.trim();
+        if (!question) {
+          dom.qaQuestion.setAttribute('aria-invalid', 'true');
+          dom.qaQuestion.setAttribute('aria-describedby', 'qa-question-error');
+          dom.qaQuestionError.hidden = false;
+          dom.qaQuestionError.textContent = '想定質問を入力してください。';
+          dom.qaQuestion.focus();
+          announceAlert('想定質問を入力してください');
+          return;
+        }
+
+        var entry = {
+          id: state.editingId || ('qa-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)),
+          question: question,
+          keywords: Core.parseKeywordsInput(dom.qaKeywords.value),
+          outline: {
+            conclusion: dom.qaConclusion.value.trim(),
+            experience: dom.qaExperience.value.trim(),
+            ingenuity: dom.qaIngenuity.value.trim(),
+            closing: dom.qaClosing.value.trim()
+          },
+          answer: dom.qaAnswer.value.trim()
+        };
+
+        if (state.editingId) {
+          var idx = state.qaList.findIndex(function (q) { return q.id === state.editingId; });
+          if (idx !== -1) {
+            state.qaList[idx] = entry;
+          } else {
+            state.qaList.unshift(entry);
+          }
+          showInlineNotice(dom.qaFeedback, '想定問答を更新しました。', 'accent');
+          announceStatus('想定問答を更新しました');
+        } else {
+          state.qaList.unshift(entry);
+          showInlineNotice(dom.qaFeedback, '想定問答を登録しました。', 'accent');
+          announceStatus('想定問答を登録しました');
+        }
+
+        persistQaList();
+        closeQaForm();
+        renderQaList();
+        runMatching(dom.queryInput.value);
+      });
+
+      dom.qaFilterInput.addEventListener('input', function () {
+        state.filterText = dom.qaFilterInput.value;
+        renderQaList();
+      });
+
+      dom.exportJsonBtn.addEventListener('click', function () {
+        var payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          items: state.qaList
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'kanpe-practice-qa.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showInlineNotice(dom.qaFeedback, '想定問答（' + state.qaList.length + '件）をJSONファイルとして書き出しました。', 'accent');
+      });
+
+      dom.importJsonTrigger.addEventListener('click', function () {
+        dom.importJsonInput.value = '';
+        dom.importJsonInput.click();
+      });
+
+      dom.importJsonInput.addEventListener('change', function () {
+        var file = dom.importJsonInput.files && dom.importJsonInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var parsed = null;
+          try {
+            parsed = JSON.parse(String(reader.result || ''));
+          } catch (err) {
+            showInlineNotice(dom.qaFeedback, 'JSONの解析に失敗しました。ファイル形式を確認してください（既存データは保持されています）。', 'error');
+            announceAlert('JSONの解析に失敗しました');
+            return;
+          }
+          var validation = Core.validateImportPayload(parsed);
+          if (!validation.ok) {
+            showInlineNotice(dom.qaFeedback, 'インポートエラー: ' + validation.error + '（既存データは保持されています）', 'error');
+            announceAlert('インポートエラー: ' + validation.error);
+            return;
+          }
+          state.qaList = validation.items;
+          persistQaList();
+          renderQaList();
+          runMatching(dom.queryInput.value);
+          showInlineNotice(dom.qaFeedback, validation.items.length + '件の想定問答をインポートしました。', 'accent');
+          announceStatus(validation.items.length + '件の想定問答をインポートしました');
+        };
+        reader.onerror = function () {
+          showInlineNotice(dom.qaFeedback, 'ファイルの読み込みに失敗しました（既存データは保持されています）。', 'error');
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      /* ---------- Practice Mode ---------- */
+      function formatDuration(sec) {
+        var total = Math.max(0, Math.floor(sec));
+        var m = Math.floor(total / 60);
+        var s = total % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function updateTimerDisplay() {
+        dom.practiceTimerDisplay.textContent = formatDuration(state.practice.elapsedSec);
+      }
+
+      function stopTimerInternal() {
+        if (state.practice.timerId !== null) {
+          window.clearInterval(state.practice.timerId);
+          state.practice.timerId = null;
+        }
+        state.practice.running = false;
+        dom.practiceStartBtn.disabled = false;
+        dom.practiceStopSaveBtn.disabled = true;
+      }
+
+      dom.practiceRandomBtn.addEventListener('click', function () {
+        if (state.qaList.length === 0) {
+          showInlineNotice(dom.practiceFeedback, '出題できる想定問答がありません。先に「想定問答」タブで登録してください。', 'error');
+          return;
+        }
+        var pool = state.qaList;
+        if (pool.length > 1 && state.practice.currentItem) {
+          pool = pool.filter(function (q) { return q.id !== state.practice.currentItem.id; });
+        }
+        var picked = pool[Math.floor(Math.random() * pool.length)];
+        state.practice.currentItem = picked;
+        dom.practiceCurrentQuestion.textContent = picked.question;
+
+        // Sync with main matching display
+        dom.queryInput.value = picked.question;
+        runMatching(picked.question);
+        if (dom.practiceHideOutlineCb.checked) {
+          setOutlineMasked(true);
+        }
+        showInlineNotice(dom.practiceFeedback, 'ランダム出題しました。左側の骨子表示と連動しています。', 'accent');
+        announceStatus('ランダム出題: ' + picked.question);
+      });
+
+      dom.practiceHideOutlineCb.addEventListener('change', function () {
+        setOutlineMasked(dom.practiceHideOutlineCb.checked);
+      });
+
+      dom.practiceStartBtn.addEventListener('click', function () {
+        if (state.practice.running) return;
+        state.practice.running = true;
+        state.practice.startEpoch = Date.now() - state.practice.elapsedSec * 1000;
+        dom.practiceStartBtn.disabled = true;
+        dom.practiceStopSaveBtn.disabled = false;
+        state.practice.timerId = window.setInterval(function () {
+          state.practice.elapsedSec = Math.floor((Date.now() - state.practice.startEpoch) / 1000);
+          updateTimerDisplay();
+        }, 250);
+        showInlineNotice(dom.practiceFeedback, '回答時間の計測を開始しました。', '');
+        announceStatus('回答時間の計測を開始しました');
+      });
+
+      dom.practiceStopSaveBtn.addEventListener('click', function () {
+        if (!state.practice.running) return;
+        state.practice.elapsedSec = Math.floor((Date.now() - state.practice.startEpoch) / 1000);
+        stopTimerInternal();
+        updateTimerDisplay();
+
+        var qText = state.practice.currentItem
+          ? state.practice.currentItem.question
+          : (dom.queryInput.value.trim() || '（質問未選択の自由練習）');
+
+        var noteText = dom.practiceAnswerNote.value.trim() || state.speech.finalTranscript.trim();
+        var record = {
+          id: 'hist-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          timestamp: new Date().toLocaleString('ja-JP'),
+          questionId: state.practice.currentItem ? state.practice.currentItem.id : '',
+          question: qText,
+          durationSec: state.practice.elapsedSec,
+          answerNote: noteText
+        };
+
+        state.history.unshift(record);
+        persistHistory();
+        renderHistoryList();
+        state.practice.elapsedSec = 0;
+        updateTimerDisplay();
+        dom.practiceAnswerNote.value = '';
+        showInlineNotice(dom.practiceFeedback, '練習記録を保存しました（回答時間: ' + formatDuration(record.durationSec) + '）。', 'accent');
+        announceStatus('練習記録を保存しました');
+      });
+
+      dom.practiceResetBtn.addEventListener('click', function () {
+        stopTimerInternal();
+        state.practice.elapsedSec = 0;
+        updateTimerDisplay();
+        showInlineNotice(dom.practiceFeedback, 'タイマーをリセットしました。', '');
+      });
+
+      dom.practicePullTranscriptBtn.addEventListener('click', function () {
+        var combined = (state.speech.finalTranscript + ' ' + state.speech.interimTranscript).trim();
+        if (!combined) {
+          showInlineNotice(dom.practiceFeedback, '取り込める文字起こしテキストがまだありません。', '');
+          return;
+        }
+        dom.practiceAnswerNote.value = dom.practiceAnswerNote.value.trim()
+          ? (dom.practiceAnswerNote.value.trim() + '\n' + combined)
+          : combined;
+        showInlineNotice(dom.practiceFeedback, '文字起こしテキストを回答メモに取り込みました。', 'accent');
+      });
+
+      function renderHistoryList() {
+        dom.historyCount.textContent = String(state.history.length);
+        dom.historyList.textContent = '';
+        dom.historyClearAllBtn.disabled = state.history.length === 0;
+
+        if (state.history.length === 0) {
+          var emptyLi = document.createElement('li');
+          emptyLi.className = 'empty-state';
+          emptyLi.textContent = '振り返り履歴はまだありません。';
+          dom.historyList.appendChild(emptyLi);
+          return;
+        }
+
+        state.history.forEach(function (entry) {
+          var li = document.createElement('li');
+          li.className = 'history-item';
+
+          var meta = document.createElement('div');
+          meta.className = 'history-meta';
+          var timeSpan = document.createElement('span');
+          timeSpan.textContent = entry.timestamp || '';
+          var durSpan = document.createElement('span');
+          durSpan.textContent = '回答時間: ' + formatDuration(entry.durationSec || 0);
+          meta.appendChild(timeSpan);
+          meta.appendChild(durSpan);
+
+          var qP = document.createElement('p');
+          qP.className = 'history-q';
+          qP.textContent = entry.question;
+
+          var noteP = document.createElement('p');
+          noteP.className = 'history-note';
+          noteP.textContent = entry.answerNote && entry.answerNote.trim() ? entry.answerNote : '（回答メモなし）';
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger btn-sm';
+          delBtn.style.justifySelf = 'start';
+          delBtn.textContent = 'この履歴を削除';
+          delBtn.setAttribute('aria-label', '履歴を削除: ' + entry.question);
+          delBtn.addEventListener('click', function () {
+            state.history = state.history.filter(function (h) { return h.id !== entry.id; });
+            persistHistory();
+            renderHistoryList();
+            announceStatus('履歴を削除しました');
+          });
+
+          li.appendChild(meta);
+          li.appendChild(qP);
+          li.appendChild(noteP);
+          li.appendChild(delBtn);
+          dom.historyList.appendChild(li);
+        });
+      }
+
+      dom.historyClearAllBtn.addEventListener('click', function () {
+        if (state.history.length === 0) return;
+        state.history = [];
+        persistHistory();
+        renderHistoryList();
+        showInlineNotice(dom.practiceFeedback, '振り返り履歴をすべて削除しました。', '');
+        announceStatus('振り返り履歴をすべて削除しました');
+      });
+
+      /* ---------- AI Candidate Generation (BYOK Gemini API) ---------- */
+      function updateAiControlsVisibility() {
+        var hasKey = Boolean(state.apiKey && state.apiKey.trim());
+        dom.aiGenerateBtn.hidden = !hasKey;
+        dom.geminiApiKeyInput.value = state.apiKey;
+        dom.deleteApiKeyBtn.disabled = !hasKey;
+      }
+
+      dom.toggleApiKeyVisibility.addEventListener('click', function () {
+        var isHidden = dom.geminiApiKeyInput.type === 'password';
+        dom.geminiApiKeyInput.type = isHidden ? 'text' : 'password';
+        dom.toggleApiKeyVisibility.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+        dom.toggleApiKeyVisibility.textContent = isHidden ? '隠す' : '表示';
+      });
+
+      dom.apiKeyForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var key = dom.geminiApiKeyInput.value.trim();
+        if (!key) {
+          showInlineNotice(dom.apiKeyFeedback, 'APIキーを入力してください。削除する場合は「キーを削除」を押してください。', 'error');
+          dom.geminiApiKeyInput.focus();
+          return;
+        }
+        state.apiKey = key;
+        safeSetItem(STORAGE_KEYS.API_KEY, key);
+        updateAiControlsVisibility();
+        showInlineNotice(dom.apiKeyFeedback, 'Gemini APIキーをlocalStorageに保存しました。左側の「AI骨子候補を生成」ボタンが有効になりました。', 'accent');
+        announceStatus('Gemini APIキーを保存しました');
+      });
+
+      dom.deleteApiKeyBtn.addEventListener('click', function () {
+        state.apiKey = '';
+        safeRemoveItem(STORAGE_KEYS.API_KEY);
+        updateAiControlsVisibility();
+        dom.aiOutputCard.hidden = true;
+        showInlineNotice(dom.aiStatusBox, '', '');
+        showInlineNotice(dom.apiKeyFeedback, 'Gemini APIキーをlocalStorageから削除しました。', '');
+        announceStatus('Gemini APIキーを削除しました');
+      });
+
+      function parseAiOutlineJson(rawText) {
+        var cleaned = String(rawText || '').trim();
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        var startIdx = cleaned.indexOf('{');
+        var endIdx = cleaned.lastIndexOf('}');
+        if (startIdx !== -1 && endIdx > startIdx) {
+          cleaned = cleaned.slice(startIdx, endIdx + 1);
+        }
+        var parsed = JSON.parse(cleaned);
+        return {
+          conclusion: typeof parsed.conclusion === 'string' ? parsed.conclusion.trim() : '',
+          experience: typeof parsed.experience === 'string' ? parsed.experience.trim() : '',
+          ingenuity: typeof parsed.ingenuity === 'string' ? parsed.ingenuity.trim() : '',
+          closing: typeof parsed.closing === 'string' ? parsed.closing.trim() : ''
+        };
+      }
+
+      dom.aiGenerateBtn.addEventListener('click', function () {
+        if (!state.apiKey) {
+          showInlineNotice(dom.aiStatusBox, 'Gemini APIキーが未設定です。「AI・設定」タブで設定してください。', 'error');
+          return;
+        }
+        var questionText = dom.queryInput.value.trim();
+        if (!questionText) {
+          showInlineNotice(dom.aiStatusBox, '先に質問文を入力してください。', 'error');
+          dom.queryInput.focus();
+          return;
+        }
+
+        dom.aiGenerateBtn.disabled = true;
+        dom.aiOutputCard.hidden = true;
+        showInlineNotice(dom.aiStatusBox, 'Gemini API（generativelanguage.googleapis.com）へ骨子候補を問い合わせ中です...', '');
+
+        var promptText = [
+          'あなたは面接練習・会議発表の練習をサポートするコーチです。',
+          '次の質問に対する回答の骨子案を、以下のJSON形式のみで返してください（マークダウンや説明文は不要）。',
+          '{"conclusion":"結論（1〜2文）","experience":"経験（1〜2文）","ingenuity":"工夫（1〜2文）","closing":"締め（1〜2文）"}',
+          '質問: ' + questionText
+        ].join('\n');
+
+        window.fetch(GEMINI_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': state.apiKey
+          },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: {
+              temperature: 0.4,
+              responseMimeType: 'application/json'
+            }
+          })
+        })
+          .then(function (res) {
+            if (!res.ok) {
+              return res.json().catch(function () { return {}; }).then(function (errBody) {
+                var detail = errBody && errBody.error && errBody.error.message ? errBody.error.message : ('HTTP ' + res.status);
+                throw new Error('APIエラー（' + res.status + '）: ' + detail);
+              });
+            }
+            return res.json();
+          })
+          .then(function (data) {
+            var text = data &&
+              data.candidates &&
+              data.candidates[0] &&
+              data.candidates[0].content &&
+              data.candidates[0].content.parts &&
+              data.candidates[0].content.parts[0] &&
+              data.candidates[0].content.parts[0].text;
+            if (!text) {
+              throw new Error('AI応答が空でした。もう一度お試しください。');
+            }
+            var outline;
+            try {
+              outline = parseAiOutlineJson(text);
+            } catch (parseErr) {
+              outline = {
+                conclusion: text.trim(),
+                experience: '',
+                ingenuity: '',
+                closing: ''
+              };
+            }
+
+            state.aiCandidate = {
+              question: questionText,
+              outline: outline
+            };
+
+            dom.aiOutlineList.textContent = '';
+            var rows = [
+              ['1. 結論', outline.conclusion],
+              ['2. 経験', outline.experience],
+              ['3. 工夫', outline.ingenuity],
+              ['4. 締め', outline.closing]
+            ];
+            rows.forEach(function (pair) {
+              var li = document.createElement('li');
+              var strong = document.createElement('strong');
+              strong.textContent = pair[0] + ': ';
+              li.appendChild(strong);
+              li.appendChild(document.createTextNode(pair[1] || '（未入力）'));
+              dom.aiOutlineList.appendChild(li);
+            });
+
+            dom.aiOutputCard.hidden = false;
+            showInlineNotice(dom.aiStatusBox, '', '');
+            announceStatus('AI回答骨子候補を生成しました');
+          })
+          .catch(function (err) {
+            var message = err && err.message
+              ? err.message
+              : 'ネットワークエラーまたはAPIキー不正により生成できませんでした。';
+            showInlineNotice(dom.aiStatusBox, message, 'error');
+            announceAlert(message);
+          })
+          .finally(function () {
+            dom.aiGenerateBtn.disabled = false;
+          });
+      });
+
+      dom.aiSaveQaBtn.addEventListener('click', function () {
+        if (!state.aiCandidate) return;
+        var newItem = {
+          id: 'ai-' + Date.now(),
+          question: state.aiCandidate.question,
+          keywords: Core.extractQueryTokens(state.aiCandidate.question).slice(0, 5),
+          outline: {
+            conclusion: state.aiCandidate.outline.conclusion || '',
+            experience: state.aiCandidate.outline.experience || '',
+            ingenuity: state.aiCandidate.outline.ingenuity || '',
+            closing: state.aiCandidate.outline.closing || ''
+          },
+          answer: 'AI骨子候補から登録（必要に応じて自分の言葉に編集してください）'
+        };
+        state.qaList.unshift(newItem);
+        persistQaList();
+        renderQaList();
+        runMatching(dom.queryInput.value);
+        dom.aiOutputCard.hidden = true;
+        showInlineNotice(dom.aiStatusBox, 'AI候補を想定問答に追加しました。', 'accent');
+        announceStatus('AI候補を想定問答に追加しました');
+      });
+
+      dom.aiDismissBtn.addEventListener('click', function () {
+        dom.aiOutputCard.hidden = true;
+        state.aiCandidate = null;
+      });
+
+      /* ---------- Restore Samples Button ---------- */
+      dom.restoreSamplesBtn.addEventListener('click', function () {
+        var existingQuestions = Object.create(null);
+        state.qaList.forEach(function (q) {
+          existingQuestions[Core.normalizeText(q.question)] = true;
+        });
+        var added = 0;
+        cloneSampleQa().forEach(function (sample) {
+          if (!existingQuestions[Core.normalizeText(sample.question)]) {
+            sample.id = 'sample-' + Date.now() + '-' + added;
+            state.qaList.push(sample);
+            added++;
+          }
+        });
+        persistQaList();
+        renderQaList();
+        runMatching(dom.queryInput.value);
+        showInlineNotice(
+          dom.apiKeyFeedback,
+          added > 0 ? ('サンプル想定問答を' + added + '件追加しました。') : 'サンプル想定問答はすでにすべて登録済みです。',
+          'accent'
+        );
+      });
+
+      /* ---------- Fake Door (Pro Plan Native Modal Dialog + closedby Fallback) ---------- */
+      function updateProInterestStatus(justRegistered) {
+        if (justRegistered) {
+          dom.proInterestStatus.textContent = '興味登録を記録しました（現在のローカル記録回数: ' + state.proClicks + '回）。準備中のため実際の課金はありません。';
+        } else if (state.proClicks > 0) {
+          dom.proInterestStatus.textContent = 'ローカル記録回数: ' + state.proClicks + '回（準備中のため実際の課金は発生しません）。';
+        } else {
+          dom.proInterestStatus.textContent = 'Pro版は現在準備中です。下のボタンから興味登録（ローカル計測のみ・無料）ができます。';
+        }
+      }
+
+      function recordProClick() {
+        state.proClicks += 1;
+        safeSetItem(STORAGE_KEYS.PRO_CLICKS, String(state.proClicks));
+      }
+
+      function openProDialog() {
+        recordProClick();
+        updateProInterestStatus(false);
+        if (typeof dom.proDialog.showModal === 'function') {
+          dom.proDialog.showModal();
+        } else {
+          dom.proDialog.setAttribute('open', '');
+        }
+      }
+
+      dom.headerProBtn.addEventListener('click', openProDialog);
+      dom.settingsProBtn.addEventListener('click', openProDialog);
+
+      dom.proRegisterInterestBtn.addEventListener('click', function () {
+        recordProClick();
+        updateProInterestStatus(true);
+        announceStatus('Pro版への興味登録を記録しました');
+      });
+
+      dom.proDialog.addEventListener('close', function () {
+        dom.proDialog.returnValue = '';
+      });
+
+      // Mandatory light-dismiss fallback for browsers without native dialog closedby support (e.g., Safari)
+      if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+        var isOutsideDialog = function (e, dialog) {
+          var rect = dialog.getBoundingClientRect();
+          return e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+        };
+        var pressedOutside = false;
+        dom.proDialog.addEventListener('pointerdown', function (e) {
+          pressedOutside = isOutsideDialog(e, dom.proDialog);
+        });
+        dom.proDialog.addEventListener('pointerup', function (e) {
+          if (pressedOutside && isOutsideDialog(e, dom.proDialog)) {
+            dom.proDialog.close();
+          }
+          pressedOutside = false;
+        });
+      }
+
+      /* ---------- Bootstrap ---------- */
+      loadInitialState();
+      initSpeechRecognition();
+      updateAiControlsVisibility();
+      renderQaList();
+      renderHistoryList();
+      renderOutlineArea();
+      updateTimerDisplay();
+    })();
+  </script>
+</body>
+</html>
