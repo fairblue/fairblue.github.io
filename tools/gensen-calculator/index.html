@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>源泉徴収・差引請求額の計算｜複数明細・消費税区分・手取り逆算</title>
+<meta name="description" content="請求書の明細から、源泉徴収税額（10.21%・20.42%）と差引請求額（振込額）を計算します。源泉対象と対象外の明細、消費税10%・8%、手取りからの逆算、請求書に貼れるテキストに対応。入力はブラウザの中だけで処理します。">
+<link rel="canonical" href="https://fairblue.github.io/tools/gensen-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="源泉徴収・差引請求額の計算">
+<meta property="og:description" content="請求書の明細から、源泉徴収税額と振込額を計算します。消費税を分けた場合との差額、手取りからの逆算、請求書用テキストにも対応。">
+<meta property="og:url" content="https://fairblue.github.io/tools/gensen-calculator/">
+<meta property="og:image" content="https://fairblue.github.io/tools/gensen-calculator/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="源泉徴収・差引請求額の計算">
+<meta name="twitter:description" content="請求書の明細から、源泉徴収税額と振込額を計算します。">
+<meta name="twitter:image" content="https://fairblue.github.io/tools/gensen-calculator/og.png">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  /* Stripe プロファイル固有（DESIGN-PLAN.md 2章） */
+  --p-ink: #0d253d;
+  --p-navy: #1c1e54;
+  --p-cream: #f5e9d4;
+  --p-ruby: #ea2261;
+  --p-accent-press: #004C99;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-24: 24px; --s-32: 32px; --s-64: 64px;
+  --r-pill: 9999px; --r-input: 6px; --r-card: 12px;
+  --tap: 44px;
+  --measure: 720px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--p-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: var(--measure); margin: 0 auto; padding: 0 var(--s-16); }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* ---- 見出し ---- */
+h1 {
+  margin: 0;
+  font-size: 32px; font-weight: 300; line-height: 1.10; letter-spacing: -0.64px;
+}
+h2 {
+  margin: 0 0 var(--s-16);
+  font-size: 20px; font-weight: 300; line-height: 1.40; letter-spacing: -0.2px;
+}
+p { margin: 0 0 var(--s-12); }
+.lead { margin: var(--s-12) 0 0; }
+.caption { font-size: 13px; line-height: 1.40; color: var(--sub); font-variant-numeric: tabular-nums; }
+
+/* ---- 面 ---- */
+.surface-paper { background: var(--paper); }
+.surface-bg { background: var(--bg); }
+.surface-cream { background: var(--p-cream); }
+.top { padding: var(--s-32) 0 0; }
+.section { padding: var(--s-64) 0; }
+
+/* ---- モード切替 ---- */
+.modes { display: flex; flex-wrap: wrap; gap: var(--s-8); margin: var(--s-24) 0; }
+.mode {
+  min-height: var(--tap); min-width: var(--tap);
+  padding: var(--s-8) var(--s-16);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--sub);
+  background: var(--paper);
+  color: var(--p-ink);
+  font-size: 16px; line-height: 1.0;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.mode[aria-pressed="true"] { background: var(--p-ink); border-color: var(--p-ink); color: var(--paper); }
+.mode:active { background: var(--bg); color: var(--p-ink); }
+
+/* ---- 請求書の紙面 ---- */
+.sheet {
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--paper);
+  padding: var(--s-32);
+}
+.items { list-style: none; margin: 0; padding: 0; }
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 6em auto;
+  grid-template-areas:
+    "name name name name"
+    "amount subject rate del";
+  gap: var(--s-12);
+  align-items: end;
+  padding: var(--s-16) 0;
+  border-bottom: 1px solid var(--line);
+}
+.item:first-child { padding-top: 0; }
+.item .f-name { grid-area: name; }
+.item .f-amount { grid-area: amount; }
+.item .f-subject { grid-area: subject; }
+.item .f-rate { grid-area: rate; }
+.item .f-del { grid-area: del; }
+.field { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.field > label, .field-label {
+  font-size: 13px; line-height: 1.40; color: var(--sub);
+}
+.input, .select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--s-8) var(--s-12);
+  border: 1px solid var(--sub);
+  border-radius: var(--r-input);
+  background: var(--paper);
+  color: var(--p-ink);
+  font-size: 15px;
+}
+.input.amount { text-align: right; font-variant-numeric: tabular-nums; }
+.input:focus, .select:focus {
+  border: 2px solid var(--accent);
+  padding: 7px 11px;
+  outline: none;
+}
+.input[aria-invalid="true"] { border: 2px solid var(--p-ruby); padding: 7px 11px; }
+.input[aria-invalid="true"]:focus { border-color: var(--accent); }
+.error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px; line-height: 1.40; color: var(--p-ink);
+}
+
+/* 源泉対象の切替（チェックボックス型・44px。モード切替のピルとは形を分け、入力欄と同じ6px角丸にそろえる） */
+.toggle {
+  display: inline-flex; align-items: center; gap: var(--s-8);
+  min-height: var(--tap); min-width: var(--tap);
+  padding: var(--s-8) var(--s-12);
+  border-radius: var(--r-input);
+  border: 1px solid var(--sub);
+  background: var(--paper);
+  color: var(--p-ink);
+  font-size: 15px; line-height: 1.0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.toggle:active { background: var(--bg); }
+.toggle .mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none; width: 18px; height: 18px;
+  border: 1px solid var(--sub); border-radius: 4px;
+  background: var(--paper); color: var(--paper);
+  font-size: 13px; line-height: 1;
+}
+.toggle[aria-pressed="true"] .mark { background: var(--p-ink); border-color: var(--p-ink); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--tap); min-width: var(--tap);
+  padding: var(--s-8) var(--s-16);
+  border-radius: var(--r-pill);
+  font-size: 16px; line-height: 1.0; font-weight: 400;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.btn-primary { background: var(--accent); color: var(--paper); border: 1px solid var(--accent); }
+.btn-primary:active { background: var(--p-accent-press); border-color: var(--p-accent-press); }
+.btn-secondary { background: var(--paper); color: var(--accent); border: 1px solid var(--accent); }
+.btn-secondary:active { background: var(--bg); }
+.btn:disabled { cursor: not-allowed; }
+.btn-primary:disabled { background: var(--accent); border-color: var(--accent); color: var(--paper); opacity: .45; }
+.btn-secondary:disabled { background: var(--paper); color: var(--sub); border-color: var(--sub); }
+.btn-text {
+  min-height: var(--tap); min-width: var(--tap);
+  padding: 0 var(--s-8);
+  border: 0; border-radius: var(--r-pill);
+  background: transparent; color: var(--accent);
+  font-size: 15px; cursor: pointer;
+}
+.btn-text:active { background: var(--bg); }
+.btn-del {
+  min-height: var(--tap); min-width: var(--tap);
+  padding: var(--s-8) var(--s-12);
+  border: 1px solid var(--sub); border-radius: var(--r-input);
+  background: var(--paper); color: var(--p-ink);
+  font-size: 15px; line-height: 1.0; white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.btn-del:active { background: var(--bg); }
+
+.add-row { margin: var(--s-16) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-12); }
+.empty { padding: var(--s-16) 0; margin: 0; color: var(--p-ink); border-bottom: 1px solid var(--line); }
+
+.totals { margin: var(--s-24) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.totals div {
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-16);
+  padding: var(--s-8) 0;
+  border-bottom: 1px solid var(--line);
+}
+.totals dt { margin: 0; font-size: 14px; }
+.totals dd {
+  margin: 0; white-space: nowrap;
+  font-size: 14px; line-height: 1.40; letter-spacing: -0.42px;
+  font-variant-numeric: tabular-nums;
+}
+.formula { margin: var(--s-12) 0 0; }
+
+.reverse-input { max-width: 22em; display: grid; gap: var(--s-16); }
+.reverse-input .caption { margin: var(--s-4) 0 0; }
+
+/* ---- 差引請求額の反転帯（このページで1か所だけ） ---- */
+.band { background: var(--p-navy); color: var(--paper); border-radius: 0; padding: var(--s-32) 0; }
+.band-label { margin: 0; font-size: 15px; }
+.band-value {
+  margin: var(--s-8) 0 0;
+  text-align: right;
+  font-size: 56px; font-weight: 300; line-height: 1.03; letter-spacing: -1.4px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.band-value .unit { font-size: 0.5em; letter-spacing: 0; margin-left: 4px; }
+.band-note { margin: var(--s-8) 0 0; text-align: right; font-size: 13px; line-height: 1.40; font-variant-numeric: tabular-nums; }
+@media (min-width: 601px) {
+  .band-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s-16); }
+  .band-inner .band-value { margin: 0; }
+  .band-inner .band-note { grid-column: 1 / -1; }
+}
+
+/* ---- 比較と請求書用テキスト ---- */
+.compare { margin: 0 0 var(--s-64); }
+.compare-figure { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.compare-figure strong { font-weight: 400; font-size: 20px; letter-spacing: -0.2px; }
+.compare .caption { margin-top: var(--s-8); color: var(--p-ink); }
+.invoice-text {
+  margin: 0 0 var(--s-16);
+  padding: var(--s-16);
+  max-height: 22em;
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-input);
+  font-family: var(--font-mono);
+  font-size: 14px; line-height: 1.60;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.copy-status { margin: var(--s-8) 0 0; min-height: 1.4em; font-size: 13px; color: var(--p-ink); }
+.invoice-text.is-empty {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.50;
+  color: var(--sub);
+}
+.copy-hint { margin: var(--s-8) 0 0; color: var(--p-ink); }
+
+/* ---- 注意 ---- */
+.notes { margin: 0; padding-left: 1.2em; max-width: 45em; }
+.notes li { margin: 0 0 var(--s-8); }
+.source { margin-top: var(--s-16); }
+a { color: var(--accent); }
+.source a, .footer a { display: inline-flex; align-items: center; min-height: var(--tap); }
+
+/* ---- Fake Door（クリーム帯はこの節だけ。文字は全部 --p-ink） ---- */
+.surface-cream, .surface-cream p { color: var(--p-ink); }
+.offer-title { margin: 0 0 var(--s-8); }
+.offer-price { margin: 0 0 var(--s-16); font-size: 20px; font-weight: 300; letter-spacing: -0.2px; }
+
+/* ---- フッター ---- */
+.footer { padding: var(--s-32) 0 var(--s-64); font-size: 13px; line-height: 1.40; }
+.footer p { margin: 0 0 var(--s-8); }
+.footer-actions { display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-16); align-items: center; }
+.footer-actions .btn-text { padding: 0; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+[hidden] { display: none !important; }
+
+@media (min-width: 761px) {
+  .wrap { padding: 0 var(--s-24); }
+}
+
+@media (max-width: 720px) {
+  .sheet { padding: var(--s-16); }
+  .item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name name"
+      "amount rate"
+      "subject del";
+    row-gap: var(--s-8);
+  }
+  .item .f-rate { min-width: 6.5em; }
+}
+
+@media (max-width: 600px) {
+  .band-value.is-xlong { font-size: 32px; letter-spacing: -0.64px; }
+}
+
+@media (max-width: 400px) {
+  h1 { font-size: 26px; letter-spacing: -0.26px; }
+  .band-value { font-size: 48px; letter-spacing: -0.96px; }
+  .band-value.is-long { font-size: 32px; letter-spacing: -0.64px; }
+  .totals div { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button:active { transform: none !important; }
+}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="surface-paper top">
+    <div class="wrap">
+      <h1>源泉徴収・差引請求額の計算</h1>
+      <p class="lead">明細を入れると、源泉徴収税額と振込額が出ます。</p>
+
+      <div class="modes" role="group" aria-label="計算のしかた">
+        <button type="button" class="mode" id="mode-forward" aria-pressed="true" aria-controls="panel-forward">金額から計算</button>
+        <button type="button" class="mode" id="mode-reverse" aria-pressed="false" aria-controls="panel-reverse">手取りから逆算</button>
+      </div>
+
+      <section class="sheet" aria-labelledby="sheet-title">
+        <h2 id="sheet-title" class="visually-hidden">請求書の明細</h2>
+
+        <div id="panel-forward">
+          <ul class="items" id="items"></ul>
+          <p class="empty" id="items-empty" hidden>明細がありません。「明細を追加」から品名と金額を入れてください。</p>
+          <div class="add-row">
+            <button type="button" class="btn btn-secondary" id="add-item">明細を追加</button>
+            <span class="caption" id="add-limit" hidden>明細は20行までです。</span>
+          </div>
+        </div>
+
+        <div id="panel-reverse" hidden>
+          <div class="reverse-input">
+            <div class="field">
+              <label for="rev-net">希望する手取り額（円）</label>
+              <input class="input amount" id="rev-net" type="text" inputmode="numeric" autocomplete="off" maxlength="20" aria-describedby="rev-net-hint rev-net-error">
+              <p class="caption" id="rev-net-hint">税抜の報酬から源泉徴収税額を引いた額です。消費税は含みません。</p>
+              <p class="error" id="rev-net-error" role="alert" hidden></p>
+            </div>
+            <div class="field">
+              <label for="rev-rate">消費税率</label>
+              <select class="select" id="rev-rate">
+                <option value="10">10%</option>
+                <option value="8">8%（軽減税率）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <dl class="totals" id="totals"></dl>
+        <p class="caption formula" id="formula"></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="band" aria-labelledby="band-label">
+    <div class="wrap band-inner">
+      <p class="band-label" id="band-label">差引請求額（振込額）</p>
+      <p class="band-value" id="band-value" aria-live="polite" aria-atomic="true"><span id="band-number">0</span><span class="unit">円</span></p>
+      <p class="band-note" id="band-note" hidden></p>
+    </div>
+  </section>
+
+  <section class="surface-bg section" aria-labelledby="compare-title">
+    <div class="wrap">
+      <div class="compare">
+        <h2 id="compare-title">消費税を分けずに税込総額へ掛けた場合</h2>
+        <p class="compare-figure" id="compare-figure"></p>
+        <p class="caption">請求書で報酬と消費税をはっきり分けて書けば、源泉徴収は税抜の金額だけに掛けられます。</p>
+      </div>
+
+      <h2 id="text-title">請求書用テキスト</h2>
+      <pre class="invoice-text" id="invoice-text" tabindex="0" aria-labelledby="text-title"></pre>
+      <button type="button" class="btn btn-primary" id="copy-text">請求書用テキストをコピー</button>
+      <p class="caption copy-hint" id="copy-hint" hidden>明細を入れるとコピーできます。</p>
+      <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="surface-paper section" aria-labelledby="notes-title">
+    <div class="wrap">
+      <h2 id="notes-title">計算の前提と注意</h2>
+      <ul class="notes">
+        <li>源泉徴収の対象になる報酬・料金の種類は所得税法で決まっています。明細が対象かどうかの判定は、使う方ご自身で行ってください。</li>
+        <li>司法書士や外交員などへの報酬は計算方法が違うため、このツールでは計算できません。</li>
+        <li>税率は復興特別所得税を含めた 10.21%（100万円以下の部分）と 20.42%（100万円を超える部分）で、1円未満は切り捨てます。</li>
+        <li>消費税は税率ごとに合計してから、1回だけ1円未満を切り捨てています。</li>
+        <li>計算結果は一般的な情報で、税務の助言ではありません。個別の判断は税務署や税理士に確認してください。</li>
+        <li>入力した内容はこのブラウザの中にだけ保存され、外部へは送られません。</li>
+      </ul>
+      <p class="caption source">出典：<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm" rel="noopener noreferrer">国税庁 タックスアンサー No.2795「源泉徴収が必要な報酬・料金等とは」</a></p>
+    </div>
+  </section>
+
+  <section class="surface-cream section" aria-labelledby="offer-title">
+    <div class="wrap">
+      <h2 class="offer-title" id="offer-title">請求書・見積テンプレート＋源泉徴収チェックリスト</h2>
+      <p class="offer-price num">買い切り ¥1,000</p>
+      <p>提供を準備中です。料金は発生しません。<br>準備ができた時に案内を受け取りたい方は、メールで先行案内に登録できます。</p>
+      <a class="btn btn-secondary" id="offer-link" href="mailto:velvet-orbit-317@muse.ai?subject=%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%81%AE%E7%99%BB%E9%8C%B2%EF%BC%88%E8%AB%8B%E6%B1%82%E6%9B%B8%E3%83%BB%E8%A6%8B%E7%A9%8D%E3%83%86%E3%83%B3%E3%83%97%E3%83%AC%E3%83%BC%E3%83%88%EF%BC%89&amp;body=%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%82%92%E5%B8%8C%E6%9C%9B%E3%81%97%E3%81%BE%E3%81%99%E3%80%82">先行案内に登録する（メール）</a>
+    </div>
+  </section>
+</main>
+
+<footer class="surface-bg footer">
+  <div class="wrap">
+    <p>入力内容はこのブラウザの中に保存されます。</p>
+    <div class="footer-actions">
+      <button type="button" class="btn-text" id="clear-saved">保存した入力を消す</button>
+      <a href="../">ツール一覧へ</a>
+    </div>
+  </div>
+</footer>
+
+<script id="gensen-core" data-gensen-core="pure">
+/* 計算ロジック（純粋関数）。DOM に触れない。test.js がこの script 要素を抜き出して検証する。 */
+var GensenCore = (function () {
+  "use strict";
+
+  var THRESHOLD = 1000000;          // 100万円
+  var OVER_BASE = 102100;           // 100万円 × 10.21%
+  var NET_AT_THRESHOLD = 897900;    // 100万円 − 102,100円
+  var MAX_AMOUNT = 10000000000;     // 1行あたり・逆算の上限 100億円
+  var RATES = [10, 8];
+
+  function isNonNegInt(n) {
+    return typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
+  }
+
+  // 非負整数どうしの切り捨て除算（浮動小数の割り算結果を丸めない）
+  function idiv(a, b) {
+    return (a - (a % b)) / b;
+  }
+
+  // 源泉徴収税額（復興特別所得税込み）。1円未満切り捨て。
+  function withholding(amount) {
+    if (!isNonNegInt(amount)) throw new RangeError("amount must be a non-negative safe integer");
+    if (amount <= THRESHOLD) return idiv(amount * 1021, 10000);
+    return idiv((amount - THRESHOLD) * 2042, 10000) + OVER_BASE;
+  }
+
+  // 税抜報酬から源泉徴収税額を引いた手取り
+  function netOf(fee) {
+    return fee - withholding(fee);
+  }
+
+  // 消費税（1回だけ切り捨て）
+  function consumptionTax(base, rate) {
+    if (!isNonNegInt(base)) throw new RangeError("base must be a non-negative safe integer");
+    if (RATES.indexOf(rate) < 0) throw new RangeError("rate must be 10 or 8");
+    return idiv(base * rate, 100);
+  }
+
+  function normalizeItem(it) {
+    var rate = Number(it && it.rate);
+    var amount = it && typeof it.amount === "number" ? it.amount : 0;
+    if (!isNonNegInt(amount)) amount = 0;
+    return {
+      name: it && typeof it.name === "string" ? it.name : "",
+      amount: amount,
+      subject: !!(it && it.subject),
+      rate: RATES.indexOf(rate) >= 0 ? rate : 10
+    };
+  }
+
+  // 請求書の計算
+  function calcInvoice(items) {
+    var list = (items || []).map(normalizeItem);
+    var subjectSubtotal = 0, otherSubtotal = 0;
+    var base = {}, subjectBase = {};
+    RATES.forEach(function (r) { base[r] = 0; subjectBase[r] = 0; });
+
+    list.forEach(function (it) {
+      base[it.rate] += it.amount;
+      if (it.subject) { subjectSubtotal += it.amount; subjectBase[it.rate] += it.amount; }
+      else { otherSubtotal += it.amount; }
+    });
+
+    var byRate = [], taxTotal = 0, subjectTax = 0;
+    RATES.forEach(function (r) {
+      if (base[r] > 0) {
+        var t = consumptionTax(base[r], r);
+        byRate.push({ rate: r, base: base[r], tax: t });
+        taxTotal += t;
+      }
+      if (subjectBase[r] > 0) subjectTax += consumptionTax(subjectBase[r], r);
+    });
+
+    var subtotal = subjectSubtotal + otherSubtotal;
+    var total = subtotal + taxTotal;
+    var wh = withholding(subjectSubtotal);
+    var subjectTaxIncluded = subjectSubtotal + subjectTax;
+    var whIncluded = withholding(subjectTaxIncluded);
+
+    return {
+      items: list,
+      subjectSubtotal: subjectSubtotal,
+      otherSubtotal: otherSubtotal,
+      subtotal: subtotal,
+      byRate: byRate,
+      taxTotal: taxTotal,
+      total: total,
+      withholding: wh,
+      net: total - wh,
+      overThreshold: subjectSubtotal > THRESHOLD,
+      subjectTaxIncluded: subjectTaxIncluded,
+      withholdingIfTaxIncluded: whIncluded,
+      comparisonDiff: whIncluded - wh
+    };
+  }
+
+  // 手取り（税抜報酬 − 源泉徴収税額）から税抜報酬を逆算する。
+  // 国税庁の式：100万円以下 手取り÷0.8979、超 (手取り−102,100)÷0.7958。1円未満切り捨て。
+  // 手取りが希望額とぴったり一致するよう、整数で検算して合わせる。
+  function reverseFromNet(net) {
+    if (!isNonNegInt(net)) throw new RangeError("net must be a non-negative safe integer");
+    var fee;
+    if (net <= NET_AT_THRESHOLD) fee = idiv(net * 10000, 8979);
+    else fee = idiv((net - OVER_BASE) * 10000, 7958);
+    while (netOf(fee) < net) fee += 1;
+    while (fee > 0 && netOf(fee) > net) fee -= 1;
+    return {
+      fee: fee,
+      withholding: withholding(fee),
+      net: netOf(fee),
+      overThreshold: fee > THRESHOLD
+    };
+  }
+
+  // 入力文字列を金額（円の整数）に変換する
+  function parseAmount(str) {
+    var s = String(str == null ? "" : str)
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[,，、\s円¥￥]/g, "");
+    if (s === "") return { ok: true, value: 0, empty: true };
+    if (!/^\d+$/.test(s)) {
+      return { ok: false, value: 0, empty: false, error: "金額は0以上の整数で入れてください（カンマは入れなくて大丈夫です）" };
+    }
+    var v = Number(s);
+    if (!Number.isSafeInteger(v) || v > MAX_AMOUNT) {
+      return { ok: false, value: 0, empty: false, error: "金額は100億円以下で入れてください" };
+    }
+    return { ok: true, value: v, empty: false };
+  }
+
+  function formatYen(n) {
+    var neg = n < 0;
+    var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "\u2212" : "") + s;
+  }
+
+  function formulaText(subjectAmount) {
+    if (subjectAmount <= 0) return "";
+    var wh = withholding(subjectAmount);
+    if (subjectAmount <= THRESHOLD) {
+      return formatYen(subjectAmount) + "円 × 10.21% = " + formatYen(wh) + "円（100万円以下の式、1円未満切り捨て）";
+    }
+    return "（" + formatYen(subjectAmount) + "円 − 1,000,000円）× 20.42% ＋ 102,100円 = " + formatYen(wh) + "円（100万円を超える式、1円未満切り捨て）";
+  }
+
+  // 請求書に貼るテキスト
+  function buildInvoiceText(result) {
+    var lines = [];
+    var hasReduced = result.byRate.some(function (b) { return b.rate === 8; });
+    lines.push("【明細】");
+    result.items.forEach(function (it) {
+      if (it.amount === 0 && it.name === "") return;
+      var name = it.name || "（品名なし）";
+      var marks = (it.rate === 8 ? "※" : "") + (it.subject ? "" : "（源泉徴収対象外）");
+      lines.push(name + marks + "　" + formatYen(it.amount) + "円");
+    });
+    lines.push("");
+    lines.push("小計（税抜）　" + formatYen(result.subtotal) + "円");
+    result.byRate.forEach(function (b) {
+      lines.push(b.rate + "%対象　" + formatYen(b.base) + "円　消費税　" + formatYen(b.tax) + "円");
+    });
+    lines.push("合計（税込）　" + formatYen(result.total) + "円");
+    lines.push("源泉徴収税額　" + formatYen(-result.withholding) + "円");
+    lines.push("差引請求額　" + formatYen(result.net) + "円");
+    if (hasReduced) lines.push("※は軽減税率（8%）対象");
+    return lines.join("\n");
+  }
+
+  return {
+    THRESHOLD: THRESHOLD,
+    OVER_BASE: OVER_BASE,
+    NET_AT_THRESHOLD: NET_AT_THRESHOLD,
+    MAX_AMOUNT: MAX_AMOUNT,
+    withholding: withholding,
+    netOf: netOf,
+    consumptionTax: consumptionTax,
+    calcInvoice: calcInvoice,
+    reverseFromNet: reverseFromNet,
+    parseAmount: parseAmount,
+    formatYen: formatYen,
+    formulaText: formulaText,
+    buildInvoiceText: buildInvoiceText
+  };
+})();
+</script>
+
+<script id="gensen-ui">
+(function () {
+  "use strict";
+  var C = GensenCore;
+  var STORAGE_KEY = "gensen-calculator:v1";
+  var MAX_ROWS = 20;
+  var uid = 0;
+
+  function defaultState() {
+    return { mode: "forward", rows: [{ name: "", amount: "", subject: true, rate: 10 }], revNet: "", revRate: 10 };
+  }
+  var state = defaultState();
+
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    modeF: $("mode-forward"), modeR: $("mode-reverse"),
+    panelF: $("panel-forward"), panelR: $("panel-reverse"),
+    items: $("items"), empty: $("items-empty"),
+    add: $("add-item"), addLimit: $("add-limit"),
+    totals: $("totals"), formula: $("formula"),
+    bandLabel: $("band-label"), bandValue: $("band-value"), bandNumber: $("band-number"), bandNote: $("band-note"),
+    compare: $("compare-figure"),
+    text: $("invoice-text"), copy: $("copy-text"), copyStatus: $("copy-status"), copyHint: $("copy-hint"),
+    revNet: $("rev-net"), revNetError: $("rev-net-error"), revRate: $("rev-rate"),
+    clear: $("clear-saved")
+  };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== "object") return;
+      if (s.mode === "forward" || s.mode === "reverse") state.mode = s.mode;
+      if (Array.isArray(s.rows)) {
+        state.rows = s.rows.slice(0, MAX_ROWS).map(function (r) {
+          r = r || {};
+          return {
+            name: typeof r.name === "string" ? r.name.slice(0, 100) : "",
+            amount: typeof r.amount === "string" ? r.amount.slice(0, 20) : "",
+            subject: !!r.subject,
+            rate: r.rate === 8 ? 8 : 10
+          };
+        });
+      }
+      if (typeof s.revNet === "string") state.revNet = s.revNet.slice(0, 20);
+      if (s.revRate === 8) state.revRate = 8;
+    } catch (e) { /* 保存を読めない環境では初期状態で始める */ }
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 保存できない環境では何もしない */ }
+  }
+
+  function setError(input, errEl, message) {
+    if (message) {
+      input.setAttribute("aria-invalid", "true");
+      errEl.textContent = "× " + message;
+      errEl.hidden = false;
+    } else {
+      input.removeAttribute("aria-invalid");
+      errEl.textContent = "";
+      errEl.hidden = true;
+    }
+  }
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function buildRow(row, index) {
+    var id = "r" + (++uid);
+    var li = el("li", { "class": "item" });
+
+    var fName = el("div", { "class": "field f-name" });
+    fName.appendChild(el("label", { "for": id + "-name" }, "品名"));
+    var name = el("input", { "class": "input", id: id + "-name", type: "text", autocomplete: "off", maxlength: "100" });
+    name.value = row.name;
+    fName.appendChild(name);
+
+    var fAmount = el("div", { "class": "field f-amount" });
+    fAmount.appendChild(el("label", { "for": id + "-amount" }, "税抜金額（円）"));
+    var amount = el("input", { "class": "input amount", id: id + "-amount", type: "text", inputmode: "numeric", autocomplete: "off", maxlength: "20", "aria-describedby": id + "-err" });
+    amount.value = row.amount;
+    fAmount.appendChild(amount);
+
+    var fSubject = el("div", { "class": "field f-subject" });
+    fSubject.appendChild(el("span", { "class": "field-label", "aria-hidden": "true" }, "源泉徴収"));
+    var tog = el("button", { type: "button", "class": "toggle", id: id + "-subject", "aria-pressed": row.subject ? "true" : "false" });
+    var mark = el("span", { "class": "mark", "aria-hidden": "true" }, row.subject ? "✓" : "");
+    tog.appendChild(mark);
+    tog.appendChild(document.createTextNode("源泉対象"));
+    fSubject.appendChild(tog);
+
+    var fRate = el("div", { "class": "field f-rate" });
+    fRate.appendChild(el("label", { "for": id + "-rate" }, "消費税率"));
+    var rate = el("select", { "class": "select", id: id + "-rate" });
+    rate.appendChild(el("option", { value: "10" }, "10%"));
+    rate.appendChild(el("option", { value: "8" }, "8%"));
+    rate.value = String(row.rate);
+    fRate.appendChild(rate);
+
+    var fDel = el("div", { "class": "field f-del" });
+    var del = el("button", { type: "button", "class": "btn-del", "aria-label": "この行を削除（" + (index + 1) + "行目）" }, "この行を削除");
+    fDel.appendChild(del);
+
+    var err = el("p", { "class": "error", id: id + "-err", role: "alert" });
+    err.hidden = true;
+
+    li.appendChild(fName); li.appendChild(fAmount); li.appendChild(fSubject);
+    li.appendChild(fRate); li.appendChild(fDel); li.appendChild(err);
+
+    name.addEventListener("input", function () { row.name = name.value; update(); });
+    amount.addEventListener("input", function () {
+      row.amount = amount.value;
+      var p = C.parseAmount(amount.value);
+      setError(amount, err, p.ok ? "" : p.error);
+      update();
+    });
+    tog.addEventListener("click", function () {
+      row.subject = !row.subject;
+      tog.setAttribute("aria-pressed", row.subject ? "true" : "false");
+      mark.textContent = row.subject ? "✓" : "";
+      update();
+    });
+    rate.addEventListener("change", function () { row.rate = rate.value === "8" ? 8 : 10; update(); });
+    del.addEventListener("click", function () {
+      var i = state.rows.indexOf(row);
+      if (i >= 0) state.rows.splice(i, 1);
+      renderRows();
+      var rest = els.items.querySelectorAll(".f-del .btn-del");
+      if (rest.length) rest[Math.min(i, rest.length - 1)].focus();
+      else els.add.focus();
+      update();
+    });
+
+    var p0 = C.parseAmount(row.amount);
+    setError(amount, err, p0.ok ? "" : p0.error);
+    return li;
+  }
+
+  function renderRows() {
+    els.items.textContent = "";
+    state.rows.forEach(function (row, i) { els.items.appendChild(buildRow(row, i)); });
+    els.empty.hidden = state.rows.length > 0;
+    var full = state.rows.length >= MAX_ROWS;
+    els.add.disabled = full;
+    els.addLimit.hidden = !full;
+  }
+
+  function currentItems() {
+    if (state.mode === "reverse") {
+      var p = C.parseAmount(state.revNet);
+      if (!p.ok || p.empty) return { items: [], reverse: null };
+      var r = C.reverseFromNet(p.value);
+      return { items: [{ name: "報酬", amount: r.fee, subject: true, rate: state.revRate }], reverse: r };
+    }
+    var items = [];
+    state.rows.forEach(function (row) {
+      var p = C.parseAmount(row.amount);
+      if (!p.ok) return;
+      if (p.empty && row.name.trim() === "") return;
+      items.push({ name: row.name.trim(), amount: p.value, subject: row.subject, rate: row.rate });
+    });
+    return { items: items, reverse: null };
+  }
+
+  function addTotal(label, value) {
+    var d = el("div");
+    d.appendChild(el("dt", null, label));
+    d.appendChild(el("dd", null, value));
+    els.totals.appendChild(d);
+  }
+
+  // 消費税行は常に出す。税率ごとに対象額も添える（表示だけ。計算は calcInvoice の結果をそのまま使う）
+  function addTaxRows(res, fallbackRate) {
+    if (!res.byRate.length) { addTotal("消費税（" + fallbackRate + "%）", "0円"); return; }
+    res.byRate.forEach(function (b) {
+      addTotal("消費税（" + b.rate + "%・対象 " + C.formatYen(b.base) + "円）", C.formatYen(b.tax) + "円");
+    });
+  }
+
+  function setBand(n) {
+    var text = C.formatYen(n);
+    els.bandNumber.textContent = text;
+    els.bandValue.classList.toggle("is-long", text.length > 9);
+    els.bandValue.classList.toggle("is-xlong", text.length > 12);
+  }
+
+  function update() {
+    var cur = currentItems();
+    var res = C.calcInvoice(cur.items);
+    var Y = function (n) { return C.formatYen(n) + "円"; };
+
+    els.totals.textContent = "";
+    if (state.mode === "reverse") {
+      els.bandLabel.textContent = "必要な税抜報酬額";
+      if (cur.reverse) {
+        addTotal("必要な税抜報酬額", Y(cur.reverse.fee));
+        addTaxRows(res, state.revRate);
+        addTotal("請求合計（税込）", Y(res.total));
+        addTotal("源泉徴収税額", Y(-res.withholding));
+        addTotal("差引請求額（振込額）", Y(res.net));
+        setBand(cur.reverse.fee);
+        els.bandNote.textContent = "手取り " + Y(cur.reverse.net) + "（報酬 − 源泉徴収税額）";
+        els.bandNote.hidden = false;
+        els.formula.textContent = cur.reverse.overThreshold
+          ? "100万円を超える式で逆算しました：（手取り − 102,100円）÷ 0.7958、1円未満切り捨て。"
+          : "100万円以下の式で逆算しました：手取り ÷ 0.8979、1円未満切り捨て。";
+      } else {
+        setBand(0);
+        els.bandNote.hidden = true;
+        els.formula.textContent = "";
+      }
+    } else {
+      addTotal("小計（源泉対象）", Y(res.subjectSubtotal));
+      addTotal("小計（対象外）", Y(res.otherSubtotal));
+      addTaxRows(res, state.rows.length ? state.rows[0].rate : 10);
+      addTotal("請求合計（税込）", Y(res.total));
+      addTotal("源泉徴収税額", Y(-res.withholding));
+      els.bandLabel.textContent = "差引請求額（振込額）";
+      setBand(res.net);
+      els.bandNote.hidden = true;
+      els.formula.textContent = C.formulaText(res.subjectSubtotal);
+    }
+
+    if (res.subjectSubtotal === 0) {
+      els.compare.textContent = "源泉対象の明細がないため、差はありません。";
+    } else {
+      els.compare.textContent = "";
+      els.compare.appendChild(document.createTextNode("源泉徴収税額 "));
+      els.compare.appendChild(el("strong", null, Y(res.withholdingIfTaxIncluded)));
+      els.compare.appendChild(document.createTextNode(
+        res.comparisonDiff > 0
+          ? "（分けた場合より " + Y(res.comparisonDiff) + "多く引かれます）"
+          : "（分けた場合と同じです）"));
+    }
+
+    var hasItems = cur.items.length > 0;
+    els.text.textContent = hasItems ? C.buildInvoiceText(res) : "明細を入れると、ここに請求書へ貼れるテキストが出ます。";
+    els.text.classList.toggle("is-empty", !hasItems);
+    els.copy.disabled = !hasItems;
+    els.copyHint.hidden = hasItems;
+
+    save();
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    var rev = mode === "reverse";
+    els.modeF.setAttribute("aria-pressed", String(!rev));
+    els.modeR.setAttribute("aria-pressed", String(rev));
+    els.panelF.hidden = rev;
+    els.panelR.hidden = !rev;
+    update();
+  }
+
+  var copyTimer = null;
+  function copyText() {
+    var text = els.text.textContent;
+    var done = function () {
+      els.copy.textContent = "コピーしました";
+      els.copyStatus.textContent = "コピーしました";
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        els.copy.textContent = "請求書用テキストをコピー";
+        els.copyStatus.textContent = "";
+      }, 2000);
+    };
+    var fail = function () {
+      els.copyStatus.textContent = "× コピーできませんでした。上のテキストを選んで、手動でコピーしてください。";
+    };
+    var fallback = function () {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) done(); else fail();
+      } catch (e) { fail(); }
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  load();
+  els.revNet.value = state.revNet;
+  els.revRate.value = String(state.revRate);
+  renderRows();
+  (function () {
+    var p = C.parseAmount(state.revNet);
+    setError(els.revNet, els.revNetError, p.ok ? "" : p.error);
+  })();
+
+  els.modeF.addEventListener("click", function () { setMode("forward"); });
+  els.modeR.addEventListener("click", function () { setMode("reverse"); });
+  els.add.addEventListener("click", function () {
+    if (state.rows.length >= MAX_ROWS) return;
+    state.rows.push({ name: "", amount: "", subject: true, rate: 10 });
+    renderRows();
+    var names = els.items.querySelectorAll(".f-name input");
+    if (names.length) names[names.length - 1].focus();
+    update();
+  });
+  els.revNet.addEventListener("input", function () {
+    state.revNet = els.revNet.value;
+    var p = C.parseAmount(state.revNet);
+    setError(els.revNet, els.revNetError, p.ok ? "" : p.error);
+    update();
+  });
+  els.revRate.addEventListener("change", function () { state.revRate = els.revRate.value === "8" ? 8 : 10; update(); });
+  els.copy.addEventListener("click", copyText);
+  els.clear.addEventListener("click", function () {
+    if (!window.confirm("保存した入力を消して、最初の状態に戻しますか？")) return;
+    state = defaultState();
+    els.revNet.value = "";
+    els.revRate.value = "10";
+    setError(els.revNet, els.revNetError, "");
+    renderRows();
+    setMode("forward");
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 何もしない */ }
+  });
+
+  setMode(state.mode);
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
