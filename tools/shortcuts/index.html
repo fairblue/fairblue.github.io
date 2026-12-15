@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPhoneショートカット8選｜タップ1つで日常が回る</title>
+<meta name="description" content="全部無料・登録不要・iPhoneだけで完結。X画像保存、Xメディア保存、画像文字起こし、割り勘計算、帰宅ルートなど日常で使えるiPhoneショートカット8選を配布しています。">
+<meta property="og:title" content="iPhoneショートカット8選｜タップ1つで日常が回る">
+<meta property="og:description" content="全部無料・登録不要・iPhoneだけで完結。タップ1つで日常が回るiPhoneショートカット8選と、おすすめオートメーション設定手順。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fairblue.github.io/tools/shortcuts/">
+<meta property="og:image" content="https://fairblue.github.io/tools/shortcuts/og.png">
+<style>
+:root {
+  /* 共有土台：固定6トークン（不変契約） */
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  /* Apple プロファイル固有トークン */
+  --p-canvas: #FFFFFF;
+  --p-parchment: #F5F5F7;
+  --p-pearl: #FAFAFC;
+  --p-tile-1: #272729;
+  --p-tile-2: #2A2A2C;
+  --p-ink-muted: #333333;
+  --p-on-dark: #FFFFFF;
+  --p-on-dark-muted: #CCCCCC;
+  --p-primary: #0066CC;
+  --p-primary-focus: #0071E3;
+  --p-primary-on-dark: #2997FF;
+  --p-hairline: #E0E0E0;
+  --p-hairline-dark: #424245;
+  --p-divider-soft: #F0F0F0;
+  --p-disabled-bg: #E8E8ED;
+  --p-disabled-ink: #7A7A7A;
+
+  /* タイポグラフィ（Apple 梯子：300 / 400 / 600 / 700、500欠番） */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 余白トークン（8px基盤 + 節 80px） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 17px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-footer: 64px;
+  --sp-section: 80px;
+
+  /* 角丸トークン（Apple 文法） */
+  --r-none: 0px;
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 18px;
+  --r-pill: 9999px;
+
+  /* コンテナ幅 */
+  --container-max: 980px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.50;
+  color: var(--ink);
+  background: var(--p-parchment);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--p-parchment);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--p-primary-focus);
+  outline-offset: 2px;
+}
+
+.band-dark :focus-visible {
+  outline: 3px solid var(--p-primary-on-dark);
+  outline-offset: 2px;
+}
+
+/* コンテナと全面タイル（角丸 0px、面交替が節の区切り） */
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--sp-5);
+}
+
+.band {
+  border-radius: var(--r-none);
+  padding: var(--sp-section) 0;
+}
+
+.band-light {
+  background: var(--p-canvas);
+  color: var(--ink);
+}
+
+.band-parchment {
+  background: var(--p-parchment);
+  color: var(--ink);
+}
+
+.band-dark {
+  background: var(--p-tile-1);
+  color: var(--p-on-dark);
+}
+
+/* 数値等幅・コード等幅 */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* トップバー（控えめな戻り導線） */
+.topbar {
+  background: var(--p-canvas);
+  border-bottom: 1px solid var(--p-hairline);
+}
+
+.topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  min-height: 52px;
+}
+
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--p-ink-muted);
+}
+
+.topbar-link:active {
+  transform: scale(0.95);
+}
+
+.topbar-meta {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--sub);
+}
+
+/* ヒーロー（ページ唯一の「声の大きい瞬間」） */
+.hero {
+  padding: var(--sp-7) 0 var(--sp-section);
+}
+
+.hero-inner {
+  max-width: 720px;
+}
+
+.hero-title {
+  font-size: clamp(2rem, 5.2vw, 3.294rem); /* 34px〜56px (Apple display-md 〜 hero-display) */
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.28px;
+  color: var(--ink);
+}
+
+.hero-catch {
+  margin-top: var(--sp-4);
+  font-size: clamp(1.235rem, 2.6vw, 1.647rem); /* 21px〜28px (Apple tagline 〜 lead) */
+  font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: -0.18px;
+  color: var(--p-ink-muted);
+}
+
+.hero-assurance {
+  margin-top: var(--sp-3);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  color: var(--sub);
+}
+
+.hero-actions {
+  margin-top: var(--sp-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+/* Apple ボタン文法（9999px ピル、44px床、scale(0.95) 押下、4状態必須） */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 11px 22px;
+  border-radius: var(--r-pill);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: -0.374px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: var(--p-disabled-bg);
+  border-color: var(--p-disabled-bg);
+  color: var(--p-disabled-ink);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--p-primary);
+  border-color: var(--p-primary);
+  color: var(--paper);
+}
+
+.btn-secondary-pill {
+  background: transparent;
+  border-color: var(--p-primary);
+  color: var(--p-primary);
+}
+
+.btn-card {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 11px 20px;
+}
+
+/* セクション見出し（Apple display-md / lead 帯） */
+.section-head {
+  margin-bottom: var(--sp-6);
+  max-width: 680px;
+}
+
+.section-title {
+  font-size: clamp(1.529rem, 3.2vw, 2rem); /* 26px〜34px */
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.374px;
+}
+
+.section-lead {
+  margin-top: var(--sp-2);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.50;
+  letter-spacing: -0.374px;
+  color: var(--p-ink-muted);
+}
+
+.band-dark .section-lead {
+  color: var(--p-on-dark-muted);
+}
+
+/* 使い方 3ステップ（SaaS 3列カードにせず番号付き構造リストで構成） */
+.steps-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-6);
+  border-top: 1px solid var(--p-hairline);
+  padding-top: var(--sp-5);
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.step-num {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--sub);
+}
+
+.step-title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+
+.step-desc {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.53;
+  color: var(--p-ink-muted);
+}
+
+/* 配布ショートカット一覧：ヘッダー＆カテゴリ絞り込み */
+.catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.catalog-count {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--sub);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-6);
+}
+
+/* Apple configurator-option-chip（9999px ピル、未選択枠は3:1床の --sub、選択時は2px --p-primary-focus） */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--sub);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.filter-chip:active {
+  transform: scale(0.95);
+}
+
+.filter-chip[aria-pressed="true"] {
+  border: 2px solid var(--p-primary-focus);
+  padding: 9px 17px;
+  background: var(--p-pearl);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.filter-chip:disabled {
+  background: var(--p-disabled-bg);
+  border-color: var(--p-disabled-bg);
+  color: var(--p-disabled-ink);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.chip-count {
+  color: var(--sub);
+  font-weight: 400;
+}
+
+.filter-chip[aria-pressed="true"] .chip-count {
+  color: var(--p-ink-muted);
+}
+
+/* ショートカットカード 8枚（Apple store-utility-card：18px角丸・1px #E0E0E0枠・影ゼロ・2列） */
+.shortcut-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.shortcut-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  min-width: 0;
+}
+
+.shortcut-card[hidden] {
+  display: none;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.card-index {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  color: var(--sub);
+}
+
+/* Apple 無彩色チップ（5px または 9999px、派手な有彩色にしない） */
+.cat-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--p-parchment);
+  color: var(--p-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.card-title {
+  margin-top: var(--sp-2);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+
+.card-summary {
+  margin-top: var(--sp-2);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  color: var(--ink);
+}
+
+.card-scene {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--p-divider-soft);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.50;
+  letter-spacing: -0.224px;
+  color: var(--sub);
+}
+
+.card-scene strong {
+  font-weight: 600;
+  color: var(--p-ink-muted);
+}
+
+.card-note {
+  margin-top: var(--sp-2);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--p-ink-muted);
+}
+
+.card-action {
+  display: flex;
+  flex-direction: column;
+}
+
+/* オートメーションおすすめ3選（暗タイル全面反転＋横並びリスト） */
+.auto-list {
+  list-style: none;
+  border-top: 1px solid var(--p-hairline-dark);
+}
+
+.auto-item {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: var(--sp-3) var(--sp-6);
+  padding: var(--sp-5) 0;
+  border-bottom: 1px solid var(--p-hairline-dark);
+  align-items: start;
+}
+
+.auto-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.auto-num {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  color: var(--p-on-dark-muted);
+}
+
+.auto-title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.2px;
+  color: var(--p-on-dark);
+}
+
+.auto-steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.auto-steps li {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.53;
+  color: var(--p-on-dark-muted);
+}
+
+.auto-step-label {
+  font-weight: 600;
+  color: var(--p-on-dark);
+}
+
+/* Fake Door（カスタム制作希望・パーチメント面） */
+.custom-box {
+  max-width: 680px;
+}
+
+.heading-with-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--sub);
+  background: var(--paper);
+  color: var(--p-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.custom-body {
+  margin-top: var(--sp-3);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.50;
+  letter-spacing: -0.374px;
+  color: var(--p-ink-muted);
+}
+
+.custom-action {
+  margin-top: var(--sp-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.custom-mailto-note {
+  margin-top: var(--sp-3);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.50;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+
+/* 注意書き（白面・シンプルな箇条書き） */
+.notice-list {
+  list-style: none;
+  max-width: 720px;
+  border-top: 1px solid var(--p-hairline);
+}
+
+.notice-list li {
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--p-hairline);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--p-ink-muted);
+}
+
+.notice-list strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* フッター（パーチメント面） */
+.site-footer {
+  background: var(--p-parchment);
+  border-top: 1px solid var(--p-hairline);
+  padding: var(--sp-6) 0 var(--sp-footer);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  margin-bottom: var(--sp-3);
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.footer-link:active {
+  transform: scale(0.95);
+}
+
+.footer-note {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.50;
+  color: var(--sub);
+  max-width: 720px;
+}
+
+/* レスポンシブ（768px / 480px / 320px 破綻防止） */
+@media (max-width: 767px) {
+  .band {
+    padding: var(--sp-7) 0;
+  }
+
+  .hero {
+    padding: var(--sp-6) 0 var(--sp-7);
+  }
+
+  .steps-list {
+    grid-template-columns: 1fr;
+    gap: var(--sp-5);
+  }
+
+  .shortcut-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .auto-item {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+  }
+}
+
+@media (max-width: 420px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .hero-title {
+    font-size: 28px;
+  }
+
+  .shortcut-card {
+    padding: var(--sp-4);
+  }
+
+  .hero-actions .btn,
+  .custom-action .btn {
+    width: 100%;
+  }
+}
+
+/* 動きの抑制（共有土台必須規定） */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn:active,
+  .filter-chip:active,
+  .topbar-link:active,
+  .footer-link:active {
+    transform: none !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="サイト案内">
+  <div class="container topbar-inner">
+    <a class="topbar-link" href="../index.html">← 無料ツール集</a>
+    <span class="topbar-meta">iPhone専用</span>
+  </div>
+</nav>
+
+<header class="band band-light hero">
+  <div class="container">
+    <div class="hero-inner">
+      <h1 class="hero-title">iPhoneショートカット8選</h1>
+      <p class="hero-catch">タップ1つで、日常が回る。</p>
+      <p class="hero-assurance">全部無料・登録不要・iPhoneだけで完結</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#shortcuts">8つのショートカットを見る</a>
+        <a class="btn btn-secondary-pill" href="#howto">使い方を見る</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="howto" class="band band-parchment" aria-labelledby="howto-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="howto-heading" class="section-title">使い方は3ステップ</h2>
+        <p class="section-lead">追加したショートカットは、共有シートやホーム画面からいつでも1タップで動きます。</p>
+      </div>
+      <ol class="steps-list">
+        <li class="step-item">
+          <span class="step-num num">01</span>
+          <h3 class="step-title">ダウンロードをタップ</h3>
+          <p class="step-desc">使いたいカードの「ダウンロード」をiPhoneのSafariでタップします。</p>
+        </li>
+        <li class="step-item">
+          <span class="step-num num">02</span>
+          <h3 class="step-title">ショートカットを追加</h3>
+          <p class="step-desc">ショートカットアプリが開いたら、画面下の「ショートカットを追加」を選びます。</p>
+        </li>
+        <li class="step-item">
+          <span class="step-num num">03</span>
+          <h3 class="step-title">共有シートやホーム画面から実行</h3>
+          <p class="step-desc">共有メニューやホーム画面から実行します。初回のみ、写真や位置情報などの権限を許可してください。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="shortcuts" class="band band-light" aria-labelledby="shortcuts-heading">
+    <div class="container">
+      <div class="catalog-header">
+        <div>
+          <h2 id="shortcuts-heading" class="section-title">配布中のショートカット</h2>
+        </div>
+        <p id="catalog-count" class="catalog-count num" aria-live="polite">8件を表示中</p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="カテゴリで絞り込む">
+        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">
+          <span>すべて</span><span class="chip-count num">8</span>
+        </button>
+        <button type="button" class="filter-chip" data-filter="保存" aria-pressed="false">
+          <span>保存</span><span class="chip-count num">3</span>
+        </button>
+        <button type="button" class="filter-chip" data-filter="文字" aria-pressed="false">
+          <span>文字</span><span class="chip-count num">2</span>
+        </button>
+        <button type="button" class="filter-chip" data-filter="日常" aria-pressed="false">
+          <span>日常</span><span class="chip-count num">3</span>
+        </button>
+      </div>
+
+      <ul id="shortcut-grid" class="shortcut-grid">
+        <li class="shortcut-card" data-category="保存">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">01</span>
+              <span class="cat-tag">保存</span>
+            </div>
+            <h3 class="card-title">X画像保存</h3>
+            <p class="card-summary">Xの投稿リンクから画像を原寸で写真に保存。</p>
+            <p class="card-scene"><strong>使う場面：</strong>Xの投稿画面から共有シートを開いてすぐ保存したいとき</p>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="files/x-image.shortcut">ダウンロード</a>
+          </div>
+        </li>
+
+        <li class="shortcut-card" data-category="保存">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">02</span>
+              <span class="cat-tag">保存</span>
+            </div>
+            <h3 class="card-title">Xメディア保存</h3>
+            <p class="card-summary">X投稿の動画・GIFもまとめて写真に保存。</p>
+            <p class="card-scene"><strong>使う場面：</strong>動画やGIFを含む公開投稿を共有シートからまとめて残したいとき</p>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="files/x-media.shortcut">ダウンロード</a>
+          </div>
+        </li>
+
+        <li class="shortcut-card" data-category="文字">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">03</span>
+              <span class="cat-tag">文字</span>
+            </div>
+            <h3 class="card-title">画像文字起こし</h3>
+            <p class="card-summary">スクショやスライドを共有するだけでテキスト化してコピー。</p>
+            <p class="card-scene"><strong>使う場面：</strong>授業スライドやメモ写真の文字をそのままノートへ貼りたいとき</p>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="files/ocr.shortcut">ダウンロード</a>
+          </div>
+        </li>
+
+        <li class="shortcut-card" data-category="日常">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">04</span>
+              <span class="cat-tag">日常</span>
+            </div>
+            <h3 class="card-title">割り勘計算</h3>
+            <p class="card-summary">合計金額と人数を入れるだけで一人分を計算してコピー。</p>
+            <p class="card-scene"><strong>使う場面：</strong>食事や買い出しの精算金額をすぐグループLINEへ送りたいとき</p>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="files/split-bill.shortcut">ダウンロード</a>
+          </div>
+        </li>
+
+        <li class="shortcut-card" data-category="保存">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">05</span>
+              <span class="cat-tag">保存</span>
+            </div>
+            <h3 class="card-title">JPEG変換保存</h3>
+            <p class="card-summary">iPhoneのHEIC写真をJPEG形式に変換して写真に保存。</p>
+            <p class="card-scene"><strong>使う場面：</strong>HEIC非対応の提出フォームやPCへ写真を送る前に共有シートから変換</p>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="files/jpeg.shortcut">ダウンロード</a>
+          </div>
+        </li>
+
+        <li class="shortcut-card" data-category="日常">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">06</span>
+              <span class="cat-tag">日常</span>
+            </div>
+            <h3 class="card-title">帰宅ルート</h3>
+            <p class="card-summary">ワンタップで現在地から自宅までの電車ルートを表示。</p>
+            <p class="card-scene"><strong>使う場面：</strong>外出先から帰るとき、ホーム画面のアイコンを1回押すだけで乗換確認</p>
+            <p class="card-note">※目的地（自宅や最寄り駅）は追加後にショートカットアプリ内で各自変更できます。</p>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="files/home-route.shortcut">ダウンロード</a>
+          </div>
+        </li>
+
+        <li class="shortcut-card" data-category="文字">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">07</span>
+              <span class="cat-tag">文字</span>
+            </div>
+            <h3 class="card-title">音声メモコピー</h3>
+            <p class="card-summary">喋った内容をそのままテキスト化してクリップボードへコピー。</p>
+            <p class="card-scene"><strong>使う場面：</strong>歩きながら思いついたメモや返信案を手打ちせず貼り付けたいとき</p>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="files/voice-memo.shortcut">ダウンロード</a>
+          </div>
+        </li>
+
+        <li class="shortcut-card" data-category="日常">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">08</span>
+              <span class="cat-tag">日常</span>
+            </div>
+            <h3 class="card-title">現在地コピー</h3>
+            <p class="card-summary">今いる場所の住所や地図情報をコピーしてLINEに貼れる。</p>
+            <p class="card-scene"><strong>使う場面：</strong>待ち合わせ相手へ「今ここにいる」をすぐ伝えたいとき</p>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="files/location.shortcut">ダウンロード</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="automation" class="band band-dark" aria-labelledby="automation-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="automation-heading" class="section-title">オートメーションおすすめ3選</h2>
+        <p class="section-lead">こちらはファイル配布ではなく、iPhone標準の「ショートカット」アプリ →「オートメーション」タブから直接設定します。</p>
+      </div>
+
+      <ol class="auto-list">
+        <li class="auto-item">
+          <div class="auto-heading">
+            <span class="auto-num num">01</span>
+            <h3 class="auto-title">バッテリー20%で低電力モード</h3>
+          </div>
+          <ol class="auto-steps">
+            <li><span class="auto-step-label">条件：</span>「バッテリー残量」→ スライダーを <span class="num">20%</span> に合わせ「<span class="num">20%</span> より下」を選択し「すぐに実行」</li>
+            <li><span class="auto-step-label">アクション：</span>「低電力モードを設定」を追加し「低電力モードをオンに変更」にする</li>
+            <li><span class="auto-step-label">効果：</span>通知をタップし忘れて電池が切れるのを防げます</li>
+          </ol>
+        </li>
+
+        <li class="auto-item">
+          <div class="auto-heading">
+            <span class="auto-num num">02</span>
+            <h3 class="auto-title">23時に睡眠集中モード</h3>
+          </div>
+          <ol class="auto-steps">
+            <li><span class="auto-step-label">条件：</span>「時刻」→ <span class="num">23:00</span>・繰り返し「毎日」を選び「すぐに実行」</li>
+            <li><span class="auto-step-label">アクション：</span>「集中モードを設定」を追加し「睡眠をオンに変更（オフにするまで）」にする</li>
+            <li><span class="auto-step-label">効果：</span>夜ふかし時の通知をまとめて静かにできます</li>
+          </ol>
+        </li>
+
+        <li class="auto-item">
+          <div class="auto-heading">
+            <span class="auto-num num">03</span>
+            <h3 class="auto-title">YouTube起動時だけ画面回転解除</h3>
+          </div>
+          <ol class="auto-steps">
+            <li><span class="auto-step-label">条件：</span>「アプリ」→「YouTube」を選び「開かれている」「閉じられた」の両方にチェック、「すぐに実行」</li>
+            <li><span class="auto-step-label">アクション：</span>「画面の向きのロックを設定」を追加し「切り替え」にする（普段は画面ロックをオンにしておく）</li>
+            <li><span class="auto-step-label">効果：</span>普段は縦画面固定のまま、動画を見るときだけ自動で横向きにできます</li>
+          </ol>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="custom" class="band band-parchment" aria-labelledby="custom-heading">
+    <div class="container">
+      <div class="custom-box">
+        <div class="heading-with-status">
+          <h2 id="custom-heading" class="section-title">あなた専用のショートカット、作ります</h2>
+          <span class="status-chip">準備中</span>
+        </div>
+        <p class="custom-body">「この作業をワンタップで終わらせたい」というリクエストがあれば送ってください。現在カスタム制作の受付を準備中です。希望を送っても料金は発生しません。</p>
+        <div class="custom-action">
+          <a class="btn btn-secondary-pill" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%82%B7%E3%83%A7%E3%83%BC%E3%83%88%E3%82%AB%E3%83%83%E3%83%88%E5%88%B6%E4%BD%9C%E5%B8%8C%E6%9C%9B&amp;body=%E4%BD%9C%E3%82%8A%E3%81%9F%E3%81%84%E3%82%B7%E3%83%A7%E3%83%BC%E3%83%88%E3%82%AB%E3%83%83%E3%83%88%E3%81%AE%E5%86%85%E5%AE%B9%EF%BC%9A%0A%E4%BD%BF%E3%81%84%E3%81%9F%E3%81%84%E5%A0%B4%E9%9D%A2%EF%BC%9A">制作希望をメールで送る</a>
+        </div>
+        <p class="custom-mailto-note">メールアプリが開かない場合は、宛先 <span class="mono">velvet-orbit-317@muse.ai</span>・件名「ショートカット制作希望」で送信してください。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="notice" class="band band-light" aria-labelledby="notice-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="notice-heading" class="section-title">ご利用前の注意点</h2>
+      </div>
+      <ul class="notice-list">
+        <li><strong>保存できる投稿の範囲：</strong>X画像保存・Xメディア保存は公開投稿のみ保存できます。鍵アカウント（非公開アカウント）の投稿は保存できません。</li>
+        <li><strong>利用上の責任：</strong>保存した画像・動画の著作権や利用規約は各自で確認し、自己責任でご利用ください。外部サービスの仕様変更により動作しなくなる場合があります。</li>
+        <li><strong>個人情報の取り扱い：</strong>このページでは個人情報を収集しません。カテゴリ絞り込みもブラウザ内のみで動作します（制作希望メールの送信元アドレスは返信連絡のみに使用します）。</li>
+        <li><strong>制作者について：</strong>大学生が日常の作業を省くために個人で作成・配布している無料ツールです。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-links">
+      <a class="footer-link" href="../index.html">無料ツール集へ戻る</a>
+      <a class="footer-link" href="https://fairblue.github.io/">ポートフォリオ</a>
+    </div>
+    <p class="footer-note">絞り込み操作はこのブラウザ内でのみ処理し、外部に送信しません（制作希望メールを送る場合を除く）。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filter-chip[data-filter]'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#shortcut-grid .shortcut-card'));
+  var countEl = document.getElementById('catalog-count');
+
+  function applyFilter(category) {
+    var visibleCount = 0;
+
+    cards.forEach(function (card) {
+      var match = category === 'all' || card.getAttribute('data-category') === category;
+      card.hidden = !match;
+      if (match) {
+        visibleCount += 1;
+      }
+    });
+
+    filterButtons.forEach(function (btn) {
+      var isSelected = btn.getAttribute('data-filter') === category;
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    });
+
+    if (countEl) {
+      countEl.textContent = category === 'all'
+        ? visibleCount + '件を表示中'
+        : '「' + category + '」' + visibleCount + '件を表示中';
+    }
+  }
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyFilter(btn.getAttribute('data-filter') || 'all');
+    });
+  });
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
