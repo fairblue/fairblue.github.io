@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrome拡張機能おすすめ12選｜入れるだけで毎日が軽くなる</title>
+<meta name="description" content="迷ったらまず3本（uBlock Origin Lite・OneTab・DeepL）から。快適・学習・集中・安全の4カテゴリで厳選したおすすめChrome拡張機能12選と、入れすぎを防ぐ3つのルールを紹介しています。">
+<meta property="og:title" content="Chrome拡張機能おすすめ12選｜入れるだけで毎日が軽くなる">
+<meta property="og:description" content="迷ったらまず3本（uBlock Origin Lite・OneTab・DeepL）から。入れるだけで毎日が軽くなるChrome拡張機能12選と安全に使うコツ。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fairblue.github.io/tools/chrome-extensions/">
+<meta property="og:image" content="https://fairblue.github.io/tools/chrome-extensions/og.png">
+<style>
+:root {
+  /* 共有土台：固定6トークン（不変契約） */
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  /* Apple プロファイル固有トークン */
+  --p-canvas: #FFFFFF;
+  --p-parchment: #F5F5F7;
+  --p-pearl: #FAFAFC;
+  --p-tile-1: #272729;
+  --p-tile-2: #2A2A2C;
+  --p-ink-muted: #333333;
+  --p-on-dark: #FFFFFF;
+  --p-on-dark-muted: #CCCCCC;
+  --p-primary: #0066CC;
+  --p-primary-focus: #0071E3;
+  --p-primary-on-dark: #2997FF;
+  --p-hairline: #E0E0E0;
+  --p-hairline-dark: #424245;
+  --p-divider-soft: #F0F0F0;
+  --p-disabled-bg: #E8E8ED;
+  --p-disabled-ink: #7A7A7A;
+
+  /* タイポグラフィ（Apple 梯子：300 / 400 / 600 / 700、500欠番） */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 余白トークン（8px基盤 + 節 80px） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 17px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-footer: 64px;
+  --sp-section: 80px;
+
+  /* 角丸トークン（Apple 文法） */
+  --r-none: 0px;
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 18px;
+  --r-pill: 9999px;
+
+  /* コンテナ幅 */
+  --container-max: 980px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.50;
+  color: var(--ink);
+  background: var(--p-parchment);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--p-parchment);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--p-primary-focus);
+  outline-offset: 2px;
+}
+
+.band-dark :focus-visible {
+  outline: 3px solid var(--p-primary-on-dark);
+  outline-offset: 2px;
+}
+
+/* コンテナと全面タイル（角丸 0px、面交替が節の区切り） */
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--sp-5);
+}
+
+.band {
+  border-radius: var(--r-none);
+  padding: var(--sp-section) 0;
+}
+
+.band-light {
+  background: var(--p-canvas);
+  color: var(--ink);
+}
+
+.band-parchment {
+  background: var(--p-parchment);
+  color: var(--ink);
+}
+
+.band-dark {
+  background: var(--p-tile-1);
+  color: var(--p-on-dark);
+}
+
+/* 数値等幅・コード等幅 */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* トップバー（控えめな戻り導線） */
+.topbar {
+  background: var(--p-canvas);
+  border-bottom: 1px solid var(--p-hairline);
+}
+
+.topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  min-height: 52px;
+}
+
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--p-ink-muted);
+}
+
+.topbar-link:active {
+  transform: scale(0.95);
+}
+
+.topbar-meta {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--sub);
+}
+
+/* ヒーロー（ページ唯一の「声の大きい瞬間」） */
+.hero {
+  padding: var(--sp-7) 0 var(--sp-section);
+}
+
+.hero-inner {
+  max-width: 820px;
+}
+
+.hero-title {
+  font-size: clamp(2rem, 5.2vw, 3.294rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.28px;
+  color: var(--ink);
+}
+
+.hero-catch {
+  margin-top: var(--sp-4);
+  font-size: clamp(1.235rem, 2.6vw, 1.647rem);
+  font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: -0.18px;
+  color: var(--p-ink-muted);
+}
+
+.hero-starter {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--p-hairline);
+  max-width: 720px;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.50;
+  letter-spacing: -0.374px;
+  color: var(--p-ink-muted);
+}
+
+.hero-starter strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hero-actions {
+  margin-top: var(--sp-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+/* Apple ボタン文法（9999px ピル、44px床、scale(0.95) 押下、4状態必須） */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 11px 22px;
+  border-radius: var(--r-pill);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: -0.374px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: var(--p-disabled-bg);
+  border-color: var(--p-disabled-bg);
+  color: var(--p-disabled-ink);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--p-primary);
+  border-color: var(--p-primary);
+  color: var(--paper);
+}
+
+.btn-secondary-pill {
+  background: transparent;
+  border-color: var(--p-primary);
+  color: var(--p-primary);
+}
+
+.btn-card {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 11px 20px;
+}
+
+/* セクション見出し（Apple display-md / lead 帯） */
+.section-head {
+  margin-bottom: var(--sp-6);
+  max-width: 680px;
+}
+
+.section-title {
+  font-size: clamp(1.529rem, 3.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.374px;
+}
+
+.section-lead {
+  margin-top: var(--sp-2);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.50;
+  letter-spacing: -0.374px;
+  color: var(--p-ink-muted);
+}
+
+.band-dark .section-lead {
+  color: var(--p-on-dark-muted);
+}
+
+/* 迷ったらまず3本（SaaS 3列カードにせず番号付き構造リストで構成） */
+.starter-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-6);
+  border-top: 1px solid var(--p-hairline);
+  padding-top: var(--sp-5);
+}
+
+.starter-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.starter-num {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--sub);
+}
+
+.starter-title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+
+.starter-desc {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.53;
+  color: var(--p-ink-muted);
+}
+
+.starter-jump {
+  margin-top: auto;
+  padding-top: var(--sp-1);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.29;
+  color: var(--accent);
+}
+
+.starter-jump:active {
+  transform: scale(0.95);
+}
+
+/* 一覧：ヘッダー＆カテゴリ絞り込み */
+.catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.catalog-count {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--sub);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-6);
+}
+
+/* Apple configurator-option-chip（9999px ピル、未選択枠は3:1床の --sub、選択時は2px --p-primary-focus） */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--sub);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.filter-chip:active {
+  transform: scale(0.95);
+}
+
+.filter-chip[aria-pressed="true"] {
+  border: 2px solid var(--p-primary-focus);
+  padding: 9px 17px;
+  background: var(--p-pearl);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.filter-chip:disabled {
+  background: var(--p-disabled-bg);
+  border-color: var(--p-disabled-bg);
+  color: var(--p-disabled-ink);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.chip-count {
+  color: var(--sub);
+  font-weight: 400;
+}
+
+.filter-chip[aria-pressed="true"] .chip-count {
+  color: var(--p-ink-muted);
+}
+
+/* 拡張機能カード 12枚（Apple store-utility-card：18px角丸・1px #E0E0E0枠・影ゼロ・2列） */
+.ext-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.ext-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  min-width: 0;
+  scroll-margin-top: var(--sp-5);
+}
+
+.ext-card[hidden] {
+  display: none;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.card-index {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  color: var(--sub);
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-1);
+}
+
+/* Apple 無彩色チップ（9999px、派手な有彩色にしない） */
+.cat-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--p-parchment);
+  color: var(--p-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.starter-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--sub);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.card-title {
+  margin-top: var(--sp-2);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+
+.card-summary {
+  margin-top: var(--sp-2);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  color: var(--ink);
+}
+
+.card-meta {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--p-divider-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.card-scene {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.50;
+  letter-spacing: -0.224px;
+  color: var(--sub);
+}
+
+.card-scene strong {
+  font-weight: 600;
+  color: var(--p-ink-muted);
+}
+
+.card-note {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.50;
+  color: var(--p-ink-muted);
+}
+
+.card-note strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.card-action {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 入れすぎ注意セクション（暗タイル全面反転＋横並びリスト） */
+.rule-list {
+  list-style: none;
+  border-top: 1px solid var(--p-hairline-dark);
+}
+
+.rule-item {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: var(--sp-3) var(--sp-6);
+  padding: var(--sp-5) 0;
+  border-bottom: 1px solid var(--p-hairline-dark);
+  align-items: start;
+}
+
+.rule-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.rule-num {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  color: var(--p-on-dark-muted);
+}
+
+.rule-title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.2px;
+  color: var(--p-on-dark);
+}
+
+.rule-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.rule-points li {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.53;
+  color: var(--p-on-dark-muted);
+}
+
+.rule-point-label {
+  font-weight: 600;
+  color: var(--p-on-dark);
+}
+
+/* Fake Door（相談希望・パーチメント面） */
+.custom-box {
+  max-width: 680px;
+}
+
+.heading-with-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--sub);
+  background: var(--paper);
+  color: var(--p-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.custom-body {
+  margin-top: var(--sp-3);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.50;
+  letter-spacing: -0.374px;
+  color: var(--p-ink-muted);
+}
+
+.custom-action {
+  margin-top: var(--sp-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.custom-mailto-note {
+  margin-top: var(--sp-3);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.50;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+
+/* ご利用前の注意点（白面・シンプルな箇条書き） */
+.notice-list {
+  list-style: none;
+  max-width: 720px;
+  border-top: 1px solid var(--p-hairline);
+}
+
+.notice-list li {
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--p-hairline);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--p-ink-muted);
+}
+
+.notice-list strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* 関連ページ案内カード（相互リンク・パーチメント面上の白カード） */
+.related-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  background: var(--paper);
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  max-width: 720px;
+}
+
+.related-body {
+  min-width: 0;
+}
+
+.related-desc {
+  margin-top: var(--sp-2);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.53;
+  color: var(--p-ink-muted);
+}
+
+.related-action {
+  flex-shrink: 0;
+}
+
+/* フッター（パーチメント面） */
+.site-footer {
+  background: var(--p-parchment);
+  border-top: 1px solid var(--p-hairline);
+  padding: var(--sp-6) 0 var(--sp-footer);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  margin-bottom: var(--sp-3);
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.footer-link:active {
+  transform: scale(0.95);
+}
+
+.footer-note {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.50;
+  color: var(--sub);
+  max-width: 720px;
+}
+
+/* レスポンシブ（768px / 480px / 320px 破綻防止） */
+@media (max-width: 767px) {
+  .band {
+    padding: var(--sp-7) 0;
+  }
+
+  .hero {
+    padding: var(--sp-6) 0 var(--sp-7);
+  }
+
+  .starter-list {
+    grid-template-columns: 1fr;
+    gap: var(--sp-5);
+  }
+
+  .ext-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rule-item {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+  }
+
+  .related-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-4);
+  }
+}
+
+@media (max-width: 420px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .hero-title {
+    font-size: 28px;
+  }
+
+  .ext-card,
+  .related-card {
+    padding: var(--sp-4);
+  }
+
+  .hero-actions .btn,
+  .custom-action .btn,
+  .related-action,
+  .related-action .btn {
+    width: 100%;
+  }
+}
+
+/* 動きの抑制（共有土台必須規定） */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn:active,
+  .filter-chip:active,
+  .topbar-link:active,
+  .starter-jump:active,
+  .footer-link:active {
+    transform: none !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar" aria-label="サイト案内">
+  <div class="container topbar-inner">
+    <a class="topbar-link" href="../index.html">← 無料ツール集</a>
+    <span class="topbar-meta">PC版Chrome向け</span>
+  </div>
+</nav>
+
+<header class="band band-light hero">
+  <div class="container">
+    <div class="hero-inner">
+      <h1 class="hero-title">Chrome拡張機能おすすめ12選</h1>
+      <p class="hero-catch">入れるだけで、毎日が軽くなる。</p>
+      <p class="hero-starter"><strong>迷ったらまず3本：</strong>uBlock Origin Lite・OneTab・DeepL</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#catalog">12選を見る</a>
+        <a class="btn btn-secondary-pill" href="#starter">まず入れたい3本</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="starter" class="band band-parchment" aria-labelledby="starter-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="starter-heading" class="section-title">迷ったらまず3本</h2>
+        <p class="section-lead">最初から全部入れるとChromeが重くなります。まずは毎日の変化がわかりやすい3本だけ入れて試すのがおすすめです。</p>
+      </div>
+      <ol class="starter-list">
+        <li class="starter-item">
+          <span class="starter-num num">01</span>
+          <h3 class="starter-title">uBlock Origin Lite</h3>
+          <p class="starter-desc">広告やトラッカーを軽くブロックします。旧uBlock OriginはChromeで使えなくなったため、現行のLite版を選びます。</p>
+          <a class="starter-jump" href="#ext-ublock">詳細を見る ↓</a>
+        </li>
+        <li class="starter-item">
+          <span class="starter-num num">02</span>
+          <h3 class="starter-title">OneTab</h3>
+          <p class="starter-desc">開きすぎたタブを1つのリストにまとめて閉じ、メモリ消費を抑えます。調べ物の区切りにも使えます。</p>
+          <a class="starter-jump" href="#ext-onetab">詳細を見る ↓</a>
+        </li>
+        <li class="starter-item">
+          <span class="starter-num num">03</span>
+          <h3 class="starter-title">DeepL</h3>
+          <p class="starter-desc">Webページ上の英文を選択するだけで、その場で自然な日本語に翻訳できます。別タブを開く手間が減ります。</p>
+          <a class="starter-jump" href="#ext-deepl">詳細を見る ↓</a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="catalog" class="band band-light" aria-labelledby="catalog-heading">
+    <div class="container">
+      <div class="catalog-header">
+        <div>
+          <h2 id="catalog-heading" class="section-title">おすすめ拡張機能一覧</h2>
+        </div>
+        <p id="catalog-count" class="catalog-count num" aria-live="polite">12件を表示中</p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="カテゴリで絞り込む">
+        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">
+          <span>すべて</span><span class="chip-count num">12</span>
+        </button>
+        <button type="button" class="filter-chip" data-filter="快適" aria-pressed="false">
+          <span>快適</span><span class="chip-count num">4</span>
+        </button>
+        <button type="button" class="filter-chip" data-filter="学習" aria-pressed="false">
+          <span>学習</span><span class="chip-count num">5</span>
+        </button>
+        <button type="button" class="filter-chip" data-filter="集中" aria-pressed="false">
+          <span>集中</span><span class="chip-count num">2</span>
+        </button>
+        <button type="button" class="filter-chip" data-filter="安全" aria-pressed="false">
+          <span>安全</span><span class="chip-count num">1</span>
+        </button>
+      </div>
+
+      <ul id="ext-grid" class="ext-grid">
+        <li id="ext-ublock" class="ext-card" data-category="快適">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">01</span>
+              <div class="card-tags">
+                <span class="starter-tag">まず3本</span>
+                <span class="cat-tag">快適</span>
+              </div>
+            </div>
+            <h3 class="card-title">uBlock Origin Lite</h3>
+            <p class="card-summary">広告やトラッカーを軽くブロックして、ページの表示をすっきり整える。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>ニュースや調べ物のページで広告表示や通信量を減らしたい人</p>
+              <p class="card-note"><strong>注意点：</strong>旧uBlock OriginはChromeで使えなくなったためこちらを入れます。表示が崩れるサイトは一時オフにします。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/search/uBlock%20Origin%20Lite" target="_blank" rel="noopener noreferrer">ストアで検索して開く</a>
+          </div>
+        </li>
+
+        <li id="ext-darkreader" class="ext-card" data-category="快適">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">02</span>
+              <div class="card-tags">
+                <span class="cat-tag">快適</span>
+              </div>
+            </div>
+            <h3 class="card-title">Dark Reader</h3>
+            <p class="card-summary">どのWebサイトも自動でダークモードに切り替えて目の負担を減らす。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>夜の課題や調べ物で白い画面のまぶしさを抑えたい人</p>
+              <p class="card-note"><strong>注意点：</strong>一部サイトで図や色が反転して見づらくなるため、必要なサイトだけ例外設定にします。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/search/Dark%20Reader" target="_blank" rel="noopener noreferrer">ストアで検索して開く</a>
+          </div>
+        </li>
+
+        <li id="ext-onetab" class="ext-card" data-category="快適">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">03</span>
+              <div class="card-tags">
+                <span class="starter-tag">まず3本</span>
+                <span class="cat-tag">快適</span>
+              </div>
+            </div>
+            <h3 class="card-title">OneTab</h3>
+            <p class="card-summary">開いているタブを1つのリストにまとめて閉じ、メモリを解放する。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>調べ物でタブが増えすぎてPCが重くなりやすい人</p>
+              <p class="card-note"><strong>注意点：</strong>アンインストールすると保存タブが消えるため、消したくないURLはブックマークにも残します。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/search/OneTab" target="_blank" rel="noopener noreferrer">ストアで検索して開く</a>
+          </div>
+        </li>
+
+        <li id="ext-gofullpage" class="ext-card" data-category="快適">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">04</span>
+              <div class="card-tags">
+                <span class="cat-tag">快適</span>
+              </div>
+            </div>
+            <h3 class="card-title">GoFullPage</h3>
+            <p class="card-summary">スクロールが必要なWebページ全体を1枚の画像やPDFで保存する。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>申込完了画面や参考ページの全体を切れ目なく控えたい人</p>
+              <p class="card-note"><strong>注意点：</strong>自動でスクロールしながら撮影するため、完了するまでマウスやタブを動かさずに待ちます。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/search/GoFullPage" target="_blank" rel="noopener noreferrer">ストアで検索して開く</a>
+          </div>
+        </li>
+
+        <li id="ext-deepl" class="ext-card" data-category="学習">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">05</span>
+              <div class="card-tags">
+                <span class="starter-tag">まず3本</span>
+                <span class="cat-tag">学習</span>
+              </div>
+            </div>
+            <h3 class="card-title">DeepL</h3>
+            <p class="card-summary">選択したテキストをその場で自然な日本語に翻訳する。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>英語の記事・資料・論文の気になる一文をすぐ確認したい人</p>
+              <p class="card-note"><strong>注意点：</strong>ページ全体翻訳などの一部機能はログインや有料プランが必要な場合があります。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/search/DeepL" target="_blank" rel="noopener noreferrer">ストアで検索して開く</a>
+          </div>
+        </li>
+
+        <li id="ext-notion" class="ext-card" data-category="学習">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">06</span>
+              <div class="card-tags">
+                <span class="cat-tag">学習</span>
+              </div>
+            </div>
+            <h3 class="card-title">Notion Web Clipper</h3>
+            <p class="card-summary">見ているWebページを1クリックで自分のNotionへ保存する。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>レポート用の参考記事や調べたページをNotionに集約したい人</p>
+              <p class="card-note"><strong>注意点：</strong>利用にはNotionアカウントが必要です。複雑なレイアウトは本文が一部崩れることがあります。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/detail/notion-web-clipper/knheggckgoiihginacbkhaalnibhilkk" target="_blank" rel="noopener noreferrer">Chromeウェブストアで開く</a>
+          </div>
+        </li>
+
+        <li id="ext-zotero" class="ext-card" data-category="学習">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">07</span>
+              <div class="card-tags">
+                <span class="cat-tag">学習</span>
+              </div>
+            </div>
+            <h3 class="card-title">Zotero Connector</h3>
+            <p class="card-summary">論文や書籍ページの書誌情報を1クリックでZoteroへ保存する。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>ゼミやレポートで参考文献リストを正確に整理したい大学生</p>
+              <p class="card-note"><strong>注意点：</strong>保存先のZoteroデスクトップ版またはZoteroアカウントと連携して使います。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/detail/zotero-connector/ekhagklcjbdpajgpjgmbionohlpdbjgc" target="_blank" rel="noopener noreferrer">Chromeウェブストアで開く</a>
+          </div>
+        </li>
+
+        <li id="ext-gtranslate" class="ext-card" data-category="学習">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">08</span>
+              <div class="card-tags">
+                <span class="cat-tag">学習</span>
+              </div>
+            </div>
+            <h3 class="card-title">Google翻訳</h3>
+            <p class="card-summary">外国語のWebページを丸ごと日本語に翻訳して全体像をつかむ。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>英語以外の海外サイトや長い記事の流れをざっと読みたい人</p>
+              <p class="card-note"><strong>注意点：</strong>専門用語は直訳になりやすいため、大事な箇所は原文と照らし合わせて確認します。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/search/Google%E7%BF%BB%E8%A8%B3" target="_blank" rel="noopener noreferrer">ストアで検索して開く</a>
+          </div>
+        </li>
+
+        <li id="ext-grammarly" class="ext-card" data-category="学習">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">09</span>
+              <div class="card-tags">
+                <span class="cat-tag">学習</span>
+              </div>
+            </div>
+            <h3 class="card-title">Grammarly</h3>
+            <p class="card-summary">ブラウザ上で書く英文のスペルミスや文法の間違いをチェックする。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>英語レポートやメール、海外フォームの入力ミスを減らしたい人</p>
+              <p class="card-note"><strong>注意点：</strong>入力文を判定のため送信する仕組みのため、機密情報や個人情報の入力欄ではオフにします。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/search/Grammarly" target="_blank" rel="noopener noreferrer">ストアで検索して開く</a>
+          </div>
+        </li>
+
+        <li id="ext-stayfocusd" class="ext-card" data-category="集中">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">10</span>
+              <div class="card-tags">
+                <span class="cat-tag">集中</span>
+              </div>
+            </div>
+            <h3 class="card-title">StayFocusd</h3>
+            <p class="card-summary">サイトごとに1日の閲覧上限時間を決め、超えたら自動でブロックする。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>課題の途中でSNSや動画サイトを無意識に開いてしまう人</p>
+              <p class="card-note"><strong>注意点：</strong>上限を超えると設定変更もしにくくなるため、必要な学習サイトを誤って登録しないよう注意します。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/detail/stayfocusd-%E2%80%93-website-bloc/laankejkbhbdhmipfmgcngdelahlfoji" target="_blank" rel="noopener noreferrer">Chromeウェブストアで開く</a>
+          </div>
+        </li>
+
+        <li id="ext-todoist" class="ext-card" data-category="集中">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">11</span>
+              <div class="card-tags">
+                <span class="cat-tag">集中</span>
+              </div>
+            </div>
+            <h3 class="card-title">Todoist</h3>
+            <p class="card-summary">開いているページやメールをURL付きのままタスクとしてすぐ登録する。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>あとで読む記事や提出ページをタブに残さずタスク化したい人</p>
+              <p class="card-note"><strong>注意点：</strong>利用にはTodoistアカウントでのログインが必要です。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/search/Todoist" target="_blank" rel="noopener noreferrer">ストアで検索して開く</a>
+          </div>
+        </li>
+
+        <li id="ext-bitwarden" class="ext-card" data-category="安全">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">12</span>
+              <div class="card-tags">
+                <span class="cat-tag">安全</span>
+              </div>
+            </div>
+            <h3 class="card-title">Bitwarden</h3>
+            <p class="card-summary">サイトごとのパスワードを暗号化して管理し、ログイン画面で自動入力する。</p>
+            <div class="card-meta">
+              <p class="card-scene"><strong>向いている人：</strong>パスワードの使い回しをやめて安全にログインを時短したい人</p>
+              <p class="card-note"><strong>注意点：</strong>マスターパスワードを忘れると復旧できないため、必ず安全な方法で控えておきます。</p>
+            </div>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="https://chromewebstore.google.com/search/Bitwarden" target="_blank" rel="noopener noreferrer">ストアで検索して開く</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="caution" class="band band-dark" aria-labelledby="caution-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="caution-heading" class="section-title">入れすぎ注意：安全に使う3つのルール</h2>
+        <p class="section-lead">拡張機能は増やすほどメモリを使い、権限のリスクも広がります。入れる前と入れたあとに、次の3点だけ確認してください。</p>
+      </div>
+
+      <ol class="rule-list">
+        <li class="rule-item">
+          <div class="rule-heading">
+            <span class="rule-num num">01</span>
+            <h3 class="rule-title">拡張は権限を確認</h3>
+          </div>
+          <ol class="rule-points">
+            <li><span class="rule-point-label">確認すること：</span>追加時のポップアップで「全サイトのデータ読み取り・変更」など、機能に見合わない広すぎる権限を求めていないか見ます。</li>
+            <li><span class="rule-point-label">対策：</span>常に全サイトで動かす必要がない拡張は、設定の「サイトへのアクセス」を「クリック時」に絞ると安心です。</li>
+          </ol>
+        </li>
+
+        <li class="rule-item">
+          <div class="rule-heading">
+            <span class="rule-num num">02</span>
+            <h3 class="rule-title">公式ストア以外から入れない</h3>
+          </div>
+          <ol class="rule-points">
+            <li><span class="rule-point-label">確認すること：</span>必ず公式のChromeウェブストアから追加し、提供元（開発者名）が公式サイトと一致しているかを確かめます。</li>
+            <li><span class="rule-point-label">対策：</span>似た名前の偽物や、外部サイトで配布されている不明なファイルの導入は避けます。</li>
+          </ol>
+        </li>
+
+        <li class="rule-item">
+          <div class="rule-heading">
+            <span class="rule-num num">03</span>
+            <h3 class="rule-title">使わないものは削除</h3>
+          </div>
+          <ol class="rule-points">
+            <li><span class="rule-point-label">確認すること：</span>しばらく使っていない拡張機能は、アドレスバーに <span class="mono">chrome://extensions</span> を入力して一覧で見直します。</li>
+            <li><span class="rule-point-label">対策：</span>オフのまま放置せず削除しておくと、Chromeの動作が軽くなり、所有者変更などのリスクも減らせます。</li>
+          </ol>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="custom" class="band band-parchment" aria-labelledby="custom-heading">
+    <div class="container">
+      <div class="custom-box">
+        <div class="heading-with-status">
+          <h2 id="custom-heading" class="section-title">あなたの作業に合う拡張機能、選びます</h2>
+          <span class="status-chip">準備中</span>
+        </div>
+        <p class="custom-body">「レポート作成を軽くしたい」「タブ整理が追いつかない」など、普段の作業に合う拡張機能の相談受付を現在準備中です。相談希望を送っても料金は発生しません。</p>
+        <div class="custom-action">
+          <a class="btn btn-secondary-pill" href="mailto:velvet-orbit-317@muse.ai?subject=Chrome%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E7%9B%B8%E8%AB%87%E5%B8%8C%E6%9C%9B&amp;body=%E6%99%AE%E6%AE%B5%E3%82%88%E3%81%8F%E3%81%99%E3%82%8B%E4%BD%9C%E6%A5%AD%EF%BC%9A%0A%E5%9B%B0%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E3%81%93%E3%81%A8%EF%BC%9A%0A%E4%BD%BF%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8BOS%EF%BC%88Windows%20%2F%20Mac%20%E3%81%AA%E3%81%A9%EF%BC%89%EF%BC%9A">相談希望をメールで送る</a>
+        </div>
+        <p class="custom-mailto-note">メールアプリが開かない場合は、宛先 <span class="mono">velvet-orbit-317@muse.ai</span>・件名「Chrome拡張機能相談希望」で送信してください。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="notice" class="band band-light" aria-labelledby="notice-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="notice-heading" class="section-title">ご利用前の注意点</h2>
+      </div>
+      <ul class="notice-list">
+        <li><strong>機能・仕様の変更：</strong>各拡張機能の無料枠や対応状況は、開発元の更新やChromeの仕様変更で変わることがあります。導入前にChromeウェブストアの最新ページをご確認ください。</li>
+        <li><strong>アカウント連携と利用責任：</strong>Notion Web Clipper・Zotero Connector・Todoist・Bitwardenなどは外部サービスとの連携が必要です。各サービスの利用規約とプライバシーポリシーは各自で確認してご利用ください。</li>
+        <li><strong>個人情報の取り扱い：</strong>このページでは個人情報を収集しません。カテゴリ絞り込みもブラウザ内のみで動作します（相談希望メールの送信元アドレスは返信連絡のみに使用します）。</li>
+        <li><strong>制作者について：</strong>大学生が日々の調べ物や作業を軽くするために個人でまとめたおすすめ一覧です。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="related" class="band band-parchment" aria-labelledby="related-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="related-heading" class="section-title">あわせて使える無料ツール集</h2>
+      </div>
+      <div class="related-card">
+        <div class="related-body">
+          <div class="card-top">
+            <span class="cat-tag">iPhone向け</span>
+          </div>
+          <h3 class="card-title">iPhoneショートカット9選</h3>
+          <p class="related-desc">全部無料・登録不要・iPhoneだけで完結。タップ1つで日常が回るiPhoneショートカット9選を配布しています。</p>
+        </div>
+        <div class="related-action">
+          <a class="btn btn-secondary-pill" href="https://fairblue.github.io/tools/shortcuts/">9選を見る</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-links">
+      <a class="footer-link" href="../index.html">無料ツール集へ戻る</a>
+      <a class="footer-link" href="https://fairblue.github.io/">ポートフォリオ</a>
+    </div>
+    <p class="footer-note">絞り込み操作はこのブラウザ内でのみ処理し、外部に送信しません（相談希望メールを送る場合を除く）。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filter-chip[data-filter]'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#ext-grid .ext-card'));
+  var countEl = document.getElementById('catalog-count');
+
+  function applyFilter(category) {
+    var visibleCount = 0;
+
+    cards.forEach(function (card) {
+      var match = category === 'all' || card.getAttribute('data-category') === category;
+      card.hidden = !match;
+      if (match) {
+        visibleCount += 1;
+      }
+    });
+
+    filterButtons.forEach(function (btn) {
+      var isSelected = btn.getAttribute('data-filter') === category;
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    });
+
+    if (countEl) {
+      countEl.textContent = category === 'all'
+        ? visibleCount + '件を表示中'
+        : '「' + category + '」' + visibleCount + '件を表示中';
+    }
+  }
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyFilter(btn.getAttribute('data-filter') || 'all');
+    });
+  });
+
+  /* まず3本からのページ内ジャンプ時、絞り込みで隠れていれば「すべて」へ戻して表示する */
+  var starterJumps = Array.prototype.slice.call(document.querySelectorAll('.starter-jump[href^="#"]'));
+  starterJumps.forEach(function (link) {
+    link.addEventListener('click', function () {
+      var targetId = (link.getAttribute('href') || '').slice(1);
+      var targetEl = targetId ? document.getElementById(targetId) : null;
+      if (targetEl && targetEl.hidden) {
+        applyFilter('all');
+      }
+    });
+  });
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
