@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iPhoneショートカット8選｜タップ1つで日常が回る</title>
-<meta name="description" content="全部無料・登録不要・iPhoneだけで完結。X画像保存、Xメディア保存、画像文字起こし、割り勘計算、帰宅ルートなど日常で使えるiPhoneショートカット8選を配布しています。">
-<meta property="og:title" content="iPhoneショートカット8選｜タップ1つで日常が回る">
-<meta property="og:description" content="全部無料・登録不要・iPhoneだけで完結。タップ1つで日常が回るiPhoneショートカット8選と、おすすめオートメーション設定手順。">
+<title>iPhoneショートカット9選｜タップ1つで日常が回る</title>
+<meta name="description" content="全部無料・登録不要・iPhoneだけで完結。X画像保存、Xメディア保存、TikTok動画保存、画像文字起こし、割り勘計算、帰宅ルートなど日常で使えるiPhoneショートカット9選を配布しています。">
+<meta property="og:title" content="iPhoneショートカット9選｜タップ1つで日常が回る">
+<meta property="og:description" content="全部無料・登録不要・iPhoneだけで完結。タップ1つで日常が回るiPhoneショートカット9選と、おすすめオートメーション設定手順。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fairblue.github.io/tools/shortcuts/">
 <meta property="og:image" content="https://fairblue.github.io/tools/shortcuts/og.png">
@@ -417,7 +417,7 @@ button, input, select, textarea {
   color: var(--p-ink-muted);
 }
 
-/* ショートカットカード 8枚（Apple store-utility-card：18px角丸・1px #E0E0E0枠・影ゼロ・2列） */
+/* ショートカットカード 9枚（Apple store-utility-card：18px角丸・1px #E0E0E0枠・影ゼロ・2列） */
 .shortcut-grid {
   list-style: none;
   display: grid;
@@ -642,6 +642,35 @@ button, input, select, textarea {
   color: var(--ink);
 }
 
+/* 関連ページ案内カード（相互リンク・パーチメント面上の白カード） */
+.related-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  background: var(--paper);
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  max-width: 720px;
+}
+
+.related-body {
+  min-width: 0;
+}
+
+.related-desc {
+  margin-top: var(--sp-2);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.53;
+  color: var(--p-ink-muted);
+}
+
+.related-action {
+  flex-shrink: 0;
+}
+
 /* フッター（パーチメント面） */
 .site-footer {
   background: var(--p-parchment);
@@ -701,6 +730,12 @@ button, input, select, textarea {
     grid-template-columns: 1fr;
     gap: var(--sp-3);
   }
+
+  .related-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-4);
+  }
 }
 
 @media (max-width: 420px) {
@@ -712,12 +747,15 @@ button, input, select, textarea {
     font-size: 28px;
   }
 
-  .shortcut-card {
+  .shortcut-card,
+  .related-card {
     padding: var(--sp-4);
   }
 
   .hero-actions .btn,
-  .custom-action .btn {
+  .custom-action .btn,
+  .related-action,
+  .related-action .btn {
     width: 100%;
   }
 }
@@ -751,11 +789,11 @@ button, input, select, textarea {
 <header class="band band-light hero">
   <div class="container">
     <div class="hero-inner">
-      <h1 class="hero-title">iPhoneショートカット8選</h1>
+      <h1 class="hero-title">iPhoneショートカット9選</h1>
       <p class="hero-catch">タップ1つで、日常が回る。</p>
       <p class="hero-assurance">全部無料・登録不要・iPhoneだけで完結</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#shortcuts">8つのショートカットを見る</a>
+        <a class="btn btn-primary" href="#shortcuts">9つのショートカットを見る</a>
         <a class="btn btn-secondary-pill" href="#howto">使い方を見る</a>
       </div>
     </div>
@@ -795,15 +833,15 @@ button, input, select, textarea {
         <div>
           <h2 id="shortcuts-heading" class="section-title">配布中のショートカット</h2>
         </div>
-        <p id="catalog-count" class="catalog-count num" aria-live="polite">8件を表示中</p>
+        <p id="catalog-count" class="catalog-count num" aria-live="polite">9件を表示中</p>
       </div>
 
       <div class="filter-bar" role="group" aria-label="カテゴリで絞り込む">
         <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">
-          <span>すべて</span><span class="chip-count num">8</span>
+          <span>すべて</span><span class="chip-count num">9</span>
         </button>
         <button type="button" class="filter-chip" data-filter="保存" aria-pressed="false">
-          <span>保存</span><span class="chip-count num">3</span>
+          <span>保存</span><span class="chip-count num">4</span>
         </button>
         <button type="button" class="filter-chip" data-filter="文字" aria-pressed="false">
           <span>文字</span><span class="chip-count num">2</span>
@@ -934,6 +972,21 @@ button, input, select, textarea {
             <a class="btn btn-primary btn-card" href="files/location.shortcut">ダウンロード</a>
           </div>
         </li>
+
+        <li class="shortcut-card" data-category="保存">
+          <div>
+            <div class="card-top">
+              <span class="card-index num">09</span>
+              <span class="cat-tag">保存</span>
+            </div>
+            <h3 class="card-title">TikTok動画保存</h3>
+            <p class="card-summary">TikTokのリンクから動画を写真に保存。</p>
+            <p class="card-scene"><strong>使う場面：</strong>共有シートからすぐ残したいとき</p>
+          </div>
+          <div class="card-action">
+            <a class="btn btn-primary btn-card" href="files/tiktok.shortcut">ダウンロード</a>
+          </div>
+        </li>
       </ul>
     </div>
   </section>
@@ -1007,11 +1060,31 @@ button, input, select, textarea {
         <h2 id="notice-heading" class="section-title">ご利用前の注意点</h2>
       </div>
       <ul class="notice-list">
-        <li><strong>保存できる投稿の範囲：</strong>X画像保存・Xメディア保存は公開投稿のみ保存できます。鍵アカウント（非公開アカウント）の投稿は保存できません。</li>
-        <li><strong>利用上の責任：</strong>保存した画像・動画の著作権や利用規約は各自で確認し、自己責任でご利用ください。外部サービスの仕様変更により動作しなくなる場合があります。</li>
+        <li><strong>保存できる投稿の範囲：</strong>X画像保存・Xメディア保存・TikTok動画保存はいずれも公開投稿のみ保存できます。鍵アカウント（非公開アカウント）や限定公開の投稿は保存できません。</li>
+        <li><strong>利用上の責任：</strong>XやTikTokなどから保存した画像・動画の著作権や各サービスの利用規約は各自で確認し、私的利用の範囲内・自己責任でご利用ください。外部サービスの仕様変更により動作しなくなる場合があります。</li>
         <li><strong>個人情報の取り扱い：</strong>このページでは個人情報を収集しません。カテゴリ絞り込みもブラウザ内のみで動作します（制作希望メールの送信元アドレスは返信連絡のみに使用します）。</li>
         <li><strong>制作者について：</strong>大学生が日常の作業を省くために個人で作成・配布している無料ツールです。</li>
       </ul>
+    </div>
+  </section>
+
+  <section id="related" class="band band-parchment" aria-labelledby="related-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="related-heading" class="section-title">あわせて使える無料ツール集</h2>
+      </div>
+      <div class="related-card">
+        <div class="related-body">
+          <div class="card-top">
+            <span class="cat-tag">PC・Chrome向け</span>
+          </div>
+          <h3 class="card-title">Chrome拡張機能おすすめ12選</h3>
+          <p class="related-desc">PCブラウザでの作業や調べ物を効率化する、おすすめのChrome拡張機能をまとめて紹介しています。</p>
+        </div>
+        <div class="related-action">
+          <a class="btn btn-secondary-pill" href="https://fairblue.github.io/tools/chrome-extensions/">12選を見る</a>
+        </div>
+      </div>
     </div>
   </section>
 </main>
