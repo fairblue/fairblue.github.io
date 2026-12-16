@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Fair ポートフォリオ">
+  <rect width="1200" height="630" fill="#000000"/>
+
+  <!-- 名前 -->
+  <text x="76" y="222" font-family="serif" font-size="200" letter-spacing="-4" fill="#ffffff">Fair</text>
+
+  <!-- 紹介文 -->
+  <text x="80" y="316" font-family="sans-serif" font-size="36" fill="#ffffff">AIを組み込んだ仕組みを作り、毎日動かしている大学生です</text>
+
+  <!-- 罫線(青は100日のうち29日分の長さ) -->
+  <g fill="#ffffff" fill-opacity="0.3">
+    <rect x="80" y="408" width="1040" height="1"/>
+    <rect x="408" y="440" width="1" height="108"/>
+    <rect x="768" y="440" width="1" height="108"/>
+  </g>
+  <rect x="800" y="407" width="93" height="3" fill="#2997ff"/>
+
+  <!-- 数字 -->
+  <g font-family="sans-serif" font-size="64" font-weight="700" fill="#ffffff">
+    <text x="80" y="496">350<tspan dx="6" font-size="28" font-weight="400">件</tspan></text>
+    <text x="440" y="496"><tspan font-size="28" font-weight="400">月額</tspan><tspan dx="8">500</tspan><tspan dx="6" font-size="28" font-weight="400">円</tspan></text>
+    <text x="800" y="496"><tspan font-size="28" font-weight="400">Day</tspan><tspan dx="8">29</tspan><tspan dx="6" font-size="28" font-weight="400">/100</tspan></text>
+  </g>
+
+  <!-- ラベル -->
+  <g font-family="sans-serif" font-size="24" fill="#ffffff" fill-opacity="0.8">
+    <text x="80" y="545">精算台帳の明細</text>
+    <text x="440" y="545">AI英会話サービス</text>
+    <text x="800" y="545">100日ゲーム開発</text>
+  </g>
+</svg>
