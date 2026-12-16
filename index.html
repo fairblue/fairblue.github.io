@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Fair のポートフォリオ。Pythonと生成AIで、実際に動くものを作っています。">
+<meta name="description" content="AIを組み込んだ仕組みを作り、毎日動かしている大学生のポートフォリオ。LINE生活秘書と精算台帳、AI英会話サービス、HP・LPの受注制作、100日ゲーム開発の実績を載せています。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fairblue.github.io/">
+<meta property="og:title" content="Fair ｜ ポートフォリオ">
+<meta property="og:description" content="AIを組み込んだ仕組みを作り、毎日動かしている大学生です。代表的な実績と、AIの使い方を載せています。">
+<meta property="og:image" content="https://fairblue.github.io/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
 <title>Fair ｜ ポートフォリオ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -582,6 +589,166 @@ a.row:hover .svc-row-lead{ color:inherit; }
   .toc-list{ grid-template-columns:1fr; }
   .toc-list a{ min-height:60px; padding:16px 10px; }
 }
+/* ── 追加：ヒーローの数字 ── */
+.hero-lead{ max-width:20em; margin-left:auto; margin-right:auto; text-wrap:balance; word-break:auto-phrase; }
+.hnum{
+  display:grid; grid-template-columns:repeat(3,1fr); max-width:860px; margin:56px auto 0;
+  text-align:left; border-top:1px solid var(--line-dark);
+}
+.hnum-item{ display:flex; flex-direction:column-reverse; justify-content:flex-end; gap:10px; padding:20px 20px 0; }
+.hnum-item:first-child{ padding-left:0; }
+.hnum-item + .hnum-item{ border-left:1px solid var(--line-dark); }
+.hnum-item dt{ font-size:14px; line-height:1.6; color:var(--dim-on-dark); }
+.hnum-item dd{
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:500;
+  font-size:clamp(36px,5.6vw,60px); line-height:1; letter-spacing:-.04em;
+  color:var(--ink-on-dark); white-space:nowrap;
+}
+.hnum-unit{ font-size:.42em; letter-spacing:0; margin-left:.15em; color:var(--dim-on-dark); }
+.hero .hnum + .cta{ margin-top:48px; }
+
+/* ── 追加：代表的な実績 ── */
+.case-list{ margin-top:64px; text-align:left; }
+.case-item{
+  display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:24px 48px;
+  padding:40px 0 72px; border-top:1px solid var(--ink); scroll-margin-top:60px;
+}
+.case-item:last-child{ padding-bottom:0; }
+.case-fig{
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:500;
+  font-size:clamp(44px,6.4vw,72px); line-height:1; letter-spacing:-.04em; white-space:nowrap;
+}
+.case-fig small{ font-size:.4em; font-weight:500; letter-spacing:0; margin-left:.15em; color:var(--ink-dim); }
+.case-fig.is-text{ font-family:inherit; font-weight:600; font-size:clamp(34px,4.6vw,52px); letter-spacing:-.02em; }
+.case-figcap{ margin-top:12px; font-size:13px; line-height:1.6; color:var(--ink-dim); }
+.case-name{ font-size:14px; font-weight:600; color:var(--ink-dim); }
+.case-result{
+  font-size:clamp(22px,2.8vw,30px); font-weight:600; line-height:1.4; letter-spacing:-.01em;
+  margin:8px 0 28px; text-wrap:pretty; word-break:auto-phrase;
+}
+.case-item.is-lead .case-result{ font-size:clamp(26px,3.8vw,40px); line-height:1.3; }
+.case-item .facts dd{ font-size:16px; line-height:1.75; }
+
+/* ── 追加：受注実績 ── */
+.ord-grid{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:56px 64px; margin-top:56px; text-align:left; }
+.ord-head{ font-size:20px; font-weight:600; letter-spacing:-.01em; margin-bottom:16px; }
+.ord-scope > li{ padding:20px 0; border-top:1px solid var(--line); }
+.ord-scope > li:last-child{ border-bottom:1px solid var(--line); }
+.ord-scope b{ display:block; font-size:clamp(22px,2.6vw,28px); font-weight:600; letter-spacing:-.01em; line-height:1.3; }
+.ord-scope span{ display:block; margin-top:6px; font-size:15px; color:var(--ink-dim); }
+.ord-flow{ margin:0; padding:0; list-style:none; border-bottom:1px solid var(--line); }
+.ord-flow > li{ display:grid; grid-template-columns:2em minmax(0,11em) 1fr; gap:4px 16px; align-items:baseline; padding:16px 0; border-top:1px solid var(--line); font-size:15px; }
+.ord-flow b{ font-weight:600; font-size:16px; }
+.ord-flow .ord-no{ font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:13px; color:var(--ink-dim); }
+.ord-flow .ord-desc{ color:var(--ink-dim); }
+.ord-public{ margin-top:64px; text-align:left; }
+.ord-links{ border-bottom:1px solid var(--line); }
+.ord-links a{
+  display:grid; grid-template-columns:minmax(0,14em) 1fr auto; gap:4px 24px; align-items:baseline;
+  min-height:56px; padding:18px 0; border-top:1px solid var(--line); transition:color .3s ease;
+}
+.ord-links b{ font-size:18px; font-weight:600; letter-spacing:-.01em; }
+.ord-links .ord-desc{ font-size:15px; color:var(--ink-dim); }
+.ord-links a:hover{ color:var(--accent); }
+.ord-links a:hover .ord-desc{ color:inherit; }
+
+/* ── 追加：AIの使い方 ── */
+.ai-split{ display:grid; grid-template-columns:1fr 1fr; margin-top:56px; text-align:left; border-top:1px solid var(--ink); }
+.ai-side{ padding:28px 40px 8px 0; }
+.ai-side + .ai-side{ padding:28px 0 8px 40px; border-left:1px solid var(--line); }
+.ai-side h3{ font-size:clamp(22px,2.8vw,30px); font-weight:600; letter-spacing:-.01em; line-height:1.3; margin-bottom:16px; }
+.ai-side li{ padding:12px 0; font-size:16px; line-height:1.7; }
+.ai-side li + li{ border-top:1px solid var(--line); }
+.ai-guard{ margin-top:64px; text-align:left; }
+.ai-guard h3{ font-size:20px; font-weight:600; letter-spacing:-.01em; margin-bottom:16px; }
+
+/* ── 追加：About ── */
+.about-more{ max-width:40em; margin:32px auto 0; text-align:left; font-size:14px; color:var(--ink-dim); }
+.about-more a{ color:var(--accent); }
+.about-more a:hover{ text-decoration:underline; }
+
+@media (max-width:760px){
+  .case-list{ margin-top:48px; }
+  .case-item{ grid-template-columns:1fr; gap:28px; padding:32px 0 56px; }
+  .ord-grid{ grid-template-columns:1fr; gap:48px; margin-top:48px; }
+  .ai-split{ grid-template-columns:1fr; margin-top:48px; }
+  .ai-side{ padding:24px 0 16px; }
+  .ai-side + .ai-side{ padding:24px 0 8px; border-left:0; border-top:1px solid var(--ink); }
+}
+@media (max-width:640px){
+  .hnum{ grid-template-columns:1fr; margin-top:40px; }
+  .hnum-item, .hnum-item:first-child{
+    display:grid; grid-template-columns:8.5em 1fr; align-items:center; gap:16px; padding:16px 0;
+  }
+  .hnum-item + .hnum-item{ border-left:0; border-top:1px solid var(--line-dark); }
+  .hnum-item dd{ grid-column:1; grid-row:1; font-size:34px; }
+  .hnum-item dt{ grid-column:2; grid-row:1; font-size:13px; }
+  .hero .hnum + .cta{ margin-top:32px; }
+  .ord-flow > li{ grid-template-columns:2em 1fr; }
+  .ord-flow .ord-desc{ grid-column:2; }
+  .ord-links a{ grid-template-columns:1fr auto; }
+  .ord-links .ord-desc{ grid-column:1; }
+  .ord-links .ord-arrow{ grid-column:2; grid-row:1; }
+}
+@media (prefers-reduced-motion: reduce){
+  .ord-links a{ transition:none; }
+}
+/* 既存CSSの末尾に追加。auto-phrase は <html lang="ja"> が必要 */
+
+/* (1) ナビ: 初期表示から黒背景 */
+.nav,
+.nav.scrolled {
+  background: rgba(0, 0, 0, .8);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* (2) 文節で改行し、最終行に1〜2文字だけ残るのを防ぐ */
+.hnum-item dt,
+.hero-intro {
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+/* (3) スマホ: 文字と間隔を詰め、溢れたら横スクロール */
+@media (max-width: 480px) {
+  .nav {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav,
+  .nav > *,
+  .nav ul {
+    flex-wrap: nowrap;
+    gap: 14px;
+  }
+  .nav > *,
+  .nav li,
+  .nav a {
+    flex-shrink: 0;
+  }
+  /* 右寄せ・中央寄せのままだと、溢れた左端までスクロールできない */
+  .nav ul {
+    justify-content: flex-start;
+  }
+  .nav a {
+    font-size: 12px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  /* スクロール枠でフォーカスリングが切れるのを防ぐ */
+  .nav a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
 </style>
 </head>
 <body>
@@ -607,19 +774,26 @@ a.row:hover .svc-row-lead{ color:inherit; }
       <span class="l" style="--i:0"><span>F</span></span><span class="l" style="--i:1"><span>a</span></span><span class="l" style="--i:2"><span>i</span></span><span class="l" style="--i:3"><span>r</span></span>
     </h1>
     <div class="hero-body">
-      <p class="hero-sub reveal" style="--d:.5s">HP・LPからWebアプリ、データ分析まで一人で作る大学生</p>
-      <p class="hero-intro reveal" style="--d:.65s">大学生です。AI英会話アプリを企画からStripe決済の導入まで一人で作り、今も公開・運用しています。HP・LP、業務ツール、データ分析のご相談はチャットで受け付けています。</p>
-      <div class="cta reveal" style="--d:.8s">
-        <a class="btn" href="https://coconala.com/services/4510859">ココナラで相談する（無料）</a>
-        <a class="more ul" href="#works">制作物を見る</a>
-        <a class="more ul" href="#contact">連絡する</a>
-      </div>
-      <ul class="links reveal" style="--d:.95s">
-        <li><a class="ul" href="https://github.com/fair789">GitHub（fair789）</a></li>
-        <li><a class="ul" href="https://github.com/fairblue">GitHub（fairblue）</a></li>
-        <li><a class="ul" href="https://note.com/fair_violet7894">note（Fair）</a></li>
-        <li><a class="ul" href="https://x.com/9ylxb">X（@9ylxb）</a></li>
-      </ul>
+<p class="hero-sub hero-lead reveal" style="--d:.5s">AIを組み込んだ仕組みを作り、毎日動かしている大学生です</p>
+<p class="hero-intro reveal" style="--d:.65s">LINEの生活秘書、決済まで入れたAI英会話サービス、毎日1本のゲーム公開。AIに作らせ、別のAIに検査させながら動かしています。</p>
+<dl class="hnum reveal" style="--d:.8s">
+  <div class="hnum-item">
+    <dt>精算台帳で扱う明細の数</dt>
+    <dd>350<span class="hnum-unit">件</span></dd>
+  </div>
+  <div class="hnum-item">
+    <dt>公開・運用中のAI英会話サービスの月額</dt>
+    <dd>500<span class="hnum-unit">円</span></dd>
+  </div>
+  <div class="hnum-item">
+    <dt>100日ゲーム開発の進み具合（2026年12月16日時点）</dt>
+    <dd><span class="hnum-unit" style="margin:0 .15em 0 0">Day</span>29<span class="hnum-unit">/100</span></dd>
+  </div>
+</dl>
+<div class="cta reveal" style="--d:.95s">
+  <a class="btn" href="#cases">代表的な実績を見る</a>
+  <a class="more ul" href="#works">制作物を見る</a>
+</div>
     </div>
   </div>
 </section>
@@ -628,14 +802,18 @@ a.row:hover .svc-row-lead{ color:inherit; }
   <div class="inner">
     <p class="toc-head reveal"><span class="caption">目次 ／ Contents</span></p>
     <ul class="toc-list">
-      <li class="reveal"><a href="#works"><span class="caption">01</span><span class="toc-title">制作物</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-      <li class="reveal" style="--d:.05s"><a href="#games"><span class="caption">02</span><span class="toc-title">100日ゲーム開発</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-      <li class="reveal" style="--d:.1s"><a href="#note"><span class="caption">04</span><span class="toc-title">note</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-      <li class="reveal" style="--d:.15s"><a href="#services"><span class="caption">05</span><span class="toc-title">お仕事のご案内</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-      <li class="reveal" style="--d:.2s"><a href="#skills"><span class="caption">06</span><span class="toc-title">Skills</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-      <li class="reveal" style="--d:.25s"><a href="#about"><span class="caption">07</span><span class="toc-title">About</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-      <li class="reveal" style="--d:.3s"><a href="#sns"><span class="caption">08</span><span class="toc-title">発信している場所</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-      <li class="reveal" style="--d:.35s"><a href="#contact"><span class="caption">09</span><span class="toc-title">Contact</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal"><a href="#cases"><span class="caption">01</span><span class="toc-title">代表的な実績</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.03s"><a href="#orders"><span class="caption">02</span><span class="toc-title">受注実績</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.06s"><a href="#aiuse"><span class="caption">03</span><span class="toc-title">AIの使い方</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.09s"><a href="#works"><span class="caption">04</span><span class="toc-title">制作物</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.12s"><a href="#games"><span class="caption">05</span><span class="toc-title">100日ゲーム開発</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.15s"><a href="#index"><span class="caption">06</span><span class="toc-title">その他の作品</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.18s"><a href="#note"><span class="caption">07</span><span class="toc-title">書いていること</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.21s"><a href="#services"><span class="caption">08</span><span class="toc-title">お仕事のご案内</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.24s"><a href="#skills"><span class="caption">09</span><span class="toc-title">スキル</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.27s"><a href="#about"><span class="caption">10</span><span class="toc-title">About</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.3s"><a href="#sns"><span class="caption">11</span><span class="toc-title">発信している場所</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+      <li class="reveal" style="--d:.33s"><a href="#contact"><span class="caption">12</span><span class="toc-title">連絡先</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
     </ul>
   </div>
 </nav>
@@ -647,10 +825,163 @@ a.row:hover .svc-row-lead{ color:inherit; }
   </div>
 </div>
 
+<section class="band light" id="cases" aria-labelledby="cases-title">
+  <div class="inner">
+    <p class="eyebrow reveal">01 ／ Cases</p>
+    <h2 id="cases-title" class="reveal">代表的な実績</h2>
+    <p class="lede reveal">今も動いているもの、続いているものを4件載せています。</p>
+
+    <div class="case-list">
+
+      <article class="case-item is-lead reveal" id="case-line" aria-labelledby="case-line-title">
+        <div>
+          <p class="case-fig">350<small>件</small></p>
+          <p class="case-figcap">精算台帳で扱う明細の数</p>
+        </div>
+        <div>
+          <p class="case-name">LINE生活秘書＋精算台帳</p>
+          <h3 class="case-result" id="case-line-title">350件の明細を扱う仕組みを、自己復旧と監視つきで日常的に運用しています</h3>
+          <dl class="facts">
+            <div><dt>課題</dt><dd>AIの出力には間違いが混ざります。毎日使う仕組みでは、止まったまま気づかないことも困ります。</dd></div>
+            <div><dt>工夫</dt><dd>複数のAIに役割を分け、作るAIと検査するAIを別にしました。作ったAI自身には合否を決めさせません。動作は監視し、止まった時に備えて自己復旧も入れています。</dd></div>
+            <div><dt>数字</dt><dd>明細350件</dd></div>
+            <div><dt>活かせる場面</dt><dd>AIの出力を確かめてから使いたい業務や、止めたくない定期処理の設計と運用。<a href="#aiuse">AIの使い方を見る</a></dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="case-item reveal" id="case-eikaiwa" aria-labelledby="case-eikaiwa-title">
+        <div>
+          <p class="case-fig">500<small>円／月</small></p>
+          <p class="case-figcap">サービスの利用料金</p>
+        </div>
+        <div>
+          <p class="case-name">AI英会話サービス</p>
+          <h3 class="case-result" id="case-eikaiwa-title">決済から解約まで備えた月額サービスを、公開して運用しています</h3>
+          <dl class="facts">
+            <div><dt>課題</dt><dd>月額のサービスは、会話の機能が動くだけでは公開できません。支払いと解約の手続きも要ります。</dd></div>
+            <div><dt>工夫</dt><dd>決済にはStripeを使いました。解約の導線は後回しにせず、公開する範囲に含めています。</dd></div>
+            <div><dt>数字</dt><dd>月額500円</dd></div>
+            <div><dt>活かせる場面</dt><dd>AIを使った機能を、料金を受け取れるサービスの形まで仕上げる仕事。</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="case-item reveal" id="case-orders" aria-labelledby="case-orders-title">
+        <div>
+          <p class="case-fig is-text">進行中</p>
+          <p class="case-figcap">個人事業での受注案件</p>
+        </div>
+        <div>
+          <p class="case-name">HP・LP制作とAI活用コンサル</p>
+          <h3 class="case-result" id="case-orders-title">個人事業として仕事を受け、今も進めている案件があります</h3>
+          <dl class="facts">
+            <div><dt>課題</dt><dd>依頼ごとに、目的も必要なものも違います。範囲が曖昧なまま作り始めると、後で食い違います。</dd></div>
+            <div><dt>工夫</dt><dd>制作に入る前に、範囲・金額・納期を確定させます。ページを作る仕事と、AIの使い方を相談する仕事の両方を受けています。</dd></div>
+            <div><dt>公開範囲</dt><dd>依頼主と案件の詳細は載せていません。仕上がりは<a href="#orders">公開制作例</a>で確認できます。</dd></div>
+            <div><dt>活かせる場面</dt><dd>相手の要望を聞き、作る範囲を決めて、納品まで進める仕事。</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="case-item reveal" id="case-100days" aria-labelledby="case-100days-title">
+        <div>
+          <p class="case-fig">29<small>/100日</small></p>
+          <p class="case-figcap">2026年12月16日時点</p>
+        </div>
+        <div>
+          <p class="case-name">100日ゲーム開発</p>
+          <h3 class="case-result" id="case-100days-title">ゲームを毎日1本作り、その日のうちに公開しています</h3>
+          <dl class="facts">
+            <div><dt>課題</dt><dd>1日で公開まで終えるには、作り込みたい所があっても範囲を絞る必要があります。</dd></div>
+            <div><dt>工夫</dt><dd>区切りを「完成」ではなく「公開」に置き、1日1本を守っています。</dd></div>
+            <div><dt>数字</dt><dd>Day29／100（2026年12月16日時点）</dd></div>
+            <div><dt>活かせる場面</dt><dd>短い期限で試作を出し、動くものを見ながら次を決める仕事。<a href="#games">公開中のゲームを見る</a></dd></div>
+          </dl>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="band" id="orders" aria-labelledby="orders-title">
+  <div class="inner">
+    <p class="eyebrow reveal">02 ／ Orders</p>
+    <h2 id="orders-title" class="reveal">受注実績</h2>
+    <p class="lede reveal">個人事業で制作とコンサルを受けていて、進行中の案件があります。依頼主と案件の詳細は公開していません。</p>
+
+    <div class="ord-grid">
+      <div class="reveal">
+        <h3 class="ord-head">対応範囲</h3>
+        <ul class="ord-scope">
+          <li><b>HP・LP制作</b><span>範囲を決める所から、制作、公開まで</span></li>
+          <li><b>AI活用コンサル</b><span>AIに任せる作業と、人が判断する作業の切り分け</span></li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3 class="ord-head">制作の進め方</h3>
+        <ol class="ord-flow">
+          <li><span class="ord-no">1</span><b>相談</b><span class="ord-desc">作りたいものをチャットで聞く</span></li>
+          <li><span class="ord-no">2</span><b>範囲・金額・納期</b><span class="ord-desc">制作に入る前に確定する</span></li>
+          <li><span class="ord-no">3</span><b>制作</b><span class="ord-desc">決めた範囲で作る</span></li>
+          <li><span class="ord-no">4</span><b>確認・修正</b><span class="ord-desc">確認用のURLで見てもらい、直す</span></li>
+          <li><span class="ord-no">5</span><b>公開・納品</b><span class="ord-desc">公開まで担当する</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="ord-public reveal">
+      <h3 class="ord-head">公開制作例</h3>
+      <ul class="ord-links">
+        <li><a href="https://fairblue.github.io/tools/namine-lp/"><b>波音NAMINE</b><span class="ord-desc">LPの制作例</span><span class="ord-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="https://fairblue.github.io/tools/tiktoker-gacha/"><b>TikTokerガチャ</b><span class="ord-desc">ブラウザで動くツールの制作例</span><span class="ord-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="https://fairblue.github.io/tools/"><b>無料ツール集</b><span class="ord-desc">21件を公開中</span><span class="ord-arrow" aria-hidden="true">→</span></a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band light" id="aiuse" aria-labelledby="aiuse-title">
+  <div class="inner">
+    <p class="eyebrow reveal">03 ／ How I use AI</p>
+    <h2 id="aiuse-title" class="reveal">AIの使い方</h2>
+    <p class="lede reveal">作業はAIに任せ、何を任せるかは自分で決めます。</p>
+
+    <div class="ai-split reveal">
+      <div class="ai-side">
+        <h3>AIに任せる部分</h3>
+        <ul>
+          <li>決めた役割の中で作る</li>
+          <li>別のAIが作ったものを検査する</li>
+        </ul>
+      </div>
+      <div class="ai-side">
+        <h3>自分で判断する部分</h3>
+        <ul>
+          <li>何を作り、どこまでをAIに任せるかを決める</li>
+          <li>どのAIにどの役割を渡すかを決める</li>
+          <li>検査の結果を見て、直すか公開するかを決める</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ai-guard reveal">
+      <h3>動かし続けるための備え</h3>
+      <dl class="facts">
+        <div><dt>検査</dt><dd>作るAIと検査するAIを分けています。作った側の思い込みを、そのまま通さないためです。</dd></div>
+        <div><dt>監視</dt><dd>仕組みが動いているかを見張り、止まったことに気づけるようにしています。</dd></div>
+        <div><dt>自己復旧</dt><dd>止まった時に、仕組みの側で動作を戻せるようにしています。</dd></div>
+        <div><dt>動いている例</dt><dd><a href="#case-line">LINE生活秘書＋精算台帳</a>。明細350件を扱い、日常的に運用しています。</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="works" aria-labelledby="works-title">
   <div class="inner">
     <div class="chapter-rule" aria-hidden="true"></div>
-    <p class="eyebrow reveal">01 ／ Selected Works</p>
+    <p class="eyebrow reveal">04 ／ Selected Works</p>
     <h2 id="works-title" class="reveal">制作物</h2>
     <div id="featured" class="work-list"></div>
   </div>
@@ -659,7 +990,7 @@ a.row:hover .svc-row-lead{ color:inherit; }
 <section class="band light" id="games" aria-labelledby="games-title">
   <div class="inner">
     <div class="chapter-rule" aria-hidden="true"></div>
-    <p class="eyebrow reveal">02 ／ 100 Days</p>
+    <p class="eyebrow reveal">05 ／ 100 Days</p>
     <h2 id="games-title" class="reveal">100日ゲーム開発</h2>
     <p class="lede reveal">ミニWebゲームを毎日1本、100日連続で作って公開する取り組みです。好きなゲームの『1つの仕掛け』だけを取り出して、ブラウザで遊べる小さなゲームに作り直しています。タイトルや絵、音はすべて自作です。</p>
     <div class="gpanel reveal">
@@ -707,7 +1038,7 @@ a.row:hover .svc-row-lead{ color:inherit; }
 
 <section class="band" id="index" aria-labelledby="index-title">
   <div class="inner">
-    <p class="eyebrow reveal">03 ／ Index</p>
+    <p class="eyebrow reveal">06 ／ Index</p>
     <h2 id="index-title" class="reveal">その他の作品</h2>
     <table class="index" style="margin-top:40px">
       <thead><tr><th aria-hidden="true"></th><th scope="col">年</th><th scope="col">作品名</th><th scope="col">技術</th><th scope="col">リンク</th></tr></thead>
@@ -718,7 +1049,7 @@ a.row:hover .svc-row-lead{ color:inherit; }
 
 <section class="band light" id="note" aria-labelledby="note-title">
   <div class="inner">
-    <p class="eyebrow reveal">04 ／ note</p>
+    <p class="eyebrow reveal">07 ／ note</p>
     <h2 id="note-title" class="reveal">書いていること</h2>
     <p class="lede reveal">AI・予測市場・FinTechの最前線を、ストーリーで読み解くnoteを書いています。作ったツールの話も載せています。</p>
     <div id="notes" class="notes"></div>
@@ -729,7 +1060,7 @@ a.row:hover .svc-row-lead{ color:inherit; }
 <section class="band" id="services" aria-labelledby="services-title">
   <div class="inner">
     <div class="chapter-rule" aria-hidden="true"></div>
-    <p class="eyebrow reveal">05 ／ Services</p>
+    <p class="eyebrow reveal">08 ／ Services</p>
     <h2 id="services-title" class="reveal">お仕事のご案内</h2>
     <p class="lede reveal">自分のアプリを公開して運用し、今も毎日作り続けている大学生が、AI活用のご相談と、HP・LP、業務ツール、データ分析をお受けします。</p>
     <div class="narrow">
@@ -760,7 +1091,7 @@ a.row:hover .svc-row-lead{ color:inherit; }
 
 <section class="band light" id="skills" aria-labelledby="skills-title">
   <div class="inner">
-    <p class="eyebrow reveal">06 ／ Skills</p>
+    <p class="eyebrow reveal">09 ／ Skills</p>
     <h2 id="skills-title" class="reveal">スキル</h2>
     <div class="skills">
       <div class="reveal">
@@ -790,37 +1121,34 @@ a.row:hover .svc-row-lead{ color:inherit; }
 
 <section class="band" id="about" aria-labelledby="about-title">
   <div class="inner">
-    <p class="eyebrow reveal">07 ／ About</p>
-    <h2 id="about-title" class="reveal">About</h2>
-    <p class="prose reveal" style="margin-top:32px">大学でデータサイエンスとビジネスを学んでいる大学生です。</p>
-    <p class="prose reveal">これまでに、AI英会話アプリを企画から開発、Stripe決済の導入まで一人で行い、今も公開・運用しています。ほかにも、財務安全チェッカー、ポートフォリオ最適化ツール、BizValidatorといったWebツールを公開していて、どれも実際に使えます。今は、ミニWebゲームを毎日1本作って公開する「100日連続制作」に取り組んでいます。</p>
-    <p class="prose reveal">作ったものはGitHubで、作る過程はnoteで公開しています。どんな人がどう作っているのかを、依頼の前に確かめられます。制作の進捗は、このポートフォリオに随時追加・更新しています。</p>
-    <p class="prose reveal">制作は、ご相談からやり取りまですべてチャットで進めます。打ち合わせの時間を取っていただく必要はありません。オンラインで行うのは、AI活用コンサルティングのスポット相談と月1回の定例だけです。金額は作る範囲が決まった段階で、購入前にお伝えします。確定する前に料金が発生することはありません。</p>
-    <p class="prose reveal">学生なので、大学の試験期間など、学業の都合でお受けできない時期があります。その場合は相談の段階で正直にお伝えし、納期も範囲が決まった時点で、無理のない日程としてお伝えします。</p>
-    <div class="block reveal">
-      <h3>強み</h3>
-      <dl class="facts">
-        <div><dt>決済まで入れたアプリを運用しています</dt><dd>AI英会話アプリを企画から開発、Stripe決済の導入まで一人で行い、今も公開・運用しています。作って公開するだけでなく、その後に動かし続けることまで自分で経験しています。</dd></div>
-        <div><dt>毎日作って、過程も公開しています</dt><dd>ミニWebゲームを毎日1本作って公開する「100日連続制作」に取り組んでいます。制作の過程はnoteで公開し続けているので、どう考えてどう作る人なのかを、依頼の前に確かめられます。</dd></div>
-        <div><dt>HP・LPからアプリ、データ分析まで一人で対応します</dt><dd>HP・LP、業務ツール、データ分析を一人で担当するので、依頼先を分ける必要がありません。データとビジネスは大学の専門で、事業アイデアの検証資料を作るBizValidator、資産配分を最適化するポートフォリオ最適化ツール、財務指標を言葉で解説する財務安全チェッカーも自分で作って公開しています。</dd></div>
-      </dl>
-    </div>
-    <div class="block reveal">
-      <h3>経歴</h3>
-      <dl class="facts">
-        <div><dt>2025年</dt><dd>大学に入学</dd></div>
-        <div><dt>専門</dt><dd>データサイエンス、ビジネス</dd></div>
-        <div><dt>アルバイト</dt><dd>塾講師、テーマパークキャスト</dd></div>
-        <div><dt>コンペ</dt><dd>オープンデータハッカソン、TOKYO STARTUP GATEWAY など</dd></div>
-      </dl>
-    </div>
+<p class="eyebrow reveal">10 ／ About</p>
+<h2 id="about-title" class="reveal">About</h2>
+<p class="prose reveal" style="margin-top:32px">大学生です。AIを組み込んだ仕組みを作り、毎日動かしています。個人事業でHP・LP制作とAI活用コンサルも受けています。</p>
+<p class="prose reveal">作ったものはGitHubで、作る過程はnoteで公開しています。</p>
+<div class="block reveal">
+  <h3>強み</h3>
+  <dl class="facts">
+    <div><dt>動かし続ける</dt><dd>LINE生活秘書と精算台帳で350件の明細を扱い、監視と自己復旧を備えて日常的に運用しています。</dd></div>
+    <div><dt>公開まで仕上げる</dt><dd>AI英会話サービスは、Stripeの決済と解約の導線まで入れて公開しました。無料ツールも21件を公開しています。</dd></div>
+    <div><dt>毎日出す</dt><dd>100日ゲーム開発で、毎日1本を公開しています。2026年12月16日時点でDay29です。</dd></div>
+  </dl>
+</div>
+<div class="block reveal">
+  <h3>経歴</h3>
+  <dl class="facts">
+    <div><dt>現在</dt><dd>大学生、個人事業（HP・LP制作、AI活用コンサル）</dd></div>
+    <div><dt>アルバイト</dt><dd>塾講師、テーマパークキャスト</dd></div>
+    <div><dt>コンペ</dt><dd>オープンデータハッカソン、TOKYO STARTUP GATEWAY など</dd></div>
+  </dl>
+</div>
+<p class="about-more reveal">制作の依頼については<a href="services.html">お仕事のご案内</a>に載せています。</p>
   </div>
 </section>
 
 <section class="band light" id="sns" aria-labelledby="sns-title">
   <div class="inner">
     <div class="chapter-rule" aria-hidden="true"></div>
-    <p class="eyebrow reveal">08 ／ Social</p>
+    <p class="eyebrow reveal">11 ／ Social</p>
     <h2 id="sns-title" class="reveal">発信している場所</h2>
     <ul class="rows">
       <li class="reveal has-link"><a class="row sns-row" href="https://x.com/9ylxb"><span class="sns-name">X</span><span class="sns-meta"><span class="caption">@9ylxb</span>開発の進捗と、100日ゲームの毎日の投稿。作っている最中のことも書きます。</span><span class="row-arrow" aria-hidden="true">→</span></a></li>
@@ -834,7 +1162,7 @@ a.row:hover .svc-row-lead{ color:inherit; }
 
 <section class="band" id="contact" aria-labelledby="contact-title">
   <div class="inner">
-    <p class="eyebrow reveal">09 ／ Contact</p>
+    <p class="eyebrow reveal">12 ／ Contact</p>
     <h2 id="contact-title" class="reveal">連絡先</h2>
     <div class="contact-cta reveal">
       <a class="btn" href="https://coconala.com/services/4510859">ココナラで相談する（無料）</a>
