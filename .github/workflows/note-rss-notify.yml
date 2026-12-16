@@ -1,0 +1,135 @@
+name: note RSS notify
+
+on:
+  schedule:
+    - cron: "17 * * * *" # 混みやすい毎時0分を避ける
+  workflow_dispatch:
+
+permissions: {} # checkoutもリポジトリへの書き込みもしない
+
+concurrency:
+  group: note-rss-notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Restore state
+        uses: actions/cache/restore@v5
+        with:
+          path: state.json
+          key: note-rss-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            note-rss-
+
+      - name: Check RSS and push to LINE
+        id: check
+        shell: python
+        env:
+          RSS_URL: https://note.com/fair_violet7894/rss
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: |
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+          import uuid
+          import xml.etree.ElementTree as ET
+          from email.utils import parsedate_to_datetime
+          from pathlib import Path
+
+          STATE = Path("state.json")
+          token = os.environ["LINE_CHANNEL_ACCESS_TOKEN"]
+          user_id = os.environ["LINE_USER_ID"]
+          if not token or not user_id:
+              sys.exit("Secrets LINE_CHANNEL_ACCESS_TOKEN / LINE_USER_ID を設定してください")
+
+          def save(state):
+              STATE.write_text(json.dumps(state), encoding="utf-8")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                  f.write("changed=true\n")
+
+          def push(text, retry_key):
+              request = urllib.request.Request(
+                  "https://api.line.me/v2/bot/message/push",
+                  data=json.dumps(
+                      {"to": user_id, "messages": [{"type": "text", "text": text}]}
+                  ).encode("utf-8"),
+                  headers={
+                      "Content-Type": "application/json",
+                      "Authorization": f"Bearer {token}",
+                      "X-Line-Retry-Key": retry_key,
+                  },
+              )
+              try:
+                  urllib.request.urlopen(request, timeout=30).close()
+              except urllib.error.HTTPError as e:
+                  if e.code == 409:  # 同じ通知を送信済み
+                      return
+                  detail = e.read().decode("utf-8", "replace")
+                  sys.exit(f"LINEの送信に失敗しました: HTTP {e.code} {detail}")
+
+          request = urllib.request.Request(
+              os.environ["RSS_URL"], headers={"User-Agent": "rss-notify/1.0"}
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              root = ET.fromstring(response.read())
+          if root.find("channel") is None:
+              sys.exit("RSSの形式が想定と違います")
+
+          items = []
+          for node in root.iter("item"):
+              link = (node.findtext("link") or "").strip()
+              item_id = (node.findtext("guid") or link).strip()
+              if not item_id:
+                  continue
+              date = node.findtext("pubDate")
+              items.append({
+                  "id": item_id,
+                  "title": (node.findtext("title") or "(無題)").strip()[:100],
+                  "link": link or item_id,
+                  "published": parsedate_to_datetime(date).timestamp() if date else None,
+              })
+
+          if not STATE.exists():
+              save({
+                  "baseline": max((i["published"] or 0 for i in items), default=0),
+                  "seen": [i["id"] for i in items],
+              })
+              print(f"初回実行: {len(items)}件を既読にしました (通知なし)")
+              sys.exit(0)
+
+          state = json.loads(STATE.read_text(encoding="utf-8"))
+          seen = set(state["seen"])
+          # 記事の削除で古い記事がRSSに戻ってきても通知しない
+          new = [
+              i for i in items
+              if i["id"] not in seen
+              and (i["published"] is None or i["published"] > state["baseline"])
+          ]
+          if not new:
+              print("新着なし")
+              sys.exit(0)
+
+          new.reverse()  # 古い順に並べる
+          text = "noteに新着記事があります\n\n" + "\n\n".join(
+              f"{i['title']}\n{i['link']}" for i in new
+          )
+          retry_key = str(uuid.uuid5(uuid.NAMESPACE_URL, "\n".join(i["id"] for i in new)))
+          push(text[:4900], retry_key)
+
+          # 送信できた時だけ既読にする
+          state["seen"] += [i["id"] for i in new]
+          save(state)
+          print(f"{len(new)}件を通知しました")
+
+      - name: Save state
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: state.json
+          key: note-rss-${{ github.run_id }}-${{ github.run_attempt }}
