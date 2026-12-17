@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>扶養内 あといくら稼げる？チェッカー｜上限までの残り枠と月平均上限を計算</title>
+<meta name="description" content="上限額と収入の見込みを入れると、年末までの残り枠、月平均上限、上限額を超えそうな月を計算します。登録は不要で、入力内容は外部に送信しません。">
+<meta property="og:title" content="扶養内 あといくら稼げる？チェッカー">
+<meta property="og:description" content="入力した上限額まで、年末までにあといくらかを計算します。月平均上限と、上限額を超えそうな月も分かります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fairblue.github.io/tools/fuyou-nokori-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/fuyou-nokori-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  --p-ink: #222222;
+  --p-body: #3F3F3F;
+  --p-strong: #F2F2F2;
+  --p-error: #C13515;
+  --p-marker: #FFE07A;
+  --p-accent-press: #004C99;
+
+  --p-r-control: 8px;
+  --p-r-panel: 14px;
+  --p-r-full: 9999px;
+
+  --p-s-1: 4px;
+  --p-s-2: 8px;
+  --p-s-3: 12px;
+  --p-s-4: 16px;
+  --p-s-6: 24px;
+  --p-s-8: 32px;
+  --p-s-12: 48px;
+  --p-s-section: 64px;
+
+  --p-tap: 44px;
+  --p-control: 56px;
+  --p-button: 48px;
+  --p-max: 1080px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.has-bar { scroll-padding-bottom: 80px; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--p-body);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+html.has-bar body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+h1, h2, p, dl, dd, ul, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+ul { list-style: none; }
+button, input { font: inherit; letter-spacing: inherit; color: inherit; }
+svg { display: block; flex: none; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.defs { position: absolute; width: 0; height: 0; }
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--p-max) + var(--p-s-12));
+  margin: 0 auto;
+  padding: 0 var(--p-s-6);
+}
+.band { padding: var(--p-s-section) 0; }
+.on-paper { background: var(--paper); }
+.on-bg { background: var(--bg); }
+.read { max-width: 640px; }
+
+h1 {
+  color: var(--p-ink);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.43;
+}
+h2 {
+  color: var(--p-ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.18px;
+}
+.keep { display: inline-block; }
+
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+a:active { color: var(--p-accent-press); }
+.link-solo {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--p-tap);
+  min-height: var(--p-tap);
+}
+
+.site-head { padding: var(--p-s-6) 0 var(--p-s-8); }
+.site-head h1 { margin-top: var(--p-s-2); }
+.site-head .lead { margin-top: var(--p-s-2); }
+
+.tool {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--p-s-6);
+  align-items: start;
+}
+.tool h2 { margin-bottom: var(--p-s-4); }
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--p-r-panel);
+  overflow: hidden;
+}
+.panel-form { padding: var(--p-s-6); }
+.is-sticky { position: sticky; top: var(--p-s-6); }
+
+.label, legend {
+  display: block;
+  padding: 0;
+  color: var(--p-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.43;
+}
+.help, .note {
+  font-size: 14px;
+  line-height: 1.43;
+}
+.help { margin-top: var(--p-s-1); color: var(--sub); }
+.note { margin-top: var(--p-s-3); color: var(--p-body); }
+.field { margin-top: var(--p-s-6); }
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p-s-2);
+  margin-top: var(--p-s-3);
+}
+.choice { position: relative; display: block; min-height: var(--p-control); }
+.choice-wide { grid-column: 1 / -1; }
+.choice input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: var(--p-control);
+  border: 1px solid var(--sub);
+  border-radius: var(--p-r-control);
+  background: var(--paper);
+  color: var(--p-ink);
+  font-weight: 500;
+}
+.choice-face svg {
+  position: absolute;
+  left: var(--p-s-3);
+  top: 50%;
+  margin-top: -8px;
+  visibility: hidden;
+}
+.choice:active .choice-face { background: var(--p-strong); }
+.choice input:checked + .choice-face {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+  color: var(--paper);
+}
+.choice input:checked + .choice-face svg { visibility: visible; }
+.choice input:focus-visible + .choice-face { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.control { position: relative; margin-top: var(--p-s-2); }
+.control input {
+  display: block;
+  width: 100%;
+  height: var(--p-control);
+  padding: 14px 40px 14px 12px;
+  border: 1px solid var(--sub);
+  border-radius: var(--p-r-control);
+  background: var(--paper);
+  color: var(--p-ink);
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: right;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.control.unit-wide input { padding-right: 56px; }
+.control .unit {
+  position: absolute;
+  right: 12px;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: var(--p-control);
+  color: var(--p-body);
+  pointer-events: none;
+}
+.control input:active { border-color: var(--p-ink); }
+.control input:focus {
+  padding: 13px 39px 13px 11px;
+  border: 2px solid var(--p-ink);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.control.unit-wide input:focus { padding-right: 55px; }
+.control input[aria-invalid="true"] {
+  padding: 13px 39px 13px 11px;
+  border: 2px solid var(--p-error);
+}
+.control.unit-wide input[aria-invalid="true"] { padding-right: 55px; }
+.control input[aria-invalid="true"]:focus { outline: 2px solid var(--p-ink); }
+.control input:disabled {
+  border-color: var(--sub);
+  background: var(--p-strong);
+  color: var(--sub);
+  -webkit-text-fill-color: var(--sub);
+  opacity: 1;
+}
+.error {
+  display: flex;
+  gap: var(--p-s-2);
+  margin-top: var(--p-s-2);
+  color: var(--p-error);
+  font-size: 14px;
+  line-height: 1.43;
+}
+.error svg { margin-top: 2px; }
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-s-2) var(--p-s-4);
+  margin: var(--p-s-4) 0 0 calc(var(--p-s-2) * -1);
+}
+.btn-text {
+  min-width: var(--p-tap);
+  min-height: var(--p-tap);
+  padding: var(--p-s-2);
+  border: 0;
+  border-radius: var(--p-r-control);
+  background: transparent;
+  color: var(--p-ink);
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.btn-text:active { background: var(--p-strong); }
+.btn-text:disabled { color: var(--sub); text-decoration: none; }
+
+.btn-main, .btn-sub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--p-button);
+  border-radius: var(--p-r-control);
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+.btn-main {
+  padding: 14px 24px;
+  border: 0;
+  background: var(--accent);
+  color: var(--paper);
+}
+.btn-main:active { background: var(--p-accent-press); }
+.btn-main:disabled { background: var(--p-strong); color: var(--sub); cursor: not-allowed; }
+.btn-sub {
+  padding: 13px 23px;
+  border: 1px solid var(--p-ink);
+  background: var(--paper);
+  color: var(--p-ink);
+  text-decoration: none;
+}
+.btn-sub:active { background: var(--p-strong); color: var(--p-ink); }
+
+.waiting { padding: var(--p-s-6) var(--p-s-6) 0; color: var(--p-ink); }
+.err-summary { padding: var(--p-s-6) var(--p-s-6) 0; }
+.err-summary .err-title {
+  display: flex;
+  gap: var(--p-s-2);
+  color: var(--p-error);
+  font-weight: 600;
+}
+.err-summary .err-title svg { margin-top: 4px; }
+.err-summary ul { margin-top: var(--p-s-2); }
+.err-summary li + li { margin-top: var(--p-s-2); }
+.err-summary .link-solo { padding: 6px 0; line-height: 1.5; }
+.err-summary a { color: var(--p-ink); }
+
+.verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p-s-3);
+  padding: var(--p-s-4) var(--p-s-6);
+  color: var(--p-ink);
+}
+.verdict-name {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.18px;
+}
+.verdict-text { margin-top: var(--p-s-1); }
+.verdict[data-kind="ok"] { background: var(--paper); border-bottom: 1px solid var(--line); }
+.verdict[data-kind="caution"] { background: var(--p-marker); }
+.verdict[data-kind="over"] { background: var(--p-ink); color: var(--paper); }
+.verdict[data-kind="already"] {
+  background: var(--p-strong);
+  border-top: 2px solid var(--p-ink);
+  border-bottom: 2px solid var(--p-ink);
+}
+
+.amount { padding: var(--p-s-6) var(--p-s-6) 0; color: var(--p-ink); }
+.amount-label { font-weight: 500; }
+.amount-value {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+.amount-value.is-long { font-size: 48px; }
+.amount-value .yen {
+  margin-left: var(--p-s-1);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.gauge { padding: var(--p-s-6) var(--p-s-6) 0; }
+.gauge-plot { position: relative; margin-right: 20px; }
+.stair { width: 100%; height: 240px; overflow: hidden; }
+.stair.is-first { animation: build 400ms ease-out both; }
+@keyframes build {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.g-floor { fill: var(--p-ink); }
+.g-plan { fill: var(--p-marker); }
+.g-blank { fill: var(--paper); }
+.g-hatch { fill: url(#hatch); }
+.g-line { fill: none; stroke: var(--p-ink); stroke-width: 2; }
+.g-dash { fill: none; stroke: var(--p-ink); stroke-width: 2; stroke-dasharray: 5 4; }
+.g-ceiling { stroke: var(--p-ink); stroke-width: 3; }
+.g-base { stroke: var(--p-ink); stroke-width: 1; }
+.g-measure { fill: none; stroke: var(--p-ink); stroke-width: 1; }
+.hatch-line { stroke: var(--p-ink); stroke-width: 1.5; }
+.gauge-tag {
+  position: absolute;
+  padding: 0 var(--p-s-1);
+  background: var(--paper);
+  color: var(--p-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.33;
+  white-space: nowrap;
+}
+#ceiling-tag { left: 0; padding-left: 0; transform: translateY(-100%); }
+#measure-tag { transform: translate(-100%, -50%); }
+.axis {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  min-height: 36px;
+  padding-top: var(--p-s-1);
+  color: var(--p-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.33;
+}
+.axis-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-wrap: normal;
+}
+.axis-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+}
+.axis-num.is-now { border-radius: var(--p-r-full); background: var(--p-ink); color: var(--paper); }
+.axis-cell svg { margin-top: 1px; fill: var(--p-ink); }
+.axis-unit {
+  position: absolute;
+  right: -18px;
+  bottom: 15px;
+  color: var(--p-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.33;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-s-1) var(--p-s-4);
+  margin-top: var(--p-s-2);
+  font-size: 14px;
+  line-height: 1.43;
+}
+.legend li { display: flex; align-items: center; gap: var(--p-s-2); }
+
+.rows { margin: var(--p-s-4) var(--p-s-6) 0; }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--p-s-1) var(--p-s-4);
+  padding: var(--p-s-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.row dd {
+  margin-left: auto;
+  color: var(--p-ink);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: right;
+}
+.row .row-note {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.43;
+  text-align: left;
+}
+.panel-foot { padding: var(--p-s-4) var(--p-s-6) var(--p-s-6); }
+.panel-foot .note:first-child { margin-top: 0; }
+
+.copy-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--p-s-4) var(--p-s-6);
+  align-items: start;
+  margin-top: var(--p-s-4);
+}
+.summary {
+  padding: var(--p-s-4);
+  border-radius: var(--p-r-control);
+  background: var(--bg);
+  color: var(--p-ink);
+  white-space: pre-wrap;
+  line-break: strict;
+}
+.summary .nb { white-space: nowrap; }
+.copy-side { max-width: 280px; }
+.status { margin-top: var(--p-s-2); font-size: 14px; line-height: 1.43; color: var(--p-ink); }
+
+.offer p { margin-top: var(--p-s-3); }
+.offer .offer-state { color: var(--p-ink); font-weight: 600; }
+.offer .btn-sub { margin-top: var(--p-s-4); }
+.about p { margin-top: var(--p-s-4); }
+.about ul { margin-top: var(--p-s-3); }
+.site-foot { padding: var(--p-s-8) 0; font-size: 14px; line-height: 1.43; }
+
+.result-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--sub);
+  background: var(--paper);
+  color: var(--p-ink);
+}
+.result-bar-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-s-2);
+  height: 63px;
+  max-width: 688px;
+  margin: 0 auto;
+  padding: 0 var(--p-s-4);
+}
+.bar-name { font-size: 14px; line-height: 1.2; }
+.bar-amount { font-size: 20px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.result-bar .btn-text { flex: none; }
+
+@media (min-width: 960px) {
+  .result-bar { display: none; }
+  html.has-bar { scroll-padding-bottom: 0; }
+  html.has-bar body { padding-bottom: 0; }
+}
+@media (max-width: 959px) {
+  .wrap { max-width: 688px; }
+  .tool { grid-template-columns: minmax(0, 1fr); gap: var(--p-s-8); }
+  .is-sticky { position: static; }
+}
+@media (max-width: 720px) {
+  .wrap { padding: 0 var(--p-s-4); }
+  .band { padding: var(--p-s-12) 0; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+  .panel-form { padding: var(--p-s-4); }
+  .waiting, .err-summary, .amount, .gauge { padding-right: var(--p-s-4); padding-left: var(--p-s-4); }
+  .verdict { padding: var(--p-s-4); }
+  .rows { margin-right: var(--p-s-4); margin-left: var(--p-s-4); }
+  .panel-foot { padding: var(--p-s-4); }
+  .amount-value { font-size: 56px; }
+  .amount-value.is-long { font-size: 40px; }
+  .stair { height: 200px; }
+  .copy-grid { grid-template-columns: minmax(0, 1fr); }
+  .copy-side { max-width: none; }
+  .copy-side .btn-main { width: 100%; }
+}
+@media (max-width: 360px) {
+  h1 { font-size: 22px; }
+  .verdict-name { font-size: 18px; }
+  .amount-value { font-size: 44px; }
+  .amount-value.is-long { font-size: 36px; }
+  .stair { height: 176px; }
+  .gauge { padding-right: var(--p-s-2); }
+  .gauge-plot { margin-right: 24px; }
+  .axis-num { width: 18px; height: 18px; }
+  .axis-unit { right: -20px; }
+  .summary { font-size: 14px; line-height: 1.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatch-line" x1="1" y1="0" x2="1" y2="7"></line>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="site-head on-paper">
+  <div class="wrap">
+    <a class="link-solo" href="../index.html">無料ツール集に戻る</a>
+    <h1><span class="keep">扶養内</span> <span class="keep">あといくら稼げる？</span><span class="keep">チェッカー</span></h1>
+    <p class="lead read">入力した上限額まで、年末までにあといくらかを計算します。</p>
+  </div>
+</header>
+
+<main>
+  <section class="band on-bg" aria-label="入力と計算結果">
+    <div class="wrap tool">
+      <div>
+        <h2 id="form-title">収入を入れる</h2>
+        <form class="panel panel-form" id="form" aria-labelledby="form-title" novalidate autocomplete="off">
+          <noscript><p>計算するには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+
+          <fieldset aria-describedby="limit-help">
+            <legend>上限額の例</legend>
+            <p class="help" id="limit-help">当てはまる上限額は、年齢や世帯、勤務先などで変わります。</p>
+            <div class="choices">
+              <label class="choice">
+                <input type="radio" name="preset" value="1190000">
+                <span class="choice-face"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"></path></svg>119万円</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="preset" value="1300000">
+                <span class="choice-face"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"></path></svg>130万円</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="preset" value="1360000">
+                <span class="choice-face"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"></path></svg>136万円</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="preset" value="1500000">
+                <span class="choice-face"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"></path></svg>150万円</span>
+              </label>
+              <label class="choice choice-wide">
+                <input type="radio" name="preset" value="custom">
+                <span class="choice-face"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"></path></svg>自分で入力する</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field" id="custom-field" hidden>
+            <label class="label" for="custom">上限額（円）</label>
+            <p class="help" id="custom-help">公式情報や勤務先で確認した金額</p>
+            <div class="control">
+              <input id="custom" type="text" inputmode="numeric" aria-describedby="custom-help custom-note custom-error">
+              <span class="unit" aria-hidden="true">円</span>
+            </div>
+            <p class="error" id="custom-error" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 4.5v4.5M8 10.5v1.5"></path></svg><span></span></p>
+            <p class="note" id="custom-note" hidden></p>
+          </div>
+
+          <div id="strict-notes" hidden>
+            <p class="note" id="strict-note"></p>
+            <p class="note">この計算は1月〜12月の合計です。社会保険の扶養は、認定時点から先の収入見込みなどで判断されるため、結果が一致しないことがあります。</p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="past">年初〜先月の収入合計</label>
+            <p class="help" id="past-help">1月から先月までの合計。収入がなければ0</p>
+            <div class="control">
+              <input id="past" type="text" inputmode="numeric" aria-describedby="past-help past-note past-error">
+              <span class="unit" aria-hidden="true">円</span>
+            </div>
+            <p class="error" id="past-error" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 4.5v4.5M8 10.5v1.5"></path></svg><span></span></p>
+            <p class="note" id="past-note" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="months">残り月数（今月を含む）</label>
+            <p class="help" id="months-help">今日の日付から自動で入れています。0〜12の範囲で変更もできます。</p>
+            <div class="control unit-wide">
+              <input id="months" type="text" inputmode="numeric" aria-describedby="months-help months-error">
+              <span class="unit" aria-hidden="true">か月</span>
+            </div>
+            <p class="error" id="months-error" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 4.5v4.5M8 10.5v1.5"></path></svg><span></span></p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="current">今月の収入見込み</label>
+            <p class="help" id="current-help">今月分の見込み。収入がなければ0</p>
+            <div class="control">
+              <input id="current" type="text" inputmode="numeric" aria-describedby="current-help current-error">
+              <span class="unit" aria-hidden="true">円</span>
+            </div>
+            <p class="error" id="current-error" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 4.5v4.5M8 10.5v1.5"></path></svg><span></span></p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="future">来月以降の月平均見込み</label>
+            <p class="help" id="future-help">来月から12月までの1か月平均。収入がなければ0</p>
+            <div class="control">
+              <input id="future" type="text" inputmode="numeric" aria-describedby="future-help future-error">
+              <span class="unit" aria-hidden="true">円</span>
+            </div>
+            <p class="error" id="future-error" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 4.5v4.5M8 10.5v1.5"></path></svg><span></span></p>
+          </div>
+
+          <p class="note">収入に含めるものは、基準によって異なる場合があります。</p>
+          <p class="note">入力内容はこの端末のブラウザに保存します。外部には送信しません。</p>
+          <div class="form-actions">
+            <button class="btn-text" type="button" id="clear">入力と保存内容を消す</button>
+            <button class="btn-text" type="button" id="undo" hidden>元に戻す</button>
+          </div>
+          <p class="status" id="form-status" role="status"></p>
+        </form>
+      </div>
+
+      <div id="result-col">
+        <h2 id="result-title" tabindex="-1">計算結果</h2>
+        <div class="panel" id="result-panel">
+          <p class="waiting" id="waiting">上限額と、先月までの収入、これからの見込みを入れると結果が出ます。</p>
+          <div id="error-summary" role="alert"></div>
+
+          <div class="verdict" id="verdict" hidden>
+            <svg id="verdict-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"></svg>
+            <div>
+              <p class="verdict-name" id="verdict-name"></p>
+              <p class="verdict-text" id="verdict-text"></p>
+            </div>
+          </div>
+
+          <div class="amount" id="amount" hidden>
+            <p class="amount-label" id="amount-label"></p>
+            <p class="amount-value" id="amount-value"><span id="amount-num"></span><span class="yen">円</span></p>
+          </div>
+
+          <div class="gauge">
+            <div id="gauge-img" role="img" aria-label="1月から12月までの階段の図。まだ結果はありません。">
+              <div class="gauge-plot">
+                <svg class="stair" id="stair" aria-hidden="true" focusable="false"></svg>
+                <span class="gauge-tag" id="ceiling-tag" hidden></span>
+                <span class="gauge-tag" id="measure-tag" hidden>あと</span>
+                <div class="axis" id="axis"></div>
+                <span class="axis-unit">月</span>
+              </div>
+            </div>
+            <ul class="legend" id="legend" hidden></ul>
+            <p class="note" id="cut-note" hidden>上限額を大きく超えるため、図は途中までを表しています。</p>
+          </div>
+
+          <dl class="rows" id="rows" hidden></dl>
+
+          <div class="panel-foot">
+            <p class="note" id="exact-note" hidden></p>
+            <p class="note">年間見込みが上限額の90%以上になると「注意」と表示します。90%は、このツールで決めた目安です。</p>
+            <p class="note">入力した上限額との差の計算です。扶養に入れるかどうかは判定しません。</p>
+          </div>
+        </div>
+        <p class="sr-only" id="live" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band on-paper" aria-labelledby="copy-title">
+    <div class="wrap">
+      <h2 id="copy-title">計算結果をコピー</h2>
+      <div class="copy-grid">
+        <div class="summary" id="summary">結果が出るとコピーできます。</div>
+        <div class="copy-side">
+          <button class="btn-main" type="button" id="copy" disabled>計算結果をコピー</button>
+          <p class="status" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band on-bg offer" aria-labelledby="offer-title">
+    <div class="wrap">
+      <h2 id="offer-title">扶養内シフト管理シート</h2>
+      <p class="read">月別収入・残り枠を自動計算するシートです。買い切り¥500で準備しています。</p>
+      <p class="read offer-state">提供を準備中・料金は発生しません</p>
+      <a class="btn-sub" href="mailto:velvet-orbit-317@muse.ai?subject=%E6%89%B6%E9%A4%8A%E5%86%85%E3%82%B7%E3%83%95%E3%83%88%E7%AE%A1%E7%90%86%E3%82%B7%E3%83%BC%E3%83%88%20%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E5%B8%8C%E6%9C%9B&amp;body=%E6%89%B6%E9%A4%8A%E5%86%85%E3%82%B7%E3%83%95%E3%83%88%E7%AE%A1%E7%90%86%E3%82%B7%E3%83%BC%E3%83%88%E3%81%AE%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%82%92%E5%B8%8C%E6%9C%9B%E3%81%97%E3%81%BE%E3%81%99%E3%80%82">先行案内をメールで頼む</a>
+      <p class="note read">メールアプリが開きます。送信するまで登録されません。入力した金額はメールに入りません。</p>
+      <p class="note read">宛先：velvet-orbit-317@muse.ai</p>
+    </div>
+  </section>
+
+  <section class="band on-paper about" aria-labelledby="about-title">
+    <div class="wrap">
+      <h2 id="about-title">計算の前提と、確認してほしいこと</h2>
+      <p class="read">このツールは、入力した上限額と収入見込みの差を計算するもので、扶養に入れるかどうかを判定するものではありません。税法上の扶養、社会保険の被扶養者、勤務先の家族手当では基準が異なり、年齢、学生区分、勤務時間、勤務先の規模などでも変わります。公式情報と、ご自身やご家族の勤務先で確認してください。</p>
+      <p class="read">入力した内容はブラウザ内で計算し、この端末のブラウザに保存します。外部には送信しません。共用の端末では、使い終わったら「入力と保存内容を消す」を押してください。</p>
+      <ul>
+        <li><a class="link-solo" href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1190.htm" rel="noopener">国税庁 No.1190 配偶者の所得がいくらまでなら配偶者控除が受けられるか</a></li>
+        <li><a class="link-solo" href="https://www.nenkin.go.jp/service/kounen/tekiyo/hihokensha1/20141202.html" rel="noopener">日本年金機構 被扶養者の条件</a></li>
+      </ul>
+      <p class="note">上限額の例の確認日：<span id="checked-date"></span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot on-bg">
+  <div class="wrap">
+    <p>扶養内 あといくら稼げる？チェッカー</p>
+    <a class="link-solo" href="../index.html">無料ツール集に戻る</a>
+  </div>
+</footer>
+
+<div class="result-bar" id="bar" role="region" aria-label="計算結果の要約" hidden>
+  <div class="result-bar-in">
+    <div>
+      <p class="bar-name" id="bar-name"></p>
+      <p class="bar-amount" id="bar-amount"></p>
+    </div>
+    <button class="btn-text" type="button" id="bar-go">結果を見る</button>
+  </div>
+</div>
+
+<script>
+/*CALC-BEGIN*/
+var CHECKED_DATE = '2026年12月17日';
+
+function calcFuyou(input) {
+  var limit = input.limit;
+  var past = input.past;
+  var current = input.current;
+  var futureAvg = input.futureAvg;
+  var months = input.months;
+  var futureMonths = Math.max(months - 1, 0);
+  var annual = past + current + futureAvg * futureMonths;
+  var usageRate = annual / limit * 100;
+  var overAmount = Math.max(annual - limit, 0);
+
+  var exceedIn = null;
+  if (past > limit) {
+    exceedIn = 'already';
+  } else {
+    var cum = past;
+    for (var i = 1; i <= months; i++) {
+      cum += i === 1 ? current : futureAvg;
+      if (cum > limit) {
+        exceedIn = i;
+        break;
+      }
+    }
+  }
+
+  var judgment = '余裕あり';
+  if (past > limit) {
+    judgment = '既に超過';
+  } else if (annual > limit) {
+    judgment = '超過見込み';
+  } else if (annual * 10 >= limit * 9) {
+    judgment = '注意';
+  }
+
+  var monthlyReduction = 0;
+  if (overAmount > 0) {
+    monthlyReduction = months > 0 ? Math.ceil(overAmount / months) : null;
+  }
+
+  return {
+    annual: annual,
+    remainingAfterCurrent: limit - (past + current),
+    remainingBeforeCurrent: limit - past,
+    monthlyCap: months > 0 ? Math.floor(Math.max(limit - past, 0) / months) : null,
+    exceedIn: exceedIn,
+    usageRate: usageRate,
+    gaugeRate: Math.min(usageRate, 100),
+    judgment: judgment,
+    overAmount: overAmount,
+    monthlyReduction: monthlyReduction
+  };
+}
+
+function groupDigits(n) {
+  return String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function formatYen(n) {
+  if (n === null) return '—';
+  return (Math.round(n) < 0 ? '-' : '') + groupDigits(n) + '円';
+}
+
+function formatRemaining(n) {
+  return n < 0 ? formatYen(n) + '（' + formatYen(-n) + '超過）' : formatYen(n);
+}
+
+function formatRate(annual, limit) {
+  var raw = annual * 1000 / limit;
+  var tenths = annual > limit ? Math.ceil(raw) : Math.floor(raw);
+  return (tenths / 10).toFixed(1) + '%';
+}
+
+function describeExceed(exceedIn, months) {
+  if (exceedIn === 'already') return '先月までに超過';
+  if (exceedIn === null) return '年内は超えない見込み';
+  if (exceedIn === 1) return '今月';
+  if (exceedIn === 2) return (12 - months + 2) + '月（来月）';
+  return (12 - months + exceedIn) + '月（' + (exceedIn - 1) + 'か月後）';
+}
+
+function strictLimitNote(limit) {
+  if (limit !== 1300000 && limit !== 1500000) return '';
+  var man = limit / 10000 + '万円';
+  return '基準が「' + man + '未満」の場合は、ちょうど' + man + 'では条件を満たさないことがあります。少し下に収まるよう確認してください。';
+}
+
+function buildSummary(input, result) {
+  var lines = [
+    '【扶養内 あといくら稼げる？ 計算結果】',
+    '判定：' + result.judgment + '（入力した上限額に対する表示）',
+    '上限額：' + formatYen(input.limit),
+    '年初〜先月の収入合計：' + formatYen(input.past),
+    '今月の収入見込み：' + formatYen(input.current),
+    '来月以降の月平均見込み：' + formatYen(input.futureAvg),
+    '残り月数：' + input.months + 'か月（今月を含む）',
+    '年間見込み合計：' + formatYen(result.annual),
+    '残り枠（今月を除く）：' + formatRemaining(result.remainingBeforeCurrent),
+    '残り枠（今月の見込み込み）：' + formatRemaining(result.remainingAfterCurrent),
+    '月平均上限（今月を含む）：' + formatYen(result.monthlyCap),
+    '上限額を超える月：' + describeExceed(result.exceedIn, input.months)
+  ];
+  if (result.overAmount > 0) {
+    lines.push('上限額を超える見込み額：' + formatYen(result.overAmount));
+    if (result.exceedIn !== 'already') {
+      lines.push('1か月平均で減らす額：' + formatYen(result.monthlyReduction));
+    }
+  }
+  lines.push('上限額の例の確認日：' + CHECKED_DATE);
+  var strict = strictLimitNote(input.limit);
+  if (strict) lines.push('※' + strict);
+  lines.push('※入力した上限額との差の計算です。扶養に入れるかどうかは、公式情報や勤務先で確認してください。');
+  return lines.join('\n');
+}
+/*CALC-END*/
+
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'fuyou-nokori-checker:v1';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var NAMES = ['custom', 'past', 'months', 'current', 'future'];
+  var LABELS = {
+    custom: '上限額',
+    past: '年初〜先月の収入合計',
+    months: '残り月数',
+    current: '今月の収入見込み',
+    future: '来月以降の月平均見込み'
+  };
+  var KINDS = { '余裕あり': 'ok', '注意': 'caution', '超過見込み': 'over', '既に超過': 'already' };
+
+  var touched = {};
+  var last = null;
+  var undoState = null;
+  var hasBuilt = false;
+  var panelVisible = true;
+  var liveTimer = 0;
+  var errorKey = '';
+
+  function $(id) { return document.getElementById(id); }
+
+  function empty(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function svgEl(tag, attrs) {
+    var node = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    return node;
+  }
+
+  function showNote(id, text) {
+    $(id).textContent = text;
+    $(id).hidden = !text;
+  }
+
+  function autoMonths() {
+    return 12 - (new Date().getMonth() + 1) + 1;
+  }
+
+  function yearMonth() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+  }
+
+  function normalize(raw) {
+    return String(raw)
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[．]/g, '.')
+      .replace(/[－−‐ー]/g, '-')
+      .replace(/[,，、\s]/g, '')
+      .replace(/円$/, '');
+  }
+
+  function readField(name) {
+    var text = normalize($(name).value);
+    if (name === 'months') text = text.replace(/か月$/, '');
+    if (text === '') {
+      return {
+        blank: true,
+        error: name === 'months'
+          ? '残り月数が空欄です。0〜12の整数を入力してください。'
+          : name === 'custom'
+            ? '上限額が空欄です。1円以上の金額を入力してください。'
+            : '金額が空欄です。収入がない場合は「0」と入力してください。'
+      };
+    }
+    if (!/^-?\d+(\.\d+)?$/.test(text)) {
+      return {
+        error: name === 'months'
+          ? '数字以外の文字が入っています。0〜12の整数を入力してください。'
+          : '数字以外の文字が入っています。「1000000」のように入力してください。'
+      };
+    }
+    var value = Number(text);
+    if (name === 'months') {
+      if (text.indexOf('.') !== -1) return { error: '残り月数は整数で入力してください。' };
+      if (value < 0 || value > 12) return { error: '残り月数は0〜12の範囲で入力してください。' };
+      return { value: value === 0 ? 0 : value };
+    }
+    if (name === 'custom' && value <= 0) return { error: '上限額は1円以上で入力してください。' };
+    if (value < 0) return { error: 'マイナスの金額は入力できません。0以上の金額を入力してください。' };
+    if (text.indexOf('.') !== -1) return { error: '円未満は入力できません。整数で入力してください。' };
+    if (value >= 100000000) return { error: '1億円以上の金額は入力できません。桁数を確認してください。' };
+    return { value: value === 0 ? 0 : value };
+  }
+
+  function getPreset() {
+    var checked = document.querySelector('input[name="preset"]:checked');
+    return checked ? checked.value : '';
+  }
+
+  function setFieldError(name, message) {
+    var input = $(name);
+    var box = $(name + '-error');
+    box.querySelector('span').textContent = message;
+    box.hidden = !message;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  function update() {
+    var preset = getPreset();
+    var isCustom = preset === 'custom';
+    $('custom-field').hidden = !isCustom;
+
+    var months = readField('months');
+    var noCurrent = months.value === 0;
+    var noFuture = months.value === 0 || months.value === 1;
+    $('current').disabled = noCurrent;
+    $('future').disabled = noFuture;
+    $('current-help').textContent = noCurrent
+      ? '残り月数が0のため、計算に使いません。'
+      : '今月分の見込み。収入がなければ0';
+    $('future-help').textContent = noFuture
+      ? '来月以降の月がないため、計算に使いません。'
+      : '来月から12月までの1か月平均。収入がなければ0';
+
+    var values = {};
+    var errors = [];
+    var missing = [];
+    if (!preset) missing.push('上限額');
+
+    NAMES.forEach(function (name) {
+      var unused = (name === 'custom' && !isCustom) ||
+        (name === 'current' && noCurrent) ||
+        (name === 'future' && noFuture);
+      if (unused) {
+        values[name] = 0;
+        setFieldError(name, '');
+        return;
+      }
+      var res = readField(name);
+      var show = res.error && (touched[name] || !res.blank);
+      setFieldError(name, show ? res.error : '');
+      if (show) errors.push({ name: name, message: res.error });
+      else if (res.error) missing.push(LABELS[name]);
+      values[name] = res.value;
+    });
+
+    var limit = isCustom ? values.custom : (preset ? Number(preset) : undefined);
+
+    showNote('custom-note', isCustom && limit !== undefined && limit < 10000
+      ? formatYen(limit) + 'で計算しています。' + groupDigits(limit) + '万円なら「' + limit * 10000 + '」と入力してください。'
+      : '');
+    var strict = limit === undefined ? '' : strictLimitNote(limit);
+    $('strict-note').textContent = strict;
+    $('strict-notes').hidden = !strict;
+    showNote('past-note', months.value === 12 && values.past > 0
+      ? '残り12か月は1月からの計算です。残り月数を確認してください。'
+      : '');
+
+    renderErrors(errors);
+
+    if (errors.length || missing.length) {
+      var untouched = !preset && missing.length >= (noFuture ? 3 : 4) - (noCurrent ? 1 : 0);
+      renderWaiting(errors.length
+        ? ''
+        : untouched
+          ? '上限額と、先月までの収入、これからの見込みを入れると結果が出ます。'
+          : missing.map(function (m) { return '「' + m + '」'; }).join('') + 'を入れると結果が出ます。');
+      return;
+    }
+
+    var input = {
+      limit: limit,
+      past: values.past,
+      current: values.current,
+      futureAvg: values.future,
+      months: values.months
+    };
+    renderResult(input, calcFuyou(input));
+  }
+
+  function renderErrors(errors) {
+    var key = errors.map(function (e) { return e.name + e.message; }).join('|');
+    if (key === errorKey) return;
+    errorKey = key;
+    var box = $('error-summary');
+    empty(box);
+    box.className = errors.length ? 'err-summary' : '';
+    if (!errors.length) return;
+
+    var title = el('p', 'err-title');
+    var icon = svgEl('svg', {
+      width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none',
+      stroke: 'currentColor', 'stroke-width': 1.5, 'aria-hidden': 'true'
+    });
+    icon.appendChild(svgEl('circle', { cx: 8, cy: 8, r: 6.5 }));
+    icon.appendChild(svgEl('path', { d: 'M8 4.5v4.5M8 10.5v1.5' }));
+    title.appendChild(icon);
+    title.appendChild(el('span', '', '次の入力を直すと結果が出ます'));
+    box.appendChild(title);
+
+    var list = el('ul');
+    errors.forEach(function (e) {
+      var item = el('li');
+      var link = el('a', 'link-solo', LABELS[e.name] + '：' + e.message);
+      link.href = '#' + e.name;
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        $(e.name).focus();
+      });
+      item.appendChild(link);
+      list.appendChild(item);
+    });
+    box.appendChild(list);
+  }
+
+  function setResultVisible(visible) {
+    ['verdict', 'amount', 'rows', 'legend'].forEach(function (id) { $(id).hidden = !visible; });
+    $('copy').disabled = !visible;
+  }
+
+  function renderWaiting(message) {
+    last = null;
+    setResultVisible(false);
+    showNote('waiting', message);
+    $('exact-note').hidden = true;
+    $('cut-note').hidden = true;
+    setSummary('結果が出るとコピーできます。');
+    $('gauge-img').setAttribute('aria-label', '1月から12月までの階段の図。まだ結果はありません。');
+    drawGauge();
+    announce('');
+    updateBar();
+    updateSticky();
+  }
+
+  function setSummary(text) {
+    if ($('summary').textContent === text) return;
+    var box = $('summary');
+    empty(box);
+    text.split(/(\d+年\d+月\d+日|-?\d[\d,.]*(?:万円|円|か月|月|%)?)/).forEach(function (part, index) {
+      if (part) box.appendChild(index % 2 ? el('span', 'nb', part) : document.createTextNode(part));
+    });
+    $('copy-status').textContent = '';
+  }
+
+  function verdictText(input, r) {
+    var room = input.limit - r.annual;
+    if (r.judgment === '既に超過') {
+      return '先月までの収入が、上限額を' + formatYen(input.past - input.limit) + '超えています。';
+    }
+    if (r.judgment === '超過見込み') {
+      var when = r.exceedIn === 1 ? '今月' : (12 - input.months + r.exceedIn) + '月';
+      return 'このペースだと、' + when + 'に上限額を超える見込みです。';
+    }
+    if (r.judgment === '注意') {
+      return room === 0
+        ? '年間見込みが、上限額とちょうど同じ額です。'
+        : '年間見込みが、上限額まで' + formatYen(room) + 'です。';
+    }
+    return '年間見込みは、上限額より' + formatYen(room) + '少ない見込みです。';
+  }
+
+  function drawVerdictIcon(kind) {
+    var svg = $('verdict-icon');
+    empty(svg);
+    var shapes = {
+      ok: ['M1 5h22', 'M2 21h6v-4h7v-4h7'],
+      caution: ['M1 5h22', 'M2 21h6v-6h7v-6h7'],
+      over: ['M1 11h22', 'M2 21h6v-6h7v-4', 'M15 11V4h7'],
+      already: ['M1 11h22', 'M6 21V4h12v17z']
+    }[kind];
+    svg.appendChild(svgEl('path', { d: shapes[0] }));
+    var stairs = svgEl('path', { d: shapes[1] });
+    if (kind === 'already') stairs.setAttribute('fill', 'currentColor');
+    svg.appendChild(stairs);
+    if (shapes[2]) svg.appendChild(svgEl('path', { d: shapes[2], 'stroke-dasharray': '4 2' }));
+  }
+
+  function addRow(label, value, note) {
+    var row = el('div', 'row');
+    row.appendChild(el('dt', '', label));
+    row.appendChild(el('dd', '', value));
+    if (note) row.appendChild(el('dd', 'row-note', note));
+    $('rows').appendChild(row);
+  }
+
+  function renderResult(input, r) {
+    last = { input: input, result: r };
+    var already = r.judgment === '既に超過';
+    var kind = KINDS[r.judgment];
+    var big = already ? input.past - input.limit : r.remainingBeforeCurrent;
+    var bigLabel = already
+      ? '上限額を超えた額'
+      : input.months === 0 ? '年末まで、あと' : '今月から年末まで、あと';
+
+    showNote('waiting', '');
+    setResultVisible(true);
+
+    $('verdict').setAttribute('data-kind', kind);
+    $('verdict-name').textContent = r.judgment;
+    $('verdict-text').textContent = verdictText(input, r);
+    drawVerdictIcon(kind);
+
+    $('amount-label').textContent = bigLabel;
+    $('amount-num').textContent = groupDigits(big);
+    $('amount-value').classList.toggle('is-long', big >= 10000000);
+
+    empty($('rows'));
+    if (r.overAmount > 0) {
+      addRow('上限額を超える見込み額', formatYen(r.overAmount));
+      if (already) {
+        addRow('1か月平均で減らす額', '—', 'これからの収入を減らしても、年間合計は上限額の範囲に戻りません。');
+      } else {
+        addRow('上限額に収めるには、1か月平均で減らす額', formatYen(r.monthlyReduction));
+      }
+    }
+    addRow('年間見込み合計', formatYen(r.annual));
+    addRow('上限額に対する割合', formatRate(r.annual, input.limit));
+    addRow('今月の見込みを引いた残り枠', formatRemaining(r.remainingAfterCurrent));
+    addRow('月平均上限（今月を含む）', formatYen(r.monthlyCap),
+      r.monthlyCap === null ? '残り月数が0のため計算しません。' : '');
+    addRow('上限額を超える月', describeExceed(r.exceedIn, input.months));
+
+    showNote('exact-note', r.annual === input.limit && strictLimitNote(input.limit)
+      ? '年間見込みがちょうど上限額です。ちょうどの額は含まれない基準があります。'
+      : '');
+
+    $('gauge-img').setAttribute('aria-label',
+      '上限' + shortYen(input.limit) + '。先月まで' + shortYen(input.past) +
+      '、年間見込み' + shortYen(r.annual) + '。上限額を超える月：' +
+      describeExceed(r.exceedIn, input.months) + '。');
+    if (!hasBuilt) {
+      hasBuilt = true;
+      $('stair').classList.add('is-first');
+    }
+    drawGauge();
+    drawLegend(input, r);
+    setSummary(buildSummary(input, r));
+
+    $('bar-name').textContent = r.judgment;
+    $('bar-amount').textContent = (already ? '超過 ' : 'あと') + formatYen(big);
+    announce(r.judgment + '。' + bigLabel + formatYen(big));
+    updateBar();
+    updateSticky();
+  }
+
+  function shortYen(n) {
+    return n >= 10000 && n % 10000 === 0 ? groupDigits(n / 10000) + '万円' : formatYen(n);
+  }
+
+  function announce(text) {
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () {
+      if ($('live').textContent !== text) $('live').textContent = text;
+    }, 500);
+  }
+
+  function drawAxis(nowMonth, exceedMonth) {
+    var axis = $('axis');
+    empty(axis);
+    for (var m = 1; m <= 12; m++) {
+      var cell = el('span', 'axis-cell');
+      cell.appendChild(el('span', m === nowMonth ? 'axis-num is-now' : 'axis-num', String(m)));
+      if (m === exceedMonth) {
+        var mark = svgEl('svg', { width: 12, height: 10, viewBox: '0 0 12 10' });
+        mark.appendChild(svgEl('path', { d: 'M6 0l6 10H0z' }));
+        cell.appendChild(mark);
+      }
+      axis.appendChild(cell);
+    }
+  }
+
+  function drawGauge() {
+    var svg = $('stair');
+    var box = svg.getBoundingClientRect();
+    var W = box.width;
+    var H = box.height;
+    empty(svg);
+    if (!W || !H) return;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+    function rect(className, x, y, w, h) {
+      if (w > 0 && h > 0) {
+        svg.appendChild(svgEl('rect', { 'class': className, x: x, y: y, width: w, height: h }));
+      }
+    }
+    function line(className, x1, y1, x2, y2) {
+      svg.appendChild(svgEl('line', { 'class': className, x1: x1, y1: y1, x2: x2, y2: y2 }));
+    }
+    function path(className, d) {
+      svg.appendChild(svgEl('path', { 'class': className, d: d }));
+    }
+
+    $('measure-tag').hidden = true;
+    if (!last) {
+      $('ceiling-tag').hidden = true;
+      line('g-base', 0, H - 0.5, W, H - 0.5);
+      line('g-ceiling', 0, H * 0.2, W, H * 0.2);
+      drawAxis(0, 0);
+      return;
+    }
+
+    var input = last.input;
+    var r = last.result;
+    var L = input.limit;
+    var P = input.past;
+    var R = input.months;
+    var max = Math.min(Math.max(L / 0.8, r.annual / 0.96), L / 0.2);
+    var yL = H - L / max * H;
+    var colW = W / 12;
+    var pastCols = 12 - R;
+    $('cut-note').hidden = r.annual <= max;
+
+    function Y(v) {
+      if (v === L) return yL;
+      var y = H - v / max * H;
+      y = v > L ? Math.min(y, yL - 5) : Math.max(y, yL + 5);
+      return Math.min(Math.max(y, 1), H);
+    }
+    function X(col) { return Math.min(col * colW, W - 1); }
+    function hatch(x, y, w) {
+      rect('g-blank', x, y, w, yL - y);
+      rect('g-hatch', x, y, w, yL - y);
+    }
+
+    var yP = Y(P);
+    var tops = [];
+    var cum = P;
+    for (var i = 1; i <= R; i++) {
+      cum += i === 1 ? input.current : input.futureAvg;
+      tops.push({ value: cum, y: Y(cum) });
+    }
+
+    tops.forEach(function (top, index) {
+      var x = (pastCols + index) * colW;
+      if (P < L) {
+        var yTop = Math.max(top.y, yL);
+        rect('g-plan', x, yTop, colW + 0.5, yP - yTop);
+      }
+      if (top.value > L) hatch(x, top.y, colW + 0.5);
+    });
+
+    if (P > 0) {
+      var floorTop = Math.max(yP, yL);
+      rect('g-floor', 0, floorTop, W, H - floorTop);
+    }
+    if (P > L) {
+      hatch(0, yP, pastCols * colW);
+      path('g-line', 'M0 ' + yP + 'H' + X(pastCols));
+    }
+
+    if (R > 0) {
+      var d = 'M' + X(pastCols) + ' ' + yP + 'V' + tops[0].y + 'H' + X(pastCols + 1);
+      path('g-line', d + 'V' + yP);
+    }
+    if (R > 1) {
+      var dash = 'M' + X(pastCols + 1) + ' ' + tops[0].y;
+      for (var j = 1; j < R; j++) dash += 'V' + tops[j].y + 'H' + X(pastCols + j + 1);
+      path('g-dash', dash + 'V' + yP);
+      if (P < L && input.futureAvg > 0) {
+        for (var k = 1; k < R - 1; k++) {
+          if (tops[k].value >= L) line('g-dash', X(pastCols + k + 1), yL, X(pastCols + k + 1), yP);
+        }
+      }
+    }
+
+    line('g-base', 0, H - 0.5, W, H - 0.5);
+    line('g-ceiling', 0, yL, W, yL);
+
+    if (P < L) {
+      var mx = R === 0 ? W - 8 : pastCols > 0 ? (pastCols - 0.5) * colW : colW / 2;
+      path('g-measure', 'M' + (mx - 5) + ' ' + (yL + 2) + 'h10M' + mx + ' ' + (yL + 2) +
+        'V' + yP + 'M' + (mx - 5) + ' ' + (yP - 0.5) + 'h10');
+      if (yP - yL > 28 && mx > 48) {
+        var tag = $('measure-tag');
+        tag.style.left = (mx - 4) + 'px';
+        tag.style.top = ((yL + yP) / 2) + 'px';
+        tag.hidden = false;
+      }
+    }
+
+    var ceilingTag = $('ceiling-tag');
+    ceilingTag.textContent = '上限 ' + shortYen(L);
+    ceilingTag.style.top = (yL - 4) + 'px';
+    ceilingTag.hidden = false;
+
+    drawAxis(R > 0 ? pastCols + 1 : 0, typeof r.exceedIn === 'number' ? pastCols + r.exceedIn : 0);
+  }
+
+  function drawLegend(input, r) {
+    var list = $('legend');
+    empty(list);
+    function add(text, classes) {
+      var item = el('li');
+      var svg = svgEl('svg', { width: 20, height: 14, viewBox: '0 0 20 14', 'aria-hidden': 'true' });
+      classes.forEach(function (name) {
+        svg.appendChild(svgEl('rect', { 'class': name, x: 1, y: 1, width: 18, height: 12 }));
+      });
+      item.appendChild(svg);
+      item.appendChild(el('span', '', text));
+      list.appendChild(item);
+    }
+    if (input.past > 0) add('黒：先月まで', ['g-floor']);
+    var hasYellow = input.past < input.limit;
+    var fill = hasYellow ? 'g-plan' : 'g-hatch';
+    var prefix = hasYellow ? '黄の' : '';
+    if (input.months > 0 && input.current > 0) add(prefix + '実線：今月の見込み', [fill, 'g-line']);
+    if (input.months > 1 && input.futureAvg > 0) add(prefix + '破線：来月以降', [fill, 'g-dash']);
+    if (r.overAmount > 0) add('斜線：上限を超える分', ['g-hatch', 'g-line']);
+  }
+
+  function updateBar() {
+    var active = document.activeElement;
+    var typing = active && active.tagName === 'INPUT' && active.type === 'text';
+    var show = Boolean(last) && !panelVisible && !typing;
+    $('bar').hidden = !show;
+    document.documentElement.classList.toggle('has-bar', show);
+  }
+
+  function updateSticky() {
+    var col = $('result-col');
+    col.classList.toggle('is-sticky', col.offsetHeight + 48 <= window.innerHeight);
+  }
+
+  function collect() {
+    var state = { preset: getPreset(), ym: yearMonth() };
+    NAMES.forEach(function (name) { state[name] = $(name).value; });
+    return state;
+  }
+
+  function applyState(state) {
+    var radios = document.querySelectorAll('input[name="preset"]');
+    Array.prototype.forEach.call(radios, function (radio) {
+      radio.checked = radio.value === state.preset;
+    });
+    NAMES.forEach(function (name) {
+      $(name).value = typeof state[name] === 'string' ? state[name] : '';
+    });
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(collect()));
+    } catch (e) {
+      return;
+    }
+  }
+
+  function load() {
+    var state = null;
+    try {
+      state = JSON.parse(localStorage.getItem(STORE_KEY));
+    } catch (e) {
+      state = null;
+    }
+    var blank = { preset: '', months: String(autoMonths()) };
+    if (!state || typeof state !== 'object' || typeof state.ym !== 'string') {
+      applyState(blank);
+      return;
+    }
+    var now = yearMonth();
+    if (state.ym.slice(0, 4) !== now.slice(0, 4)) {
+      var hadIncome = state.past || state.current || state.future;
+      blank.preset = state.preset;
+      blank.custom = state.custom;
+      applyState(blank);
+      if (hadIncome) $('form-status').textContent = '年が変わったため、収入の入力を空にしました。';
+      return;
+    }
+    if (state.ym !== now) {
+      state.months = String(autoMonths());
+      $('form-status').textContent = '前回の入力から月が変わりました。先月までの合計と今月の見込みを見直してください。';
+    }
+    applyState(state);
+  }
+
+  function edited() {
+    undoState = null;
+    $('undo').hidden = true;
+    $('form-status').textContent = '';
+    update();
+    save();
+  }
+
+  NAMES.forEach(function (name) {
+    var input = $(name);
+    input.addEventListener('input', function () {
+      touched[name] = true;
+      edited();
+    });
+    input.addEventListener('focus', updateBar);
+    input.addEventListener('blur', function (event) {
+      var target = event.relatedTarget;
+      if (!(target && target.tagName === 'BUTTON')) touched[name] = true;
+      var res = readField(name);
+      if (res.value !== undefined) {
+        input.value = name === 'months' ? String(res.value) : groupDigits(res.value);
+      }
+      update();
+      setTimeout(updateBar, 0);
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="preset"]'), function (radio) {
+    radio.addEventListener('change', edited);
+  });
+
+  $('form').addEventListener('submit', function (event) { event.preventDefault(); });
+
+  $('clear').addEventListener('click', function () {
+    undoState = collect();
+    touched = {};
+    applyState({ preset: '', months: String(autoMonths()) });
+    var removed = true;
+    try {
+      localStorage.removeItem(STORE_KEY);
+    } catch (e) {
+      removed = false;
+    }
+    update();
+    $('undo').hidden = false;
+    $('form-status').textContent = removed ? '入力と保存内容を消しました。' : '入力を消しました。';
+  });
+
+  $('undo').addEventListener('click', function () {
+    if (!undoState) return;
+    applyState(undoState);
+    undoState = null;
+    update();
+    save();
+    $('clear').focus();
+    $('undo').hidden = true;
+    $('form-status').textContent = '入力を元に戻しました。';
+  });
+
+  function selectSummary() {
+    var range = document.createRange();
+    range.selectNodeContents($('summary'));
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('copy-status').textContent = 'コピーできませんでした。選択した文章を、長押しかCtrl＋C（Macは⌘＋C）でコピーしてください。';
+  }
+
+  $('copy').addEventListener('click', function () {
+    if (!last) return;
+    $('copy-status').textContent = '';
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      selectSummary();
+      return;
+    }
+    navigator.clipboard.writeText($('summary').textContent).then(function () {
+      $('copy-status').textContent = '計算結果をコピーしました';
+    }, selectSummary);
+  });
+
+  $('bar-go').addEventListener('click', function () {
+    var title = $('result-title');
+    title.scrollIntoView({ block: 'start' });
+    title.focus({ preventScroll: true });
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      panelVisible = entries[entries.length - 1].isIntersecting;
+      updateBar();
+    }).observe($('result-panel'));
+  }
+
+  window.addEventListener('resize', function () {
+    drawGauge();
+    updateSticky();
+  });
+
+  $('checked-date').textContent = CHECKED_DATE;
+  load();
+  update();
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
