@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-95QMPS6E83');
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>アンケート交換所｜互いに答え合うアンケート掲示板</title>
@@ -972,16 +982,28 @@ footer a{
 
 const LISTINGS = [
   {
+    id: "kawasaki-sumai-20261217",
+    title: "川崎のお部屋探しアンケート",
+    category: "仕事・副業",
+    minutes: 3,
+    target: "川崎市で賃貸を検討した18歳以上の方",
+    deadline: "2027-01-05",
+    description: "過去1年に川崎市内の賃貸への引っ越しを考えた方へ。迷ったことやその後の行動を教えてください。検討中・見送りも歓迎。全7問、無記名。賃貸仲介サービスの企画に使います。",
+    url: "https://kawasaki-sumai-survey.kekesmil21.chatgpt.site/?via=exchange",
+    sample: false,
+    createdAt: "2026-12-17"
+  },
+  {
     id: "sample-1",
     title: "大学生の睡眠時間と朝食の関係",
     category: "卒論・修論",
     minutes: 3,
     target: "大学生",
-    deadlineDaysFromToday: 14,
+    deadline: "2027-01-31",
     description: "朝食を食べる頻度と平均睡眠時間の関係を調べています。",
     url: "",
     sample: true,
-    createdDaysAgo: 7
+    createdAt: "2026-12-10"
   },
   {
     id: "sample-2",
@@ -989,11 +1011,11 @@ const LISTINGS = [
     category: "趣味・推し活",
     minutes: 2,
     target: "誰でも",
-    deadlineDaysFromToday: 10,
+    deadline: "2027-01-27",
     description: "推し関連グッズに使う月の金額を教えてください。",
     url: "",
     sample: true,
-    createdDaysAgo: 5
+    createdAt: "2026-12-12"
   },
   {
     id: "sample-3",
@@ -1001,13 +1023,39 @@ const LISTINGS = [
     category: "仕事・副業",
     minutes: 5,
     target: "社会人",
-    deadlineDaysFromToday: 21,
+    deadline: "2027-02-07",
     description: "副業を始めた理由や目的について。",
     url: "",
     sample: true,
-    createdDaysAgo: 3
+    createdAt: "2026-12-14"
   }
 ];
+
+function parseDate(value) {
+  if (value instanceof Date) {
+    if (isNaN(value.getTime())) return new Date(NaN);
+    return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+  }
+  if (typeof value === 'string') {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+    if (!m) return new Date(NaN);
+    const y = Number(m[1]);
+    const mo = Number(m[2]) - 1;
+    const day = Number(m[3]);
+    const d = new Date(y, mo, day);
+    if (d.getFullYear() !== y || d.getMonth() !== mo || d.getDate() !== day) {
+      return new Date(NaN);
+    }
+    return d;
+  }
+  return new Date(NaN);
+}
+
+function dateTimestamp(value) {
+  const d = parseDate(value);
+  if (isNaN(d.getTime())) return NaN;
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+}
 
 function addDays(date, days) {
   const d = new Date(date);
@@ -1029,9 +1077,11 @@ function isAllowedFormUrl(url) {
   }
 }
 
-function daysLeft(deadlineDate, today) {
-  const ms = deadlineDate - today;
-  return Math.ceil(ms / 86400000);
+function daysLeft(deadline, today) {
+  const dTs = dateTimestamp(deadline);
+  const tTs = dateTimestamp(today || new Date());
+  if (isNaN(dTs) || isNaN(tTs)) return NaN;
+  return Math.round((dTs - tTs) / 86400000);
 }
 
 function validateApplication(input, today) {
@@ -1081,7 +1131,7 @@ function validateApplication(input, today) {
   if (!deadlineRaw) {
     errors.deadline = '締切を入力してください';
   } else {
-    const d = new Date(deadlineRaw + 'T00:00:00');
+    const d = parseDate(deadlineRaw);
     if (isNaN(d.getTime())) {
       errors.deadline = '有効な日付を入力してください';
     } else {
@@ -1125,8 +1175,8 @@ function filterListings(listings, options) {
   const today = opts.today || new Date();
 
   return listings.filter(function(item) {
-    const deadlineDate = addDays(today, item.deadlineDaysFromToday);
-    if (daysLeft(deadlineDate, today) < 0) return false;
+    const left = daysLeft(item.deadline, today);
+    if (isNaN(left) || left < 0) return false;
 
     if (keyword) {
       const haystack = (item.title + ' ' + (item.description || '')).toLowerCase();
@@ -1149,12 +1199,12 @@ function filterListings(listings, options) {
 function sortListings(listings, mode) {
   const arr = listings.slice();
   if (mode === 'new') {
-    return arr.sort(function(a, b) { return a.createdDaysAgo - b.createdDaysAgo; });
+    return arr.sort(function(a, b) { return dateTimestamp(b.createdAt) - dateTimestamp(a.createdAt); });
   }
   if (mode === 'short') {
     return arr.sort(function(a, b) { return a.minutes - b.minutes; });
   }
-  return arr.sort(function(a, b) { return a.deadlineDaysFromToday - b.deadlineDaysFromToday; });
+  return arr.sort(function(a, b) { return dateTimestamp(a.deadline) - dateTimestamp(b.deadline); });
 }
 
 window.__surveyExchange = {
@@ -1296,7 +1346,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const deadlineSpan = document.createElement('span');
     deadlineSpan.className = 'row-deadline';
-    const deadlineDate = addDays(today, item.deadlineDaysFromToday);
+    const deadlineDate = parseDate(item.deadline);
     const m = deadlineDate.getMonth() + 1;
     const d = deadlineDate.getDate();
     const left = daysLeft(deadlineDate, today);
@@ -1634,7 +1684,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   function generateApplication(input) {
-    const deadlineDate = new Date(input.deadline + 'T00:00:00');
+    const deadlineDate = parseDate(input.deadline);
     const m = deadlineDate.getMonth() + 1;
     const d = deadlineDate.getDate();
     const deadlineDisplay = m + '/' + d;
@@ -1664,11 +1714,11 @@ document.addEventListener('DOMContentLoaded', function() {
       category: input.category,
       minutes: Number(input.minutes),
       target: input.target,
-      deadlineDaysFromToday: daysLeft(deadlineDate, todayMidnight),
+      deadline: input.deadline,
       description: input.description || '',
       url: input.url,
       sample: false,
-      createdDaysAgo: 0
+      createdAt: toDateInputValue(todayMidnight)
     };
 
     previewRow.replaceChildren();
