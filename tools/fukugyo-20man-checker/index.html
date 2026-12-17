@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>副業20万円ルール チェッカー｜副業の所得が20万円以下か確かめる</title>
+<meta name="description" content="副業の報酬と必要経費を案件ごとに入力すると、所得の合計と20万円までの残り枠、所得税の確定申告と住民税の申告の目安がわかります。申告準備のチェックリストもコピーできます。">
+<link rel="canonical" href="https://fairblue.github.io/tools/fukugyo-20man-checker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="副業20万円ルール チェッカー｜副業の所得が20万円以下か確かめる">
+<meta property="og:description" content="報酬と経費を案件ごとに入れると、所得の合計と20万円までの残り枠がわかります。">
+<meta property="og:image" content="https://fairblue.github.io/tools/fukugyo-20man-checker/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="副業20万円ルール チェッカー">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="副業20万円ルール チェッカー｜副業の所得が20万円以下か確かめる">
+<meta name="twitter:description" content="報酬と経費を案件ごとに入れると、所得の合計と20万円までの残り枠がわかります。">
+<meta name="twitter:image" content="https://fairblue.github.io/tools/fukugyo-20man-checker/og.png">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+}
+:root {
+  --p-slip: #EDF3EC;
+  --p-slip-rule: #B7C9BC;
+  --p-ledger: #17362A;
+  --p-ledger-sub: #C9D8CE;
+  --p-entry: #2F6B52;
+  --p-note: #4F5A53;
+  --p-correct: #A3262A;
+  --p-accent-press: #004C99;
+  --p-disabled: #E3E7E3;
+
+  --p-r-tag: 4px;
+  --p-r-input: 6px;
+  --p-r-panel: 12px;
+  --p-r-pill: 9999px;
+
+  --p-s-1: 4px;
+  --p-s-2: 8px;
+  --p-s-3: 12px;
+  --p-s-4: 16px;
+  --p-s-6: 24px;
+  --p-s-8: 32px;
+  --p-s-section: 64px;
+
+  --p-tap: 44px;
+  --p-max: 1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, fieldset, legend { margin: 0; padding: 0; }
+h1, h2 { font-weight: 300; }
+h1, h2, h3, legend, .verdict { text-wrap: balance; word-break: auto-phrase; }
+p, li { text-wrap: pretty; }
+h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.64px; }
+h2 { font-size: 22px; line-height: 1.4; letter-spacing: -0.2px; }
+h3 { font-size: 13px; font-weight: 400; line-height: 1.5; }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+a:active { color: var(--p-accent-press); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--p-max) + var(--p-s-8) * 2);
+  margin: 0 auto;
+  padding: 0 var(--p-s-8);
+}
+.band { padding: var(--p-s-section) 0; }
+.band.band-scope { padding: var(--p-s-6) 0; }
+.band.band-work { padding-top: var(--p-s-6); }
+.band-bg { background: var(--bg); }
+.band-paper { background: var(--paper); }
+.band-slip { background: var(--p-slip); }
+.measure { max-width: 640px; }
+.num { font-variant-numeric: tabular-nums; }
+.small { font-size: 13px; font-weight: 400; line-height: 1.5; }
+.nowrap { white-space: nowrap; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip {
+  position: absolute;
+  left: var(--p-s-4);
+  top: -80px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--p-tap);
+  padding: 0 var(--p-s-4);
+  background: var(--paper);
+  border-radius: var(--p-r-input);
+}
+.skip:focus { top: var(--p-s-2); }
+.solo-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--p-tap);
+  min-height: var(--p-tap);
+}
+
+/* ヘッダー */
+.site-head { padding: var(--p-s-2) 0 var(--p-s-6); }
+.site-head h1 { margin-top: var(--p-s-1); }
+.site-head p { margin-top: var(--p-s-2); }
+
+/* 狭い画面の要約バー。キーボードに隠れないよう上端に固定する */
+.summary-bar { display: none; }
+.summary-bar .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-s-3);
+  min-height: 56px;
+  padding-top: var(--p-s-1);
+  padding-bottom: var(--p-s-1);
+}
+.summary-text { min-width: 0; }
+.summary-label { font-size: 13px; font-weight: 400; line-height: 1.4; }
+.summary-value { font-size: 20px; font-weight: 400; line-height: 1.2; letter-spacing: -0.42px; }
+.summary-bar a { flex: none; }
+.summary-bar[data-status="over"] { background: var(--p-ledger); border-color: var(--p-ledger); color: var(--paper); }
+.summary-bar[data-status="over"] a { color: var(--paper); }
+.summary-bar[data-status="over"] a:active { color: var(--p-ledger-sub); }
+.summary-bar[data-status="over"] :focus-visible { outline-color: var(--paper); outline-offset: -3px; }
+
+/* ボタン */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--p-s-3) var(--p-s-6);
+  border: 1px solid var(--accent);
+  border-radius: var(--p-r-pill);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-main { background: var(--accent); color: var(--paper); }
+.btn-main:active { background: var(--p-accent-press); border-color: var(--p-accent-press); color: var(--paper); }
+.btn-sub { background: var(--paper); color: var(--accent); }
+.btn-sub:active { background: var(--p-slip); border-color: var(--p-accent-press); color: var(--p-accent-press); }
+.btn:disabled { background: var(--p-disabled); border-color: var(--p-disabled); color: var(--sub); cursor: not-allowed; }
+.btn-text {
+  min-width: var(--p-tap);
+  min-height: var(--p-tap);
+  padding: 0 var(--p-s-1);
+  border: 0;
+  border-radius: var(--p-r-tag);
+  background: transparent;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.btn-text:active { color: var(--p-accent-press); text-decoration: underline; }
+.btn-text:disabled { color: var(--sub); cursor: not-allowed; }
+.btn-quiet { color: var(--sub); font-size: 13px; }
+.btn-quiet:active { color: var(--ink); }
+
+/* 対象の確認 */
+.scope-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--p-s-4); }
+.questions {
+  display: grid;
+  gap: var(--p-s-3) var(--p-s-8);
+  margin-top: var(--p-s-3);
+}
+.questions fieldset { min-width: 0; border: 0; }
+.questions legend { font-weight: 400; }
+.choices { display: flex; flex-wrap: wrap; gap: 0 var(--p-s-6); }
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-s-2);
+  min-width: var(--p-tap);
+  min-height: var(--p-tap);
+  padding-right: var(--p-s-2);
+  cursor: pointer;
+}
+.choice input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--sub);
+  border-radius: 50%;
+  background: var(--paper);
+  cursor: pointer;
+}
+.choice input:checked { border: 7px solid var(--accent); }
+.choice:active input { background: var(--p-slip); }
+
+/* 明細と集計票 */
+.work { display: grid; gap: var(--p-s-6); align-items: start; }
+.panel {
+  min-width: 0;
+  padding: var(--p-s-6);
+  background: var(--paper);
+  border: 1px solid var(--p-slip-rule);
+  border-radius: var(--p-r-panel);
+}
+.ledger-inner { container-type: inline-size; }
+.ledger-help { margin-top: var(--p-s-2); color: var(--sub); }
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--p-s-4);
+  margin-top: var(--p-s-2);
+}
+.tools > .btn-text { margin-left: calc(var(--p-s-1) * -1); }
+.tools-reset { display: flex; flex-wrap: wrap; gap: 0 var(--p-s-3); margin-left: calc(var(--p-s-1) * -1); }
+.undo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--p-s-3); }
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--p-s-3);
+  align-items: start;
+  padding: var(--p-s-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.row .field { grid-column: 1 / -1; }
+.field { min-width: 0; }
+.field label, .row-income-label {
+  display: block;
+  margin-bottom: var(--p-s-1);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.control { position: relative; display: block; }
+.control input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 11px 12px;
+  border: 1px solid var(--sub);
+  border-radius: var(--p-r-input);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.control.money input { padding-right: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+.unit {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  height: 48px;
+  line-height: 48px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sub);
+  pointer-events: none;
+}
+.control input:active { border-color: var(--ink); }
+.control input:focus { border: 2px solid var(--accent); padding: 10px 11px; }
+.control.money input:focus { padding-right: 29px; }
+.control input[aria-invalid="true"] { border: 2px solid var(--p-correct); padding: 10px 11px; }
+.control.money input[aria-invalid="true"] { padding-right: 29px; }
+.error { margin-top: var(--p-s-1); color: var(--p-correct); font-size: 13px; font-weight: 400; }
+.row-income { min-width: 0; }
+.row-income-value { display: block; font-size: 14px; line-height: 1.4; letter-spacing: -0.42px; }
+.row-delete { align-self: center; }
+.add { margin-top: var(--p-s-4); }
+.other { margin-top: var(--p-s-6); max-width: 360px; }
+.other .small { margin-top: var(--p-s-1); color: var(--sub); }
+.other .error { color: var(--p-correct); }
+.sums { margin: var(--p-s-6) 0 0; }
+.sums div { display: flex; justify-content: space-between; gap: var(--p-s-4); padding: var(--p-s-1) 0; }
+.sums dt { flex: none; }
+.sums dd { margin: 0; min-width: 0; text-align: right; font-size: 14px; letter-spacing: -0.42px; }
+.sums .grand { margin-top: var(--p-s-2); padding-top: var(--p-s-3); border-top: 3px double var(--ink); }
+.sums .grand dt, .sums .grand dd { font-size: 16px; font-weight: 400; }
+
+/* 集計票 */
+.verdict { margin-top: var(--p-s-2); font-size: 20px; line-height: 1.4; }
+.amount-label { margin-top: var(--p-s-3); font-size: 13px; font-weight: 400; color: var(--sub); }
+.amount {
+  font-size: 56px;
+  font-weight: 300;
+  line-height: 1.03;
+  letter-spacing: -1.4px;
+  font-variant-numeric: tabular-nums;
+}
+.amount.long { font-size: 40px; }
+.gauge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  column-gap: var(--p-s-2);
+  margin-top: var(--p-s-4);
+}
+.frame { padding: 2px; border: 2px solid var(--ink); }
+.cells { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; }
+.cell { aspect-ratio: 1; border: 1px solid var(--sub); background: var(--paper); overflow: hidden; }
+.fill { display: block; width: 0; height: 100%; background: var(--p-entry); transition: width 180ms ease-out; }
+.marks { display: grid; grid-template-rows: 1fr 1fr; align-items: center; font-size: 13px; font-weight: 400; color: var(--sub); font-variant-numeric: tabular-nums; }
+.beyond { margin-top: var(--p-s-3); padding: 0 4px; }
+.beyond-mark { display: flex; align-items: center; margin-top: var(--p-s-3); font-size: 13px; font-weight: 400; }
+.gauge-usage { margin-top: var(--p-s-2); }
+.taxes { display: grid; gap: var(--p-s-4); margin-top: var(--p-s-6); }
+.taxes h3 { color: var(--sub); }
+#scope-block { margin-top: var(--p-s-4); }
+.reasons { margin-top: var(--p-s-2); padding-left: 1.3em; }
+.reasons li + li { margin-top: var(--p-s-1); }
+.notes-lead { margin-top: var(--p-s-3); }
+.notes { margin-top: var(--p-s-4); }
+.notes p + p { margin-top: var(--p-s-2); }
+.panel-foot { margin-top: var(--p-s-4); padding-top: var(--p-s-3); border-top: 1px solid var(--line); }
+
+#result[data-status="over"] { background: var(--p-ledger); border-color: var(--p-ledger); color: var(--paper); }
+#result[data-status="over"] .amount-label,
+#result[data-status="over"] .taxes h3,
+#result[data-status="over"] .marks { color: var(--p-ledger-sub); }
+#result[data-status="over"] .frame { border-color: var(--p-ledger-sub); }
+#result[data-status="over"] .cell { background: var(--p-ledger); border-color: var(--p-ledger-sub); }
+#result[data-status="over"] .fill { background: var(--paper); }
+#result[data-status="over"] .panel-foot { border-color: var(--p-ledger-sub); }
+#result[data-status="over"] a { color: var(--paper); }
+#result[data-status="over"] a:active { color: var(--p-ledger-sub); }
+#result[data-status="over"] :focus-visible { outline-color: var(--paper); }
+#result[data-status="out-of-scope"],
+#result[data-status="invalid"] { background: var(--bg); border-color: var(--sub); }
+
+/* チェックリスト */
+.checklist-empty { margin-top: var(--p-s-6); color: var(--sub); }
+.check-items {
+  max-width: 800px;
+  margin-top: var(--p-s-4);
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.check-items li { border-bottom: 1px solid var(--line); }
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--p-s-3);
+  min-height: 48px;
+  padding: var(--p-s-2) 0;
+  cursor: pointer;
+}
+.check-row input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check-row span { min-width: 0; }
+.check-row:active { background: var(--p-slip); }
+.copy { margin-top: var(--p-s-6); }
+.copy-status { min-height: 24px; margin-top: var(--p-s-2); }
+.copy-text { max-width: 800px; margin-top: var(--p-s-2); }
+.copy-text summary {
+  width: fit-content;
+  min-height: var(--p-tap);
+  padding: 10px var(--p-s-2) 10px 0;
+  color: var(--accent);
+  font-weight: 400;
+  cursor: pointer;
+}
+.copy-text summary:active { color: var(--p-accent-press); }
+.checklist-label { display: block; margin: var(--p-s-2) 0 var(--p-s-1); font-size: 13px; font-weight: 400; }
+#checklist {
+  display: block;
+  width: 100%;
+  padding: var(--p-s-4);
+  border: 1px solid var(--sub);
+  border-radius: var(--p-r-input);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  resize: vertical;
+}
+
+/* 先行案内・出典 */
+.offer p { margin-top: var(--p-s-3); }
+.offer .btn { margin-top: var(--p-s-6); }
+.basis { display: grid; gap: var(--p-s-8); }
+.basis ul { margin-top: var(--p-s-3); padding-left: 1.3em; }
+.basis li + li { margin-top: var(--p-s-2); }
+.basis p { margin-top: var(--p-s-3); }
+.basis .checked-on { margin-top: var(--p-s-1); color: var(--sub); }
+.site-foot { padding: var(--p-s-section) 0; }
+.site-foot p { margin-top: var(--p-s-2); }
+.site-foot .back { margin-top: var(--p-s-4); }
+
+@container (min-width: 400px) {
+  .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .row .field-money { grid-column: auto; }
+  .row-delete { justify-self: end; }
+}
+@container (min-width: 600px) {
+  .row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) 88px 48px; }
+  .row .field { grid-column: auto; }
+  .row-income { text-align: right; }
+  .row-income-value { padding-top: 14px; }
+  .row-delete { align-self: start; margin-top: 26px; }
+}
+@media (min-width: 800px) {
+  .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .basis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .work { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+@media (min-width: 960px) and (min-height: 860px) {
+  #result { position: sticky; top: var(--p-s-4); }
+}
+@media (max-width: 820px) {
+  html { scroll-padding-top: 76px; }
+  .summary-bar {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 719px) {
+  .wrap { padding: 0 var(--p-s-4); }
+}
+@media (max-width: 390px) {
+  h1 { font-size: 26px; letter-spacing: -0.26px; }
+  h2 { font-size: 20px; }
+  .band, .site-foot { padding: 48px 0; }
+  .panel { padding: var(--p-s-4); }
+  .verdict { font-size: 18px; }
+  .amount { font-size: 48px; }
+  .amount.long { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button:active { transform: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#ledger">明細の入力へ移動</a>
+
+<header class="site-head band-bg">
+  <div class="wrap">
+    <a class="solo-link" href="../">無料ツール集へ戻る</a>
+    <h1><span class="nowrap">副業の所得が</span><span class="nowrap">20万円以下か</span><span class="nowrap">確かめる</span></h1>
+    <p class="measure">報酬と経費を案件ごとに入れると、所得の合計と20万円までの残り枠が出ます。給与の支払元が1か所で、年末調整が済んでいる会社員向けです。</p>
+  </div>
+</header>
+
+<main id="main">
+  <section class="summary-bar" id="summary-bar" data-status="empty" aria-label="現在の集計">
+    <div class="wrap">
+      <div class="summary-text">
+        <p class="summary-label" id="summary-label">1件目の報酬を入れると残り枠が出ます</p>
+        <p class="summary-value num" id="summary-value" hidden></p>
+      </div>
+      <a class="solo-link" href="#result">集計票を見る</a>
+    </div>
+  </section>
+
+  <section class="band band-paper band-scope" aria-labelledby="scope-title">
+    <div class="wrap">
+      <div class="scope-head">
+        <h2 id="scope-title">対象の確認</h2>
+        <p>最初は、よくある条件を選んであります。違うものがあれば変えてください。</p>
+      </div>
+      <div class="questions">
+        <fieldset>
+          <legend>給与の支払元は1か所ですか</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="singleSalary" value="yes" checked>はい</label>
+            <label class="choice"><input type="radio" name="singleSalary" value="no">いいえ・分からない</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>年末調整は済んでいますか（これから受ける場合も「はい」）</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="yearEndAdjusted" value="yes" checked>はい</label>
+            <label class="choice"><input type="radio" name="yearEndAdjusted" value="no">いいえ・分からない</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>1年間の給与収入は<span class="nowrap">2,000万円以下ですか</span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="salaryUnder20M" value="yes" checked>はい</label>
+            <label class="choice"><input type="radio" name="salaryUnder20M" value="no">いいえ・分からない</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>医療費控除などで確定申告をしますか</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="willFileForDeduction" value="yes">する</label>
+            <label class="choice"><input type="radio" name="willFileForDeduction" value="no" checked>しない</label>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </section>
+
+  <div class="band band-slip band-work">
+    <div class="wrap work">
+      <section class="panel" id="ledger" tabindex="-1" aria-labelledby="ledger-title">
+        <div class="ledger-inner">
+          <h2 id="ledger-title">副業の明細</h2>
+          <p class="ledger-help small" id="income-help">報酬には、振込額ではなく、源泉徴収で差し引かれる前の金額を入れます。</p>
+          <p class="ledger-help small" id="expense-help">必要経費に当たるかどうかは、このツールでは判定しません。</p>
+          <div class="tools">
+            <button type="button" class="btn-text" id="example-button">例を入れる</button>
+            <div class="tools-reset">
+              <button type="button" class="btn-text btn-quiet" id="clear-button">明細をクリア</button>
+              <button type="button" class="btn-text btn-quiet" id="reset-button">すべてリセット</button>
+            </div>
+          </div>
+          <div class="undo">
+            <p class="small" id="action-status" role="status"></p>
+            <button type="button" class="btn-text" id="undo-button" hidden>元に戻す</button>
+          </div>
+
+          <div id="rows"></div>
+          <button type="button" class="btn btn-sub add" id="add-button">明細を追加</button>
+
+          <div class="field other">
+            <label for="other-income">その他の所得</label>
+            <span class="control money">
+              <input id="other-income" type="text" inputmode="numeric" autocomplete="off" aria-describedby="other-help">
+              <span class="unit" aria-hidden="true">円</span>
+            </span>
+            <p class="error" id="other-income-error" role="alert" hidden></p>
+            <p class="small" id="other-help">給与・退職以外の所得のうち、上の副業に入れていないもの。収入ではなく、経費などを引いた後の金額を入れます。源泉分離課税の預貯金の利子や、確定申告をしないことを選んだ上場株式等の配当、源泉徴収ありの特定口座で確定申告をしないことを選んだ譲渡所得などは含めません（国税庁 No.1900）。源泉徴収なしの特定口座や一般口座の利益は含めます。</p>
+          </div>
+
+          <dl class="sums num">
+            <div><dt>報酬の合計</dt><dd id="sum-income">0円</dd></div>
+            <div><dt>経費の合計</dt><dd id="sum-expense">0円</dd></div>
+            <div><dt>副業の所得</dt><dd id="sum-side">0円</dd></div>
+            <div><dt>その他の所得</dt><dd id="sum-other">0円</dd></div>
+            <div class="grand"><dt>所得の合計</dt><dd id="sum-total">0円</dd></div>
+          </dl>
+          <p class="ledger-help small">入力した内容はこのブラウザ内で計算・保存し、外部へは送信しません。</p>
+        </div>
+      </section>
+
+      <section class="panel" id="result" tabindex="-1" data-status="empty" aria-labelledby="result-title">
+        <h2 id="result-title">集計票</h2>
+        <p class="verdict num" id="verdict">1件目の報酬を入れると残り枠が出ます</p>
+
+        <div id="amount-block">
+          <p class="amount-label" id="amount-label" hidden></p>
+          <p class="amount" id="amount" hidden></p>
+          <div class="gauge" id="gauge" role="img" aria-label="20万円の枠を表す20マス。まだ入力がありません">
+            <div class="frame"><div class="cells" id="cells"></div></div>
+            <div class="marks"><span>10万円</span><span>20万円</span></div>
+            <div class="beyond" id="beyond" hidden><div class="cells" id="beyond-cells"></div></div>
+            <div class="beyond-mark" id="beyond-mark" hidden>超過</div>
+          </div>
+          <p class="small num gauge-usage" id="gauge-usage" hidden></p>
+          <p class="small" id="gauge-note" hidden></p>
+        </div>
+
+        <div id="scope-block" hidden>
+          <h3>当てはまった条件</h3>
+          <ul class="reasons" id="reasons"></ul>
+          <p class="notes-lead small">申告が必要かどうかは、国税庁の案内か税務署でご確認ください。明細の合計はそのまま使えます。</p>
+        </div>
+
+        <div class="taxes" id="taxes" hidden>
+          <div><h3>所得税</h3><p id="income-tax"></p></div>
+          <div><h3>住民税</h3><p id="resident-tax"></p></div>
+        </div>
+        <div class="notes small" id="notes" hidden></div>
+
+        <div class="panel-foot">
+          <p class="small">入力内容にもとづく目安です。最終的な確認は、税務署またはお住まいの市区町村で行ってください。</p>
+          <a class="solo-link small" href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm">国税庁の案内を見る（No.1900）</a>
+        </div>
+      </section>
+      <p class="sr-only" id="live" aria-live="polite" aria-atomic="true"></p>
+    </div>
+  </div>
+
+  <section class="band band-paper" aria-labelledby="checklist-title">
+    <div class="wrap">
+      <h2 id="checklist-title">申告準備チェックリスト</h2>
+      <p class="checklist-empty" id="checklist-empty">1件目の報酬を入れると、判定に合わせたチェック項目が出ます。</p>
+      <div id="checklist-body" hidden>
+        <p class="measure">判定に合わせた項目です。チェックは保存されず、コピーする文章にも反映されません。</p>
+        <ul class="check-items" id="check-items"></ul>
+      </div>
+      <button type="button" class="btn btn-main copy" id="copy-button" aria-describedby="copy-status" disabled>チェックリストをコピー</button>
+      <p class="copy-status measure" id="copy-status" aria-live="polite">判定が出るとコピーできます</p>
+      <details class="copy-text" id="copy-text" hidden>
+        <summary>コピーされる文章を確認</summary>
+        <label class="checklist-label" for="checklist">チェックリストの文章（案件名と金額を含みます）</label>
+        <textarea id="checklist" rows="30" readonly></textarea>
+      </details>
+    </div>
+  </section>
+
+  <section class="band band-bg" aria-labelledby="offer-title">
+    <div class="wrap offer">
+      <h2 id="offer-title"><span class="nowrap">副業の申告準備</span><span class="nowrap">チェックリスト＋</span><span class="nowrap">経費メモ</span><span class="nowrap">テンプレート</span></h2>
+      <p class="num">買い切り1,000円（準備中）</p>
+      <p class="measure">提供を準備中・料金は発生しません。案内を受け取りたい方は、メールで<span class="nowrap">お知らせください。</span></p>
+      <a class="btn btn-sub" href="mailto:velvet-orbit-317@muse.ai?subject=%E5%89%AF%E6%A5%AD20%E4%B8%87%E5%86%86%E3%83%AB%E3%83%BC%E3%83%AB%20%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC%20%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E5%B8%8C%E6%9C%9B">先行案内をメールで頼む</a>
+      <p class="small">メールアプリが開きます。送信するまで登録されません。入力した金額や案件名はメールに入りません。</p>
+    </div>
+  </section>
+
+  <section class="band band-paper" aria-labelledby="basis-title">
+    <div class="wrap basis">
+      <div>
+        <h2 id="basis-title">判定の根拠</h2>
+        <ul>
+          <li>給与の支払元が1か所で年末調整が済み、給与収入が2,000万円以下の場合、給与・退職以外の所得の合計が20万円以下なら、所得税の確定申告は原則として不要です。</li>
+          <li>20万円は収入ではなく所得（収入−必要経費）で数えます。ちょうど20万円は「超える」に当たりません。</li>
+          <li>住民税に20万円の基準はありません。所得税の確定申告をしない場合は、原則として市区町村への申告が必要です。</li>
+          <li>医療費控除などで確定申告をする場合は、20万円以下の所得も申告に含めます。</li>
+        </ul>
+        <p>出典：<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm">国税庁 No.1900 給与所得者で確定申告が必要な人</a></p>
+        <p class="checked-on small num">確認日：2026年12月16日</p>
+        <p>住民税の申告方法と期限は、お住まいの市区町村の案内をご確認ください。</p>
+      </div>
+      <div>
+        <h2>このツールで判定できないこと</h2>
+        <ul>
+          <li>給与の支払元が2か所以上ある場合</li>
+          <li>年末調整を受けていない場合</li>
+          <li>給与収入が2,000万円を超える場合</li>
+          <li>その支出が必要経費に当たるかどうか</li>
+          <li>所得税や住民税の税額</li>
+        </ul>
+        <p>ほかにも、確定申告が必要になる条件があります。国税庁の案内もあわせてご確認ください。</p>
+        <p>このツールは一般的な目安を示すもので、税理士による税務相談ではありません。申告が必要かどうかの最終的な確認は、税務署またはお住まいの市区町村で行ってください。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot band-bg">
+  <div class="wrap">
+    <h2>関連ツール</h2>
+    <a class="solo-link" href="../gensen-calculator/">源泉徴収・差引請求額計算ツール</a>
+    <p class="measure">報酬から源泉徴収される金額と、差引請求額を計算できます。</p>
+    <p class="back"><a class="solo-link" href="../">無料ツール集へ戻る</a></p>
+  </div>
+</footer>
+
+<noscript><p class="wrap">計算にはJavaScriptを使います。ブラウザの設定で有効にしてください。</p></noscript>
+
+<script id="fukugyo-core">
+var FukugyoCore = (function () {
+  'use strict';
+
+  var LIMIT = 200000;
+  var CELL = 10000;
+  var MAX_AMOUNT = 100000000;
+  var SOURCE_URL = 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm';
+
+  function isAmount(value) {
+    return typeof value === 'number' && isFinite(value) && value >= 0 && value <= MAX_AMOUNT;
+  }
+
+  function formatYen(value) {
+    if (typeof value !== 'number' || !isFinite(value)) { return '—'; }
+    var rounded = Math.round(value);
+    var digits = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (rounded < 0 ? '-' : '') + digits + '円';
+  }
+
+  function makeResult(status, totals) {
+    return {
+      status: status,
+      totalIncome: totals.income,
+      totalExpense: totals.expense,
+      sideIncome: totals.side,
+      otherIncome: totals.other,
+      totalOtherIncome: totals.total,
+      remaining: 0,
+      overAmount: 0,
+      filledCells: Math.min(20, Math.max(0, totals.total / CELL)),
+      incomeTaxFiling: status,
+      residentTaxFiling: status,
+      messages: []
+    };
+  }
+
+  /* messages の並び
+     under / over : [所得税, 住民税, 注記...]
+     out-of-scope : [当てはまった条件..., 注記...]
+     invalid      : [直し方] */
+  function evaluate(input) {
+    var data = input || {};
+    var rows = data.rows;
+    var valid = Array.isArray(rows) && isAmount(data.otherIncome);
+    var income = 0;
+    var expense = 0;
+    var hasLossRow = false;
+    var notes = [];
+    var result;
+    var i;
+
+    for (i = 0; valid && i < rows.length; i += 1) {
+      if (!rows[i] || !isAmount(rows[i].income) || !isAmount(rows[i].expense)) {
+        valid = false;
+      } else {
+        income += rows[i].income;
+        expense += rows[i].expense;
+        if (rows[i].expense > rows[i].income) { hasLossRow = true; }
+      }
+    }
+
+    if (!valid) {
+      result = makeResult('invalid', { income: 0, expense: 0, side: 0, other: 0, total: 0 });
+      result.messages.push('金額は0円以上1億円以下の数字で入力してください。');
+      return result;
+    }
+
+    /* 案件どうしは赤字も合算する。副業全体の赤字は、その他の所得から差し引かない */
+    var side = income - expense;
+    var total = Math.max(0, side) + data.otherIncome;
+    var totals = { income: income, expense: expense, side: side, other: data.otherIncome, total: total };
+
+    if (side < 0) {
+      notes.push('副業全体が赤字の時は、0円として合計しています。雑所得の赤字は、原則として他の所得から差し引けません。');
+    } else if (hasLossRow) {
+      notes.push('経費が報酬を上回る明細があり、マイナスの所得もそのまま合算しています。所得の種類によっては差し引けないことがあるため、税務署などでご確認ください。');
+    }
+
+    if (!data.singleSalary || !data.yearEndAdjusted || !data.salaryUnder20M) {
+      result = makeResult('out-of-scope', totals);
+      if (!data.singleSalary) { result.messages.push('給与の支払元が1か所ではない、または分からない'); }
+      if (!data.yearEndAdjusted) { result.messages.push('年末調整が済んでいない、または分からない'); }
+      if (!data.salaryUnder20M) { result.messages.push('給与収入が2,000万円を超える、または分からない'); }
+      result.messages = result.messages.concat(notes);
+      return result;
+    }
+
+    if (total > LIMIT) {
+      result = makeResult('over', totals);
+      result.overAmount = total - LIMIT;
+      result.incomeTaxFiling = 'required';
+      result.residentTaxFiling = 'via-income-tax-filing';
+      result.messages.push('所得税の確定申告が必要になる目安です。');
+      result.messages.push('所得税の確定申告をすれば、住民税の申告は原則として別に必要ありません。お住まいの市区町村の案内もご確認ください。');
+    } else {
+      result = makeResult('under', totals);
+      result.remaining = LIMIT - total;
+      if (data.willFileForDeduction) {
+        result.incomeTaxFiling = 'include-in-filing';
+        result.residentTaxFiling = 'via-income-tax-filing';
+        result.messages.push('医療費控除などで確定申告をする場合は、20万円以下でも、この所得を申告に含めます。');
+        result.messages.push('住民税に20万円の基準はありませんが、所得税の確定申告をすれば、住民税の申告は原則として別に必要ありません。お住まいの市区町村の案内もご確認ください。');
+      } else {
+        result.incomeTaxFiling = 'not-required-in-principle';
+        result.residentTaxFiling = 'required-in-principle';
+        result.messages.push('所得税の確定申告は、原則として不要の目安です。');
+        result.messages.push('住民税に20万円の基準はありません。所得税の確定申告をしない場合は、原則として市区町村への申告が必要です。');
+        result.messages.push('医療費控除などで確定申告をする場合は、20万円以下の所得も申告に含めます。');
+      }
+    }
+    result.messages = result.messages.concat(notes);
+    return result;
+  }
+
+  function buildChecklist(input, result) {
+    var data = input || {};
+    var judged = result || evaluate(data);
+    var lines = ['副業20万円ルール 申告準備チェックリスト', ''];
+    var count = 0;
+
+    if (judged.status === 'invalid') {
+      lines.push('入力した金額に誤りがあるため、判定できません。');
+      return lines.concat(judged.messages).join('\n');
+    }
+
+    lines.push('■ 判定（目安）');
+    if (judged.status === 'under') {
+      lines.push('20万円を超えていません');
+      lines.push('20万円までの残り：' + formatYen(judged.remaining));
+    } else if (judged.status === 'over') {
+      lines.push('20万円を超えています');
+      lines.push('20万円を超えた額：' + formatYen(judged.overAmount));
+    } else {
+      lines.push('このツールの判定対象外です');
+    }
+    lines.push('所得の合計：' + formatYen(judged.totalOtherIncome));
+    lines.push('（副業の所得 ' + formatYen(judged.sideIncome) + (judged.sideIncome < 0 ? '［0円として合計］' : '') + '、その他の所得 ' + formatYen(judged.otherIncome) + '）');
+    if (judged.status === 'out-of-scope') {
+      judged.messages.forEach(function (message) { lines.push('・' + message); });
+    } else {
+      lines.push('所得税：' + judged.messages[0]);
+      lines.push('住民税：' + judged.messages[1]);
+      judged.messages.slice(2).forEach(function (message) { lines.push('・' + message); });
+    }
+
+    lines.push('', '■ 副業の明細');
+    (data.rows || []).forEach(function (row) {
+      var name = row.name === undefined || row.name === null ? '' : String(row.name);
+      if (name === '' && row.income === 0 && row.expense === 0) { return; }
+      count += 1;
+      lines.push(count + '. ' + (name === '' ? '案件名なし' : name));
+      lines.push('   報酬 ' + formatYen(row.income) + ' − 経費 ' + formatYen(row.expense) + ' ＝ 所得 ' + formatYen(row.income - row.expense));
+    });
+    if (count === 0) { lines.push('まだ入力がありません'); }
+
+    lines.push('', '■ 次にやること');
+    lines.push('□ 報酬の記録（請求書、支払調書、入金履歴など）をそろえる');
+    lines.push('□ 経費の控え（領収書、利用明細など）をそろえる');
+    lines.push('□ 給与・退職以外の所得がほかにないか見直す');
+    if (judged.status === 'out-of-scope') {
+      lines.push('□ 確定申告が必要かどうかを、国税庁の案内か税務署で確認する');
+      lines.push('□ 住民税申告について、お住まいの市区町村に確認する');
+    } else if (judged.incomeTaxFiling === 'not-required-in-principle') {
+      lines.push('□ 住民税申告の方法と期限を、お住まいの市区町村で確認する');
+      lines.push('□ 医療費控除などで確定申告をする予定がないか確認する');
+    } else {
+      lines.push('□ 確定申告の手順と期限を、国税庁の案内で確認する');
+      lines.push('□ 源泉徴収された金額を確認する');
+      lines.push('□ 副業の所得を含めて確定申告の準備をする');
+    }
+
+    lines.push('', '■ 出典');
+    lines.push('国税庁 No.1900 給与所得者で確定申告が必要な人');
+    lines.push(SOURCE_URL);
+    lines.push('', '入力内容にもとづく目安です。最終的な確認は、税務署またはお住まいの市区町村で行ってください。');
+    return lines.join('\n');
+  }
+
+  return { evaluate: evaluate, buildChecklist: buildChecklist, formatYen: formatYen, LIMIT: LIMIT };
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'fukugyo-20man-checker:v1';
+  var MAX_AMOUNT = 100000000;
+  var EMPTY_GUIDE = '1件目の報酬を入れると残り枠が出ます';
+  var QUESTIONS = {
+    singleSalary: true,
+    yearEndAdjusted: true,
+    salaryUnder20M: true,
+    willFileForDeduction: false
+  };
+  var core = window.FukugyoCore;
+  var yen = core.formatYen;
+  var rowSeq = 0;
+  var rowViews = [];
+  var undoState = null;
+  var liveTimer = null;
+  var checkedItems = {};
+  var shownItems = '';
+
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) { node.className = className; }
+    if (text !== undefined) { node.textContent = text; }
+    return node;
+  }
+
+  function setText(node, text) {
+    if (node.textContent !== text) { node.textContent = text; }
+  }
+
+  /* 金額の読み取り：全角数字、カンマ、円記号を受け付ける */
+  function parseAmount(raw) {
+    var text = String(raw).normalize('NFKC')
+      .replace(/[\s,、]/g, '')
+      .replace(/^[¥\\]/, '')
+      .replace(/円$/, '');
+    if (text === '') { return { value: 0, error: '' }; }
+    if (/^[-−ー―‐–]/.test(text)) {
+      return { value: NaN, error: 'マイナスの金額は入力できません。0以上の金額を入力してください。' };
+    }
+    if (/^\d*\.\d*$/.test(text)) {
+      return { value: NaN, error: '円未満は入力できません。整数で入力してください。' };
+    }
+    if (!/^\d+$/.test(text)) {
+      return { value: NaN, error: '数字以外の文字が入っています。「50000」のように入力してください。' };
+    }
+    if (Number(text) > MAX_AMOUNT) {
+      return { value: NaN, error: '1億円を超える金額は入力できません。桁数を確認してください。' };
+    }
+    return { value: Number(text), error: '' };
+  }
+
+  function showError(input, errorNode, message, helpId) {
+    if (message) {
+      if (errorNode.getAttribute('data-message') !== message) {
+        errorNode.setAttribute('data-message', message);
+        errorNode.textContent = '';
+        var mark = el('span', '', '× ');
+        mark.setAttribute('aria-hidden', 'true');
+        errorNode.appendChild(mark);
+        errorNode.appendChild(document.createTextNode(message));
+      }
+      errorNode.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', helpId + ' ' + errorNode.id);
+    } else {
+      errorNode.hidden = true;
+      errorNode.textContent = '';
+      errorNode.removeAttribute('data-message');
+      input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby', helpId);
+    }
+  }
+
+  function readMoney(input, errorNode, helpId) {
+    var parsed = parseAmount(input.value);
+    showError(input, errorNode, parsed.error, helpId);
+    return parsed.value;
+  }
+
+  function tidyMoney(input) {
+    var parsed = parseAmount(input.value);
+    if (parsed.error || input.value.trim() === '') { return; }
+    input.value = yen(parsed.value).replace('円', '');
+  }
+
+  /* 明細行 */
+  function makeField(id, labelText, isMoney, value, helpId) {
+    var field = el('div', isMoney ? 'field field-money' : 'field');
+    var label = el('label', '', labelText);
+    var control = el('span', isMoney ? 'control money' : 'control');
+    var input = el('input');
+    var view = { field: field, input: input, error: null };
+    label.htmlFor = id;
+    input.id = id;
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.value = value || '';
+    control.appendChild(input);
+    field.appendChild(label);
+    field.appendChild(control);
+    if (isMoney) {
+      var unit = el('span', 'unit', '円');
+      unit.setAttribute('aria-hidden', 'true');
+      control.appendChild(unit);
+      input.setAttribute('inputmode', 'numeric');
+      input.setAttribute('aria-describedby', helpId);
+      view.error = el('p', 'error');
+      view.error.id = id + '-error';
+      view.error.setAttribute('role', 'alert');
+      view.error.hidden = true;
+      field.appendChild(view.error);
+      input.addEventListener('blur', function () { tidyMoney(input); });
+    }
+    input.addEventListener('input', onEdit);
+    return view;
+  }
+
+  function addRow(data) {
+    var source = data || {};
+    rowSeq += 1;
+    var n = rowSeq;
+    var root = el('div', 'row');
+    var name = makeField('name-' + n, '案件名（任意）', false, source.name);
+    var income = makeField('income-' + n, '報酬（源泉徴収前）', true, source.income, 'income-help');
+    var expense = makeField('expense-' + n, '必要経費', true, source.expense, 'expense-help');
+    var sum = el('div', 'row-income num');
+    var sumValue = el('span', 'row-income-value', '0円');
+    var remove = el('button', 'btn-text row-delete', '削除');
+    root.setAttribute('role', 'group');
+    sum.appendChild(el('span', 'row-income-label', '所得'));
+    sum.appendChild(sumValue);
+    remove.type = 'button';
+    root.appendChild(name.field);
+    root.appendChild(income.field);
+    root.appendChild(expense.field);
+    root.appendChild(sum);
+    root.appendChild(remove);
+    var view = { root: root, name: name, income: income, expense: expense, sumValue: sumValue, remove: remove };
+    remove.addEventListener('click', function () { removeRow(view); });
+    rowViews.push(view);
+    $('rows').appendChild(root);
+    return view;
+  }
+
+  function removeRow(view) {
+    var index = rowViews.indexOf(view);
+    if (index < 0 || rowViews.length === 1) { return; }
+    rememberForUndo();
+    rowViews.splice(index, 1);
+    view.root.remove();
+    announceAction('明細' + (index + 1) + 'を削除しました。');
+    update();
+    save();
+    var next = rowViews[Math.max(0, index - 1)];
+    (next.remove.disabled ? next.name.input : next.remove).focus();
+  }
+
+  /* 状態の読み書き */
+  function readAnswers() {
+    var answers = {};
+    Object.keys(QUESTIONS).forEach(function (key) {
+      var checked = document.querySelector('input[name="' + key + '"]:checked');
+      answers[key] = checked ? checked.value === 'yes' : QUESTIONS[key];
+    });
+    return answers;
+  }
+
+  function snapshot() {
+    return {
+      rows: rowViews.map(function (view) {
+        return { name: view.name.input.value, income: view.income.input.value, expense: view.expense.input.value };
+      }),
+      otherIncome: $('other-income').value,
+      answers: readAnswers()
+    };
+  }
+
+  function asText(value) { return typeof value === 'string' ? value : ''; }
+
+  function applyState(state) {
+    var rows = state && Array.isArray(state.rows) ? state.rows : [];
+    var answers = state && state.answers && typeof state.answers === 'object' ? state.answers : {};
+    rowViews = [];
+    $('rows').textContent = '';
+    rows.forEach(function (row) {
+      var item = row || {};
+      addRow({ name: asText(item.name), income: asText(item.income), expense: asText(item.expense) });
+    });
+    if (rowViews.length === 0) {
+      addRow();
+      addRow();
+    }
+    $('other-income').value = state ? asText(state.otherIncome) : '';
+    Object.keys(QUESTIONS).forEach(function (key) {
+      var value = typeof answers[key] === 'boolean' ? answers[key] : QUESTIONS[key];
+      document.querySelector('input[name="' + key + '"][value="' + (value ? 'yes' : 'no') + '"]').checked = true;
+    });
+  }
+
+  function save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
+    } catch (error) { /* 保存できない環境でも計算は続ける */ }
+  }
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function clearSaved() {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch (error) { /* 保存領域が使えない時は消す物もない */ }
+  }
+
+  function rememberForUndo() {
+    undoState = snapshot();
+    $('undo-button').hidden = false;
+  }
+
+  function dropUndo() {
+    undoState = null;
+    $('undo-button').hidden = true;
+    setText($('action-status'), '');
+  }
+
+  function announceAction(message) { setText($('action-status'), message); }
+
+  /* 計算と表示 */
+  function collectInput() {
+    var input = readAnswers();
+    input.rows = rowViews.map(function (view, index) {
+      var number = index + 1;
+      var income = readMoney(view.income.input, view.income.error, 'income-help');
+      var expense = readMoney(view.expense.input, view.expense.error, 'expense-help');
+      view.root.setAttribute('aria-label', '明細' + number);
+      view.remove.setAttribute('aria-label', '明細' + number + 'を削除');
+      view.remove.disabled = rowViews.length === 1;
+      setText(view.sumValue, yen(income - expense));
+      return { name: view.name.input.value, income: income, expense: expense };
+    });
+    input.otherIncome = readMoney($('other-income'), $('other-income-error'), 'other-help');
+    return input;
+  }
+
+  function isBlank() {
+    return $('other-income').value.trim() === '' && rowViews.every(function (view) {
+      return view.income.input.value.trim() === '' && view.expense.input.value.trim() === '';
+    });
+  }
+
+  function makeCells(parent, count) {
+    for (var i = 0; i < count; i += 1) {
+      var cell = el('div', 'cell');
+      cell.appendChild(el('span', 'fill'));
+      parent.appendChild(cell);
+    }
+  }
+
+  function paintCells(parent, amount) {
+    Array.prototype.forEach.call(parent.children, function (cell, index) {
+      var part = Math.min(1, Math.max(0, amount - index));
+      var width = '0%';
+      if (part === 1) {
+        width = '100%';
+      } else if (part > 0) {
+        width = 'clamp(2px, ' + (part * 100).toFixed(2) + '%, calc(100% - 2px))';
+      }
+      cell.firstChild.style.width = width;
+    });
+  }
+
+  function fillItems(parent, tag, items) {
+    parent.textContent = '';
+    items.forEach(function (item) { parent.appendChild(el(tag, '', item)); });
+    parent.hidden = items.length === 0;
+  }
+
+  /* status は画面用。core の判定に、未入力を表す empty を加えたもの */
+  function verdictText(status, result) {
+    if (status === 'empty') { return EMPTY_GUIDE; }
+    if (status === 'invalid') { return '入力した金額を直すと、判定が出ます。'; }
+    if (status === 'out-of-scope') { return 'このツールの判定対象外です'; }
+    if (status === 'over') { return '所得の合計は20万円を超えています。'; }
+    if (result.remaining === 0) { return '残り0円です。20万円ちょうどは「超える」に当たりません。'; }
+    return '所得の合計は20万円を超えていません。';
+  }
+
+  function liveText(status, result, verdict) {
+    if (status === 'under') {
+      return verdict + '20万円までの残りは' + yen(result.remaining) + '。' + result.messages[0] + result.messages[1];
+    }
+    if (status === 'over') {
+      return verdict + '超えた額は' + yen(result.overAmount) + '。' + result.messages[0] + result.messages[1];
+    }
+    return verdict;
+  }
+
+  function renderResult(status, result) {
+    var empty = status === 'empty';
+    var over = status === 'over';
+    var judged = over || status === 'under';
+    var outside = status === 'out-of-scope';
+    var verdict = verdictText(status, result);
+    var label = over ? '20万円を超えた額' : '20万円までの残り';
+    var amount = judged ? yen(over ? result.overAmount : result.remaining) : '';
+    var overCells = over ? result.overAmount / 10000 : 0;
+
+    $('result').setAttribute('data-status', status);
+    setText($('verdict'), verdict);
+    $('amount-block').hidden = !(judged || empty);
+    $('amount-label').hidden = !judged;
+    $('amount').hidden = !judged;
+    $('gauge-usage').hidden = !judged;
+    $('gauge-note').hidden = !judged;
+    $('taxes').hidden = !judged;
+    $('scope-block').hidden = !outside;
+    $('beyond').hidden = !over;
+    $('beyond-mark').hidden = !over;
+
+    setText($('amount-label'), judged ? label : '');
+    setText($('amount'), amount);
+    $('amount').classList.toggle('long', amount.length >= 11);
+    paintCells($('cells'), judged ? result.filledCells : 0);
+    paintCells($('beyond-cells'), overCells);
+    setText($('income-tax'), judged ? result.messages[0] : '');
+    setText($('resident-tax'), judged ? result.messages[1] : '');
+
+    if (over) {
+      setText($('gauge-usage'), '20万円の枠 ' + yen(core.LIMIT) + '／超過 ' + amount);
+      setText($('gauge-note'), '塗り＝使用分／枠の外＝超過分（1マス1万円）'
+        + (overCells > 10 ? '。超過分の図は10万円までを表します。' : ''));
+      $('gauge').setAttribute('aria-label', '20万円の枠をすべて使い、' + amount + '超えています');
+    } else if (judged) {
+      var used = yen(result.totalOtherIncome);
+      setText($('gauge-usage'), '使用 ' + used + '／残り ' + amount);
+      setText($('gauge-note'), '塗り＝使用分／白＝残り分（1マス1万円）');
+      $('gauge').setAttribute('aria-label', '20万円のうち' + used + 'を使用、残り' + amount);
+    } else {
+      setText($('gauge-usage'), '');
+      setText($('gauge-note'), '');
+      $('gauge').setAttribute('aria-label', '20万円の枠を表す20マス。まだ入力がありません');
+    }
+
+    fillItems($('notes'), 'p', judged ? result.messages.slice(2) : []);
+    fillItems($('reasons'), 'li', outside ? result.messages : []);
+
+    $('summary-bar').setAttribute('data-status', status);
+    setText($('summary-label'), judged ? label : verdict);
+    setText($('summary-value'), amount);
+    $('summary-value').hidden = !judged;
+    return verdict;
+  }
+
+  function renderSums(result) {
+    var invalid = result.status === 'invalid';
+    function show(id, value, note) { setText($(id), invalid ? '—' : yen(value) + (note || '')); }
+    show('sum-income', result.totalIncome);
+    show('sum-expense', result.totalExpense);
+    show('sum-side', result.sideIncome, result.sideIncome < 0 ? '（0円として合計）' : '');
+    show('sum-other', result.otherIncome);
+    show('sum-total', result.totalOtherIncome);
+  }
+
+  /* チェックリスト：画面の項目は、コピーする文章の「□」の行から作る */
+  function makeCheckItem(text) {
+    var item = el('li');
+    var label = el('label', 'check-row');
+    var box = el('input');
+    box.type = 'checkbox';
+    box.checked = checkedItems[text] === true;
+    box.addEventListener('change', function () { checkedItems[text] = box.checked; });
+    label.appendChild(box);
+    label.appendChild(el('span', '', text));
+    item.appendChild(label);
+    return item;
+  }
+
+  function fitChecklist() {
+    var area = $('checklist');
+    if (!$('copy-text').open || $('copy-text').hidden) { return; }
+    area.style.height = 'auto';
+    area.style.height = (area.scrollHeight + 2) + 'px';
+  }
+
+  function renderChecklist(status, input, result) {
+    var ready = status !== 'empty' && status !== 'invalid';
+    var text = ready ? core.buildChecklist(input, result) : '';
+    var items = text.split('\n').filter(function (line) {
+      return line.indexOf('□ ') === 0;
+    }).map(function (line) { return line.slice(2); });
+    var key = items.join('\n');
+
+    if (key !== shownItems) {
+      shownItems = key;
+      $('check-items').textContent = '';
+      items.forEach(function (item) { $('check-items').appendChild(makeCheckItem(item)); });
+    }
+
+    $('checklist-body').hidden = !ready;
+    $('copy-text').hidden = !ready;
+    $('checklist-empty').hidden = ready;
+    setText($('checklist-empty'), status === 'invalid'
+      ? '入力した金額を直すと、判定に合わせたチェック項目が出ます。'
+      : '1件目の報酬を入れると、判定に合わせたチェック項目が出ます。');
+
+    if ($('checklist').value !== text) {
+      $('checklist').value = text;
+      $('checklist').rows = text.split('\n').length + 2;
+      fitChecklist();
+    }
+
+    $('copy-button').disabled = !ready;
+    if (status === 'empty') {
+      setText($('copy-status'), '判定が出るとコピーできます');
+    } else {
+      setText($('copy-status'), status === 'invalid' ? '金額を直すとコピーできます。' : '');
+    }
+  }
+
+  function update(silent) {
+    var input = collectInput();
+    var result = core.evaluate(input);
+    var status = isBlank() ? 'empty' : result.status;
+    var verdict = renderResult(status, result);
+    renderSums(result);
+    renderChecklist(status, input, result);
+
+    window.clearTimeout(liveTimer);
+    if (!silent) {
+      liveTimer = window.setTimeout(function () {
+        setText($('live'), liveText(status, result, verdict));
+      }, 500);
+    }
+  }
+
+  function clearChecks() {
+    checkedItems = {};
+    Array.prototype.forEach.call($('check-items').querySelectorAll('input'), function (box) { box.checked = false; });
+  }
+
+  function onEdit(event) {
+    if (event && event.isComposing) { return; }
+    dropUndo();
+    update();
+    save();
+  }
+
+  /* 操作 */
+  $('add-button').addEventListener('click', function () {
+    var view = addRow();
+    dropUndo();
+    update();
+    save();
+    view.name.input.focus();
+  });
+
+  $('example-button').addEventListener('click', function () {
+    rememberForUndo();
+    applyState({
+      rows: [
+        { name: 'ロゴ制作（例）', income: '120,000', expense: '18,000' },
+        { name: '記事の執筆（例）', income: '45,000', expense: '11,000' }
+      ],
+      otherIncome: '',
+      answers: readAnswers()
+    });
+    announceAction('例を入れました。');
+    update();
+    save();
+  });
+
+  $('clear-button').addEventListener('click', function () {
+    rememberForUndo();
+    applyState({ rows: [], otherIncome: '', answers: readAnswers() });
+    announceAction('明細とその他の所得をクリアしました。');
+    update();
+    save();
+  });
+
+  $('reset-button').addEventListener('click', function () {
+    rememberForUndo();
+    applyState(null);
+    clearSaved();
+    clearChecks();
+    announceAction('対象の確認も含めて、すべてリセットしました。');
+    update();
+  });
+
+  $('undo-button').addEventListener('click', function () {
+    if (!undoState) { return; }
+    applyState(undoState);
+    dropUndo();
+    announceAction('元に戻しました。');
+    update();
+    save();
+    $('example-button').focus();
+  });
+
+  $('other-income').addEventListener('input', onEdit);
+  $('other-income').addEventListener('blur', function () { tidyMoney($('other-income')); });
+  document.addEventListener('compositionend', function (event) {
+    if (event.target && event.target.closest && event.target.closest('#ledger')) { onEdit(); }
+  });
+  Object.keys(QUESTIONS).forEach(function (key) {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="' + key + '"]'), function (radio) {
+      radio.addEventListener('change', onEdit);
+    });
+  });
+
+  $('copy-text').addEventListener('toggle', fitChecklist);
+  window.addEventListener('resize', fitChecklist);
+
+  $('copy-button').addEventListener('click', function () {
+    var area = $('checklist');
+    var status = $('copy-status');
+    function succeeded() { status.textContent = 'チェックリストをコピーしました。'; }
+    function failed() {
+      $('copy-text').open = true;
+      fitChecklist();
+      area.focus();
+      area.select();
+      status.textContent = 'コピーできませんでした。下の文章を選択したので、Ctrl＋C（Macは⌘＋C）か、長押しのメニューでコピーしてください。';
+    }
+    status.textContent = '';
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      failed();
+      return;
+    }
+    navigator.clipboard.writeText(area.value).then(succeeded, failed);
+  });
+
+  makeCells($('cells'), 20);
+  makeCells($('beyond-cells'), 10);
+  applyState(load());
+  update(true);
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
