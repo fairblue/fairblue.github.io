@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>医療費控除 あといくらで対象？チェッカー｜10万円の足切りとセルフメディケーション税制を比較</title>
+<meta name="description" content="領収書の金額を入れると、医療費控除の足切り（10万円または総所得金額等の5%）まであといくらか、控除額の目安、セルフメディケーション税制とどちらが大きいかが分かる無料ツールです。入力はブラウザの中だけで計算します。">
+<meta property="og:title" content="医療費控除 あといくらで対象？チェッカー">
+<meta property="og:description" content="足切りまでの残り、控除額の目安、セルフメディケーション税制との比較を、領収書の金額から計算します。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fairblue.github.io/tools/iryouhi-koujo-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/iryouhi-koujo-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  --p-ink: #1A1A1A;
+  --p-body: #37352F;
+  --p-slate: #5D5B54;
+  --p-border: #787671;
+  --p-hairline: #E5E3DF;
+  --p-surface: #F6F5F4;
+  --p-gray: #F0EEEC;
+  --p-sky: #DCECFA;
+  --p-lavender: #E6E0F5;
+  --p-error: #B3261E;
+
+  --p-r-tag: 6px;
+  --p-r-control: 8px;
+  --p-r-card: 12px;
+  --p-r-full: 9999px;
+
+  --p-s-1: 4px;
+  --p-s-2: 8px;
+  --p-s-3: 12px;
+  --p-s-4: 16px;
+  --p-s-5: 20px;
+  --p-s-6: 24px;
+  --p-s-8: 32px;
+  --p-s-10: 40px;
+  --p-s-section-sm: 48px;
+  --p-s-section: 64px;
+
+  --p-tap: 44px;
+  --p-control: 48px;
+  --p-max: 880px;
+
+  --tape-h: 76px;
+  --amt-size: 48px;
+  --h1-size: 36px;
+  --h2-size: 22px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--p-body);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+input, button, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+.num, input, dd, .amt, .mini-text, pre, .row-diff-v { font-variant-numeric: tabular-nums; }
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+a:active { background: var(--p-gray); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+svg { display: inline-block; vertical-align: middle; flex: none; }
+.ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 面の交替 */
+section, header.site, footer.site { padding: var(--p-s-section) 0; }
+.surf-paper { background: var(--paper); }
+.surf-surface { background: var(--p-surface); }
+.wrap { max-width: var(--p-max); margin: 0 auto; padding: 0 var(--p-s-6); }
+header.site { padding: var(--p-s-6) 0 var(--p-s-8); }
+.back { display: inline-flex; align-items: center; min-height: var(--p-tap); font-size: 14px; }
+h1 { color: var(--p-ink); font-size: var(--h1-size); font-weight: 600; line-height: 1.25; letter-spacing: -0.5px; margin: var(--p-s-2) 0 var(--p-s-3); }
+h2 { color: var(--p-ink); font-size: var(--h2-size); font-weight: 600; line-height: 1.3; margin: 0 0 var(--p-s-4); }
+p { margin: 0 0 var(--p-s-3); max-width: 640px; }
+.lead { margin: 0; }
+.small { font-size: 14px; line-height: 1.5; }
+.slate { color: var(--p-slate); }
+.saved { font-size: 14px; color: var(--p-slate); margin-top: var(--p-s-2); }
+
+/* カード */
+.card { background: var(--paper); border: 1px solid var(--p-hairline); border-radius: var(--p-r-card); padding: var(--p-s-6); }
+.result.card { padding: var(--p-s-8); }
+
+/* ボタン */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--p-s-2); min-height: var(--p-control); padding: 12px 20px; border-radius: var(--p-r-control); font-size: 16px; font-weight: 500; line-height: 1.25; cursor: pointer; text-decoration: none; }
+.btn-primary { background: var(--p-ink); color: var(--paper); border: 1px solid var(--p-ink); }
+.btn-primary:active { background: var(--p-body); }
+.btn-primary:disabled { background: var(--p-hairline); border-color: var(--p-hairline); color: var(--sub); cursor: not-allowed; }
+.btn-secondary { background: transparent; color: var(--p-ink); border: 1px solid var(--p-border); }
+.btn-secondary:active { background: var(--p-gray); }
+.btn-secondary:disabled { border-color: var(--p-hairline); color: var(--sub); cursor: not-allowed; }
+.btn-text { display: inline-flex; align-items: center; min-height: var(--p-tap); min-width: var(--p-tap); padding: 0 var(--p-s-1); background: none; border: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-size: 16px; }
+.btn-text:active { background: var(--p-gray); }
+.btn-del { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--p-tap); min-height: var(--p-tap); padding: 0 10px; background: transparent; border: 1px solid var(--p-border); border-radius: var(--p-r-control); color: var(--p-ink); cursor: pointer; font-size: 14px; font-weight: 500; }
+.btn-del:active { background: var(--p-gray); }
+.btn-del .del-text { display: none; }
+
+/* 入力 */
+.field { min-width: 0; }
+.field label, .lbl { display: block; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--p-ink); margin-bottom: var(--p-s-1); }
+.field .lbl-cond { font-size: 14px; font-weight: 500; }
+.nb { display: inline-block; }
+.hint { font-size: 14px; line-height: 1.5; color: var(--p-slate); margin: 0 0 var(--p-s-2); max-width: 640px; }
+.in-wrap { position: relative; }
+.in { display: block; width: 100%; min-width: 0; min-height: var(--p-control); padding: 11px 12px; background: var(--paper); border: 1px solid var(--p-border); border-radius: var(--p-r-control); font-size: 16px; color: var(--p-ink); }
+.in::placeholder { color: var(--sub); }
+.in.yen { text-align: right; padding-right: 32px; }
+.in-wrap .unit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--p-slate); font-size: 16px; pointer-events: none; }
+.in:active { border-color: var(--p-ink); }
+.in:focus-visible, .in:focus { border: 2px solid var(--p-ink); padding: 10px 11px; outline: 3px solid var(--accent); outline-offset: 2px; }
+.in.yen:focus { padding-right: 31px; }
+.in[aria-invalid="true"] { border: 2px solid var(--p-error); padding: 10px 11px; }
+.in.yen[aria-invalid="true"] { padding-right: 31px; }
+.err { display: flex; gap: 6px; align-items: flex-start; color: var(--p-error); font-size: 14px; line-height: 1.5; margin: var(--p-s-1) 0 0; }
+.err .ico { margin-top: 2px; }
+.lbl-short-sub { font-size: 13px; font-weight: 600; color: var(--p-slate); }
+
+/* 明細行 */
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 19.75rem 7.5rem 44px; grid-template-areas: "num name amts diff del" ". slip slip slip ." ". note note note ."; column-gap: var(--p-s-3); row-gap: var(--p-s-2); padding: var(--p-s-4) 0; border-bottom: 1px solid var(--p-hairline); align-items: start; }
+.row:first-child { padding-top: 0; }
+.row-num { grid-area: num; font-size: 13px; font-weight: 600; color: var(--p-slate); align-self: start; padding-top: 36px; }
+.row-name { grid-area: name; }
+.row-amts { grid-area: amts; display: grid; grid-template-columns: 9.5rem 9.5rem; gap: var(--p-s-3); min-width: 0; align-items: start; }
+.row-diff { grid-area: diff; min-height: var(--p-control); display: flex; flex-direction: column; justify-content: flex-end; }
+.row-diff-v { font-weight: 500; color: var(--p-ink); text-align: right; min-height: var(--p-control); display: flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
+.row-diff .lbl { text-align: right; }
+.row-del { grid-area: del; align-self: start; margin-top: 24px; }
+.row-slip { grid-area: slip; }
+.row-note { grid-area: note; }
+.row-note:empty { display: none; }
+.note-cap { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; color: var(--p-body); margin: 0; }
+.note-cap .ico { margin-top: 3px; }
+.slip { position: relative; height: 12px; border: 1px solid var(--p-ink); border-radius: 6px; background: var(--p-gray); }
+.slip.blank { background: transparent; border-style: dashed; }
+.slip .hole { position: absolute; top: 2px; bottom: 2px; right: 2px; background: var(--paper); border: 1px dashed var(--p-ink); border-radius: 6px; }
+.slip .hole.full { right: -4px; }
+.rows-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--p-s-4); padding-top: var(--p-s-4); align-items: flex-start; }
+.rows-foot .limit { font-size: 14px; color: var(--p-slate); margin: var(--p-s-2) 0 0; }
+.sums { margin: 0; min-width: 15rem; }
+.sums div { display: flex; justify-content: space-between; gap: var(--p-s-4); padding: 4px 0; }
+.sums dt { font-size: 14px; color: var(--p-body); }
+.sums dd { margin: 0; font-weight: 500; color: var(--p-ink); }
+.status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p-s-2); font-size: 14px; margin-top: var(--p-s-2); }
+.status-line:empty { display: none; }
+
+/* 計算の条件 */
+.conds { display: grid; grid-template-columns: 1fr 1fr; gap: var(--p-s-6); }
+.conds .in-wrap { max-width: 20rem; }
+.check { display: flex; align-items: center; gap: var(--p-s-3); min-height: var(--p-control); cursor: pointer; color: var(--p-ink); font-weight: 500; margin-top: var(--p-s-4); }
+.check input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); flex: none; cursor: pointer; }
+.check input:active { background: var(--p-gray); }
+.store { margin-top: var(--p-s-6); padding-top: var(--p-s-4); border-top: 1px solid var(--p-hairline); }
+
+/* 結果 */
+.state { display: flex; gap: var(--p-s-3); align-items: flex-start; margin-bottom: var(--p-s-6); }
+.st-ico { width: 24px; height: 24px; flex: none; margin-top: 1px; color: var(--p-ink); }
+.st-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.st-name { font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--p-ink); margin: 0 0 var(--p-s-1); }
+.st-name:empty { display: none; }
+.st-desc { margin: 0; }
+.err-sum:empty { display: none; }
+.err-sum ul { margin: var(--p-s-2) 0 0; padding-left: 1.2em; }
+.err-sum li { margin-bottom: 4px; }
+.err-sum a { display: block; padding: 10px 0; min-height: var(--p-tap); color: var(--p-error); }
+.figure { margin-bottom: var(--p-s-4); }
+.tape-block + .tape-block { margin-top: var(--p-s-6); }
+.tape-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p-s-2); margin-bottom: var(--p-s-1); }
+.tape-title { font-size: 14px; font-weight: 600; color: var(--p-ink); }
+.tape-sub { font-size: 14px; color: var(--p-slate); }
+.cut-row { position: relative; height: 30px; }
+.cut-label { position: absolute; bottom: 12px; display: inline-flex; align-items: center; gap: 4px; background: var(--paper); padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--p-ink); white-space: nowrap; transform: translateX(-50%); }
+.cut-label.to-right { transform: translateX(-4px); }
+.cut-label.to-left { transform: translateX(calc(-100% + 4px)); }
+.cut-label .ico { width: 20px; height: 20px; }
+.tape { position: relative; height: var(--tape-h); }
+.tape.self { height: 40px; }
+.tape.self.main { height: var(--tape-h); }
+.tape > * { position: absolute; top: 0; bottom: 0; }
+.t-empty { left: 0; right: 0; border: 2px dashed var(--p-border); border-radius: 4px; }
+.t-piece { background: var(--p-gray); border: 1px solid var(--p-ink); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--p-ink); overflow: hidden; }
+.t-gap { border: 2px dashed var(--p-ink); display: flex; align-items: center; justify-content: center; }
+.t-stub { background: var(--p-sky); border: 1px solid var(--p-ink); border-left: 0; display: flex; align-items: center; justify-content: center; transform: translateX(0); }
+.t-stub.self { background: var(--p-lavender); }
+.t-stub.cond { border: 2px dashed var(--p-ink); border-left: 0; }
+.t-stub.cut { transform: translateX(4px); transition: transform 200ms ease-out; }
+.t-stub .zig { position: absolute; left: -5px; top: -1px; bottom: -1px; width: 6px; height: calc(100% + 2px); }
+.t-stub .zig path { fill: none; stroke: var(--p-ink); stroke-width: 1.2; }
+.t-exact { border: 2px dashed var(--p-ink); width: 64px; display: flex; align-items: center; justify-content: center; }
+.t-over { background: var(--paper); border: 1px solid var(--p-ink); border-left: 0; }
+.t-cut { width: 0; top: -12px !important; bottom: -12px !important; border-left: 2px dashed var(--p-ink); margin-left: -1px; }
+.t-wall { width: 4px; top: -6px !important; bottom: -6px !important; background: var(--p-ink); margin-left: -2px; }
+.t-track { left: 0; border: 1px solid var(--p-hairline); border-radius: 2px; background: var(--p-surface); }
+.t-break { width: 14px; margin-left: -7px; background: var(--paper); top: -4px !important; bottom: -4px !important; }
+.t-break svg { width: 14px; height: 100%; stroke: var(--p-ink); stroke-width: 1.5; fill: none; }
+.amt-in { display: inline-block; text-align: center; line-height: 1; padding: 0 4px; white-space: nowrap; }
+.amt-lbl { display: block; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--p-ink); }
+.amt { font-size: var(--amt-size); font-weight: 600; line-height: 1.05; letter-spacing: -0.5px; color: var(--p-ink); white-space: nowrap; }
+.amt .yen { font-size: 18px; letter-spacing: 0; margin-left: 2px; }
+.amt-small { font-size: 16px; font-weight: 600; color: var(--p-ink); white-space: nowrap; }
+.amt-out { position: relative; padding-top: 12px; margin-top: 2px; }
+.amt-out .tick { position: absolute; top: 0; height: 8px; border-left: 1px solid var(--p-ink); }
+.amt-out .tick.bend { border-left: 0; border-right: 1px solid var(--p-ink); border-bottom: 1px solid var(--p-ink); }
+.amt-out.under-axis .tick { top: -38px; height: 46px; }
+.amt-out .amt-in { display: inline-block; text-align: left; padding: 0; }
+.amt-out .after { display: block; max-width: 24em; font-size: 14px; color: var(--p-body); margin-top: 4px; white-space: normal; }
+.axis { position: relative; height: 22px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--p-slate); }
+.axis span { position: absolute; top: 0; white-space: nowrap; }
+.axis .a-end { right: 0; }
+.pill { display: inline-flex; align-items: center; gap: 4px; background: var(--p-ink); color: var(--paper); border-radius: var(--p-r-full); padding: 4px 10px; font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.pill .ico { width: 12px; height: 12px; }
+.tag { display: inline-block; background: var(--p-lavender); color: var(--p-ink); border-radius: var(--p-r-tag); padding: 2px 8px; font-size: 13px; font-weight: 600; line-height: 1.4; border: 1px solid var(--p-ink); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--p-s-2) var(--p-s-4); list-style: none; padding: 0; margin: var(--p-s-4) 0; font-size: 14px; color: var(--p-slate); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 20px; height: 12px; border: 1px solid var(--p-ink); border-radius: 2px; }
+.sw.gray { background: var(--p-gray); }
+.sw.sky { background: var(--p-sky); }
+.sw.lav { background: var(--p-lavender); }
+.sw.gap { border: 2px dashed var(--p-ink); }
+.refund { font-size: 14px; color: var(--p-body); margin-bottom: var(--p-s-6); }
+.bd { margin: 0; border-top: 1px solid var(--p-hairline); }
+.bd > div { display: grid; grid-template-columns: 1fr auto; column-gap: var(--p-s-4); padding: 12px 0; border-bottom: 1px solid var(--p-hairline); }
+.bd dt { color: var(--p-body); }
+.bd dd { margin: 0; text-align: right; font-weight: 500; color: var(--p-ink); white-space: nowrap; }
+.bd .bd-note { grid-column: 1 / -1; font-size: 14px; color: var(--p-slate); margin: 4px 0 0; }
+.compare { margin-top: var(--p-s-6); }
+.compare .lead-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p-s-2); color: var(--p-ink); font-weight: 500; margin-bottom: var(--p-s-3); }
+.compare .lead-line p { margin: 0; }
+
+/* チェックリスト */
+.ck-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--p-s-6); align-items: start; }
+.ck-text { margin: 0; background: var(--p-surface); border-radius: var(--p-r-control); padding: var(--p-s-4); white-space: pre-wrap; font-family: inherit; font-size: 14px; line-height: 1.6; color: var(--p-body); overflow-wrap: anywhere; }
+.ck-side { display: flex; flex-direction: column; gap: var(--p-s-2); max-width: 16rem; }
+.ck-status { font-size: 14px; color: var(--p-body); margin: 0; }
+
+/* 先行案内 */
+.price { font-size: 18px; font-weight: 600; color: var(--p-ink); margin-bottom: var(--p-s-3); }
+.free { color: var(--p-ink); }
+.addr { font-size: 14px; color: var(--p-slate); }
+.fd-note { margin-top: var(--p-s-3); }
+
+/* 前提 */
+.links { list-style: none; padding: 0; margin: var(--p-s-4) 0; }
+.links a { display: inline-flex; align-items: center; min-height: var(--p-tap); }
+.law { margin: 0 0 4px; }
+footer.site { padding: var(--p-s-8) 0; font-size: 14px; }
+
+/* 固定ミニテープ */
+.mini { position: fixed; top: 0; left: 0; right: 0; z-index: 10; height: calc(56px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); background: var(--paper); border-bottom: 1px solid var(--p-border); }
+.mini[hidden] { display: none; }
+.mini .wrap { height: 56px; display: flex; align-items: center; gap: var(--p-s-3); }
+.mini-bar { position: relative; flex: 1 1 auto; min-width: 48px; max-width: 320px; height: 8px; border: 1px solid var(--p-ink); border-radius: 2px; background: var(--paper); }
+.mini-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--p-gray); }
+.mini-over { position: absolute; top: 0; bottom: 0; background: var(--p-sky); }
+.mini-cut { position: absolute; top: -5px; bottom: -5px; border-left: 2px dashed var(--p-ink); }
+.mini-text { font-size: 16px; font-weight: 600; color: var(--p-ink); white-space: nowrap; }
+
+@media (max-width: 720px) {
+  :root { --tape-h: 68px; --amt-size: 40px; --h1-size: 28px; --h2-size: 20px; }
+  section, header.site, footer.site { padding: var(--p-s-section-sm) 0; }
+  header.site { padding: var(--p-s-6) 0 var(--p-s-8); }
+  .wrap { padding: 0 var(--p-s-4); }
+  h1 { letter-spacing: 0; }
+  .card, .result.card { padding: var(--p-s-4); }
+  .row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "num del" "name name" "amts amts" "slip slip" "diff diff" "note note"; align-items: start; }
+  .row-num { padding-top: 0; align-self: center; }
+  .row-del { margin-top: 0; }
+  .row-amts { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+  .row-diff { flex-direction: row; align-items: baseline; gap: var(--p-s-2); min-height: 0; justify-content: flex-start; }
+  .row-diff .lbl { margin: 0; }
+  .row-diff-v { min-height: 0; justify-content: flex-start; }
+  .btn-del .del-text { display: inline; }
+  .conds { grid-template-columns: 1fr; }
+  .ck-grid { grid-template-columns: 1fr; }
+  .ck-side { max-width: none; }
+  .sums { min-width: 0; width: 100%; }
+  .mini-bar { max-width: none; }
+}
+@media (max-width: 360px) {
+  :root { --tape-h: 60px; --amt-size: 36px; --h1-size: 24px; }
+  .ck-side .btn { width: 100%; }
+  .rows-foot .btn { width: 100%; }
+  .rows-foot > div { width: 100%; }
+  .bd > div { column-gap: var(--p-s-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  button:active { transform: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="mini" id="mini" hidden>
+  <div class="wrap">
+    <div class="mini-bar" aria-hidden="true"><span class="mini-fill" id="mini-fill"></span><span class="mini-over" id="mini-over"></span><span class="mini-cut" id="mini-cut"></span></div>
+    <span class="mini-text" id="mini-text"></span>
+    <button type="button" class="btn-text" id="mini-go">結果を見る</button>
+  </div>
+</div>
+
+<header class="site surf-paper">
+  <div class="wrap">
+    <a class="back" href="../index.html">無料ツール集</a>
+    <h1>医療費控除 あといくらで対象？チェッカー</h1>
+    <p class="lead">領収書の金額から、足切りまでの残りと控除額の目安を出し、セルフメディケーション税制とどちらが大きいかを比べます。</p>
+    <p class="saved" id="saved-at" hidden></p>
+  </div>
+</header>
+
+<main>
+<section class="surf-surface" aria-labelledby="h-rows">
+  <div class="wrap">
+    <h2 id="h-rows">医療費の明細</h2>
+    <p class="hint">領収書ごと、または支払先ごとに1行ずつ入力します。保険金などで補填される額がある時は、その行に入力してください。</p>
+    <div class="card">
+      <ol class="rows" id="rows"></ol>
+      <div class="rows-foot">
+        <div>
+          <button type="button" class="btn btn-secondary" id="add-row"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>明細を1行追加</button>
+          <p class="limit" id="limit-msg" hidden>明細は50行までです。同じ支払先はまとめて入力してください。</p>
+          <div class="status-line" id="rows-status" role="status"></div>
+        </div>
+        <dl class="sums">
+          <div><dt>支払額の合計</dt><dd id="sum-paid">0円</dd></div>
+          <div><dt>補填で差し引いた額</dt><dd id="sum-reimb">0円</dd></div>
+          <div><dt>差引額</dt><dd id="sum-net">0円</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="surf-paper" aria-labelledby="h-conds">
+  <div class="wrap">
+    <h2 id="h-conds">計算の条件（任意）</h2>
+    <div class="conds">
+      <div class="field" id="f-income">
+        <label class="lbl-cond" for="income">総所得金額等</label>
+        <p class="hint" id="income-hint">未入力のため足切り10万円で計算しています。総所得金額等が200万円未満の場合は、その5%が足切りになります。何が含まれるかは国税庁 No.1120 で確認してください。</p>
+        <div class="in-wrap"><input class="in yen" id="income" type="text" inputmode="numeric" autocomplete="off" aria-describedby="income-hint"><span class="unit" aria-hidden="true">円</span></div>
+      </div>
+      <div class="field" id="f-self">
+        <label class="lbl-cond" for="selfmed"><span class="nb">セルフメディケーション税制の</span><span class="nb">対象医薬品の購入額</span></label>
+        <p class="hint" id="selfmed-hint">医療費控除とはどちらか一方しか選べません（併用不可）。保険金などで補填される分は除いて入力してください。対象になる医薬品かどうかは、国税庁 No.1129 で確認してください。</p>
+        <div class="in-wrap"><input class="in yen" id="selfmed" type="text" inputmode="numeric" autocomplete="off" aria-describedby="selfmed-hint"><span class="unit" aria-hidden="true">円</span></div>
+      </div>
+    </div>
+    <label class="check" for="effort"><input type="checkbox" id="effort" aria-describedby="effort-hint">申告する人が、その年に健康診断や予防接種などの一定の取組を行った</label>
+    <p class="hint" id="effort-hint">セルフメディケーション税制を選ぶための条件です。取組の種類と、確かめる書類は国税庁 No.1129 で確認してください。</p>
+    <div class="store">
+      <p class="small">入力した内容はブラウザの中だけで計算し、この端末のブラウザに保存します。外部には送信しません。</p>
+      <p class="small" id="store-fail" hidden>この端末では入力を保存できません。計算はそのまま使えます。</p>
+      <button type="button" class="btn-text" id="clear-all">入力を消す</button>
+      <div class="status-line" id="clear-status" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<section class="surf-surface" aria-labelledby="h-result">
+  <div class="wrap">
+    <h2 id="h-result" tabindex="-1">計算結果</h2>
+    <div class="card result" id="result-card">
+      <div class="state">
+        <span class="st-ico" id="st-ico" aria-hidden="true"></span>
+        <div>
+          <p class="st-name" id="st-name"></p>
+          <p class="st-desc" id="st-desc">領収書の金額を入れると、足切りまでの残りが出ます。</p>
+          <div class="err-sum" id="err-sum" role="alert"></div>
+        </div>
+      </div>
+      <div class="figure" id="figure" role="img" aria-label="足切り100,000円。まだ金額が入力されていません。"></div>
+      <ul class="legend" aria-hidden="true">
+        <li><span class="sw gray"></span>足切りまでの分（控除の対象外）</li>
+        <li><span class="sw gap"></span>足切りまで足りない分</li>
+        <li><span class="sw sky"></span>医療費控除の対象になる分</li>
+        <li><span class="sw lav"></span>セルフメディケーション税制の対象になる分</li>
+      </ul>
+      <p class="refund">控除額の目安であり、還付額ではありません。控除額がそのまま戻ってくるわけではなく、戻る額（還付額）はこのツールでは計算しません。</p>
+      <dl class="bd" id="breakdown" hidden></dl>
+      <div class="compare" id="compare" hidden></div>
+    </div>
+    <div class="vh" aria-live="polite" id="announcer"></div>
+  </div>
+</section>
+
+<section class="surf-paper" aria-labelledby="h-ck">
+  <div class="wrap">
+    <h2 id="h-ck">申告準備のチェックリスト</h2>
+    <div class="ck-grid">
+      <pre class="ck-text" id="ck-text" tabindex="0">結果が出ると、チェックリストを作れます。</pre>
+      <div class="ck-side">
+        <button type="button" class="btn btn-primary" id="ck-copy" disabled>チェックリストをコピー</button>
+        <p class="ck-status" id="ck-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="surf-surface" aria-labelledby="h-fd">
+  <div class="wrap">
+    <h2 id="h-fd">医療費領収書整理シート＋申告チェックリスト</h2>
+    <p class="price">買い切り¥500（準備中）</p>
+    <p class="free">提供を準備中です。先行案内の申し込みでは料金は発生しません。</p>
+    <a class="btn btn-secondary" href="mailto:velvet-orbit-317@muse.ai?subject=医療費領収書整理シート%20先行案内希望&amp;body=医療費領収書整理シート＋申告チェックリストの先行案内を希望します。">先行案内をメールで頼む</a>
+    <p class="small fd-note">メールアプリが開きます。送信するまで登録されません。入力した金額や支払先はメールに入りません。</p>
+    <p class="addr">宛先：velvet-orbit-317@muse.ai</p>
+  </div>
+</section>
+
+<section class="surf-paper" aria-labelledby="h-basis">
+  <div class="wrap">
+    <h2 id="h-basis">計算の前提と確認先</h2>
+    <p>このツールは、入力した金額から医療費控除とセルフメディケーション税制の控除額の目安を計算するものです。対象になる医療費や医薬品の範囲、総所得金額等に何が含まれるか、住民税への反映は判定・断定しません。申告の前に、国税庁の No.1120（医療費控除）と No.1129（セルフメディケーション税制）で確認してください。</p>
+    <p>控除額は、所得から差し引かれる額の目安です。還付額ではありません。この額がそのまま戻ってくるわけではなく、戻る額はこのツールでは計算しません。</p>
+    <p>2つの制度はどちらか一方だけを選んで申告します（併用不可）。申告した後に選び直すことはできません。</p>
+    <p>入力した内容はブラウザの中だけで計算し、この端末のブラウザに保存します。外部には送信しません。共用の端末では、使い終わったら「入力を消す」を押してください。</p>
+    <ul class="links">
+      <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm" rel="noopener">国税庁 No.1120 医療費を支払ったとき（医療費控除）</a></li>
+      <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm" rel="noopener">国税庁 No.1129 セルフメディケーション税制（特定一般用医薬品等購入費を支払ったときの医療費控除の特例）</a></li>
+    </ul>
+    <p class="law">令和8年4月1日現在法令等に基づく（2026-12-18確認）</p>
+  </div>
+</section>
+</main>
+
+<footer class="site surf-surface">
+  <div class="wrap">
+    <a class="back" href="../index.html">無料ツール集のトップへ戻る</a>
+  </div>
+</footer>
+
+<template id="tpl-x"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></template>
+<template id="tpl-info"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v4M8 4.9v.1"/></svg></template>
+<template id="tpl-err"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5v4.5M8 11.2v.1"/></svg></template>
+<template id="tpl-check"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></template>
+<template id="tpl-scissors"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L14 3M13 13L6 3"/></svg></template>
+<template id="tpl-zig"><svg class="zig" viewBox="0 0 6 60" preserveAspectRatio="none" aria-hidden="true"><path d="M5 0L1 5L5 10L1 15L5 20L1 25L5 30L1 35L5 40L1 45L5 50L1 55L5 60"/></svg></template>
+<template id="tpl-break"><svg viewBox="0 0 14 40" preserveAspectRatio="none" aria-hidden="true"><path d="M2 34L7 6M7 34L12 6"/></svg></template>
+<template id="st-empty"><svg viewBox="0 0 24 24"><path d="M12 2v20" stroke-dasharray="3 2.5"/></svg></template>
+<template id="st-below"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="13" height="8" stroke-dasharray="2.5 2"/><path d="M17 12h5M19.5 9.5L22 12l-2.5 2.5"/></svg></template>
+<template id="st-exact"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="12" height="8"/><path d="M14 3v18" stroke-dasharray="3 2"/></svg></template>
+<template id="st-over"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="9" height="8"/><path d="M12 3v18" stroke-dasharray="3 2"/><path d="M14.5 8h7.5v8h-7.5l1-2-1-2 1-2z"/></svg></template>
+<template id="st-self"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="10" height="5"/><rect x="2" y="14" width="20" height="5"/></svg></template>
+<template id="st-error"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6.5M12 16.5v.1"/></svg></template>
+
+<script>
+/*CALC-BEGIN*/
+function fmtYen(n) {
+  var v = Math.round(Number(n) || 0);
+  var s = String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (v < 0 ? '-' : '') + s + '円';
+}
+function toAmount(v) {
+  var n = Number(v);
+  return (v === null || v === undefined || v === '' || !isFinite(n) || n < 0) ? 0 : n;
+}
+function calcIryouhi(input) {
+  var rows = (input && input.rows) || [];
+  var totalPaid = 0, totalReimbEffective = 0, cappedRows = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var a = toAmount(rows[i].amount);
+    var b = toAmount(rows[i].reimb);
+    totalPaid += a;
+    totalReimbEffective += Math.min(b, a);
+    if (b > a) cappedRows++;
+  }
+  var netMedical = totalPaid - totalReimbEffective;
+  var income = (input.income === null || input.income === undefined) ? null : Number(input.income);
+  var selfMed = (input.selfMed === null || input.selfMed === undefined) ? null : Number(input.selfMed);
+  var threshold = (income !== null && income < 2000000) ? Math.floor(income * 0.05) : 100000;
+  var thresholdBasis = income === null ? 'default100k' : (income < 2000000 ? 'income5pct' : 'income100k');
+  var deduction = Math.min(Math.max(netMedical - threshold, 0), 2000000);
+  var remainingToThreshold = Math.max(threshold - netMedical, 0);
+  var isOverThreshold = netMedical > threshold;
+  var selfDeduction = selfMed === null ? null : Math.min(Math.max(selfMed - 12000, 0), 88000);
+  var selfRemaining = selfMed === null ? null : Math.max(12000 - selfMed, 0);
+  var comparison = selfDeduction === null ? 'noSelfInput'
+    : (deduction > selfDeduction ? 'medical'
+    : (selfDeduction > deduction ? 'self'
+    : (deduction === 0 ? 'bothZero' : 'tie')));
+  var comparisonDiff = selfDeduction === null ? null : Math.abs(deduction - selfDeduction);
+  return {
+    totalPaid: totalPaid,
+    totalReimbEffective: totalReimbEffective,
+    netMedical: netMedical,
+    cappedRows: cappedRows,
+    threshold: threshold,
+    thresholdBasis: thresholdBasis,
+    deduction: deduction,
+    remainingToThreshold: remainingToThreshold,
+    isOverThreshold: isOverThreshold,
+    selfDeduction: selfDeduction,
+    selfRemaining: selfRemaining,
+    comparison: comparison,
+    comparisonDiff: comparisonDiff
+  };
+}
+function buildChecklist(input, result) {
+  var r = result || calcIryouhi(input);
+  var rows = (input && input.rows) || [];
+  var L = [];
+  L.push('【医療費控除 あといくら 計算メモ】');
+  if (input && input.date) L.push('作成：' + input.date + '（ブラウザでの計算の目安）');
+  else L.push('ブラウザでの計算の目安です');
+  L.push('');
+  L.push('■ 入力した明細');
+  var listed = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var a = toAmount(rows[i].amount), b = toAmount(rows[i].reimb);
+    if (a === 0 && b === 0) continue;
+    listed++;
+    var name = (rows[i].name && String(rows[i].name).trim()) ? String(rows[i].name).trim() : '（支払先未入力）';
+    L.push((i + 1) + '. ' + name + '　支払 ' + fmtYen(a) + '　補填 ' + fmtYen(b) + '　差引 ' + fmtYen(a - Math.min(b, a)) + (b > a ? '（補填は支払額まで）' : ''));
+  }
+  if (listed === 0) L.push('（金額の入った明細はありません）');
+  L.push('支払額の合計：' + fmtYen(r.totalPaid));
+  L.push('補填で差し引いた額：' + fmtYen(r.totalReimbEffective));
+  L.push('差引額：' + fmtYen(r.netMedical));
+  L.push('');
+  L.push('■ 計算の目安');
+  var basis = r.thresholdBasis === 'default100k' ? '総所得金額等が未入力のため10万円'
+    : (r.thresholdBasis === 'income5pct' ? '総所得金額等 ' + fmtYen(input.income) + ' の5%' : '総所得金額等が200万円以上のため10万円');
+  L.push('足切り額：' + fmtYen(r.threshold) + '（' + basis + '）');
+  if (r.isOverThreshold) L.push('足切りを超えた額：' + fmtYen(r.netMedical - r.threshold));
+  else L.push('足切りまでの残り：' + fmtYen(r.remainingToThreshold));
+  L.push('医療費控除額の目安：' + fmtYen(r.deduction) + (r.netMedical - r.threshold > 2000000 ? '（上限の200万円で止めています）' : ''));
+  if (r.selfDeduction === null) {
+    L.push('セルフメディケーション税制の目安：購入額が未入力');
+  } else {
+    L.push('セルフメディケーション税制の目安：' + fmtYen(r.selfDeduction) + '（一定の取組：' + (input.didEffort ? 'チェックあり' : '未チェック') + '）');
+    var big = r.comparison === 'medical' ? '医療費控除'
+      : r.comparison === 'self' ? 'セルフメディケーション税制' + (input.didEffort ? '' : '（一定の取組を行っていることが条件）')
+      : r.comparison === 'tie' ? '目安では同じ額' : 'どちらも0円';
+    L.push('大きい方：' + big + (r.comparisonDiff ? '（差 ' + fmtYen(r.comparisonDiff) + '）' : ''));
+  }
+  L.push('');
+  L.push('■ 申告の前に確かめること');
+  L.push('□ 医療費控除の明細書を作成する（領収書は申告書に添付せず、手元で保管する）');
+  L.push('□ 領収書を、確定申告期限等から5年間保管する');
+  L.push('□ 医療費通知（健康保険組合などの「医療費のお知らせ」）を使える場合は、明細書の記載を簡略化できるかを国税庁 No.1120 で確かめる');
+  L.push('□ 保険金などで補填される額（入院給付金、高額療養費など）を確かめ、その医療費から差し引く');
+  L.push('□ 対象になる医療費の範囲を、国税庁 No.1120 で確かめる');
+  L.push('□ セルフメディケーション税制を選ぶ場合は、セルフメディケーション税制の明細書を作成する。一定の取組を行ったことが分かる書類（健康診断の結果通知など）を保管し、対象の医薬品と取組の条件を国税庁 No.1129 で確かめる');
+  L.push('□ 2つの制度はどちらか一方だけを選ぶ（選択適用、併用不可）。申告した後の変更はできない（変更不可）');
+  L.push('');
+  L.push('※控除額の目安であり、還付額ではありません。控除額がそのまま戻るわけではありません。');
+  L.push('※申告の前に、国税庁の公式ページで確認してください。');
+  L.push('　No.1120 https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm');
+  L.push('　No.1129 https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1129.htm');
+  L.push('※令和8年4月1日現在法令等に基づく計算です（2026-12-18確認）。');
+  return L.join('\n');
+}
+/*CALC-END*/
+
+(function () {
+  'use strict';
+  var KEY = 'iryouhi-koujo-checker:v1';
+  var MAX_ROWS = 50;
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { rows: [], income: '', selfMed: '', didEffort: false };
+  var uid = 0;
+  var undoSnap = null;
+  var everOver = false;
+  var lastState = 'empty';
+  var resultVisible = true;
+  var headerVisible = true;
+  var storeWarned = false;
+  var announceTimer = null;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function tpl(id) { return $(id).content.firstElementChild.cloneNode(true); }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function newRow(d) { d = d || {}; return { id: ++uid, name: d.name || '', amount: d.amount || '', reimb: d.reimb || '' }; }
+  function comma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function parseAmt(raw) {
+    var s = String(raw == null ? '' : raw)
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[，,\s　]/g, '').replace(/円$/, '').replace(/[－−]/g, '-').replace(/．/g, '.');
+    if (s === '') return { empty: true, value: null };
+    if (/^-/.test(s)) return { err: 'neg' };
+    if (/^\d+\.\d+$/.test(s)) return { err: 'dec' };
+    if (!/^\d+$/.test(s)) return { err: 'nan' };
+    var v = Number(s);
+    if (v >= 100000000) return { err: 'big' };
+    return { value: v };
+  }
+  var MSG = {
+    nan: '数字以外の文字が入っています。「12000」のように入力してください。',
+    neg: 'マイナスの金額は入力できません。0以上の金額を入力してください。',
+    dec: '円未満は入力できません。整数で入力してください。',
+    big: '1億円以上の金額は入力できません。桁数を確認してください。',
+    payEmpty: '支払額が空欄です。この行の支払額を入力してください。'
+  };
+
+  /* ---------- 明細行 ---------- */
+  function buildRow(row, idx, total) {
+    var n = idx + 1;
+    var li = el('li', 'row');
+    li.dataset.id = row.id;
+    var num = el('span', 'row-num', String(n));
+    num.setAttribute('aria-hidden', 'true');
+    li.appendChild(num);
+
+    var del = el('button', 'btn-del row-del');
+    del.type = 'button';
+    del.id = 'del-' + row.id;
+    del.appendChild(tpl('tpl-x'));
+    var dt = el('span', 'del-text', total === 1 ? '空にする' : '削除');
+    del.appendChild(dt);
+    del.setAttribute('aria-label', total === 1 ? 'この行を空にする' : n + '行目を削除');
+    del.addEventListener('click', function () { deleteRow(row.id); });
+    li.appendChild(del);
+
+    li.appendChild(buildField('name', row, n, '支払先', false, '例：○○クリニック'));
+    var amts = el('div', 'row-amts');
+    amts.appendChild(buildField('pay', row, n, '支払額', true));
+    amts.appendChild(buildField('reimb', row, n, null, true));
+    li.appendChild(amts);
+
+    var diff = el('div', 'row-diff');
+    var dl = el('span', 'lbl', '差引');
+    diff.appendChild(dl);
+    var dv = el('span', 'row-diff-v', '0円');
+    dv.id = 'diff-' + row.id;
+    diff.appendChild(dv);
+    li.appendChild(diff);
+
+    var slipWrap = el('div', 'row-slip');
+    slipWrap.setAttribute('aria-hidden', 'true');
+    var slip = el('div', 'slip blank');
+    slip.id = 'slip-' + row.id;
+    slipWrap.appendChild(slip);
+    li.appendChild(slipWrap);
+
+    var note = el('div', 'row-note');
+    note.id = 'note-' + row.id;
+    note.setAttribute('role', 'status');
+    li.appendChild(note);
+    return li;
+  }
+  function buildField(kind, row, n, labelText, yen, ph) {
+    var f = el('div', 'field row-' + (kind === 'name' ? 'name' : kind));
+    var id = kind + '-' + row.id;
+    var lab = el('label');
+    lab.htmlFor = id;
+    if (kind === 'reimb') {
+      lab.appendChild(el('span', 'lbl-short', '補填額'));
+      lab.appendChild(el('span', 'lbl-short-sub', '（保険金など）'));
+    } else {
+      lab.appendChild(document.createTextNode(labelText));
+    }
+    lab.appendChild(el('span', 'vh', '（' + n + '行目）'));
+    f.appendChild(lab);
+    var wrap = el('div', 'in-wrap');
+    var inp = el('input', 'in' + (yen ? ' yen' : ''));
+    inp.id = id;
+    inp.type = 'text';
+    inp.autocomplete = 'off';
+    if (yen) inp.inputMode = 'numeric';
+    if (ph) inp.placeholder = ph;
+    var key = kind === 'pay' ? 'amount' : kind;
+    inp.value = row[key];
+    inp.addEventListener('input', function () { row[key] = inp.value; onEdit(); });
+    if (yen) inp.addEventListener('blur', function () { tidy(inp, function (v) { row[key] = v; }); });
+    wrap.appendChild(inp);
+    if (yen) { var u = el('span', 'unit', '円'); u.setAttribute('aria-hidden', 'true'); wrap.appendChild(u); }
+    f.appendChild(wrap);
+    return f;
+  }
+  function tidy(inp, set) {
+    var p = parseAmt(inp.value);
+    if (!p.err && !p.empty) {
+      var v = comma(p.value);
+      if (v !== inp.value) { inp.value = v; set(v); save(); }
+    }
+  }
+  function renderRows(focusId) {
+    var ol = $('rows');
+    clear(ol);
+    S.rows.forEach(function (r, i) { ol.appendChild(buildRow(r, i, S.rows.length)); });
+    var full = S.rows.length >= MAX_ROWS;
+    $('add-row').disabled = full;
+    $('limit-msg').hidden = !full;
+    update();
+    if (focusId) { var t = $(focusId); if (t) t.focus(); }
+  }
+  function addRow() {
+    if (S.rows.length >= MAX_ROWS) return;
+    clearUndo();
+    var r = newRow();
+    S.rows.push(r);
+    renderRows('name-' + r.id);
+  }
+  function deleteRow(id) {
+    var idx = -1;
+    S.rows.forEach(function (r, i) { if (r.id === id) idx = i; });
+    if (idx < 0) return;
+    if (S.rows.length === 1) {
+      var r0 = S.rows[0];
+      r0.name = ''; r0.amount = ''; r0.reimb = '';
+      renderRows('name-' + r0.id);
+      return;
+    }
+    undoSnap = JSON.stringify(S);
+    S.rows.splice(idx, 1);
+    var next = S.rows[idx];
+    renderRows(next ? 'del-' + next.id : 'add-row');
+    showUndo($('rows-status'), (idx + 1) + '行目を削除しました。');
+  }
+  function showUndo(box, msg) {
+    clearUndo();
+    box.appendChild(el('span', null, msg));
+    var b = el('button', 'btn-text', '元に戻す');
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      if (!undoSnap) return;
+      var snap = JSON.parse(undoSnap);
+      undoSnap = null;
+      clear(box);
+      applyState(snap);
+      box.appendChild(el('span', null, '元に戻しました。'));
+    });
+    box.appendChild(b);
+  }
+  function clearUndo() { undoSnap = null; clear($('rows-status')); clear($('clear-status')); }
+
+  /* ---------- 状態の読み書き ---------- */
+  function applyState(d) {
+    S.rows = (d.rows && d.rows.length ? d.rows : [{}, {}]).slice(0, MAX_ROWS).map(newRow);
+    S.income = d.income || '';
+    S.selfMed = d.selfMed || '';
+    S.didEffort = !!d.didEffort;
+    $('income').value = S.income;
+    $('selfmed').value = S.selfMed;
+    $('effort').checked = S.didEffort;
+    renderRows();
+  }
+  function today() { var d = new Date(); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+  function save() {
+    try {
+      var data = { rows: S.rows.map(function (r) { return { name: r.name, amount: r.amount, reimb: r.reimb }; }), income: S.income, selfMed: S.selfMed, didEffort: S.didEffort, savedAt: today() };
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+      if (!storeWarned) { storeWarned = true; $('store-fail').hidden = false; }
+    }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      return (d && typeof d === 'object') ? d : null;
+    } catch (e) { return null; }
+  }
+
+  /* ---------- 検証 ---------- */
+  function setErr(inp, msg) {
+    var errId = inp.id + '-err';
+    var old = $(errId);
+    var desc = (inp.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== errId; });
+    if (msg) {
+      inp.setAttribute('aria-invalid', 'true');
+      if (!old) {
+        old = el('p', 'err');
+        old.id = errId;
+        old.appendChild(tpl('tpl-err'));
+        old.appendChild(el('span'));
+        inp.parentNode.parentNode.appendChild(old);
+      }
+      old.lastChild.textContent = msg;
+      desc.push(errId);
+    } else {
+      inp.removeAttribute('aria-invalid');
+      if (old) old.parentNode.removeChild(old);
+    }
+    if (desc.length) inp.setAttribute('aria-describedby', desc.join(' '));
+    else inp.removeAttribute('aria-describedby');
+  }
+  function validate() {
+    var errors = [];
+    var rows = [];
+    var anyAmount = false;
+    S.rows.forEach(function (r, i) {
+      var pa = parseAmt(r.amount), pr = parseAmt(r.reimb);
+      var payMsg = pa.err ? MSG[pa.err] : null;
+      var reMsg = pr.err ? MSG[pr.err] : null;
+      if (!payMsg && !reMsg && pa.empty && !pr.empty) payMsg = MSG.payEmpty;
+      var payEl = $('pay-' + r.id), reEl = $('reimb-' + r.id);
+      if (payEl) setErr(payEl, payMsg);
+      if (reEl) setErr(reEl, reMsg);
+      if (payMsg) errors.push({ id: 'pay-' + r.id, text: (i + 1) + '行目の支払額：' + payMsg });
+      if (reMsg) errors.push({ id: 'reimb-' + r.id, text: (i + 1) + '行目の補填額：' + reMsg });
+      if (!pa.empty || !pr.empty) anyAmount = true;
+      rows.push({ id: r.id, name: r.name, amount: pa.value || 0, reimb: pr.value || 0, ok: !pa.err && !pr.err, payEmpty: !!pa.empty });
+    });
+    var pi = parseAmt(S.income), ps = parseAmt(S.selfMed);
+    setErr($('income'), pi.err ? MSG[pi.err] : null);
+    setErr($('selfmed'), ps.err ? MSG[ps.err] : null);
+    if (pi.err) errors.push({ id: 'income', text: '総所得金額等：' + MSG[pi.err] });
+    if (ps.err) errors.push({ id: 'selfmed', text: '対象医薬品の購入額：' + MSG[ps.err] });
+    return {
+      errors: errors,
+      rows: rows,
+      anyAmount: anyAmount,
+      input: {
+        rows: rows.map(function (r) { return { name: r.name, amount: r.amount, reimb: r.reimb }; }),
+        income: pi.err || pi.empty ? null : pi.value,
+        selfMed: ps.err || ps.empty ? null : ps.value,
+        didEffort: S.didEffort
+      }
+    };
+  }
+
+  /* ---------- 行ごとの表示 ---------- */
+  function updateRowViews(v) {
+    v.rows.forEach(function (r) {
+      var dv = $('diff-' + r.id), slip = $('slip-' + r.id), note = $('note-' + r.id);
+      if (!dv) return;
+      if (!r.ok) { dv.textContent = '—'; }
+      else { dv.textContent = fmtYen(r.amount - Math.min(r.reimb, r.amount)); }
+      clear(slip);
+      if (!r.ok || r.amount <= 0) {
+        slip.className = 'slip blank';
+      } else {
+        slip.className = 'slip';
+        if (r.reimb > 0) {
+          var h = el('span', 'hole' + (r.reimb >= r.amount ? ' full' : ''));
+          var w = Math.min(r.reimb, r.amount) / r.amount * 100;
+          /* 全額補填の穴は左端に紙を少し残し、空行（破線だけの紙）と見分けられるようにする */
+          h.style.width = r.reimb >= r.amount ? 'calc(100% - 4px)' : 'max(10px, calc(' + w.toFixed(2) + '% - 4px))';
+          slip.appendChild(h);
+        }
+      }
+      var capped = r.ok && !r.payEmpty && r.reimb > r.amount;
+      var cur = note.getAttribute('data-cap') || '';
+      var want = capped ? String(r.reimb - r.amount) : '';
+      if (cur !== want) {
+        clear(note);
+        note.setAttribute('data-cap', want);
+        if (capped) {
+          var p = el('p', 'note-cap');
+          p.appendChild(tpl('tpl-info'));
+          p.appendChild(el('span', null, '補填額が支払額を' + fmtYen(r.reimb - r.amount) + '上回っています。補填額はこの行の支払額までしか差し引かれず、上回った分はほかの行から引きません。'));
+          note.appendChild(p);
+        }
+      }
+    });
+  }
+
+  /* ---------- 結果 ---------- */
+  function setStateIcon(name) { var b = $('st-ico'); clear(b); b.appendChild(tpl('st-' + name)); }
+  function scaleOf(X) {
+    if (X <= 600000) return function (v) { return Math.max(0, Math.min(100, v / X * 100)); };
+    return function (v) { return v <= 600000 ? v / 600000 * 85 : 85 + Math.min(1, (v - 600000) / (X - 600000)) * 15; };
+  }
+  function place(node, l, w) { node.style.left = l.toFixed(3) + '%'; if (w !== undefined) node.style.width = 'calc(' + Math.max(0, w).toFixed(3) + '% - 2px)'; }
+  function amtNode(label, value, small) {
+    var box = el('span', 'amt-in');
+    if (label) box.appendChild(el('span', 'amt-lbl', label));
+    if (small) { box.appendChild(el('span', 'amt-small', fmtYen(value))); return box; }
+    var a = el('span', 'amt');
+    a.appendChild(el('span', 'num', comma(value)));
+    a.appendChild(el('span', 'yen', '円'));
+    box.appendChild(a);
+    return box;
+  }
+  function cutLabel(row, pos, children) {
+    var c = el('span', 'cut-label');
+    children.forEach(function (ch) { c.appendChild(typeof ch === 'string' ? document.createTextNode(ch) : ch); });
+    c.style.left = pos + '%';
+    if (pos < 12) c.classList.add('to-right');
+    else if (pos > 80) c.classList.add('to-left');
+    row.appendChild(c);
+  }
+  /* 枠の中に入らない金額は、枠の下へ出して短い線でつなぐ */
+  function fitAmount(frame, amt, outBox, tapeEl, extra) {
+    frame.appendChild(amt);
+    var fw = frame.getBoundingClientRect().width;
+    var aw = amt.scrollWidth;
+    var fh = frame.getBoundingClientRect().height;
+    var ah = amt.scrollHeight;
+    if (fw >= aw + 24 && fh >= ah + 2) { if (extra) { outBox.appendChild(extra); outBox.hidden = false; } return; }
+    frame.removeChild(amt);
+    var tw = tapeEl.getBoundingClientRect().width;
+    var fl = Math.max(0, frame.getBoundingClientRect().left - tapeEl.getBoundingClientRect().left);
+    /* 線は枠の左端から少し内側に立て、切り取り線と重ねない */
+    var tx = Math.min(tw - 1, fl + Math.min(fw / 2, 8));
+    var tick = el('span', 'tick');
+    outBox.appendChild(tick);
+    outBox.appendChild(amt);
+    if (extra) amt.appendChild(extra);
+    outBox.hidden = false;
+    var w = amt.getBoundingClientRect().width;
+    var bl = Math.max(0, Math.min(tx, tw - w));
+    amt.style.marginLeft = bl + 'px';
+    if (bl < tx - 1) {
+      /* 金額を右端から押し戻した時は、L字で金額の左端までつなぐ */
+      tick.classList.add('bend');
+      tick.style.left = bl + 'px';
+      tick.style.width = (tx - bl) + 'px';
+    } else {
+      tick.style.left = tx + 'px';
+    }
+  }
+  function pill(text) { var p = el('span', 'pill'); p.appendChild(tpl('tpl-check')); p.appendChild(el('span', null, text)); return p; }
+
+  function drawFigure(state, r, inp, rowsV) {
+    var fig = $('figure');
+    clear(fig);
+    var N = r ? r.netMedical : 0;
+    var K = r ? r.threshold : 100000;
+    var M = r ? inp.selfMed : null;
+    var X = Math.max(150000, N * 1.06, (M || 0) * 1.06);
+    var x = scaleOf(X);
+    var blank = state === 'empty' || state === 'error';
+    /* セルフ優位の時は、大きく刷る金額を勝った2本目へ移し、声を1か所に保つ */
+    var selfMain = state === 'self';
+
+    /* 1本目：医療費控除 */
+    var blk = el('div', 'tape-block');
+    var head = el('div', 'tape-head');
+    head.appendChild(el('span', 'tape-title', '医療費控除'));
+    if (!blank) head.appendChild(el('span', 'tape-sub', '差引額 ' + fmtYen(N)));
+    if (!blank && r.comparison === 'medical') head.appendChild(pill('大きい方'));
+    blk.appendChild(head);
+    var cr = el('div', 'cut-row');
+    cutLabel(cr, x(K), [tpl('tpl-scissors'), '足切り ' + fmtYen(K)]);
+    blk.appendChild(cr);
+    var tape = el('div', 'tape');
+    blk.appendChild(tape);
+    var axis = el('div', 'axis');
+    axis.appendChild(el('span', null, '0'));
+    if (X > 600000 && !blank) { var en = el('span', 'a-end', '実際は' + fmtYen(Math.max(N, M || 0))); axis.appendChild(en); }
+    blk.appendChild(axis);
+    /* 目盛りはテープの直下に置き、外に出す金額は線で目盛りをまたいでつなぐ */
+    var out = el('div', 'amt-out under-axis');
+    out.hidden = true;
+    blk.appendChild(out);
+    fig.appendChild(blk);
+
+    if (blank) {
+      tape.appendChild(el('span', 't-empty'));
+    } else {
+      var s = 0, many = 0;
+      var tw = tape.getBoundingClientRect().width || 300;
+      rowsV.forEach(function (rv, i) {
+        var n = rv.amount - Math.min(rv.reimb, rv.amount);
+        if (n <= 0) return;
+        var e = s + n;
+        if (s < K) {
+          var ge = Math.min(e, K);
+          var pc = el('span', 't-piece');
+          place(pc, x(s), x(ge) - x(s));
+          if ((x(ge) - x(s)) / 100 * tw >= 24) pc.textContent = String(i + 1);
+          tape.appendChild(pc);
+          many++;
+        }
+        s = e;
+      });
+      var big = null;
+      if (N < K) {
+        var gap = el('span', 't-gap');
+        gap.style.left = x(N).toFixed(3) + '%';
+        gap.style.width = (x(K) - x(N)).toFixed(3) + '%';
+        tape.appendChild(gap);
+        big = { frame: gap, node: amtNode('足切りまで、あと', K - N, selfMain) };
+      } else if (N === K) {
+        var ex = el('span', 't-exact');
+        ex.style.left = 'min(calc(' + x(K).toFixed(3) + '% + 4px), calc(100% - 64px))';
+        tape.appendChild(ex);
+        var after = el('span', 'after', '対象になる医療費なら、ここから先に払った分が控除の対象になります。');
+        big = { frame: ex, node: amtNode(selfMain ? '医療費控除の目安' : '控除額の目安', 0, selfMain), extra: after };
+      } else {
+        var stub = el('span', 't-stub');
+        stub.style.left = x(K).toFixed(3) + '%';
+        stub.style.width = 'max(6px, calc(' + (x(N) - x(K)).toFixed(3) + '% - 4px))';
+        stub.appendChild(tpl('tpl-zig'));
+        tape.appendChild(stub);
+        if (!everOver) {
+          everOver = true;
+          stub.getBoundingClientRect();
+          requestAnimationFrame(function () { stub.classList.add('cut'); });
+        } else {
+          stub.classList.add('cut');
+        }
+        big = { frame: stub, node: amtNode(selfMain ? '医療費控除の目安' : '控除額の目安', r.deduction, selfMain) };
+      }
+      if (X > 600000) { var br = el('span', 't-break'); br.style.left = '85%'; br.appendChild(tpl('tpl-break')); tape.appendChild(br); }
+      var cl = el('span', 't-cut'); cl.style.left = x(K).toFixed(3) + '%'; tape.appendChild(cl);
+      fitAmount(big.frame, big.node, out, tape, big.extra);
+    }
+    if (blank) { var c0 = el('span', 't-cut'); c0.style.left = x(K).toFixed(3) + '%'; tape.appendChild(c0); }
+
+    /* 2本目：セルフメディケーション税制 */
+    if (!blank && M !== null) {
+      var b2 = el('div', 'tape-block');
+      var h2 = el('div', 'tape-head');
+      h2.appendChild(el('span', 'tape-title', 'セルフメディケーション税制'));
+      h2.appendChild(el('span', 'tape-sub', '購入額 ' + fmtYen(M)));
+      var cond = !inp.didEffort && r.selfDeduction > 0;
+      if (r.comparison === 'self') h2.appendChild(pill('大きい方'));
+      if (cond) h2.appendChild(el('span', 'tag', '条件付き'));
+      b2.appendChild(h2);
+      var cr2 = el('div', 'cut-row');
+      /* 12,000円は切り取り線の上に書き、外に出す金額の線と重ねない */
+      cutLabel(cr2, x(12000), ['12,000円']);
+      cutLabel(cr2, x(100000), ['上限']);
+      b2.appendChild(cr2);
+      var t2 = el('div', 'tape self' + (selfMain ? ' main' : ''));
+      b2.appendChild(t2);
+      var out2 = el('div', 'amt-out');
+      out2.hidden = true;
+      b2.appendChild(out2);
+      fig.appendChild(b2);
+      if (M === 0) {
+        t2.appendChild(el('span', 't-empty'));
+      } else {
+        var trk = el('span', 't-track'); trk.style.width = x(100000).toFixed(3) + '%'; t2.appendChild(trk);
+        var g1 = el('span', 't-piece'); place(g1, 0, x(Math.min(M, 12000))); t2.appendChild(g1);
+        if (M < 12000) {
+          var gp = el('span', 't-gap');
+          gp.style.left = x(M).toFixed(3) + '%';
+          gp.style.width = (x(12000) - x(M)).toFixed(3) + '%';
+          t2.appendChild(gp);
+        } else if (M > 12000) {
+          var st = el('span', 't-stub self cut' + (cond ? ' cond' : ''));
+          st.style.left = x(12000).toFixed(3) + '%';
+          st.style.width = 'max(6px, calc(' + (x(Math.min(M, 100000)) - x(12000)).toFixed(3) + '% - 4px))';
+          st.appendChild(tpl('tpl-zig'));
+          t2.appendChild(st);
+          if (M > 100000) { var ov = el('span', 't-over'); ov.style.left = 'calc(' + x(100000).toFixed(3) + '% + 4px)'; ov.style.width = 'calc(' + (x(M) - x(100000)).toFixed(3) + '% - 4px)'; t2.appendChild(ov); }
+          fitAmount(st, amtNode('セルフメディケーションの目安', r.selfDeduction, !selfMain), out2, t2);
+        }
+        var c2 = el('span', 't-cut'); c2.style.left = x(12000).toFixed(3) + '%'; t2.appendChild(c2);
+        var wall = el('span', 't-wall'); wall.style.left = x(100000).toFixed(3) + '%'; t2.appendChild(wall);
+      }
+    }
+
+    /* 図の読み上げ */
+    var said;
+    if (blank) said = '足切り' + fmtYen(K) + '。まだ金額が入力されていません。';
+    else {
+      said = '足切り' + fmtYen(K) + '。差引額' + fmtYen(N) + '。';
+      if (N < K) said += '足切りまであと' + fmtYen(K - N) + '。';
+      else if (N === K) said += '足切りと同じ額で、控除額の目安は0円。';
+      else said += '控除額の目安は' + fmtYen(r.deduction) + '。';
+      if (M !== null) said += 'セルフメディケーションの目安は' + fmtYen(r.selfDeduction) + (!inp.didEffort && r.selfDeduction > 0 ? '（一定の取組が条件）' : '') + '。';
+    }
+    fig.setAttribute('aria-label', said);
+  }
+
+  function dlRow(dl, label, value, note) {
+    var d = el('div');
+    var t = el('dt');
+    /* 配列で渡した見出しは語句ごとにまとめ、語の途中で折り返さない */
+    if (Array.isArray(label)) label.forEach(function (s) { t.appendChild(el('span', 'nb', s)); });
+    else t.textContent = label;
+    d.appendChild(t);
+    d.appendChild(el('dd', null, value));
+    if (note) d.appendChild(el('p', 'bd-note', note));
+    dl.appendChild(d);
+  }
+
+  function renderResult(state, r, inp, v) {
+    var name = $('st-name'), desc = $('st-desc'), sum = $('err-sum');
+    clear(sum);
+    setStateIcon(state === 'error' ? 'error' : state);
+    var bd = $('breakdown'), cmp = $('compare');
+    clear(bd); clear(cmp);
+    bd.hidden = true; cmp.hidden = true;
+    var cond = r && !inp.didEffort && r.selfDeduction > 0;
+
+    if (state === 'error') {
+      name.textContent = '入力を確認してください';
+      desc.textContent = '次の入力を直すと結果が出ます。';
+      var p = el('p', 'err');
+      p.appendChild(tpl('tpl-err'));
+      p.appendChild(el('span', null, v.errors.length + '件の入力に問題があります。'));
+      sum.appendChild(p);
+      var ul = el('ul');
+      v.errors.forEach(function (e) {
+        var li = el('li');
+        var a = el('a', null, e.text);
+        a.href = '#' + e.id;
+        a.addEventListener('click', function (ev) { ev.preventDefault(); var t = $(e.id); if (t) t.focus(); });
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      sum.appendChild(ul);
+    } else if (state === 'empty') {
+      name.textContent = '';
+      desc.textContent = '領収書の金額を入れると、足切りまでの残りが出ます。';
+    } else {
+      var N = r.netMedical, K = r.threshold;
+      if (state === 'self') {
+        name.textContent = 'セルフメディケーションの方が大きい見込みです' + (cond ? '（条件付き）' : '');
+        desc.textContent = (cond ? '一定の取組を行っている場合、' : '') + '目安では、セルフメディケーション税制の方が' + fmtYen(r.comparisonDiff) + '大きくなります。';
+      } else if (state === 'over') {
+        name.textContent = '控除の対象になる見込みです';
+        desc.textContent = '足切りを' + fmtYen(N - K) + '超えています。' + (N - K > 2000000 ? '控除額の目安は上限の2,000,000円です。' : 'この分が控除額の目安です。');
+      } else if (state === 'exact') {
+        name.textContent = '足切りと同じ額です';
+        desc.textContent = '今の控除額の目安は0円です。足切りを超えた分から対象になるので、対象になる医療費なら、ここからあと1円以上払うとその分が控除の対象になります。';
+      } else {
+        name.textContent = '足切りの手前です';
+        desc.textContent = 'あと' + fmtYen(r.remainingToThreshold) + 'で足切りに届きます。対象になる医療費なら、届いた後に超えた分が控除の対象になります。';
+      }
+      /* 内訳 */
+      bd.hidden = false;
+      dlRow(bd, '支払額の合計', fmtYen(r.totalPaid));
+      dlRow(bd, '補填で差し引いた額', fmtYen(r.totalReimbEffective), r.cappedRows ? '支払額を超えた補填は、その行の支払額までしか差し引いていません（' + r.cappedRows + '行）。' : null);
+      dlRow(bd, '差引額', fmtYen(N));
+      var bn = r.thresholdBasis === 'default100k' ? '総所得金額等が未入力のため、足切り10万円で計算しています。総所得金額等が200万円未満の場合は、その5%が足切りになります。'
+        : r.thresholdBasis === 'income5pct' ? '総所得金額等が200万円未満のため、その5%で計算しています（円未満の扱いは目安です。境界付近の金額は国税庁 No.1120 で確認してください）。'
+        : '総所得金額等が200万円以上のため、10万円で計算しています。';
+      dlRow(bd, '足切り', fmtYen(K), bn);
+      dlRow(bd, '医療費控除の目安', fmtYen(r.deduction), N - K > 2000000 ? '上限の200万円で止めています。' : null);
+      if (r.selfDeduction !== null) {
+        dlRow(bd, ['セルフメディケーション', '税制の目安'], fmtYen(r.selfDeduction),
+          r.selfRemaining > 0 ? '12,000円まで、あと' + fmtYen(r.selfRemaining) + 'です。'
+          : (inp.selfMed > 100000 ? '上限の88,000円で止めています。' : (cond ? '一定の取組を行っていることが条件です。' : null)));
+        /* 比べ方 */
+        cmp.hidden = false;
+        var line = el('div', 'lead-line');
+        var t;
+        if (r.comparison === 'medical') { line.appendChild(pill('大きい方')); t = '医療費控除：目安では、医療費控除の方が' + fmtYen(r.comparisonDiff) + '大きくなります。'; }
+        else if (r.comparison === 'self') { line.appendChild(pill('大きい方')); t = 'セルフメディケーション税制：' + (cond ? '一定の取組を行っている場合、' : '') + '目安では、セルフメディケーション税制の方が' + fmtYen(r.comparisonDiff) + '大きくなります。'; }
+        else if (r.comparison === 'tie') t = '目安では同じ額です（どちらも' + fmtYen(r.deduction) + '）。';
+        else t = '目安では、どちらも0円です。';
+        line.appendChild(el('p', null, t));
+        cmp.appendChild(line);
+        cmp.appendChild(el('p', null, '2つの制度は、どちらか一方のみ選べます（併用不可）。両方は使えず、申告した後の変更はできません。'));
+        if (cond) cmp.appendChild(el('p', null, 'セルフメディケーション税制は、申告する人がその年に一定の取組（健康診断や予防接種など）を行っていることが条件です。取組をしていない場合は、医療費控除の目安だけを見てください。'));
+      }
+    }
+    drawFigure(state, r, inp, v ? v.rows : []);
+  }
+
+  function announce(text) {
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(function () { $('announcer').textContent = text; }, 500);
+  }
+
+  function renderMini(state, r) {
+    var mini = $('mini');
+    var show = state !== 'empty' && state !== 'error' && !resultVisible && !headerVisible;
+    mini.hidden = !show;
+    if (!r || state === 'empty' || state === 'error') return;
+    var X = Math.max(150000, r.netMedical * 1.06);
+    var x = scaleOf(X);
+    $('mini-fill').style.width = Math.min(x(r.netMedical), x(r.threshold)) + '%';
+    var ov = $('mini-over');
+    if (r.netMedical > r.threshold) { ov.style.left = x(r.threshold) + '%'; ov.style.width = (x(r.netMedical) - x(r.threshold)) + '%'; }
+    else ov.style.width = '0';
+    $('mini-cut').style.left = x(r.threshold) + '%';
+    $('mini-text').textContent = state === 'self' ? 'セルフ目安 ' + fmtYen(r.selfDeduction) : (r.isOverThreshold ? '目安 ' + fmtYen(r.deduction) : (r.remainingToThreshold > 0 ? 'あと' + fmtYen(r.remainingToThreshold) : '目安 0円'));
+  }
+
+  var cur = { state: 'empty', r: null };
+  function update() {
+    var v = validate();
+    updateRowViews(v);
+    var state, r = null;
+    if (v.errors.length) {
+      state = 'error';
+    } else {
+      r = calcIryouhi(v.input);
+      var noInput = !v.anyAmount && v.input.selfMed === null;
+      if (noInput || (r.threshold === 0 && r.netMedical === 0 && v.input.selfMed === null)) state = 'empty';
+      else if (v.input.selfMed !== null && r.selfDeduction > r.deduction) state = 'self';
+      else if (r.netMedical > r.threshold) state = 'over';
+      else if (r.netMedical === r.threshold && r.netMedical > 0) state = 'exact';
+      else state = 'below';
+      $('sum-paid').textContent = fmtYen(r.totalPaid);
+      $('sum-reimb').textContent = fmtYen(r.totalReimbEffective);
+      $('sum-net').textContent = fmtYen(r.netMedical);
+    }
+    $('income-hint').textContent = v.input.income === null
+      ? '未入力のため足切り10万円で計算しています。総所得金額等が200万円未満の場合は、その5%が足切りになります。何が含まれるかは国税庁 No.1120 で確認してください。'
+      : '200万円未満の時は、その5%が足切りになります。200万円以上の時は10万円です。何が含まれるかは国税庁 No.1120 で確認してください。';
+    cur = { state: state, r: r, inp: v.input };
+    lastState = state;
+    renderResult(state, r, v.input, v);
+    renderMini(state, r);
+    renderChecklist(state, r, v.input);
+    announce(state === 'error' ? '入力を確認してください。' : ($('st-name').textContent + ' ' + $('st-desc').textContent));
+  }
+  function onEdit() {
+    clearUndo();
+    update();
+    save();
+  }
+
+  /* ---------- チェックリスト ---------- */
+  function renderChecklist(state, r, inp) {
+    var pre = $('ck-text'), btn = $('ck-copy');
+    $('ck-status').textContent = '';
+    if (state === 'empty' || state === 'error') {
+      pre.textContent = '結果が出ると、チェックリストを作れます。';
+      btn.disabled = true;
+      return;
+    }
+    var withDate = { rows: inp.rows, income: inp.income, selfMed: inp.selfMed, didEffort: inp.didEffort, date: today() };
+    pre.textContent = buildChecklist(withDate, r);
+    btn.disabled = false;
+  }
+  function selectText(node) {
+    var sel = window.getSelection();
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  function copyChecklist() {
+    var pre = $('ck-text'), st = $('ck-status');
+    var text = pre.textContent;
+    var fail = function () {
+      selectText(pre);
+      st.textContent = 'コピーできませんでした。選択した文章を、長押しかCtrl＋C（Macは⌘＋C）でコピーしてください。';
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { st.textContent = 'チェックリストをコピーしました。'; }, fail);
+      } else fail();
+    } catch (e) { fail(); }
+  }
+
+  /* ---------- 起動 ---------- */
+  $('add-row').addEventListener('click', addRow);
+  $('ck-copy').addEventListener('click', copyChecklist);
+  $('income').addEventListener('input', function () { S.income = this.value; onEdit(); });
+  $('selfmed').addEventListener('input', function () { S.selfMed = this.value; onEdit(); });
+  $('income').addEventListener('blur', function () { tidy(this, function (v) { S.income = v; }); });
+  $('selfmed').addEventListener('blur', function () { tidy(this, function (v) { S.selfMed = v; }); });
+  $('effort').addEventListener('change', function () { S.didEffort = this.checked; onEdit(); });
+  $('clear-all').addEventListener('click', function () {
+    var snap = JSON.stringify(S);
+    try { localStorage.removeItem(KEY); } catch (e) { /* 保存できない環境 */ }
+    everOver = false;
+    applyState({});
+    $('saved-at').hidden = true;
+    undoSnap = snap;
+    var box = $('clear-status');
+    clear(box);
+    box.appendChild(el('span', null, '入力と保存した内容を消しました。'));
+    var b = el('button', 'btn-text', '元に戻す');
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      if (!undoSnap) return;
+      var s = JSON.parse(undoSnap);
+      undoSnap = null;
+      clear(box);
+      applyState(s);
+      save();
+      box.appendChild(el('span', null, '元に戻しました。'));
+    });
+    box.appendChild(b);
+  });
+  $('mini-go').addEventListener('click', function () {
+    var h = $('h-result');
+    h.scrollIntoView();
+    h.focus();
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      resultVisible = es[0].isIntersecting;
+      renderMini(cur.state, cur.r);
+    }).observe($('result-card'));
+    /* ヘッダーが見えている間は出さず、「無料ツール集」のリンクを隠さない */
+    new IntersectionObserver(function (es) {
+      headerVisible = es[0].isIntersecting;
+      renderMini(cur.state, cur.r);
+    }).observe(document.querySelector('header.site'));
+  }
+  var rt = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { if (cur.state !== 'error') renderResult(cur.state, cur.r, cur.inp, validate()); }, 150);
+  });
+
+  var saved = load();
+  if (saved) {
+    applyState(saved);
+    if (saved.savedAt) { var sa = $('saved-at'); sa.textContent = '前回の保存：' + saved.savedAt; sa.hidden = false; }
+  } else {
+    applyState({});
+  }
+  try { localStorage.setItem(KEY + ':probe', '1'); localStorage.removeItem(KEY + ':probe'); }
+  catch (e) { storeWarned = true; $('store-fail').hidden = false; }
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
