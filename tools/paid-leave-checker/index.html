@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有給休暇 あと何日？付与・5日義務チェッカー｜入社日から付与日数と期限を計算</title>
+<meta name="description" content="入社日と週の勤務日数から、有給休暇の付与日と付与日数、年5日の取得義務の残りと期限、残日数の目安を計算します。パート・アルバイトの比例付与にも対応。無料、登録不要です。">
+<link rel="canonical" href="https://fairblue.github.io/tools/paid-leave-checker/">
+<meta property="og:title" content="有給休暇 あと何日？付与・5日義務チェッカー">
+<meta property="og:description" content="入社日と働き方から、有給休暇の付与日数と年5日の取得期限を計算します。パート・アルバイトにも対応。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fairblue.github.io/tools/paid-leave-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/paid-leave-checker/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  --p-canvas: #ffffff;
+  --p-canvas-soft: #f6f9fc;
+  --p-cream: #f5e9d4;
+  --p-dark: #1c1e54;
+  --p-on-dark: #ffffff;
+  --p-on-dark-line: #b9b9f9;
+  --p-ink: #0d253d;
+  --p-ink-secondary: #273951;
+  --p-ink-mute: #61718a;
+  --p-hairline: #e3e8ee;
+  --p-accent: #533afd;
+  --p-accent-press: #2e2b8c;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ol, ul, dl, dd, fieldset, legend { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 3px solid var(--p-accent); outline-offset: 2px; }
+
+.band { padding: 64px 16px; }
+.inner { max-width: 720px; margin: 0 auto; }
+.soft { background: var(--p-canvas-soft); }
+.cream { background: var(--p-cream); }
+.dark { background: var(--p-dark); color: var(--p-on-dark); }
+.dark :focus-visible { outline-color: var(--p-on-dark); }
+h2[tabindex="-1"]:focus { outline: none; }
+
+h1 { font-size: 26px; font-weight: 300; line-height: 1.12; letter-spacing: -0.26px; }
+h2 { font-size: 22px; font-weight: 300; line-height: 1.3; letter-spacing: -0.22px; }
+h3 { font-size: 16px; font-weight: 400; line-height: 1.4; }
+h2 + * { margin-top: 16px; }
+.sub-title { margin-top: 32px; }
+.sub-title + * { margin-top: 12px; }
+.text + .text { margin-top: 12px; }
+.note { font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--p-ink-mute); }
+.dark .note { color: var(--p-on-dark); }
+.cream .note { color: var(--p-ink-secondary); }
+
+.hero h1 + p { margin-top: 16px; }
+.hero .note { margin-top: 8px; }
+
+.fields { display: grid; gap: 32px; }
+.label, legend { display: block; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.field .note { margin-top: 4px; }
+.control { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.control input { flex: 1 1 auto; min-width: 0; max-width: 280px; }
+.control span { flex: none; white-space: nowrap; }
+input[type="date"], input[type="number"] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  background: var(--p-canvas);
+  border: 1px solid var(--p-ink-mute);
+  border-radius: 6px;
+}
+input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
+.control input:focus-visible { border-color: var(--p-accent); }
+.control input[aria-invalid="true"] { border: 2px solid var(--p-ink); padding: 7px 11px; }
+.control input:disabled { background: var(--p-canvas-soft); color: var(--p-ink-mute); }
+.error { margin-top: 8px; font-weight: 400; }
+.error:empty { display: none; }
+
+.pills { display: grid; gap: 8px; margin-top: 8px; max-width: 480px; }
+.pills.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pills.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pill { position: relative; display: block; min-height: 48px; }
+.pill input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pill span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--p-ink-mute);
+  border-radius: 9999px;
+  background: var(--p-canvas);
+  line-height: 1;
+  white-space: nowrap;
+}
+.pill input:active + span { border-color: var(--p-accent-press); }
+.pill input:checked + span { background: var(--p-dark); border-color: var(--p-dark); color: var(--p-on-dark); font-weight: 400; }
+.pill input:focus-visible + span { outline: 3px solid var(--p-accent); outline-offset: 2px; }
+.pill input:disabled + span { background: var(--p-canvas-soft); color: var(--p-ink-mute); border-color: var(--p-ink-mute); }
+fieldset.invalid .pill span { border: 2px solid var(--p-ink); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 24px;
+  border: 1px solid var(--p-accent);
+  border-radius: 9999px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary { width: 100%; background: var(--p-accent); color: var(--p-on-dark); }
+.primary:active { background: var(--p-accent-press); border-color: var(--p-accent-press); }
+.secondary { background: var(--p-canvas); color: var(--p-accent); }
+.secondary:active { color: var(--p-accent-press); border-color: var(--p-accent-press); }
+.btn:disabled { background: var(--p-canvas-soft); color: var(--p-ink-mute); border-color: var(--p-ink-mute); cursor: not-allowed; }
+
+.result-lead { font-size: 16px; }
+.result-big { margin-top: 8px; font-size: 48px; font-weight: 300; line-height: 1.15; letter-spacing: -0.96px; }
+.result-big small { font-size: 22px; font-weight: 300; letter-spacing: -0.22px; margin: 0 4px; }
+.result-empty { font-size: 22px; line-height: 1.4; }
+.stamps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 480px; margin-top: 24px; }
+.stamp { position: relative; height: 56px; border: 1px solid var(--p-on-dark-line); border-radius: 4px; overflow: hidden; }
+.fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--p-on-dark); transform-origin: left center; }
+.fill.full { width: 100%; }
+.fill.half { width: 50%; }
+.stamp b { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; color: var(--p-dark); font-size: 16px; font-weight: 400; }
+.play .fill { animation: punch 180ms ease-out both; }
+.play .stamp:nth-child(2) .fill { animation-delay: 120ms; }
+.play .stamp:nth-child(3) .fill { animation-delay: 240ms; }
+.play .stamp:nth-child(4) .fill { animation-delay: 360ms; }
+.play .stamp:nth-child(5) .fill { animation-delay: 480ms; }
+@keyframes punch { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.result-lines { margin-top: 24px; }
+.result-lines p + p { margin-top: 8px; }
+.result-lines .boxed { border: 2px solid var(--p-on-dark); border-radius: 8px; padding: 12px 16px; font-weight: 400; }
+.result-note { margin-top: 24px; }
+
+.strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+.month { min-height: 56px; padding: 6px 2px; border: 1px solid var(--p-ink-mute); border-radius: 4px; text-align: center; font-size: 13px; font-weight: 400; line-height: 1.4; }
+.month.past { background: var(--p-hairline); border-color: var(--p-hairline); }
+.month.now { border: 2px solid var(--p-ink); padding: 5px 1px; }
+.month span { display: block; white-space: nowrap; }
+.month .day { letter-spacing: -0.39px; }
+.strip + .note { margin-top: 8px; }
+
+table { width: 100%; border-collapse: collapse; }
+.breakdown th, .breakdown td { padding: 12px 0; border-bottom: 1px solid var(--p-hairline); text-align: left; vertical-align: top; }
+.breakdown tr:first-child th, .breakdown tr:first-child td { border-top: 1px solid var(--p-hairline); }
+.breakdown th { width: 42%; padding-right: 12px; font-size: 14px; font-weight: 400; }
+.breakdown td { font-size: 14px; }
+.breakdown td span { display: block; }
+.notes { margin-top: 16px; }
+.notes li + li { margin-top: 8px; }
+
+.law { table-layout: fixed; }
+.law caption { caption-side: bottom; padding-top: 8px; text-align: left; }
+.law th, .law td { padding: 8px 2px; border-bottom: 1px solid var(--p-hairline); font-size: 13px; text-align: right; }
+.law th { font-weight: 400; }
+.law th:first-child { width: 30%; text-align: left; }
+
+.plan-label { display: block; font-weight: 400; }
+textarea {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 300px;
+  margin-top: 8px;
+  padding: 12px;
+  background: var(--p-canvas);
+  border: 1px solid var(--p-ink-mute);
+  border-radius: 6px;
+  line-height: 1.5;
+  resize: none;
+}
+textarea:focus-visible { border-color: var(--p-accent); }
+textarea:disabled { background: var(--p-canvas-soft); color: var(--p-ink-mute); opacity: 1; -webkit-text-fill-color: var(--p-ink-mute); }
+.plan-action { margin-top: 16px; }
+.status { min-height: 24px; margin-top: 8px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; color: var(--p-accent); font-weight: 400; text-underline-offset: 3px; }
+.link:active { color: var(--p-accent-press); }
+.price { margin-top: 8px; }
+.cream .btn { margin-top: 16px; }
+.cream .note { margin-top: 12px; }
+footer.band { padding-top: 32px; padding-bottom: 32px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 640px) {
+  .band { padding-left: 24px; padding-right: 24px; }
+  h1 { font-size: 32px; line-height: 1.1; letter-spacing: -0.64px; }
+  .result-big { font-size: 56px; line-height: 1.03; letter-spacing: -1.4px; }
+  .primary { width: auto; }
+  .strip { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .law th, .law td { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="band soft hero">
+  <div class="inner">
+    <h1>有給休暇 あと何日？</h1>
+    <p>入社日と働き方から、付与日数と年5日の取得期限を計算します。</p>
+    <p class="note">入力した勤務情報は、このブラウザ内で計算・保存し、外部に送信しません。</p>
+  </div>
+</header>
+
+<main>
+<section class="band" aria-labelledby="input-title">
+  <div class="inner">
+    <h2 id="input-title">働き方を入力する</h2>
+    <form id="form" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label class="label" for="hireDate">入社日</label>
+          <p class="note" id="hireDate-note">例：2023年4月1日</p>
+          <div class="control"><input type="date" id="hireDate" autocomplete="off" aria-describedby="hireDate-note hireDate-error"></div>
+          <p class="error" id="hireDate-error" role="alert"></p>
+        </div>
+
+        <fieldset class="field" id="weeklyDays-set" aria-describedby="weeklyDays-note weeklyDays-error">
+          <legend>週の所定労働日数（日）</legend>
+          <p class="note" id="weeklyDays-note">直近の付与日時点の契約で選んでください。</p>
+          <div class="pills five">
+            <label class="pill"><input type="radio" name="weeklyDays" value="1"><span>1</span></label>
+            <label class="pill"><input type="radio" name="weeklyDays" value="2"><span>2</span></label>
+            <label class="pill"><input type="radio" name="weeklyDays" value="3"><span>3</span></label>
+            <label class="pill"><input type="radio" name="weeklyDays" value="4"><span>4</span></label>
+            <label class="pill"><input type="radio" name="weeklyDays" value="5"><span>5以上</span></label>
+          </div>
+          <p class="error" id="weeklyDays-error" role="alert"></p>
+        </fieldset>
+
+        <div class="field">
+          <label class="label" for="weeklyHours">週の所定労働時間</label>
+          <p class="note" id="weeklyHours-note">週4日以下の場合、30時間以上かどうかで付与日数が変わります。</p>
+          <div class="control"><input type="number" id="weeklyHours" inputmode="decimal" min="0" max="168" step="any" autocomplete="off" aria-describedby="weeklyHours-note weeklyHours-error"><span>時間</span></div>
+          <p class="error" id="weeklyHours-error" role="alert"></p>
+        </div>
+
+        <fieldset class="field" aria-describedby="attendance-note">
+          <legend>出勤率は全労働日の8割以上でしたか</legend>
+          <p class="note" id="attendance-note">直近の付与日の前の1年間で判断します。初回の付与では、入社後の6か月間です。</p>
+          <div class="pills three">
+            <label class="pill"><input type="radio" name="attendance" value="yes"><span>はい</span></label>
+            <label class="pill"><input type="radio" name="attendance" value="no"><span>いいえ</span></label>
+            <label class="pill"><input type="radio" name="attendance" value="unknown" checked><span>不明</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label class="label" for="taken">直近の付与日以降に取った日数</label>
+          <p class="note" id="taken-note">半日は0.5日です。繰越分から取った日も含め、時間単位の有給と特別休暇は除きます。空欄なら0日で計算します。</p>
+          <div class="control"><input type="number" id="taken" inputmode="decimal" min="0" max="366" step="0.5" autocomplete="off" aria-describedby="taken-note taken-error"><span>日</span></div>
+          <p class="error" id="taken-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label class="label" for="carryover">前年からの繰越残日数（任意）</label>
+          <p class="note" id="carryover-note">直近の付与日時点の日数です。空欄なら繰越を含めずに計算します。</p>
+          <div class="control"><input type="number" id="carryover" inputmode="decimal" min="0" max="366" step="0.5" autocomplete="off" aria-describedby="carryover-note carryover-error"><span>日</span></div>
+          <p class="error" id="carryover-error" role="alert"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="submit">日数を調べる</button>
+        <button class="btn secondary" type="button" id="sample">入力例を試す</button>
+        <button class="btn secondary" type="button" id="clear">入力を消去</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="band dark" aria-labelledby="result-title">
+  <div class="inner">
+    <h2 id="result-title" tabindex="-1">計算結果</h2>
+    <div id="result"></div>
+    <p class="note result-note">法定どおりに付与された場合の目安です。実際の付与日や残日数は、就業規則や勤務先の記録をご確認ください。</p>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="detail-title">
+  <div class="inner">
+    <h2 id="detail-title">付与日・残日数・時効の内訳</h2>
+    <p id="detail-empty">入力がそろうと、ここに内訳が出ます。</p>
+    <div id="detail" hidden>
+      <div id="strip-wrap">
+        <h3>直近の付与日から1年間</h3>
+        <ol class="strip" id="strip"></ol>
+        <p class="note">日付は、各1か月の始まりです。灰色は過ぎた月を示します。</p>
+      </div>
+      <h3 class="sub-title">内訳</h3>
+      <table class="breakdown"><tbody id="breakdown"></tbody></table>
+      <ul class="notes note" id="detail-notes"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" aria-labelledby="plan-title">
+  <div class="inner">
+    <h2 id="plan-title">勤務先への相談に使える計画文</h2>
+    <p>【希望日】は、コピーした後に書き換えてください。</p>
+    <label class="plan-label sub-title" for="plan">取得計画文</label>
+    <textarea id="plan" readonly disabled></textarea>
+    <div class="plan-action"><button class="btn primary" type="button" id="copy" disabled>計画文をコピー</button></div>
+    <p class="status" id="copy-status" role="status"></p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="basis-title">
+  <div class="inner">
+    <h2 id="basis-title">計算の根拠と注意</h2>
+    <p class="text">この結果は、労働基準法の最低基準をもとにした目安で、法律上の助言ではありません。基準日を統一している会社や、就業規則で異なる定めがある会社では、結果が変わる場合があります。実際の日数は勤務先の記録をご確認ください。</p>
+    <p class="text">付与日数は労働基準法39条と同法施行規則24条の3、年5日の取得義務は同法39条7項にもとづきます。年5日の義務を負うのは会社で、対象は法定の付与日数が10日以上の人です。</p>
+    <p class="text">制度の詳細は、厚生労働省などの公式情報や勤務先の担当者に確認してください。</p>
+    <p><a class="link" href="https://www.mhlw.go.jp/" target="_blank" rel="noopener noreferrer">厚生労働省の公式サイト（新しいタブで開く）</a></p>
+    <p class="note">制度情報の最終確認日：2026年12月20日</p>
+
+    <h3 class="sub-title">法定の付与日数（日）</h3>
+    <table class="law">
+      <caption class="note">「通常」は週30時間以上、または週5日以上の場合です。週1〜4日の列は、週30時間未満の場合に当てはまります。</caption>
+      <thead><tr><th scope="col">勤続期間</th><th scope="col">通常</th><th scope="col">週4日</th><th scope="col">週3日</th><th scope="col">週2日</th><th scope="col">週1日</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">6か月</th><td>10</td><td>7</td><td>5</td><td>3</td><td>1</td></tr>
+        <tr><th scope="row">1年6か月</th><td>11</td><td>8</td><td>6</td><td>4</td><td>2</td></tr>
+        <tr><th scope="row">2年6か月</th><td>12</td><td>9</td><td>6</td><td>4</td><td>2</td></tr>
+        <tr><th scope="row">3年6か月</th><td>14</td><td>10</td><td>8</td><td>5</td><td>2</td></tr>
+        <tr><th scope="row">4年6か月</th><td>16</td><td>12</td><td>9</td><td>6</td><td>3</td></tr>
+        <tr><th scope="row">5年6か月</th><td>18</td><td>13</td><td>10</td><td>6</td><td>3</td></tr>
+        <tr><th scope="row">6年6か月以上</th><td>20</td><td>15</td><td>11</td><td>7</td><td>3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band cream" aria-labelledby="offer-title">
+  <div class="inner">
+    <h2 id="offer-title">有給取得計画シート（準備中）</h2>
+    <p class="price">買い切り¥500（予定）</p>
+    <p class="text">提供を準備中・料金は発生しません。</p>
+    <a class="btn secondary" href="mailto:velvet-orbit-317@muse.ai?subject=%E6%9C%89%E7%B5%A6%E5%8F%96%E5%BE%97%E8%A8%88%E7%94%BB%E3%82%B7%E3%83%BC%E3%83%88%20%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E7%99%BB%E9%8C%B2">先行案内に登録する</a>
+    <p class="note">メールアプリが開きます。上で入力した内容や計算結果は、メールに入りません。</p>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="inner">
+    <p class="note">有給休暇 あと何日？付与・5日義務チェッカー</p>
+    <p class="note">計算はすべてブラウザ内で行います。保存した内容は「入力を消去」で消せます。</p>
+  </div>
+</footer>
+
+<script>
+(function (root) {
+  'use strict';
+  var grantTable = {
+    normal: [10, 11, 12, 14, 16, 18, 20],
+    proportional: {
+      4: [7, 8, 9, 10, 12, 13, 15],
+      3: [5, 6, 6, 8, 9, 10, 11],
+      2: [3, 4, 4, 5, 6, 6, 7],
+      1: [1, 2, 2, 2, 3, 3, 3]
+    }
+  };
+
+  // 日付はすべてローカルの年月日として扱う
+  function parseDate(v) {
+    if (Object.prototype.toString.call(v) === '[object Date]') {
+      return isNaN(v.getTime()) ? null : new Date(v.getFullYear(), v.getMonth(), v.getDate());
+    }
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v == null ? '' : v));
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null;
+  }
+
+  function toISO(d) {
+    return String(d.getFullYear()).padStart(4, '0') + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+  }
+
+  // 存在しない日は、その月の末日に丸める
+  function addMonthsClamped(date, months) {
+    var d = parseDate(date);
+    if (!d) return null;
+    var first = new Date(d.getFullYear(), d.getMonth() + months, 1);
+    var last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), last));
+  }
+
+  function dayBefore(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  }
+
+  function diffDays(a, b) {
+    return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) -
+      Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  }
+
+  function isBlank(v) { return v === '' || v === null || v === undefined; }
+
+  function compute(input) {
+    var today = parseDate(input.today) || parseDate(new Date());
+    var errors = {};
+    var missing = [];
+
+    var hire = parseDate(input.hireDate);
+    if (isBlank(input.hireDate)) missing.push('hireDate');
+    else if (!hire || hire.getFullYear() < 1940) errors.hireDate = 'invalid';
+    else if (hire > today) errors.hireDate = 'future';
+
+    var days = isBlank(input.weeklyDays) ? null : Number(input.weeklyDays);
+    if (days === null) missing.push('weeklyDays');
+    else if (!(days >= 1 && days <= 7 && days % 1 === 0)) errors.weeklyDays = 'invalid';
+
+    var hours = isBlank(input.weeklyHours) ? null : Number(input.weeklyHours);
+    if (hours === null) {
+      if (days === null || days < 5) missing.push('weeklyHours');
+    } else if (!(hours > 0 && hours <= 168)) {
+      errors.weeklyHours = 'invalid';
+    }
+
+    function halfDays(key) {
+      var n = isBlank(input[key]) ? 0 : Number(input[key]);
+      if (!(n >= 0 && n <= 366 && (n * 2) % 1 === 0)) errors[key] = 'invalid';
+      return n;
+    }
+    var taken = halfDays('taken');
+    var carryover = halfDays('carryover');
+
+    var hasError = Object.keys(errors).length > 0;
+    if (hasError || missing.length) {
+      return { status: hasError ? 'error' : 'incomplete', errors: errors, missing: missing };
+    }
+
+    var attendance = input.attendance === 'yes' || input.attendance === 'no' ? input.attendance : 'unknown';
+    var isNormal = days >= 5 || hours >= 30;
+    var row = isNormal ? grantTable.normal : grantTable.proportional[days];
+
+    // 丸めた付与日から足すと月末がずれるため、毎回入社日から数える
+    function grantAt(n) { return addMonthsClamped(hire, 6 + 12 * n); }
+    var k = -1;
+    while (grantAt(k + 1) <= today) k++;
+
+    var before = k < 0;
+    var latest = before ? null : grantAt(k);
+    var latestDays = before ? null : row[Math.min(k, 6)];
+    var target = !before && latestDays >= 10;
+    var deadline = target ? dayBefore(grantAt(k + 1)) : null;
+    var pool = before ? null : latestDays + carryover;
+
+    return {
+      status: 'ok',
+      errors: {},
+      missing: [],
+      today: toISO(today),
+      hireDate: toISO(hire),
+      category: isNormal ? 'normal' : 'proportional',
+      attendance: attendance,
+      attendanceWarning: attendance === 'no',
+      attendanceAssumed: attendance === 'unknown',
+      beforeFirstGrant: before,
+      latestGrantDate: before ? null : toISO(latest),
+      latestGrantDays: latestDays,
+      nextGrantDate: toISO(grantAt(k + 1)),
+      nextGrantDays: row[Math.min(k + 1, 6)],
+      obligationTarget: target,
+      obligationRemaining: target ? Math.max(0, 5 - taken) : null,
+      obligationAchieved: target && taken >= 5,
+      obligationDeadline: target ? toISO(deadline) : null,
+      daysToDeadline: target ? diffDays(today, deadline) : null,
+      taken: taken,
+      carryover: carryover,
+      remaining: before ? null : Math.max(0, pool - taken),
+      overTaken: !before && taken > pool,
+      expiryDate: before ? null : toISO(dayBefore(addMonthsClamped(latest, 24))),
+      carryoverExpiryDate: k >= 1 && carryover > 0 ? toISO(dayBefore(addMonthsClamped(grantAt(k - 1), 24))) : null
+    };
+  }
+
+  root.__paidLeave = {
+    grantTable: grantTable,
+    addMonthsClamped: addMonthsClamped,
+    compute: compute,
+    parseDate: parseDate,
+    toISO: toISO
+  };
+})(window);
+</script>
+<script>
+(function () {
+  'use strict';
+  var core = window.__paidLeave;
+  var STORAGE_KEY = 'paid-leave-checker-v1';
+  var NEAR_DAYS = 90;
+  var TEXT_FIELDS = ['hireDate', 'weeklyHours', 'taken', 'carryover'];
+  var ORDER = ['hireDate', 'weeklyDays', 'weeklyHours', 'taken', 'carryover'];
+  var MISSING = {
+    hireDate: '！入社日が空欄です。入社した日付を入れてください',
+    weeklyDays: '！週の日数が選ばれていません。1つ選んでください',
+    weeklyHours: '！週の所定労働時間が空欄です。契約の時間数を入れてください'
+  };
+  var INVALID = {
+    hireDate: '！入社日を読み取れません。正しい年月日を入れてください',
+    weeklyDays: '！週の日数が正しくありません。1つ選び直してください',
+    weeklyHours: '！時間数が範囲外です。0より大きく168以下の数字を入れてください',
+    taken: '！日数の形式が違います。0以上366以下の数字を0.5日刻みで入れてください',
+    carryover: '！日数の形式が違います。0以上366以下の数字を0.5日刻みで入れてください'
+  };
+  var touched = {};
+  var submitted = false;
+  var played = false;
+  var calculated = null; // 「日数を調べる」で結果を出した時の入力。未計算なら null
+  var stale = false;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function radios(name) { return Array.prototype.slice.call(document.getElementsByName(name)); }
+  function getRadio(name) {
+    var hit = radios(name).filter(function (r) { return r.checked; })[0];
+    return hit ? hit.value : '';
+  }
+  function setRadio(name, value) {
+    radios(name).forEach(function (r) { r.checked = r.value === value; });
+  }
+  function year(iso) { return core.parseDate(iso).getFullYear() + '年'; }
+  function monthDay(iso) {
+    var d = core.parseDate(iso);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+  function fullDate(iso) { return year(iso) + monthDay(iso); }
+
+  function readForm() {
+    var data = { weeklyDays: getRadio('weeklyDays'), attendance: getRadio('attendance') };
+    TEXT_FIELDS.forEach(function (id) {
+      var input = $(id);
+      data[id] = input.validity && input.validity.badInput ? 'invalid' : input.value;
+    });
+    return data;
+  }
+  function writeForm(data) {
+    TEXT_FIELDS.forEach(function (id) {
+      $(id).value = typeof data[id] === 'string' ? data[id] : '';
+    });
+    setRadio('weeklyDays', data.weeklyDays);
+    setRadio('attendance', data.attendance === 'yes' || data.attendance === 'no' ? data.attendance : 'unknown');
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readForm())); } catch (e) { /* 保存できなくても計算は続ける */ }
+  }
+  function load() {
+    try {
+      var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (data && typeof data === 'object') writeForm(data);
+    } catch (e) { /* 壊れた保存値は使わない */ }
+  }
+
+  function showErrors(res) {
+    var firstBad = null;
+    ORDER.forEach(function (id) {
+      var message = '';
+      if (res.errors[id] && (touched[id] || submitted)) {
+        message = res.errors[id] === 'future'
+          ? '！入社日が未来の日付です。今日以前の日付を入れてください'
+          : INVALID[id];
+      } else if (submitted && res.missing.indexOf(id) >= 0) {
+        message = MISSING[id];
+      }
+      var box = $(id + '-error');
+      if (box.textContent !== message) box.textContent = message;
+      if (id === 'weeklyDays') {
+        $('weeklyDays-set').classList.toggle('invalid', !!message);
+        radios('weeklyDays').forEach(function (r) {
+          if (message) r.setAttribute('aria-invalid', 'true');
+          else r.removeAttribute('aria-invalid');
+        });
+      } else if (message) {
+        $(id).setAttribute('aria-invalid', 'true');
+      } else {
+        $(id).removeAttribute('aria-invalid');
+      }
+      if (message && !firstBad) firstBad = id === 'weeklyDays' ? radios('weeklyDays')[0] : $(id);
+    });
+    return firstBad;
+  }
+
+  function bigText(parts) {
+    var p = el('p', 'result-big');
+    parts.forEach(function (part) {
+      p.appendChild(part.small ? el('small', '', part.small) : document.createTextNode(part.text));
+    });
+    return p;
+  }
+  function stamps(taken, label) {
+    var wrap = el('div', 'stamps');
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label', label);
+    for (var i = 0; i < 5; i++) {
+      var cell = el('div', 'stamp');
+      var amount = Math.min(1, Math.max(0, taken - i));
+      if (amount > 0) {
+        var fill = el('div', 'fill ' + (amount === 1 ? 'full' : 'half'));
+        if (amount === 1) fill.appendChild(el('b', '', '済'));
+        cell.appendChild(fill);
+      }
+      wrap.appendChild(cell);
+    }
+    if (taken > 0 && !played) {
+      wrap.classList.add('play');
+      played = true;
+    }
+    return wrap;
+  }
+
+  function renderResult(res) {
+    var box = $('result');
+    var lines = el('div', 'result-lines');
+    var live;
+    clear(box);
+    function line(text, cls) { lines.appendChild(el('p', cls || '', text)); }
+
+    if (res.status !== 'ok') {
+      var guide = res.status === 'error'
+        ? '入力内容を直すと、ここに結果が出ます'
+        : '入社日と働き方を入れると、ここに結果が出ます';
+      if (res.status === 'incomplete' && res.missing.length === 1 && res.missing[0] === 'weeklyHours') {
+        guide = '週の所定労働時間を入れると、ここに結果が出ます';
+      }
+      box.appendChild(el('p', 'result-empty', guide));
+      box.appendChild(stamps(0, '取得日数は未入力です'));
+      live = guide;
+    } else if (res.beforeFirstGrant) {
+      box.appendChild(el('p', 'result-lead', '初回の付与日（' + year(res.nextGrantDate) + '）'));
+      box.appendChild(bigText([{ text: monthDay(res.nextGrantDate) }]));
+      line('まだ付与前です。初回は、8割以上出勤した場合に' + res.nextGrantDays + '日付与される見込みです。');
+      line('年5日の取得義務は、付与前のため対象外です。');
+      if (res.attendanceWarning) line('！出勤率が8割未満のままだと、法定付与の要件を満たさない可能性があります。日数は要件を満たした場合の目安です。');
+      live = '初回の付与日は' + fullDate(res.nextGrantDate) + '、' + res.nextGrantDays + '日の見込みです';
+    } else if (res.attendanceWarning) {
+      box.appendChild(el('p', 'result-lead', '次回の付与日（' + year(res.nextGrantDate) + '）'));
+      box.appendChild(bigText([{ text: monthDay(res.nextGrantDate) }]));
+      line('！出勤率が8割未満の場合、直近の付与は法定の要件を満たさず、0日になる可能性があります。');
+      line('次回は、8割以上出勤した場合に' + res.nextGrantDays + '日付与される見込みです。');
+      line('下の内訳と計画文の日数や期限は、直近の付与でも要件を満たした場合の目安です。');
+      live = '直近の付与は要件を満たさない可能性があります。次回の付与日は' + fullDate(res.nextGrantDate) + 'です';
+    } else {
+      if (res.attendanceAssumed) box.appendChild(el('p', 'result-lead', '8割以上出勤していた場合'));
+      if (!res.obligationTarget) {
+        box.appendChild(el('p', 'result-lead', '直近の付与日数'));
+        box.appendChild(bigText([{ text: String(res.latestGrantDays) }, { small: '日' }]));
+        line('付与が10日未満のため、年5日の取得義務の対象外です。有給休暇は取得できます。');
+        line('残日数の目安は' + res.remaining + '日です。');
+        live = '直近の付与日数は' + res.latestGrantDays + '日で、年5日の取得義務の対象外です';
+      } else if (res.obligationAchieved) {
+        box.appendChild(el('p', 'result-lead', '会社が取得させる必要のある日数'));
+        box.appendChild(bigText([{ text: '5' }, { small: '日 取得済み' }]));
+        box.appendChild(stamps(5, '5日のうち5日取得済みです'));
+        line('年5日の取得を達成しています。残日数の目安は' + res.remaining + '日です。');
+        line('次回の付与日は' + fullDate(res.nextGrantDate) + 'です。');
+        live = '年5日の取得を達成しています。残日数の目安は' + res.remaining + '日です';
+      } else {
+        var summary = '5日のうち' + res.taken + '日取得済み、残り' + res.obligationRemaining + '日';
+        var left = res.daysToDeadline;
+        box.appendChild(el('p', 'result-lead', '会社が取得させる必要のある日数'));
+        box.appendChild(bigText([{ small: 'あと' }, { text: String(res.obligationRemaining) }, { small: '日' }]));
+        box.appendChild(stamps(res.taken, summary));
+        var limit = '取得期限 ' + fullDate(res.obligationDeadline);
+        if (left < 0) line(limit + ' ！期限を過ぎています', 'boxed');
+        else if (left === 0) line(limit + ' ！期限は今日です', 'boxed');
+        else if (left <= NEAR_DAYS) line(limit + ' ！期限まで' + left + '日', 'boxed');
+        else line(limit + '（あと' + left + '日）');
+        live = summary + '。取得期限は' + fullDate(res.obligationDeadline) + 'です';
+      }
+      if (res.attendanceAssumed) line('出勤率が不明なため、8割以上を前提とした目安です。出勤率は勤務先に確認してください。');
+    }
+    if (res.overTaken) line('！取得した日数が、付与と繰越の合計を超えています。入力した日数を確かめてください。');
+    if (lines.firstChild) box.appendChild(lines);
+    if ($('live').textContent !== live) $('live').textContent = live;
+  }
+
+  function renderStrip(res) {
+    var show = !res.beforeFirstGrant && !res.attendanceWarning;
+    var strip = $('strip');
+    var i;
+    $('strip-wrap').hidden = !show;
+    clear(strip);
+    if (!show) return;
+    var today = core.parseDate(res.today);
+    var now = 0;
+    for (i = 1; i < 12; i++) {
+      if (core.addMonthsClamped(res.latestGrantDate, i) <= today) now = i;
+    }
+    for (i = 0; i < 12; i++) {
+      var start = core.addMonthsClamped(res.latestGrantDate, i);
+      var cell = el('li', 'month' + (i < now ? ' past' : '') + (i === now ? ' now' : ''));
+      cell.appendChild(el('span', 'day', (start.getMonth() + 1) + '/' + start.getDate()));
+      if (i === now) {
+        cell.appendChild(el('span', '', 'いま'));
+        cell.setAttribute('aria-current', 'date');
+      }
+      if (i === 11 && res.obligationTarget) cell.appendChild(el('span', '', '期限'));
+      strip.appendChild(cell);
+    }
+  }
+
+  function renderDetail(res) {
+    var ok = res.status === 'ok';
+    $('detail').hidden = !ok;
+    $('detail-empty').hidden = ok;
+    $('detail-empty').textContent = '入力がそろうと、ここに内訳が出ます。';
+    if (!ok) return;
+    renderStrip(res);
+
+    var body = $('breakdown');
+    var notes = $('detail-notes');
+    var before = res.beforeFirstGrant;
+    var condition = res.attendanceWarning ? '要件を満たした場合の目安' : '';
+    clear(body);
+    clear(notes);
+    function row(name, values) {
+      var tr = el('tr');
+      var th = el('th', '', name);
+      var td = el('td');
+      th.scope = 'row';
+      values.forEach(function (v) { if (v) td.appendChild(el('span', '', v)); });
+      tr.appendChild(th);
+      tr.appendChild(td);
+      body.appendChild(tr);
+    }
+    function note(text) { notes.appendChild(el('li', '', text)); }
+
+    row('直近の付与', before ? ['まだ付与前'] : [fullDate(res.latestGrantDate), res.latestGrantDays + '日', condition]);
+    row('次回の付与', [fullDate(res.nextGrantDate), res.nextGrantDays + '日（8割以上出勤した場合）']);
+    if (before) {
+      row('年5日の取得義務', ['対象外（付与前）']);
+      row('残日数の目安', ['付与後に計算します']);
+      row('時効の目安', ['付与後に計算します']);
+    } else {
+      row('年5日の取得義務', res.obligationTarget
+        ? ['対象', res.obligationAchieved ? '5日取得済み' : 'あと' + res.obligationRemaining + '日', '期限 ' + fullDate(res.obligationDeadline), condition]
+        : ['対象外（付与が10日未満）', condition]);
+      row('残日数の目安', [res.remaining + '日', '付与' + res.latestGrantDays + '日＋繰越' + res.carryover + '日−取得' + res.taken + '日', condition]);
+      row('今回付与分の時効の目安', [fullDate(res.expiryDate) + 'まで', condition]);
+      if (res.carryoverExpiryDate) row('繰越分の時効の目安', [fullDate(res.carryoverExpiryDate) + 'まで']);
+    }
+
+    if (before) {
+      if (res.taken > 0 || res.carryover > 0) note('付与前のため、取得した日数と繰越日数は計算に入れていません。');
+    } else {
+      note('繰越分は今回の付与分と別に管理し、先に消化される扱いが一般的です。消化の順番は勤務先の規定を確認してください。');
+      note('時効は付与日から2年で、2年後の前日までを目安として表示しています。');
+      if (res.carryover > 0 && !res.carryoverExpiryDate) note('今回が法定の初回付与に当たるため、繰越分の時効は計算していません。');
+    }
+    note('年5日の取得期限は、付与日の1年後の前日です。');
+    note('入社日と同じ日がない月は、月の末日を付与日として計算しています。法律上の付与日や期限は、表示より1日以上遅くなる場合があります。');
+    note('半日単位の有給は0.5日として数えます。時間単位の有給と特別休暇は、年5日から差し引けません。時間単位で取った分は残日数に反映していません。実際の残りは、その分少なくなります。');
+    note('契約の日数や時間が変わると、次回の付与日数も変わります。');
+  }
+
+  function planText(res) {
+    var lines = ['有給休暇の取得計画', ''];
+    if (res.attendanceWarning) lines.push('※以下の日数と期限は、出勤率の要件を満たした場合の目安です。', '');
+    lines.push('入社日：' + fullDate(res.hireDate));
+    if (res.beforeFirstGrant) {
+      lines.push('直近の付与：まだ付与前');
+    } else {
+      lines.push('直近の付与：' + fullDate(res.latestGrantDate) + '（' + res.latestGrantDays + '日）');
+      if (res.carryover > 0) lines.push('繰越：' + res.carryover + '日');
+      lines.push('取得済み：' + res.taken + '日');
+      lines.push('残日数の目安：' + res.remaining + '日');
+      if (!res.obligationTarget) lines.push('年5日の取得義務：対象外（付与が10日未満）');
+      else if (res.obligationAchieved) lines.push('年5日の取得義務：5日取得済み');
+      else lines.push('年5日の取得義務：あと' + res.obligationRemaining + '日（期限 ' + fullDate(res.obligationDeadline) + '）');
+    }
+    lines.push('次回の付与：' + fullDate(res.nextGrantDate) + '（' + res.nextGrantDays + '日の見込み）');
+    lines.push('取得希望日：【希望日】', '');
+    if (res.attendanceWarning) lines.push('※出勤率が8割未満の場合、法定付与の要件を満たさない可能性があります。');
+    if (res.attendanceAssumed) lines.push('※出勤率は8割以上を前提としています。');
+    if (res.overTaken) lines.push('※取得済みの日数が付与と繰越の合計を超えているため、確認が必要です。');
+    lines.push('※労働基準法の最低基準による目安です。実際の付与日と残日数は、勤務先の記録で確認します。');
+    return lines.join('\n');
+  }
+  // 全文が見えるように、計画文の高さを中身に合わせる
+  function fitPlan() {
+    var area = $('plan');
+    area.style.height = 'auto';
+    area.style.height = (area.scrollHeight + area.offsetHeight - area.clientHeight) + 'px';
+  }
+  function renderPlan(res) {
+    var ok = res.status === 'ok';
+    $('plan').value = ok ? planText(res) : '入力がそろうと、ここに計画文が出ます。';
+    $('plan').disabled = !ok;
+    $('copy').disabled = !ok;
+    $('copy-status').textContent = '';
+    fitPlan();
+  }
+
+  // 計算後に入力が変わったら、古い結果・内訳・計画文を残さない
+  function renderStale() {
+    var guide = '入力が変わりました。もう一度調べてください';
+    clear($('result'));
+    $('result').appendChild(el('p', 'result-empty', guide));
+    if ($('live').textContent !== guide) $('live').textContent = guide;
+    $('detail').hidden = true;
+    $('detail-empty').hidden = false;
+    $('detail-empty').textContent = 'もう一度調べると、ここに内訳が出ます。';
+    $('plan').value = 'もう一度調べると、ここに計画文が出ます。';
+    $('plan').disabled = true;
+    $('copy').disabled = true;
+    $('copy-status').textContent = '';
+    fitPlan();
+  }
+
+  function render() {
+    var data = readForm();
+    data.today = new Date();
+    var res = core.compute(data);
+    var firstBad = showErrors(res);
+    if (stale) {
+      renderStale();
+    } else {
+      renderResult(res);
+      renderDetail(res);
+      renderPlan(res);
+    }
+    return { res: res, firstBad: firstBad };
+  }
+
+  function onEdit() {
+    save();
+    if (calculated !== null && JSON.stringify(readForm()) !== calculated) stale = true;
+    render();
+  }
+
+  function fallbackCopy() {
+    var area = $('plan');
+    var done = false;
+    area.focus();
+    area.select();
+    area.setSelectionRange(0, area.value.length);
+    try { done = document.execCommand('copy'); } catch (e) { done = false; }
+    if (done) $('copy').focus();
+    $('copy-status').textContent = done
+      ? '計画文をコピーしました'
+      : '自動でコピーできませんでした。選択中の文面を、端末のコピー操作でコピーしてください';
+  }
+
+  $('form').addEventListener('input', onEdit);
+  $('form').addEventListener('change', onEdit);
+  $('form').addEventListener('focusout', function (e) {
+    var id = e.target.id;
+    if (TEXT_FIELDS.indexOf(id) < 0 || touched[id]) return;
+    touched[id] = true;
+    var data = readForm();
+    data.today = new Date();
+    showErrors(core.compute(data));
+  });
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitted = true;
+    stale = false;
+    var out = render();
+    calculated = out.res.status === 'ok' ? JSON.stringify(readForm()) : null;
+    if (out.firstBad) {
+      out.firstBad.focus();
+    } else {
+      $('result-title').focus({ preventScroll: true });
+      $('result-title').scrollIntoView({ block: 'start' });
+    }
+  });
+  $('sample').addEventListener('click', function () {
+    // 入力例は保存しない。続けて編集した時点から保存する
+    writeForm({
+      hireDate: core.toISO(core.addMonthsClamped(new Date(), -20)),
+      weeklyDays: '5',
+      weeklyHours: '40',
+      attendance: 'yes',
+      taken: '2',
+      carryover: '3'
+    });
+    submitted = false;
+    calculated = null;
+    stale = false;
+    render();
+  });
+  $('clear').addEventListener('click', function () {
+    writeForm({});
+    touched = {};
+    submitted = false;
+    calculated = null;
+    stale = false;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 保存領域が使えない環境 */ }
+    render();
+    $('hireDate').focus();
+  });
+  $('copy').addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText($('plan').value).then(function () {
+        $('copy-status').textContent = '計画文をコピーしました';
+      }, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+  window.addEventListener('resize', fitPlan);
+
+  load();
+  render();
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

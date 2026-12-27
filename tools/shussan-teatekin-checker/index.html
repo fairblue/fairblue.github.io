@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<title>出産手当金・出産育児一時金チェッカー｜産休でもらえる額の目安</title>
+<meta name="description" content="標準報酬月額の平均から、出産手当金（日額×日数）と出産育児一時金の合計の目安を計算します。予定日からの遅れ、双子以上、加入12か月未満に対応。入力内容は外部に送信しません。">
+<link rel="canonical" href="https://fairblue.github.io/tools/shussan-teatekin-checker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="出産手当金・出産育児一時金チェッカー">
+<meta property="og:description" content="産前と産後の何日分の手当が出て、一時金と合わせていくらになるか、目安を計算します。">
+<meta property="og:url" content="https://fairblue.github.io/tools/shussan-teatekin-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/shussan-teatekin-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  /* 固定6トークン：変更しない */
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  /* Airbnbプロファイル */
+  --p-canvas: #ffffff;
+  --p-soft: #f7f7f7;
+  --p-ink: #222222;
+  --p-body: #3f3f3f;
+  --p-muted: #6a6a6a;
+  --p-hairline: #dddddd;
+  --p-action: #e00b41;
+  --p-action-pressed: #b00833;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--p-canvas);
+  color: var(--p-body);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+}
+h1, h2, h3, p, ul, ol, dl, dt, dd, fieldset, legend { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+h1, h2, h3 { color: var(--p-ink); text-wrap: balance; }
+h1 { font-size: 28px; font-size: clamp(23px, 7.2vw, 28px); font-weight: 700; line-height: 1.43; }
+h1 span { display: inline-block; }
+h2 { font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -0.44px; }
+h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+a { color: var(--p-ink); text-underline-offset: 3px; }
+/* 入力欄は、エラーでJSから移動した時も必ず青い枠を出す */
+.input:focus, :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.nowrap { white-space: nowrap; }
+
+.band { padding: 64px 16px; }
+.band-tool { padding-top: 8px; }
+.band-soft { background: var(--p-soft); }
+.inner { max-width: 1232px; margin: 0 auto; }
+.text { max-width: 640px; }
+.small { font-size: 14px; line-height: 1.5; }
+.muted { color: var(--p-muted); }
+.standalone { display: inline-flex; align-items: center; min-height: 44px; }
+.lead { margin-top: 8px; }
+
+/* 入力・暦・明細 */
+.columns { display: grid; gap: 48px; margin-top: 32px; }
+.columns > * { min-width: 0; }
+.columns h2 { margin-bottom: 24px; }
+
+/* 入力 */
+.field { margin-bottom: 24px; }
+.label { display: block; margin-bottom: 8px; color: var(--p-muted); font-size: 14px; font-weight: 500; line-height: 1.29; }
+.hint { margin-top: 8px; color: var(--p-muted); font-size: 14px; }
+.control { position: relative; }
+.input {
+  display: block;
+  width: 100%;
+  height: 56px;
+  padding: 13px 12px;
+  border: 1px solid var(--p-muted);
+  border-radius: 8px;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.control .input { padding-right: 40px; }
+.unit { position: absolute; top: 0; right: 12px; line-height: 56px; pointer-events: none; }
+.select .input { -webkit-appearance: none; appearance: none; }
+.select::after {
+  content: "";
+  position: absolute;
+  top: 21px;
+  right: 18px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--p-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+/* 太い枠はエラーだけ。フォーカスは青い枠で示す */
+.input[aria-invalid="true"] { padding: 12px 11px; border: 2px solid var(--p-ink); }
+.control .input[aria-invalid="true"] { padding-right: 39px; }
+.error { display: flex; gap: 8px; margin-top: 8px; color: var(--p-ink); font-size: 14px; font-weight: 600; }
+.error::before { content: "！"; flex: none; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.pair .full { grid-column: 1 / -1; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--p-ink); cursor: pointer; }
+.check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--p-ink); }
+.check + .hint { margin: 0 0 0 36px; }
+details { margin-top: 8px; }
+summary { min-height: 44px; padding: 10px 0; color: var(--p-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+details .field { margin: 8px 0 16px; }
+
+/* ボタン */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 11px 23px;
+  border: 1px solid var(--p-ink);
+  border-radius: 8px;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.button:active { background: var(--p-hairline); }
+.button-primary { width: 100%; border-color: var(--p-action); background: var(--p-action); color: var(--p-canvas); }
+.button-primary:active { border-color: var(--p-action-pressed); background: var(--p-action-pressed); }
+
+/* 暦：丸1つが1日、1行が1週 */
+.calendar { width: 100%; max-width: 360px; margin: 0 auto; }
+.calendar h3 span { display: inline-block; white-space: nowrap; }
+.calendar h3 .detail { font-size: 14px; font-weight: 400; }
+/* 左が週の目盛り、右が日。2つの行の高さと間隔をそろえる */
+.span { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 8px; }
+.span-pre { margin-top: 12px; }
+.span-post { margin-bottom: 12px; }
+.weeks {
+  position: relative;
+  display: grid;
+  grid-auto-rows: 1fr;
+  row-gap: 8px;
+  align-items: center;
+  padding-right: 12px;
+  color: var(--p-muted);
+  font-size: 12px;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.weeks::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 6px; border: solid var(--p-muted); border-width: 1px 0 1px 1px; }
+.weeks:empty::after { display: none; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.day { position: relative; width: 100%; aspect-ratio: 1; border: 2px solid var(--p-ink); border-radius: 50%; }
+.day-late { border-style: dashed; }
+.day-post { background: var(--p-ink); }
+.day-birth::after { content: ""; position: absolute; top: 25%; right: 25%; bottom: 25%; left: 25%; border-radius: 50%; background: var(--p-ink); }
+/* 出産日の丸と、下の横線をつなぐ */
+.days .day-birth::before { content: ""; position: absolute; top: 100%; left: 50%; height: 24px; margin-left: -1px; border-left: 2px solid var(--p-ink); }
+.birth { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 8px; margin: 12px 0; color: var(--p-ink); font-size: 14px; font-weight: 600; line-height: 20px; }
+.birth-week { padding-right: 12px; font-size: 12px; text-align: right; }
+.birth-line { display: flex; align-items: center; gap: 8px; }
+.birth-line::before, .birth-line::after { content: ""; flex: 1; border-top: 2px solid var(--p-ink); }
+.legend { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px 24px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend .day { flex: none; width: 24px; }
+.calendar-note { margin-top: 16px; }
+
+/* 明細 */
+.card { padding: 24px 16px; border: 1px solid var(--p-hairline); border-radius: 14px; container-type: inline-size; }
+#result-title:focus { outline-offset: 4px; }
+.total-label { color: var(--p-ink); font-weight: 600; }
+.total {
+  color: var(--p-ink);
+  font-size: 40px;
+  font-size: clamp(36px, 16cqi, 64px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.total span { margin-left: 4px; font-size: 20px; letter-spacing: 0; }
+.rows { margin: 24px 0; padding: 12px 0; border: solid var(--p-hairline); border-width: 1px 0; }
+.rows > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 8px 0; }
+.rows dd { margin-left: auto; color: var(--p-ink); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.steps { margin-top: 12px; padding-left: 24px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.steps li { padding: 4px 0; }
+.notes { margin-top: 16px; padding-left: 20px; font-size: 14px; }
+.notes li + li { margin-top: 8px; }
+
+/* 説明 */
+.guide { display: grid; gap: 32px; margin-top: 32px; }
+.guide h3 { margin-bottom: 8px; }
+.guide p + p { margin-top: 8px; }
+.offer { max-width: 640px; }
+.offer p { margin-top: 12px; }
+.price { color: var(--p-ink); font-weight: 600; }
+.offer .button { margin-top: 24px; }
+footer { padding: 32px 16px; background: var(--p-soft); }
+
+@media (min-width: 744px) {
+  .band, footer { padding-right: 24px; padding-left: 24px; }
+  .columns { grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; column-gap: 40px; }
+  .area-form { grid-row: 1 / span 2; }
+  .calendar { margin: 0; }
+  .card { padding: 24px; }
+  .guide { grid-template-columns: 1fr 1fr; gap: 40px; }
+}
+@media (min-width: 1120px) {
+  .columns { grid-template-columns: 320px 280px minmax(0, 1fr); grid-template-rows: auto; }
+  .area-form { grid-row: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="band band-tool">
+    <div class="inner">
+      <a class="standalone" href="https://fairblue.github.io/tools/">ツール集トップへ戻る</a>
+      <h1><span>出産手当金・</span><span>出産育児一時金</span><span>チェッカー</span></h1>
+      <p class="lead text">産休中の手当が何日分出て、一時金と合わせていくらになるか、目安を計算します。会社の健康保険に本人として加入している方が対象です。</p>
+      <noscript><p class="lead">計算にはJavaScriptを使います。ブラウザの設定で有効にしてください。</p></noscript>
+
+      <div class="columns">
+        <form class="area-form" id="form" novalidate>
+          <h2>入力</h2>
+
+          <div class="field">
+            <label class="label" for="avg">標準報酬月額の平均（必須）</label>
+            <div class="control">
+              <input class="input" id="avg" type="text" inputmode="numeric" autocomplete="off" aria-describedby="avg-hint">
+              <span class="unit" aria-hidden="true">円</span>
+            </div>
+            <p class="error" id="avg-error" role="alert" hidden></p>
+            <p class="hint" id="avg-hint">手当が始まる日以前12か月間の平均です。小数点以下の端数は切り捨てて入力してください。<span class="nowrap">例：300000</span></p>
+            <details>
+              <summary>月給から概算する</summary>
+              <div class="field">
+                <label class="label" for="salary">月給（税金などを引く前）</label>
+                <div class="control">
+                  <input class="input" id="salary" type="text" inputmode="numeric" autocomplete="off" aria-describedby="salary-hint">
+                  <span class="unit" aria-hidden="true">円</span>
+                </div>
+                <p class="error" id="salary-error" role="alert" hidden></p>
+                <p class="hint" id="salary-hint">月給は標準報酬月額そのものではないため、結果は大まかな額になります。</p>
+              </div>
+              <button class="button" id="use-salary" type="button">この月給で計算する</button>
+            </details>
+          </div>
+
+          <div class="field">
+            <label class="check" for="under12"><input id="under12" type="checkbox" aria-describedby="under12-hint">加入期間が12か月未満</label>
+            <p class="hint" id="under12-hint">平均が32万円を超える時は、32万円で計算します（協会けんぽ、手当の開始日が令和7年4月1日以降の場合）。</p>
+          </div>
+
+          <div class="field">
+            <label class="check" for="multi"><input id="multi" type="checkbox" aria-describedby="multi-hint">双子以上（多胎）</label>
+            <p class="hint" id="multi-hint">産前の日数が42日から98日に増えます。</p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="children">子どもの数</label>
+            <div class="control select">
+              <select class="input" id="children">
+                <option value="1" selected>1人</option>
+                <option value="2">2人</option>
+                <option value="3">3人</option>
+                <option value="4">4人</option>
+              </select>
+            </div>
+            <p class="error" id="children-error" role="alert" hidden></p>
+          </div>
+
+          <fieldset class="field">
+            <legend class="label">出産予定日とのずれ</legend>
+            <div class="pair">
+              <div>
+                <label class="label" for="late">遅れた日数</label>
+                <div class="control">
+                  <input class="input" id="late" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="shift-hint">
+                  <span class="unit" aria-hidden="true">日</span>
+                </div>
+              </div>
+              <div>
+                <label class="label" for="early">早まった日数</label>
+                <div class="control">
+                  <input class="input" id="early" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="shift-hint">
+                  <span class="unit" aria-hidden="true">日</span>
+                </div>
+              </div>
+              <p class="error full" id="late-error" role="alert" hidden></p>
+              <p class="error full" id="early-error" role="alert" hidden></p>
+              <p class="hint full" id="shift-hint">予定日どおり、または出産前なら、どちらも0のままにします。</p>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label class="check" for="facility"><input id="facility" type="checkbox" checked aria-describedby="facility-hint">産科医療補償制度に加入している医療機関で、在胎22週以降に出産</label>
+            <p class="hint" id="facility-hint">一時金は1人につき50万円です。当てはまらない時は48.8万円になります。</p>
+          </div>
+
+          <div class="field">
+            <label class="label" for="cost">出産費用の目安（任意）</label>
+            <div class="control">
+              <input class="input" id="cost" type="text" inputmode="numeric" autocomplete="off" aria-describedby="cost-hint">
+              <span class="unit" aria-hidden="true">円</span>
+            </div>
+            <p class="error" id="cost-error" role="alert" hidden></p>
+            <p class="hint" id="cost-hint">入れると、一時金を引いた後の窓口負担の目安も出ます。直接支払制度などを使う場合の額です。</p>
+          </div>
+
+          <button class="button button-primary" type="submit">給付の目安を計算する</button>
+          <p class="hint">入力内容は保存も送信もしません。</p>
+        </form>
+
+        <section class="area-calendar" aria-labelledby="calendar-title">
+          <h2 id="calendar-title">手当の対象になる日数</h2>
+          <div class="calendar">
+            <h3 id="pre-label">産前 42日</h3>
+            <div class="span span-pre" aria-hidden="true">
+              <div class="weeks" id="pre-weeks"></div>
+              <div class="days" id="pre-days"></div>
+            </div>
+            <div class="birth">
+              <span class="birth-week" aria-hidden="true">当日</span>
+              <p class="birth-line">出産日</p>
+            </div>
+            <div class="span span-post" aria-hidden="true">
+              <div class="weeks" id="post-weeks"></div>
+              <div class="days" id="post-days"></div>
+            </div>
+            <h3 id="post-label">産後 56日</h3>
+            <ul class="legend" aria-hidden="true">
+              <li><span class="day"></span>産前</li>
+              <li><span class="day day-post"></span>産後</li>
+              <li><span class="day day-birth"></span>出産日</li>
+              <li><span class="day day-late"></span>遅れた日</li>
+            </ul>
+            <p class="small calendar-note" id="calendar-note"></p>
+          </div>
+        </section>
+
+        <section class="area-result" aria-labelledby="result-title">
+          <h2 id="result-title" tabindex="-1">給付の目安</h2>
+          <div class="card">
+            <p id="result-empty">標準報酬月額の平均を入れて「給付の目安を計算する」を押すと、ここに金額が出ます。</p>
+            <div id="result-body" hidden>
+              <p class="total-label">給付合計</p>
+              <p class="total" id="total"></p>
+              <p class="small">出産手当金と出産育児一時金の合計です。直接支払制度を使うと、一時金は医療機関へ支払われるため、全額が口座に入るわけではありません。</p>
+              <dl class="rows" id="rows"></dl>
+              <h3>出産手当金の計算</h3>
+              <ol class="steps" id="steps"></ol>
+              <ul class="notes" id="notes"></ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-soft">
+    <div class="inner">
+      <h2>結果を見る時の注意</h2>
+      <div class="guide">
+        <div>
+          <h3>金額は目安です</h3>
+          <p>正式な額は、加入している健康保険が審査して決めます。健康保険組合では、独自の上乗せ（付加給付）などで額が違う場合があります。</p>
+        </div>
+        <div>
+          <h3>給与が出た日</h3>
+          <p>出産手当金は、会社を休んで給与の支払いがなかった日が対象です。給与が出た日は対象になりませんが、給与が日額より少ない時は差額が支給されます。この計算では、すべての日に給与が出ない前提にしています。</p>
+        </div>
+        <div>
+          <h3>扶養に入っている方、国民健康保険の方</h3>
+          <p>出産手当金は原則として対象外で、出産育児一時金だけになります。この場合は、合計ではなく一時金の行を見てください。</p>
+        </div>
+        <div>
+          <h3>予定日より早く生まれた時</h3>
+          <p>産前の42日（双子以上は98日）は、予定日を含めて数えます。予定日の41日前（双子以上は97日前）から休み始めた前提で、早まった日数を産前から引いています。それより前から給与なしで休んでいた日は、対象になる場合があります。加入先で確認してください。</p>
+        </div>
+        <div>
+          <h3>出産育児一時金の条件</h3>
+          <p>妊娠85日以降の出産が対象です。金額は、2023年4月1日以降の出産のものです。</p>
+        </div>
+        <div>
+          <h3>申請の期限と税金</h3>
+          <p>出産手当金を申請できるのは、休んだ日ごとに、その翌日から2年間です。出産手当金に税金はかかりません。</p>
+        </div>
+        <div>
+          <h3>計算の根拠</h3>
+          <p>制度情報の最終確認日：2026-12-26</p>
+          <p><a class="standalone" href="https://www.kyoukaikenpo.or.jp/faq/benefit/007/index.html">協会けんぽ「出産手当金」</a></p>
+          <p><a class="standalone" href="https://www.kyoukaikenpo.or.jp/benefit/childbirth/002/">協会けんぽ「出産育児一時金」</a></p>
+        </div>
+        <div>
+          <h3>扱わないこと</h3>
+          <p>このツールは給付金の額だけを計算します。妊娠や出産、休む時期についての医療上の助言は行いません。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="inner">
+      <div class="offer">
+        <h2>出産手当金 申請前チェックシート</h2>
+        <p class="price">買い切り¥500（準備中）</p>
+        <p>提供を準備中・料金は発生しません。先行案内を希望する方は、メールで登録できます。体調や治療の内容は書かないでください。</p>
+        <a class="button" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%80%91%E5%87%BA%E7%94%A3%E6%89%8B%E5%BD%93%E9%87%91%20%E7%94%B3%E8%AB%8B%E5%89%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88">先行案内にメールで登録する</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="inner"><a class="standalone" href="https://fairblue.github.io/tools/">ツール集トップへ戻る</a></div>
+</footer>
+
+<script id="app">
+(function () {
+  'use strict';
+
+  /* ---------- 計算 ---------- */
+
+  var PRE = 42;
+  var PRE_MULTI = 98;
+  var POST = 56;
+  var CAP = 320000;
+  var GRANT = 500000;
+  var GRANT_OTHER = 488000;
+  /* 入力ミスを見つけるための範囲。制度上の上限・下限ではない */
+  var AVG_MIN = 50000;
+  var AVG_MAX = 2000000;
+  var COST_MAX = 10000000;
+  var SHIFT_MAX = 60;
+
+  function comma(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+  function yen(n) { return comma(n) + '円'; }
+
+  /* 空欄は null、数字として読めないものは NaN */
+  function parseNumber(raw) {
+    var text = String(raw === null || raw === undefined ? '' : raw).normalize('NFKC').replace(/\s/g, '');
+    if (text === '') return null;
+    if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(text)) return NaN;
+    return Number(text.replace(/,/g, ''));
+  }
+
+  function amountError(name, value, min, max) {
+    if (isNaN(value)) return name + 'は、300000のように数字だけで入力してください。';
+    if (value < min || value > max) return name + 'は、' + yen(min) + 'から' + yen(max) + 'の間で入力してください。';
+    return '';
+  }
+
+  function salaryError(raw) {
+    var value = parseNumber(raw);
+    return value === null ? '月給を入力してください。' : amountError('月給', value, AVG_MIN, AVG_MAX);
+  }
+
+  /* 日数。空欄は0として扱う */
+  function period(input) {
+    var errors = {};
+    var late = parseNumber(input.late) || 0;
+    var early = parseNumber(input.early) || 0;
+    [['late', '遅れた日数'], ['early', '早まった日数']].forEach(function (item) {
+      var value = parseNumber(input[item[0]]);
+      if (value !== null && !(value <= SHIFT_MAX)) {
+        errors[item[0]] = item[1] + 'は、0から' + SHIFT_MAX + 'の数字で入力してください。';
+      }
+    });
+    if (!errors.late && !errors.early && late > 0 && early > 0) {
+      errors.late = '遅れた日数と早まった日数は、どちらか片方だけ入力してください。';
+    }
+    var base = input.multi ? PRE_MULTI : PRE;
+    var pre = Math.max(0, base - early) + late;
+    return { errors: errors, base: base, late: late, early: early, pre: pre, post: POST, days: pre + POST };
+  }
+
+  /* 整数だけで丸める。10円単位、続けて1円単位の四捨五入 */
+  function roundTen(average) { return Math.floor((average + 150) / 300) * 10; }
+  function dailyAmount(tens) { return Math.floor((4 * tens + 3) / 6); }
+
+  function calculate(input) {
+    var p = period(input);
+    var errors = p.errors;
+    var average = parseNumber(input.avg);
+    var cost = parseNumber(input.cost);
+    var children = Number(input.children);
+    var message;
+
+    message = average === null
+      ? '標準報酬月額の平均を入力してください。分からない時は「月給から概算する」を使えます。'
+      : amountError('標準報酬月額の平均', average, AVG_MIN, AVG_MAX);
+    if (message) errors.avg = message;
+    if (cost !== null) {
+      message = amountError('出産費用', cost, 0, COST_MAX);
+      if (message) errors.cost = message;
+    }
+    if ([1, 2, 3, 4].indexOf(children) < 0) {
+      errors.children = '子どもの数は、1人から4人の間で選んでください。';
+    } else if (Boolean(input.multi) !== children > 1) {
+      errors.children = '「双子以上」と子どもの数を合わせてください。';
+    }
+    if (Object.keys(errors).length) return { status: 'error', errors: errors };
+
+    var capped = Boolean(input.under12) && average > CAP;
+    var used = capped ? CAP : average;
+    var tens = roundTen(used);
+    var daily = dailyAmount(tens);
+    var allowance = daily * p.days;
+    var unit = input.facility ? GRANT : GRANT_OTHER;
+    var grant = unit * children;
+    var result = {
+      status: 'ok', average: average, used: used, capped: capped, tens: tens, daily: daily,
+      pre: p.pre, post: p.post, days: p.days, allowance: allowance,
+      grant: grant, total: allowance + grant,
+      copay: cost === null ? null : Math.max(0, cost - grant)
+    };
+
+    result.rows = [
+      ['日額', yen(daily)],
+      ['日数', p.days + '日（産前' + p.pre + '日＋産後' + p.post + '日）'],
+      ['出産手当金', yen(allowance)],
+      ['出産育児一時金', yen(grant)]
+    ];
+    if (result.copay !== null) result.rows.push(['窓口負担の目安', yen(result.copay)]);
+
+    result.steps = [
+      '標準報酬月額の平均：' + yen(average) + (capped ? ' → 加入12か月未満のため' + yen(CAP) : ''),
+      '÷30：' + (used % 30 ? '約' : '') + comma(Math.floor(used / 30)) + (used % 30 ? '.' + String(Math.floor(used % 30 * 10 / 3)).padStart(2, '0') : '') + '円',
+      '10円単位に四捨五入：' + yen(tens),
+      '×2/3を1円単位に四捨五入：日額' + yen(daily),
+      '日額×' + p.days + '日：' + yen(allowance)
+    ];
+
+    result.notes = [];
+    if (input.estimated) result.notes.push('月給からの概算です。標準報酬月額が分かったら、入れ直してください。');
+    if (input.under12) {
+      result.notes.push(capped
+        ? '加入期間が12か月未満のため、32万円を上限に計算しました。'
+        : '加入期間が12か月未満でも、平均が32万円以下なので、入力した額で計算しました。');
+    }
+    if (p.early > 0) result.notes.push('予定日の' + (p.base - 1) + '日前（予定日を含めて' + p.base + '日）から休み始めた前提で、早まった' + p.early + '日を産前から引きました。それより前から給与なしで休んでいた日は、対象になる場合があります。');
+    if (result.copay !== null) {
+      result.notes.push(cost >= grant
+        ? '窓口負担は、直接支払制度などを使う場合の目安で、出産費用' + yen(cost) + 'から一時金を引いた額です。'
+        : '窓口負担は、直接支払制度などを使う場合の目安です。出産費用が一時金より' + yen(grant - cost) + '少ないため、窓口負担は0円としました。残りの受け取り方は、加入先で確認してください。');
+    }
+    return result;
+  }
+
+  /* 暦。出産日が最後の行の右端に来るよう、先頭を空ける */
+  function calendarDays(p) {
+    var list = [];
+    var i;
+    for (i = 0; i < (7 - p.pre % 7) % 7; i += 1) list.push('blank');
+    for (i = 1; i <= p.pre; i += 1) {
+      list.push((i > p.pre - p.late ? 'late' : 'pre') + (i === p.pre ? ' birth' : ''));
+    }
+    return list;
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      calculate: calculate, period: period, calendarDays: calendarDays,
+      parseNumber: parseNumber, roundTen: roundTen, dailyAmount: dailyAmount, salaryError: salaryError
+    };
+  }
+  if (typeof document === 'undefined') return;
+
+  /* ---------- 画面 ---------- */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var FIELDS = ['avg', 'children', 'late', 'early', 'cost'];
+  /* 出産日は、遅れた時も凡例と同じ「実線＋点」で描く */
+  var DAY_CLASS = { pre: 'day', late: 'day day-late', 'pre birth': 'day day-birth', 'late birth': 'day day-birth', post: 'day day-post', blank: '' };
+  var estimated = false;
+  var hasResult = false;
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function fill(node, children) {
+    node.textContent = '';
+    children.forEach(function (child) { node.appendChild(child); });
+  }
+
+  function readForm() {
+    return {
+      avg: $('avg').value, under12: $('under12').checked, multi: $('multi').checked,
+      children: $('children').value, late: $('late').value, early: $('early').value,
+      facility: $('facility').checked, cost: $('cost').value, estimated: estimated
+    };
+  }
+
+  function showError(id, message) {
+    var input = $(id);
+    var box = $(id + '-error');
+    var ids = (input.getAttribute('aria-describedby') || '').split(' ').filter(function (name) {
+      return name && name !== id + '-error';
+    });
+    box.textContent = message || '';
+    box.hidden = !message;
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+      ids.unshift(id + '-error');
+    } else {
+      input.removeAttribute('aria-invalid');
+    }
+    if (ids.length) input.setAttribute('aria-describedby', ids.join(' '));
+    else input.removeAttribute('aria-describedby');
+  }
+
+  function drawCalendar() {
+    var p = period(readForm());
+    if (Object.keys(p.errors).length) return;
+    var pre = calendarDays(p);
+    fill($('pre-days'), pre.map(function (kind) { return el('span', DAY_CLASS[kind]); }));
+    fill($('pre-weeks'), weekLabels(pre.length / 7, true));
+    var post = [];
+    for (var i = 0; i < p.post; i += 1) post.push(el('span', DAY_CLASS.post));
+    fill($('post-days'), post);
+    fill($('post-weeks'), weekLabels(p.post / 7, false));
+    var detail = (p.late ? '（' + p.base + '日＋遅れた' + p.late + '日）' : '') +
+      (p.early ? '（早まった分を引いた日数）' : '');
+    fill($('pre-label'), [el('span', '', '産前 ' + p.pre + '日')].concat(detail ? [el('span', 'detail', detail)] : []));
+    $('calendar-note').textContent = '丸1つが1日、1行が1週です。' +
+      (p.pre > 0 ? '出産日は産前に数えます。' : '') +
+      (p.late ? '遅れた' + p.late + '日の最後の日が出産日です。' : '') + '合わせて' + p.days + '日です。';
+  }
+
+  /* 週の目盛り。出産日から数え、いちばん遠い週だけ「6週前」「8週後」と書く */
+  function weekLabels(rows, before) {
+    var list = [];
+    for (var i = 1; i <= rows; i += 1) {
+      list.push(el('span', '', i === rows ? i + (before ? '週前' : '週後') : String(i)));
+    }
+    return before ? list.reverse() : list;
+  }
+
+  function clearResult() {
+    if (!hasResult) return;
+    hasResult = false;
+    $('result-body').hidden = true;
+    $('result-empty').textContent = '入力が変わりました。「給付の目安を計算する」を押すと、新しい金額が出ます。';
+    $('result-empty').hidden = false;
+  }
+
+  function showResult(r) {
+    fill($('total'), [document.createTextNode(comma(r.total)), el('span', '', '円')]);
+    fill($('rows'), r.rows.map(function (row) {
+      var line = el('div');
+      line.appendChild(el('dt', '', row[0]));
+      line.appendChild(el('dd', '', row[1]));
+      return line;
+    }));
+    fill($('steps'), r.steps.map(function (text) { return el('li', '', text); }));
+    fill($('notes'), r.notes.map(function (text) { return el('li', '', text); }));
+    $('notes').hidden = r.notes.length === 0;
+    $('result-empty').hidden = true;
+    $('result-body').hidden = false;
+    hasResult = true;
+    $('result-title').focus();
+  }
+
+  function submit() {
+    var r = calculate(readForm());
+    var errors = r.errors || {};
+    FIELDS.forEach(function (id) { showError(id, errors[id]); });
+    if (r.status === 'ok') {
+      showResult(r);
+      return;
+    }
+    clearResult();
+    $(FIELDS.filter(function (id) { return errors[id]; })[0]).focus();
+  }
+
+  function changed(id) {
+    if (id === 'avg') estimated = false;
+    if (id === 'multi') $('children').value = $('multi').checked ? '2' : '1';
+    if (id === 'children') $('multi').checked = Number($('children').value) > 1;
+    if (id === 'multi') showError('children', '');
+    if (id === 'late' || id === 'early') {
+      showError('late', '');
+      showError('early', '');
+    } else if (FIELDS.indexOf(id) >= 0) {
+      showError(id, '');
+    }
+    clearResult();
+    drawCalendar();
+  }
+
+  ['avg', 'late', 'early', 'cost'].forEach(function (id) {
+    $(id).addEventListener('input', function () { changed(id); });
+  });
+  ['under12', 'multi', 'children', 'facility'].forEach(function (id) {
+    $(id).addEventListener('change', function () { changed(id); });
+  });
+  $('salary').addEventListener('input', function () { showError('salary', ''); });
+  $('form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    submit();
+  });
+
+  function useSalary() {
+    var message = salaryError($('salary').value);
+    showError('salary', message);
+    if (message) {
+      $('salary').focus();
+      return;
+    }
+    $('avg').value = $('salary').value;
+    estimated = true;
+    submit();
+  }
+  $('use-salary').addEventListener('click', useSalary);
+  /* 月給の欄でEnterを押した時は、月給での計算にする */
+  $('salary').addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    useSalary();
+  });
+
+  drawCalendar();
+}());
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

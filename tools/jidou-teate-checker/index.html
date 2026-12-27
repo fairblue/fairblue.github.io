@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<title>児童手当 いくらもらえる？チェッカー｜月額・支給月ごとの額・総額を計算</title>
+<meta name="description" content="子どもの生年月か年齢を選ぶと、児童手当の今月分の月額、12か月分の合計、次の6回の支給額、支給終了までの総額の目安が分かります。第3子以降の数え方と、大学生年代の上の子にも対応。">
+<link rel="canonical" href="https://fairblue.github.io/tools/jidou-teate-checker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="児童手当 いくらもらえる？チェッカー">
+<meta property="og:description" content="今月分の月額、次の6回の支給額、支給終了までの総額の目安を、子どもの生年月から計算します。">
+<meta property="og:url" content="https://fairblue.github.io/tools/jidou-teate-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/jidou-teate-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  --p-ink: #222222;
+  --p-body: #3f3f3f;
+  --p-muted: #6a6a6a;
+  --p-soft: #f7f7f7;
+  --p-strong: #ebebeb;
+  --p-hairline: #dddddd;
+  --p-accent: #e00b41;
+  --p-accent-active: #b00832;
+  --p-error: #c13515;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--p-body);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+h1, h2, h3 { color: var(--p-ink); text-wrap: balance; }
+h1 { font-size: 28px; font-weight: 700; line-height: 1.43; }
+h2 { font-size: 22px; font-weight: 500; line-height: 1.35; }
+h3 { font-size: 16px; font-weight: 600; line-height: 1.5; }
+.ph { display: inline-block; } /* 見出しを文節の境目だけで折り返す */
+a { color: var(--p-ink); text-underline-offset: 3px; }
+button, select { font: inherit; letter-spacing: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--p-ink); outline-offset: 2px; }
+
+.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+.band { padding: 48px 0; }
+.soft { background: var(--p-soft); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.small { font-size: 14px; color: var(--p-muted); }
+.stack > * + * { margin-top: 12px; }
+.sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.num { font-variant-numeric: tabular-nums; }
+
+.top { padding: 32px 0 0; }
+.top p { margin-top: 8px; max-width: 42em; }
+
+/* 入力 */
+.modes { border: 0; margin: 16px 0 0; padding: 0; display: flex; gap: 24px; }
+.modes legend { padding: 0; font-size: 14px; color: var(--p-muted); }
+.mode { position: relative; cursor: pointer; }
+.mode input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mode span {
+  display: flex; align-items: center; min-height: 44px; min-width: 44px;
+  color: var(--p-muted); border-bottom: 2px solid transparent;
+}
+.mode input:checked + span { color: var(--p-ink); font-weight: 600; border-bottom-color: var(--p-ink); }
+.mode input:focus-visible + span { outline: 3px solid var(--p-ink); outline-offset: 2px; }
+
+.child { padding: 16px 0; border-bottom: 1px solid var(--p-hairline); }
+.child-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fields label { display: block; font-size: 14px; font-weight: 500; color: var(--p-muted); margin-bottom: 4px; }
+select {
+  width: 100%; height: 56px; padding: 0 11px;
+  color: var(--p-ink); background: var(--paper);
+  border: 1px solid var(--sub); border-radius: 8px;
+}
+select:focus-visible { border: 2px solid var(--p-ink); padding: 0 10px; }
+select[aria-invalid="true"] { border: 2px solid var(--p-error); padding: 0 10px; }
+.msg { font-size: 14px; margin-top: 8px; color: var(--p-body); }
+.msg.err { color: var(--p-error); font-weight: 600; }
+.msg:empty { display: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 12px 23px; border-radius: 8px;
+  font-size: 16px; font-weight: 500; line-height: 1.25; text-align: center;
+  cursor: pointer; text-decoration: none; transition: background-color 120ms ease-out;
+}
+.btn-main { width: 100%; border: 1px solid var(--p-accent); background: var(--p-accent); color: var(--paper); margin-top: 16px; }
+.btn-main:active { background: var(--p-accent-active); border-color: var(--p-accent-active); }
+.btn-main:disabled { background: var(--p-strong); border-color: var(--p-strong); color: var(--p-muted); cursor: not-allowed; }
+.btn-line { border: 1px solid var(--p-ink); background: var(--paper); color: var(--p-ink); }
+.btn-line:active { background: var(--p-strong); }
+.btn-text {
+  min-height: 44px; min-width: 44px; padding: 0 8px; margin-right: -8px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--p-ink);
+  font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.btn-text:active { background: var(--p-strong); }
+
+/* 今月分 */
+.big {
+  font-size: clamp(48px, 15vw, 64px); font-weight: 700; line-height: 1.1;
+  letter-spacing: -1px; color: var(--p-ink); font-variant-numeric: tabular-nums; margin-top: 4px;
+}
+.big small { font-size: 22px; font-weight: 500; letter-spacing: 0; margin-left: 4px; }
+.kids { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--p-hairline); border-bottom: 1px solid var(--p-hairline); }
+.kids li { padding: 12px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+.kids .who { color: var(--p-ink); font-weight: 600; }
+.kids .amt { color: var(--p-ink); font-weight: 600; white-space: nowrap; }
+.kids .meta { grid-column: 1 / -1; font-size: 14px; color: var(--p-body); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.tag { border: 1px solid var(--sub); border-radius: 9999px; padding: 2px 10px; font-size: 13px; line-height: 1.4; color: var(--p-ink); }
+.tag.third { background: var(--p-ink); border-color: var(--p-ink); color: var(--paper); }
+.sumline { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; margin-top: 16px; }
+.sumline b { font-size: 22px; font-weight: 600; color: var(--p-ink); white-space: nowrap; }
+
+/* これから先の通帳 */
+.book { background: var(--paper); border: 1px solid var(--sub); border-radius: 14px; overflow: hidden; }
+.book table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.book caption { text-align: left; padding: 16px 12px 12px; color: var(--p-ink); font-weight: 600; font-size: 16px; }
+.book th, .book td { padding: 10px 6px; border-left: 1px solid var(--p-hairline); border-top: 1px solid var(--p-hairline); vertical-align: top; }
+.book th:first-child, .book td:first-child { border-left: 0; padding-left: 12px; }
+.book th:last-child, .book td:last-child { padding-right: 12px; }
+.book thead th { font-size: 12px; font-weight: 500; color: var(--p-muted); text-align: left; background: var(--p-soft); }
+.book tbody th { text-align: left; font-weight: 600; color: var(--p-ink); }
+.book tbody th span, .book td.what span { display: inline-block; }
+.book .r, .book thead .r { text-align: right; white-space: nowrap; }
+.book td.in { color: var(--p-ink); font-weight: 600; }
+.book .fold th, .book .fold td { padding-bottom: 20px; }
+.book .fold + tr th, .book .fold + tr td { border-top: 2px dashed var(--sub); padding-top: 20px; }
+
+details { margin-top: 16px; }
+summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--p-ink); font-weight: 500; }
+.changes { list-style: none; padding: 0; }
+.changes li { padding: 8px 0; border-top: 1px solid var(--p-hairline); }
+
+/* 制度の要点 */
+.points > div { padding: 12px 0; border-bottom: 1px solid var(--p-hairline); }
+.points dt { font-weight: 600; color: var(--p-ink); }
+.links { list-style: none; padding: 0; margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+.links a, .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.foot { padding: 32px 0 48px; }
+
+@media (max-width: 359.98px) {
+  .book table { font-size: 13px; }
+  .book th, .book td { padding-left: 4px; padding-right: 4px; }
+  .book th:first-child, .book td:first-child { padding-left: 8px; }
+  .book th:last-child, .book td:last-child { padding-right: 8px; }
+  .book caption { padding-left: 8px; padding-right: 8px; }
+  .book tbody th { white-space: nowrap; }
+}
+@media (min-width: 600px) {
+  .wrap { padding: 0 24px; }
+  .book table { font-size: 16px; }
+  .book th, .book td { padding: 12px; }
+  .book th:first-child, .book td:first-child { padding-left: 24px; }
+  .book th:last-child, .book td:last-child { padding-right: 24px; }
+  .book caption { padding: 20px 24px 16px; }
+  .book thead th { font-size: 13px; }
+}
+@media (min-width: 900px) {
+  .band { padding: 64px 0; }
+  .top { padding-top: 48px; }
+  .split { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1><span class="ph">児童手当</span> <span class="ph">いくらもらえる？</span><span class="ph">チェッカー</span></h1>
+    <p>子どもの生年月か年齢を選ぶと、今月分の額と、次の6回の支給でいくら入るかが分かります。金額は目安です。</p>
+    <p class="small">入力した内容は、この画面の中だけで計算します。外部には送信しません。</p>
+  </div>
+</header>
+
+<main>
+<noscript>
+  <div class="wrap band stack">
+    <h2>計算にはJavaScriptが必要です</h2>
+    <p>ブラウザの設定でJavaScriptを有効にすると計算できます。1人あたりの月額は、3歳未満が15,000円、3歳以上高校生年代までが10,000円、第3子以降はどちらも30,000円です。</p>
+    <p><a href="https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai/">こども家庭庁「児童手当制度のご案内」</a></p>
+  </div>
+</noscript>
+
+<div id="app" hidden>
+  <section class="band">
+    <div class="wrap split">
+      <div>
+        <h2>子どもを入力</h2>
+        <p class="small" id="example">例として2人分を入れてあります。お子さんに合わせて選び直してください。</p>
+        <fieldset class="modes" id="modes">
+          <legend>入力のしかた</legend>
+          <label class="mode"><input type="radio" name="mode" value="birth" checked><span>生年月</span></label>
+          <label class="mode"><input type="radio" name="mode" value="age"><span>年齢</span></label>
+        </fieldset>
+        <p class="small" id="ageNote" hidden>年齢から逆算すると、生年月が1か月ずれることがあります。3月・4月生まれの近くでは支給終了が1年変わるので、生年月での入力が確実です。3歳の前後と生まれた直後は、今月の額も変わることがあります。</p>
+        <div id="rows"></div>
+        <button type="button" class="btn btn-main" id="add">子どもを追加</button>
+        <p class="msg" id="limit"></p>
+        <p class="small" style="margin-top:12px">高校を卒業した年代でも、22歳になったあとの最初の3月までの子で、生活費などを親が負担していれば、上の子として入力してください。本人の支給はありませんが、第3子を数える時の人数に入ります。市区町村への確認書の提出が必要です。</p>
+      </div>
+
+      <div>
+        <h2 id="nowTitle">今月分</h2>
+        <div id="blocked" class="stack" hidden></div>
+        <div id="result">
+          <p class="big"><span id="monthly">0</span><small>円</small></p>
+          <p class="small" id="monthlyNote"></p>
+          <ul class="kids" id="kids"></ul>
+          <p class="sumline"><span id="yearLabel">今月分から12か月分の合計</span><b class="num" id="year"></b></p>
+          <p class="msg" id="skipped"></p>
+        </div>
+        <p class="sr" id="live" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="more">
+    <section class="band soft">
+      <div class="wrap split">
+        <div class="stack">
+          <h2>次の6回の支給</h2>
+          <p>児童手当は偶数月に、前の月までの2か月分がまとめて支給されます。</p>
+          <p class="small" id="payNote"></p>
+        </div>
+        <div>
+          <div class="book">
+            <table>
+              <caption>これから入る児童手当（見込み）</caption>
+              <thead><tr><th scope="col">年月</th><th scope="col">お取扱内容</th><th scope="col" class="r">お受取額</th><th scope="col" class="r">累計</th></tr></thead>
+              <tbody id="book" class="num"></tbody>
+            </table>
+          </div>
+          <p class="small" style="margin-top:8px">単位は円です。支給日は市区町村や勤務先の案内で確認してください。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap split">
+        <div><h2>支給が終わるまでの総額</h2></div>
+        <div>
+          <p class="sumline" style="margin-top:0"><span id="totalLabel"></span><b class="num" id="total"></b></p>
+          <p class="small" style="margin-top:8px">今の制度と額が最後まで変わらない前提の見込みです。先月分までの額は含みません。</p>
+          <p class="msg" id="aprilNote"></p>
+          <details>
+            <summary>月額が変わる時期を見る</summary>
+            <ul class="changes num" id="changes"></ul>
+          </details>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="band soft">
+  <div class="wrap split">
+    <div class="stack">
+      <h2>児童手当の決まり</h2>
+      <p class="small">2026年12月27日にこども家庭庁と姫路市のページで確認した内容です。</p>
+    </div>
+    <div>
+      <dl class="points">
+        <div><dt>もらえる期間</dt><dd>0歳から、18歳になったあとの最初の3月31日まで（高校生年代まで）。</dd></div>
+        <div><dt>1人あたりの月額</dt><dd>3歳未満は15,000円、3歳以上は10,000円。第3子以降はどちらも30,000円。3歳の誕生月の分までは、3歳未満の額です。</dd></div>
+        <div><dt>第3子以降の数え方</dt><dd>上の子から数えて3人目以降。22歳になったあとの最初の3月31日までの子も、親などが生活費などを負担していれば人数に入ります。その場合は確認書の提出が必要です。</dd></div>
+        <div><dt>所得制限</dt><dd>ありません。2024年10月の拡充でなくなりました。</dd></div>
+        <div><dt>支給される月</dt><dd>2月、4月、6月、8月、10月、12月。前の月までの2か月分です。</dd></div>
+        <div><dt>申請</dt><dd>生まれた時や引っ越した時は、住んでいる市区町村へ申請します（公務員は勤務先）。原則は申請した月の翌月分からです。出生日や転入日が月末に近く、申請が翌月になった時も、出生日や転入日の翌日から15日以内なら、申請した月の分から受け取れます。生まれた月の分はなく、翌月分からです。申請が遅れた月の分は、原則受け取れません。</dd></div>
+        <div><dt>現況届</dt><dd>2022年6月分から、原則不要になりました。ただし、市区町村の判断で提出を求められる場合や、提出が必要な人もいます。</dd></div>
+      </dl>
+      <ul class="links">
+        <li><a href="https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai/">こども家庭庁「児童手当制度のご案内」</a></li>
+        <li><a href="https://www.cfa.go.jp/policies/kokoseido/jidouteate/mottoouen">こども家庭庁「もっと子育て応援！児童手当」</a></li>
+        <li><a href="https://www.city.himeji.lg.jp/waku2child/0000013458.html">姫路市の児童手当のページ（3歳の誕生月の扱い）</a></li>
+      </ul>
+      <p class="small" style="margin-top:12px">この計算は生年月だけを使った目安で、受給を保証するものではありません。4月1日生まれなど、日にちで扱いが変わる場合は実際と異なります。正しい額は、市区町村か、公務員の方は勤務先に確認してください。</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div><h2><span class="ph">児童手当</span> <span class="ph">申請・現況届</span><span class="ph">チェックシート</span></h2></div>
+    <div class="stack">
+      <p>申請と現況届で確認することをまとめるチェックシートです。買い切り500円で準備しています。</p>
+      <p><strong>提供を準備中・料金は発生しません</strong></p>
+      <p><a class="btn btn-line" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%80%91%E5%85%90%E7%AB%A5%E6%89%8B%E5%BD%93%20%E7%94%B3%E8%AB%8B%E3%83%BB%E7%8F%BE%E6%B3%81%E5%B1%8A%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88">先行案内のメールを書く</a></p>
+      <p class="small">メールアプリが開きます。送信すると、メールアドレスがこちらに届きます。</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="soft foot">
+  <div class="wrap"><a href="https://fairblue.github.io/tools/">ほかの無料ツールを見る</a></div>
+</footer>
+
+<script id="logic">
+/* 計算だけを行う。月は「年×12＋月−1」の整数で扱い、画面には触れない。 */
+var JT = (function () {
+  'use strict';
+  function idx(y, m) { return y * 12 + (m - 1); }
+  function year(i) { return Math.floor(i / 12); }
+  function month(i) { return i % 12 + 1; }
+
+  // n歳年度末の3月。4〜12月生まれは出生年+n+1、1〜3月生まれは出生年+n。
+  function fiscalEnd(b, n) { return idx(year(b) + n + (month(b) >= 4 ? 1 : 0), 3); }
+  function payStart(b) { return b + 1; }
+  function payEnd(b) { return fiscalEnd(b, 18); }
+  function countEnd(b) { return fiscalEnd(b, 22); }
+  function fromAge(now, years, months) { return now - (years * 12 + months); }
+  function toAge(now, b) { return { years: Math.floor((now - b) / 12), months: (now - b) % 12 }; }
+
+  // 対象月mの順位。数えない子は0。同じ月の生まれは入力順。
+  function ranksAt(births, m) {
+    var ranks = births.map(function () { return 0; });
+    births.map(function (b, i) { return { b: b, i: i }; })
+      .filter(function (c) { return c.b <= m && countEnd(c.b) >= m; })
+      .sort(function (p, q) { return p.b - q.b || p.i - q.i; })
+      .forEach(function (c, k) { ranks[c.i] = k + 1; });
+    return ranks;
+  }
+
+  function amount(b, rank, m) {
+    if (m < payStart(b) || m > payEnd(b)) return 0;
+    if (rank >= 3) return 30000;
+    return m <= b + 36 ? 15000 : 10000;
+  }
+
+  function monthOf(births, m) {
+    var ranks = ranksAt(births, m);
+    var amounts = births.map(function (b, i) { return amount(b, ranks[i], m); });
+    return { ranks: ranks, amounts: amounts, total: amounts.reduce(function (a, x) { return a + x; }, 0) };
+  }
+
+  function sumRange(births, from, to) {
+    var s = 0;
+    for (var m = from; m <= to; m++) s += monthOf(births, m).total;
+    return s;
+  }
+
+  // 今月より後の偶数月から6回。
+  function payments(births, now) {
+    var p = now + 1, out = [];
+    if (month(p) % 2) p++;
+    for (var k = 0; k < 6; k++, p += 2) {
+      out.push({ month: p, from: p - 2, to: p - 1, total: sumRange(births, p - 2, p - 1) });
+    }
+    return out;
+  }
+
+  // 同じ額が続く期間にまとめる。
+  function segments(from, to, valueAt) {
+    var out = [];
+    for (var m = from; m <= to; m++) {
+      var v = valueAt(m), last = out[out.length - 1];
+      if (last && last.value === v) last.to = m;
+      else out.push({ from: m, to: m, value: v });
+    }
+    return out;
+  }
+
+  function calc(births, now) {
+    if (!births.length) return { ok: false, error: 'empty' };
+    var future = [];
+    births.forEach(function (b, i) { if (b > now) future.push(i); });
+    if (future.length) return { ok: false, error: 'future', indexes: future };
+
+    var end = Math.max.apply(null, births.map(payEnd));
+    var cur = monthOf(births, now);
+    return {
+      ok: true,
+      monthly: cur.total,
+      children: births.map(function (b, i) {
+        return {
+          birth: b, rank: cur.ranks[i], amount: cur.amounts[i], start: payStart(b), end: payEnd(b),
+          segments: segments(now, payEnd(b), function (m) { return monthOf(births, m).amounts[i]; })
+        };
+      }),
+      year: sumRange(births, now, now + 11),
+      payments: payments(births, now),
+      total: sumRange(births, now, end),
+      end: end,
+      segments: end >= now ? segments(now, end + 1, function (m) { return monthOf(births, m).total; }) : []
+    };
+  }
+
+  return {
+    idx: idx, year: year, month: month, payStart: payStart, payEnd: payEnd, countEnd: countEnd,
+    fromAge: fromAge, toAge: toAge, ranksAt: ranksAt, amount: amount, monthOf: monthOf,
+    payments: payments, calc: calc
+  };
+})();
+</script>
+
+<script id="ui">
+(function () {
+  'use strict';
+  var MAX = 8, MAX_AGE = 25;
+  function $(id) { return document.getElementById(id); }
+
+  // 端末の時間帯によらず、日本の年月を使う。
+  var jst = new Date(Date.now() + 9 * 3600 * 1000);
+  var NOW = JT.idx(jst.getUTCFullYear(), jst.getUTCMonth() + 1);
+
+  var mode = 'birth', nextId = 1, liveTimer = 0;
+  var rows = [newRow(2021, 4), newRow(2024, 10)];
+
+  function newRow(y, m) {
+    var r = { id: nextId++, y: y || '', m: m || '', ay: '', am: '' };
+    syncAge(r);
+    return r;
+  }
+  function birthOf(r) { return r.y !== '' && r.m !== '' ? JT.idx(r.y, r.m) : null; }
+  function syncAge(r) {
+    var b = birthOf(r);
+    r.ay = r.am = '';
+    if (b === null || b > NOW) return;
+    var a = JT.toAge(NOW, b);
+    if (a.years <= MAX_AGE) { r.ay = a.years; r.am = a.months; }
+  }
+  function syncBirth(r) {
+    r.y = r.m = '';
+    if (r.ay === '' || r.am === '') return;
+    var b = JT.fromAge(NOW, r.ay, r.am);
+    r.y = JT.year(b); r.m = JT.month(b);
+  }
+
+  function ym(i) { return JT.year(i) + '年' + JT.month(i) + '月'; }
+  function yen(n) { return n.toLocaleString('ja-JP'); }
+
+  function options(from, to, step, unit, value) {
+    var h = '<option value="">選ぶ</option>';
+    for (var v = from; step > 0 ? v <= to : v >= to; v += step) {
+      h += '<option value="' + v + '"' + (v === value ? ' selected' : '') + '>' + v + unit + '</option>';
+    }
+    return h;
+  }
+  function field(r, key, label, opts) {
+    var id = 'f-' + key + '-' + r.id;
+    return '<div><label for="' + id + '">' + label + '</label><select id="' + id + '" data-id="' + r.id +
+      '" data-key="' + key + '" aria-describedby="err-' + r.id + ' note-' + r.id + '">' + opts + '</select></div>';
+  }
+  function renderRows() {
+    var y = JT.year(NOW);
+    $('rows').innerHTML = rows.map(function (r, i) {
+      var fields = mode === 'birth'
+        ? field(r, 'y', '生まれた年', options(y + 1, y - MAX_AGE - 1, -1, '年', r.y)) + field(r, 'm', '生まれた月', options(1, 12, 1, '月', r.m))
+        : field(r, 'ay', '歳', options(0, MAX_AGE, 1, '歳', r.ay)) + field(r, 'am', 'か月', options(0, 11, 1, 'か月', r.am));
+      return '<div class="child" role="group" aria-labelledby="name-' + r.id + '">' +
+        '<div class="child-head"><h3 id="name-' + r.id + '">' + (i + 1) + '人目</h3>' +
+        '<button type="button" class="btn-text" id="del-' + r.id + '" data-del="' + r.id + '" aria-label="' + (i + 1) + '人目を削除">削除</button></div>' +
+        '<div class="fields">' + fields + '</div>' +
+        '<p class="msg err" id="err-' + r.id + '" role="alert"></p><p class="msg" id="note-' + r.id + '"></p></div>';
+    }).join('');
+    $('add').disabled = rows.length >= MAX;
+    $('limit').textContent = rows.length >= MAX ? '入力できるのは' + MAX + '人までです。' : '';
+    $('ageNote').hidden = mode !== 'age';
+    rows.forEach(renderMessage);
+  }
+  function setText(id, text) { var e = $(id); if (e.textContent !== text) e.textContent = text; }
+  function renderMessage(r) {
+    var b = birthOf(r), err = '', note = '';
+    if (b === null) note = '2つとも選ぶと計算に入ります。';
+    else if (b > NOW) err = '！ ' + ym(b) + 'はまだ来ていません。' + ym(NOW) + 'までの生年月を選んでください。';
+    else if (JT.countEnd(b) < NOW) note = '22歳になったあとの3月を過ぎているため、支給の対象にも人数にも入りません。';
+    else if (JT.payEnd(b) < NOW) note = '本人の支給はありませんが、第3子を数える人数に入れています（' + ym(JT.countEnd(b)) + '分まで）。';
+    setText('err-' + r.id, err);
+    setText('note-' + r.id, note);
+    (mode === 'birth' ? ['y', 'm'] : ['ay', 'am']).forEach(function (k) {
+      var s = $('f-' + k + '-' + r.id);
+      if (err) s.setAttribute('aria-invalid', 'true'); else s.removeAttribute('aria-invalid');
+    });
+  }
+
+  function announce(text) {
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () { $('live').textContent = text; }, 500);
+  }
+  function kidHtml(c) {
+    var tag, who = ym(c.birth) + '生まれ', until = '';
+    if (!c.rank) tag = '<span class="tag">人数に数えない</span>';
+    else {
+      tag = '<span>第' + c.rank + '子</span>';
+      if (c.amount) {
+        tag += c.rank >= 3 ? '<span class="tag third">第3子以降</span>'
+          : '<span class="tag">' + (c.amount === 15000 ? '3歳未満' : '3歳以上') + '</span>';
+      } else tag += '<span class="tag">' + (c.start > NOW ? '翌月分から支給' : '本人の支給は終了') + '</span>';
+    }
+    until = c.segments.filter(function (s) { return s.value; }).map(function (s) {
+      return '<span>' + ym(s.to) + '分まで ' + yen(s.value) + '円</span>';
+    }).join('');
+    return '<li><span class="who">' + who + '</span><span class="amt num">' + yen(c.amount) + '円</span>' +
+      '<span class="meta num">' + tag + until + '</span></li>';
+  }
+
+  function render() {
+    var filled = rows.map(birthOf).filter(function (b) { return b !== null; });
+    var skipped = rows.length - filled.length;
+    var r = JT.calc(filled, NOW);
+    $('nowTitle').textContent = '今月分（' + ym(NOW) + '分）';
+    $('result').hidden = !r.ok;
+    $('more').hidden = !r.ok;
+    $('blocked').hidden = r.ok;
+    if (!r.ok) {
+      var text = r.error === 'future'
+        ? '！ まだ来ていない生年月があります。1人でも違うと第3子の数え方が変わるため、直すまで合計は出しません。'
+        : rows.length ? '子どもの年と月を選ぶと、ここに金額が出ます。' : '子どもが入力されていません。「子どもを追加」から始めてください。';
+      $('blocked').innerHTML = '<p>' + text + '</p>';
+      announce(text);
+      return;
+    }
+
+    var next = r.payments[0];
+    $('monthly').textContent = yen(r.monthly);
+    $('monthlyNote').textContent = r.monthly ? ym(NOW) + '分は、' + ym(next.month) + 'に支給されます。'
+      : r.total ? '今月分はまだありません。生まれた月の翌月分から支給されます。'
+      : '入力した子は全員、支給の期間を過ぎています。これから受け取る児童手当はありません。';
+    $('kids').innerHTML = r.children.map(kidHtml).join('');
+    $('year').textContent = yen(r.year) + '円';
+    $('skipped').textContent = skipped ? '年と月がそろっていない' + skipped + '人は、計算に入れていません。' : '';
+
+    var sum = 0;
+    $('book').innerHTML = r.payments.map(function (p, i) {
+      sum += p.total;
+      return '<tr' + (i === 2 ? ' class="fold"' : '') + '><th scope="row"><span>' + JT.year(p.month) + '年</span><span>' + JT.month(p.month) + '月</span></th>' +
+        '<td class="what"><span>' + JT.month(p.from) + '月分と</span><span>' + JT.month(p.to) + '月分</span></td>' +
+        '<td class="r in">' + yen(p.total) + '</td><td class="r">' + yen(sum) + '</td></tr>';
+    }).join('');
+    $('payNote').textContent = JT.month(NOW) % 2 ? '次の支給は' + ym(next.month) + 'です。'
+      : '今月（' + JT.month(NOW) + '月）に支給される分は含みません。次は' + ym(next.month) + 'です。';
+
+    $('totalLabel').textContent = r.total ? ym(NOW) + '分から' + ym(r.end) + '分まで' : 'これから受け取る額';
+    $('total').textContent = yen(r.total) + '円';
+    var april = r.children.some(function (c) { return JT.month(c.birth) === 4 && JT.countEnd(c.birth) >= NOW; });
+    $('aprilNote').textContent = april ? '4月生まれの子がいます。4月1日生まれの場合は、支給が終わる時期と、第3子を数える人数から外れる時期がこの計算より1年早くなり、総額が少なくなることがあります。' : '';
+    $('changes').innerHTML = r.segments.length > 1 ? r.segments.slice(1).map(function (s, i) {
+      var d = s.value - r.segments[i].value;
+      return '<li>' + ym(s.from) + '分から ' + (s.value ? '月' + yen(s.value) + '円' : '支給なし') +
+        '（' + yen(Math.abs(d)) + '円' + (d > 0 ? '増' : '減') + '）</li>';
+    }).join('') : '<li>これから変わる予定はありません。</li>';
+    announce('今月分は' + yen(r.monthly) + '円、次の' + ym(next.month) + '支給は' + yen(next.total) + '円の見込みです。');
+  }
+
+  $('rows').addEventListener('change', function (e) {
+    var id = +e.target.dataset.id, key = e.target.dataset.key;
+    var r = rows.filter(function (x) { return x.id === id; })[0];
+    if (!r || !key) return;
+    r[key] = e.target.value === '' ? '' : +e.target.value;
+    if (key === 'y' || key === 'm') syncAge(r); else syncBirth(r);
+    $('example').hidden = true;
+    renderMessage(r);
+    render();
+  });
+  $('rows').addEventListener('click', function (e) {
+    var id = +e.target.dataset.del;
+    if (!id) return;
+    var at = rows.findIndex(function (x) { return x.id === id; });
+    rows.splice(at, 1);
+    $('example').hidden = true;
+    renderRows();
+    render();
+    var near = rows[Math.min(at, rows.length - 1)];
+    (near ? $('del-' + near.id) : $('add')).focus();
+  });
+  $('add').addEventListener('click', function () {
+    if (rows.length >= MAX) return;
+    var r = newRow();
+    rows.push(r);
+    renderRows();
+    render();
+    $('f-' + (mode === 'birth' ? 'y' : 'ay') + '-' + r.id).focus();
+  });
+  $('modes').addEventListener('change', function (e) {
+    mode = e.target.value === 'age' ? 'age' : 'birth';
+    renderRows();
+  });
+
+  $('app').hidden = false;
+  renderRows();
+  render();
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

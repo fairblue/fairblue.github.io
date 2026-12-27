@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退職金 手取り・税金チェッカー</title>
+<meta name="description" content="退職金額と勤続年数から、所得税・住民税と手取りの目安を計算します。税金がかからない金額の目安、勤続を1年延ばした場合の比較、早見表も確認できます。">
+<link rel="canonical" href="https://fairblue.github.io/tools/taishokukin-tedori-checker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="退職金 手取り・税金チェッカー">
+<meta property="og:description" content="退職金額と勤続年数から、税金と手取りの目安を計算します。税金がかからない金額の目安と早見表つき。">
+<meta property="og:url" content="https://fairblue.github.io/tools/taishokukin-tedori-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/taishokukin-tedori-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  --p-canvas: #ffffff;
+  --p-canvas-soft: #f6f9fc;
+  --p-canvas-cream: #f5e9d4;
+  --p-dark: #1c1e54;
+  --p-ink: #0d253d;
+  --p-ink-secondary: #273951;
+  --p-muted: #61718a;
+  --p-hairline: #e3e8ee;
+  --p-border-input: #61718a;
+  --p-chart-excess: #a8c3de;
+  --p-accent: #533afd;
+  --p-accent-press: #2e2b8c;
+  --p-on-dark: #ffffff;
+  --p-on-dark-muted: #b9b9f9;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, fieldset, figure { margin: 0; padding: 0; }
+h1 { font-size: 32px; font-weight: 300; line-height: 1.2; letter-spacing: -0.64px; }
+h2 { font-size: 26px; font-weight: 300; line-height: 1.2; letter-spacing: -0.26px; }
+h3 { font-size: 20px; font-weight: 300; line-height: 1.4; letter-spacing: -0.2px; }
+h1, h2, h3 { text-wrap: balance; word-break: auto-phrase; }
+p, li { max-width: 40em; }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+
+/* 節と面 */
+.band { padding: 48px 16px; background: var(--p-canvas); }
+.band-soft { background: var(--p-canvas-soft); }
+.band-cream { background: var(--p-canvas-cream); }
+.band-dark { padding: 64px 16px; background: var(--p-dark); color: var(--p-on-dark); }
+.inner { max-width: 960px; margin: 0 auto; }
+.inner > h1 + p, .inner > h2 + *, .door > h2 + * { margin-top: 16px; }
+.inner > p + p { margin-top: 12px; }
+.sub-block { margin-top: 32px; }
+.sub-block > h3 + * { margin-top: 8px; }
+.lead, .text { color: var(--p-ink-secondary); }
+.note { color: var(--p-muted); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.band-cream .note { color: var(--p-ink-secondary); }
+.num { font-variant-numeric: tabular-nums; }
+.list { padding-left: 24px; color: var(--p-ink-secondary); }
+.list li + li { margin-top: 4px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* フォーカス */
+:focus-visible { outline: 3px solid var(--p-accent); outline-offset: 2px; }
+.band-dark :focus-visible { outline-color: var(--p-on-dark); }
+
+/* リンク */
+a { color: var(--p-accent); text-underline-offset: 4px; }
+a:active { color: var(--p-accent-press); }
+.link-line { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+.band-dark a, .band-dark a:active { color: var(--p-on-dark); }
+
+/* 入力 */
+.form { max-width: 560px; margin-top: 32px; }
+.field + .field { margin-top: 24px; }
+.label, legend { display: block; padding: 0; font-weight: 400; line-height: 1.4; }
+.entry { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.entry input {
+  flex: 1 1 auto; width: 100%; min-width: 0; height: 48px; padding: 12px;
+  background: var(--p-canvas); color: var(--p-ink);
+  border: 1px solid var(--p-border-input); border-radius: 6px;
+  font-size: 16px; font-weight: 300; line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.entry input[aria-invalid="true"] { border: 2px solid var(--p-ink); padding: 11px; }
+.unit { flex: 0 0 40px; font-weight: 400; }
+.field .note { margin-top: 8px; }
+.yen-preview { min-height: 20px; }
+.yen-preview:empty { display: none; }
+.error { margin-top: 8px; font-weight: 400; color: var(--p-ink); }
+.error:empty { display: none; }
+fieldset { min-width: 0; border: 0; }
+fieldset .list { margin-top: 8px; }
+.choice {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 48px; padding: 8px 0; border-radius: 6px; cursor: pointer;
+}
+.choice:active { background: var(--p-canvas-soft); }
+.choice input { flex: 0 0 24px; width: 24px; height: 24px; margin: 0; accent-color: var(--p-accent); }
+fieldset .choice:first-of-type { margin-top: 8px; }
+
+/* ボタン */
+.actions { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 48px; padding: 8px 24px;
+  border: 1px solid var(--p-accent); border-radius: 9999px;
+  background: var(--p-canvas); color: var(--p-accent);
+  font-size: 16px; font-weight: 400; line-height: 1.2; text-align: center;
+  text-decoration: none; cursor: pointer;
+}
+.btn:active { color: var(--p-accent-press); border-color: var(--p-accent-press); }
+.btn-primary { background: var(--p-accent); color: var(--p-on-dark); }
+.btn-primary:active { background: var(--p-accent-press); color: var(--p-on-dark); }
+.btn:disabled {
+  background: var(--p-hairline); border-color: var(--p-hairline);
+  color: var(--p-muted); cursor: not-allowed;
+}
+
+/* 結果帯 */
+.result-message { font-size: 22px; line-height: 1.4; letter-spacing: -0.22px; }
+.net {
+  margin-top: 16px; font-size: clamp(40px, 12vw, 56px); font-weight: 300;
+  line-height: 1.03; letter-spacing: -1.4px; font-variant-numeric: tabular-nums;
+}
+.net .yen { margin-left: 4px; font-size: 20px; letter-spacing: 0; }
+.result-sub { margin-top: 16px; font-variant-numeric: tabular-nums; }
+.result-premise { margin-top: 12px; color: var(--p-on-dark-muted); font-size: 13px; font-weight: 400; }
+
+/* 表 */
+table { width: 100%; border-collapse: collapse; }
+caption { padding-bottom: 8px; text-align: left; font-weight: 400; }
+th, td { padding: 12px 0; border-bottom: 1px solid var(--p-hairline); vertical-align: top; }
+th { text-align: left; font-weight: 400; }
+td {
+  padding-left: 12px; text-align: right; white-space: nowrap;
+  font-size: 14px; line-height: 1.7; letter-spacing: -0.42px; font-variant-numeric: tabular-nums;
+}
+th .note { display: block; margin-top: 2px; }
+.row-total td { font-weight: 400; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.diff { margin-top: 32px; }
+.after-table { margin-top: 16px; }
+
+.scroll { overflow-x: auto; margin-top: 16px; border-radius: 6px; }
+.quick { min-width: 680px; border-collapse: separate; border-spacing: 0; }
+.quick th, .quick td { padding: 12px 8px; font-size: 14px; line-height: 1.4; white-space: nowrap; }
+.quick thead th { text-align: right; font-variant-numeric: tabular-nums; }
+.quick tr > th:first-child {
+  position: sticky; left: 0; z-index: 1; text-align: left;
+  background: var(--p-canvas-soft); border-right: 1px solid var(--p-hairline);
+  font-variant-numeric: tabular-nums;
+}
+.quick .zero { background: var(--p-hairline); font-weight: 400; }
+
+/* 控除の階段 */
+.stairs { margin-top: 24px; }
+.stairs svg { display: block; width: 100%; height: auto; }
+.step { fill: var(--p-hairline); }
+.step-now { fill: var(--p-dark); }
+.step-next { fill: none; stroke: var(--p-ink); stroke-width: 2; stroke-dasharray: 5 4; }
+.outline { fill: none; stroke: var(--p-muted); stroke-width: 1.5; }
+.excess { fill: var(--p-chart-excess); stroke: var(--p-ink); stroke-width: 1.5; }
+.pay-line { stroke: var(--p-ink); stroke-width: 2; }
+.axis { stroke: var(--p-muted); stroke-width: 1; }
+.svg-label { display: none; fill: var(--p-ink); font-size: 14px; font-weight: 400; }
+.grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow 200ms ease-out; }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.legend {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0; padding: 0;
+  list-style: none; font-size: 13px; font-weight: 400;
+}
+.legend li { display: flex; align-items: center; gap: 8px; }
+.swatch { flex: 0 0 16px; width: 16px; height: 16px; }
+.swatch-now { background: var(--p-dark); }
+.swatch-next { border: 2px dashed var(--p-ink); }
+.swatch-pay { height: 2px; background: var(--p-ink); }
+.swatch-excess { background: var(--p-chart-excess); border: 1px solid var(--p-ink); }
+.axis-labels { position: relative; height: 20px; }
+.axis-label {
+  position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
+  color: var(--p-muted); font-size: 13px; font-weight: 300; line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.stairs-text { margin-top: 16px; }
+
+/* コピー */
+.copy-text {
+  display: block; width: 100%; max-width: 560px; height: 360px; margin-top: 16px; padding: 12px;
+  background: var(--p-canvas); color: var(--p-ink);
+  border: 1px solid var(--p-border-input); border-radius: 6px;
+  font-size: 16px; line-height: 1.5; font-variant-numeric: tabular-nums; resize: none;
+}
+.copy-label { margin-top: 24px; }
+.copy-status { min-height: 24px; margin-top: 12px; font-weight: 400; }
+.copy-action { margin-top: 24px; }
+
+/* 準備中の案内 */
+.door { max-width: 560px; padding: 24px; border: 1px solid var(--p-hairline); border-radius: 12px; }
+.door .status-line { margin-top: 8px; font-weight: 400; }
+.door .btn { margin-top: 24px; }
+@media (max-width: 479px) {
+  .door { padding: 16px; }
+  .door .btn { padding-left: 16px; padding-right: 16px; }
+}
+
+@media (min-width: 720px) {
+  .band { padding: 64px 24px; }
+  .actions { flex-direction: row; }
+  .btn { width: auto; }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .svg-label { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+
+<section class="band" aria-labelledby="page-title">
+  <div class="inner">
+    <h1 id="page-title">退職金 手取り・税金チェッカー</h1>
+    <p class="lead">退職金額と勤続年数から、税金と手取りの目安を計算します。</p>
+    <p class="note">入力内容は外部に送信しません。このブラウザにだけ保存され、「入力を消す」で削除できます。</p>
+    <noscript><p class="text">計算と早見表の表示には、JavaScriptを有効にする必要があります。</p></noscript>
+
+    <form class="form" id="form" novalidate autocomplete="off">
+      <div class="field">
+        <label class="label" for="amount">退職金額（税引き前）</label>
+        <div class="entry">
+          <input id="amount" type="text" inputmode="decimal" aria-required="true" aria-describedby="amount-unit amount-hint amount-yen amount-error">
+          <span class="unit" id="amount-unit">万円</span>
+        </div>
+        <p class="note" id="amount-hint">99,999万円まで。小数は4桁（1円単位）まで入力できます。</p>
+        <p class="note num yen-preview" id="amount-yen"></p>
+        <p class="error" id="amount-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label class="label" for="years">勤続年数</label>
+        <div class="entry">
+          <input id="years" type="text" inputmode="numeric" aria-required="true" aria-describedby="years-unit years-error">
+          <span class="unit" id="years-unit">年</span>
+        </div>
+        <p class="error" id="years-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label class="label" for="months">1年未満の月数</label>
+        <div class="entry">
+          <input id="months" type="text" inputmode="numeric" value="0" aria-required="true" aria-describedby="months-unit months-hint months-error">
+          <span class="unit" id="months-unit">か月</span>
+        </div>
+        <p class="note" id="months-hint">1か月未満の日数がある場合は、1か月として入力してください。</p>
+        <p class="error" id="months-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label class="choice" for="disability">
+          <input id="disability" type="checkbox" aria-describedby="disability-hint">
+          <span>障害者になったことが直接の原因で退職した（該当する場合だけ）</span>
+        </label>
+        <p class="note" id="disability-hint">該当すると、控除額に100万円を加えます。</p>
+      </div>
+
+      <fieldset class="field" id="condition" role="radiogroup" aria-required="true" aria-describedby="condition-error">
+        <legend>次の条件に当てはまりますか</legend>
+        <ul class="list">
+          <li>役員として受け取る退職金</li>
+          <li>公務員・議員として勤続5年以下で受け取る退職金</li>
+          <li>同じ年に2か所以上から受け取る、または前年以前にも退職金を受け取った</li>
+          <li>iDeCoや企業年金の一時金も受け取る</li>
+          <li>年金形式で受け取る</li>
+          <li>死亡退職金</li>
+        </ul>
+        <label class="choice" for="condition-normal">
+          <input id="condition-normal" type="radio" name="condition" value="normal">
+          <span>どれにも当てはまらない（通常の退職金）</span>
+        </label>
+        <label class="choice" for="condition-excluded">
+          <input id="condition-excluded" type="radio" name="condition" value="excluded">
+          <span>当てはまるものがある</span>
+        </label>
+        <p class="error" id="condition-error" role="alert"></p>
+      </fieldset>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">手取りを計算する</button>
+        <button class="btn" id="clear" type="button">入力を消す</button>
+      </div>
+      <p class="copy-status" id="form-status" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="band band-dark" aria-labelledby="result-title">
+  <div class="inner">
+    <h2 id="result-title" tabindex="-1">手取りの目安</h2>
+    <div>
+      <p class="result-message" id="result-message">退職金額と勤続年数を入力すると、ここに手取りの目安が出ます。</p>
+      <a class="link-line" id="result-link" href="#excluded" hidden>計算できない退職金の案内を見る</a>
+      <div id="result-values" hidden>
+        <p class="net"><span id="net-number"></span><span class="yen">円</span></p>
+        <p class="result-sub" id="result-sub"></p>
+        <p class="result-premise">「退職所得の受給に関する申告書」を提出した場合の金額です。令和8年4月1日現在の法令等に基づく目安です。</p>
+      </div>
+    </div>
+    <p class="sr-only" id="result-status" role="status"></p>
+  </div>
+</section>
+
+<section class="band" id="breakdown" aria-labelledby="breakdown-title" hidden>
+  <div class="inner">
+    <h2 id="breakdown-title">税金の内訳</h2>
+    <table>
+      <caption class="sr-only">退職金額から手取りまでの計算</caption>
+      <thead class="sr-only"><tr><th scope="col">項目</th><th scope="col">金額または年数</th></tr></thead>
+      <tbody id="breakdown-body"></tbody>
+    </table>
+    <div class="sub-block">
+      <h3>申告書を提出しない場合（参考）</h3>
+      <p class="text num" id="withholding-text"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band band-soft" id="zero" aria-labelledby="zero-title" hidden>
+  <div class="inner">
+    <h2 id="zero-title">税金がかからない退職金の目安</h2>
+    <p class="num" id="zero-text"></p>
+    <p class="note num" id="zero-note"></p>
+    <figure class="stairs">
+      <div id="stairs-figure"></div>
+      <ul class="legend" aria-hidden="true">
+        <li><span class="swatch swatch-now"></span>今</li>
+        <li><span class="swatch swatch-next"></span>1年後</li>
+        <li><span class="swatch swatch-pay"></span>退職金</li>
+        <li id="legend-excess"><span class="swatch swatch-excess"></span>控除を超えた部分</li>
+      </ul>
+    </figure>
+    <p class="text num stairs-text" id="stairs-text"></p>
+    <p class="note" id="stairs-over" hidden>退職金額は図の上限を超えています。</p>
+  </div>
+</section>
+
+<section class="band" id="compare" aria-labelledby="compare-title" hidden>
+  <div class="inner">
+    <h2 id="compare-title">勤続をあと1年延ばした場合</h2>
+    <p class="text">退職金額が変わらないものとして比べています。実際の退職金の増減は含みません。</p>
+    <div class="pair sub-block">
+      <table><caption class="num" id="now-caption"></caption><tbody id="now-body"></tbody></table>
+      <table><caption class="num" id="next-caption"></caption><tbody id="next-body"></tbody></table>
+    </div>
+    <table class="diff"><caption>1年延ばした場合の差</caption><tbody id="diff-body"></tbody></table>
+    <p class="text after-table" id="compare-zero" hidden>税金は現在の条件でも0円です。</p>
+    <p class="text after-table" id="compare-short" hidden>この差には、勤続5年以下の計算方法から外れる影響も含みます。</p>
+  </div>
+</section>
+
+<section class="band band-soft" aria-labelledby="quick-title">
+  <div class="inner">
+    <h2 id="quick-title">勤続年数と退職金額でみる税金の目安</h2>
+    <p class="text">所得税・復興特別所得税・住民税の合計です。通常の退職金で、障害による退職の加算がない場合を計算しています。塗りのあるマスは税金が0円です。</p>
+    <p class="note num">狭い画面では表を左右にスクロールできます（500万円〜3,000万円）</p>
+    <div class="scroll" role="region" tabindex="0" aria-label="税金の早見表。横にスクロールできます">
+      <table class="quick">
+        <caption class="sr-only">勤続年数と退職金額ごとの税金の合計</caption>
+        <thead><tr id="quick-head"></tr></thead>
+        <tbody id="quick-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="copy-title">
+  <div class="inner">
+    <h2 id="copy-title">結果をコピー</h2>
+    <p class="text" id="copy-guide">計算すると、家族への共有やメモに使える文章が出ます。</p>
+    <div class="copy-action">
+      <button class="btn" id="copy" type="button" disabled>結果をコピーする</button>
+    </div>
+    <p class="copy-status" id="copy-status" role="status"></p>
+    <div id="copy-area" hidden>
+      <label class="label copy-label" for="copy-text">コピーする文章</label>
+      <textarea class="copy-text" id="copy-text" readonly></textarea>
+    </div>
+  </div>
+</section>
+
+<section class="band band-cream" id="excluded" aria-labelledby="excluded-title">
+  <div class="inner">
+    <h2 id="excluded-title" tabindex="-1">このツールで計算できない退職金</h2>
+    <ul class="list">
+      <li>役員として受け取る退職金</li>
+      <li>公務員・議員として勤続5年以下で受け取る退職金</li>
+      <li>同じ年に複数の退職金を受け取る場合や、前年以前にも受け取っている場合</li>
+      <li>iDeCoや企業年金の一時金も受け取り、控除の調整が関係する場合</li>
+      <li>年金形式で受け取る場合</li>
+      <li>死亡退職金</li>
+    </ul>
+    <p class="text after-table">計算方法が異なる場合があります。下の出典にある国税庁の案内を確認するか、勤務先・税務署にお問い合わせください。</p>
+    <p><a class="link-line" href="#sources">国税庁の案内へのリンクを見る</a></p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="door-title">
+  <div class="inner">
+    <div class="door">
+      <h2 id="door-title">退職金手取り<wbr>早見シート＋<wbr>受給前<wbr>チェックリスト</h2>
+      <p class="num">予定価格：¥500（買い切り）</p>
+      <p class="status-line">提供を準備中・料金は発生しません</p>
+      <a class="btn" href="mailto:velvet-orbit-317@muse.ai?subject=%E9%80%80%E8%81%B7%E9%87%91%E6%89%8B%E5%8F%96%E3%82%8A%E6%97%A9%E8%A6%8B%E3%82%B7%E3%83%BC%E3%83%88%E3%81%AE%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%82%92%E5%B8%8C%E6%9C%9B">先行案内をメールで申し込む</a>
+      <p class="note after-table">メールアプリが開きます。このページに入力した内容は、メールに入りません。</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band-soft" id="sources" aria-labelledby="sources-title">
+  <div class="inner">
+    <h2 id="sources-title">計算の前提・出典・免責</h2>
+    <div class="sub-block">
+      <h3>計算の前提</h3>
+      <ul class="list">
+        <li>一般の従業員が一時金で受け取る退職金を対象に、「退職所得の受給に関する申告書」を提出したものとして計算します。</li>
+        <li>勤続年数の1年未満の端数は、1年に切り上げます。</li>
+        <li>勤続5年以下では、控除後の金額のうち300万円を超える部分に1/2を適用しません。</li>
+        <li>住民税は市町村6%、道府県4%で計算し、それぞれ100円未満を切り捨てた目安です。自治体により異なる場合があります。</li>
+      </ul>
+    </div>
+    <div class="sub-block">
+      <h3>出典</h3>
+      <p><a class="link-line" href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1420.htm" rel="noopener">国税庁 No.1420 退職金を受け取ったとき（退職所得）</a></p>
+      <p><a class="link-line" href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener">国税庁 No.2260 所得税の税率</a></p>
+      <p class="text">どちらも令和8年4月1日現在法令等</p>
+      <p class="text">制度情報の最終確認日：2026年12月21日</p>
+    </div>
+    <div class="sub-block">
+      <h3>免責</h3>
+      <p class="text">計算結果は目安です。法律・税務の助言ではありません。実際の税額は、勤務先の計算や公的機関の案内で確認してください。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function () {
+'use strict';
+
+/*CALC-START*/
+// 金額は円の整数で扱う。税率は整数のパーセントで持ち、小数の掛け算を避ける。
+var MAX_YEN = 999990000;
+var TAX_TABLE = [
+  { max: 1949000, rate: 5, deduct: 0 },
+  { max: 3299000, rate: 10, deduct: 97500 },
+  { max: 6949000, rate: 20, deduct: 427500 },
+  { max: 8999000, rate: 23, deduct: 636000 },
+  { max: 17999000, rate: 33, deduct: 1536000 },
+  { max: 39999000, rate: 40, deduct: 2796000 },
+  { max: Infinity, rate: 45, deduct: 4796000 }
+];
+var QUICK_YEARS = [5, 10, 15, 20, 25, 30, 35, 40];
+var QUICK_AMOUNTS = [5000000, 10000000, 15000000, 20000000, 25000000, 30000000];
+
+function normalizeNumber(text) {
+  return String(text)
+    .replace(/[０-９．，]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[\s,]/g, '');
+}
+
+// 万円の文字列を円の整数にする。
+function parseAmount(text) {
+  var s = normalizeNumber(text);
+  if (s === '') return { error: 'empty' };
+  if (!/^\d+(\.\d+)?$/.test(s)) return { error: 'invalid' };
+  var parts = s.split('.');
+  var whole = parts[0].replace(/^0+(?=\d)/, '');
+  var fraction = parts[1] || '';
+  if (fraction.length > 4) return { error: 'decimals' };
+  if (whole.length > 5) return { error: 'over' };
+  var yen = Number(whole) * 10000 + Number((fraction + '0000').slice(0, 4));
+  if (yen <= 0) return { error: 'invalid' };
+  if (yen > MAX_YEN) return { error: 'over' };
+  return { yen: yen };
+}
+
+// 範囲内の整数なら数値、そうでなければnullを返す。
+function parseInteger(text, max) {
+  var s = normalizeNumber(text);
+  if (!/^\d+$/.test(s)) return null;
+  var n = Number(s);
+  return n <= max ? n : null;
+}
+
+function serviceYears(years, months) {
+  return years + (months > 0 ? 1 : 0);
+}
+
+function deduction(n, disability) {
+  var base = n <= 20 ? Math.max(800000, 400000 * n) : 8000000 + 700000 * (n - 20);
+  return base + (disability ? 1000000 : 0);
+}
+
+function taxBracket(taxable) {
+  for (var i = 0; i < TAX_TABLE.length; i += 1) {
+    if (taxable <= TAX_TABLE[i].max) return TAX_TABLE[i];
+  }
+  return TAX_TABLE[TAX_TABLE.length - 1];
+}
+
+// taxableは1,000円単位なので、100で割っても整数になる。
+function incomeTax(taxable) {
+  var b = taxBracket(taxable);
+  var base = taxable / 100 * b.rate - b.deduct;
+  return Math.floor(base * 1021 / 1000);
+}
+
+function calculate(yen, n, disability) {
+  var d = deduction(n, disability);
+  var after = Math.max(0, yen - d);
+  var shortTerm = n <= 5 && after > 3000000;
+  var half = shortTerm ? 1500000 + (after - 3000000) : after / 2;
+  var taxable = Math.floor(half / 1000) * 1000;
+  var income = incomeTax(taxable);
+  var city = Math.floor(taxable * 6 / 10000) * 100;
+  var pref = Math.floor(taxable * 4 / 10000) * 100;
+  var total = income + city + pref;
+  return {
+    yen: yen, n: n, disability: !!disability,
+    deduction: d, after: after, shortTerm: shortTerm, taxable: taxable,
+    income: income, city: city, pref: pref, resident: city + pref,
+    total: total, net: yen - total,
+    rate: Math.floor((total * 20000 + yen) / (2 * yen)) / 100,
+    zeroMax: d + 1999,
+    withholding: Math.floor(yen * 2042 / 10000)
+  };
+}
+
+function compareNextYear(yen, n, disability) {
+  var now = calculate(yen, n, disability);
+  var next = calculate(yen, n + 1, disability);
+  return {
+    now: now, next: next,
+    deductionDiff: next.deduction - now.deduction,
+    totalDiff: next.total - now.total,
+    netDiff: next.net - now.net
+  };
+}
+
+function quickTable() {
+  return QUICK_YEARS.map(function (n) {
+    return QUICK_AMOUNTS.map(function (yen) { return calculate(yen, n, false).total; });
+  });
+}
+
+function formatNumber(n) {
+  return String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    normalizeNumber: normalizeNumber, parseAmount: parseAmount, parseInteger: parseInteger,
+    serviceYears: serviceYears, deduction: deduction, incomeTax: incomeTax,
+    calculate: calculate, compareNextYear: compareNextYear,
+    quickTable: quickTable, formatNumber: formatNumber
+  };
+}
+/*CALC-END*/
+
+var STORAGE_KEY = 'taishokukin-tedori-checker:v1';
+var PAGE_URL = 'https://fairblue.github.io/tools/taishokukin-tedori-checker/';
+var SVG_NS = 'http://www.w3.org/2000/svg';
+var MESSAGES = {
+  start: '退職金額と勤続年数を入力すると、ここに手取りの目安が出ます。',
+  changed: '入力内容が変わりました。もう一度計算してください。',
+  excluded: 'この条件の退職金は、このツールでは計算できません。'
+};
+var AMOUNT_ERRORS = {
+  empty: '！退職金額を入力してください。例：2000',
+  invalid: '！退職金額は0より大きい数字で入力してください。',
+  decimals: '！万円の小数は4桁までで入力してください。',
+  over: '！99,999万円以下で入力してください。'
+};
+var FIELDS = ['amount', 'years', 'months', 'condition'];
+var state = 'start';
+
+function $(id) { return document.getElementById(id); }
+function yenText(n) { return formatNumber(n) + '円'; }
+function signedYen(n) {
+  if (n === 0) return '0円';
+  return (n > 0 ? '＋' : '−') + yenText(Math.abs(n));
+}
+function periodText(years, months) {
+  if (years === 0) return months + 'か月';
+  return years + '年' + (months > 0 ? months + 'か月' : '');
+}
+function make(tag, className, text) {
+  var node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function makeSvg(tag, attributes) {
+  var node = document.createElementNS(SVG_NS, tag);
+  Object.keys(attributes).forEach(function (key) { node.setAttribute(key, attributes[key]); });
+  return node;
+}
+function selectedCondition() {
+  var checked = document.querySelector('input[name="condition"]:checked');
+  return checked ? checked.value : '';
+}
+
+/* エラー */
+function setError(field, message) {
+  $(field + '-error').textContent = message;
+  if (message) $(field).setAttribute('aria-invalid', 'true');
+  else $(field).removeAttribute('aria-invalid');
+}
+function clearErrors() {
+  FIELDS.forEach(function (field) { setError(field, ''); });
+}
+function validate() {
+  var errors = {};
+  var amount = parseAmount($('amount').value);
+  var years = parseInteger($('years').value, 60);
+  var months = parseInteger($('months').value, 11);
+  var condition = selectedCondition();
+  if (amount.error) errors.amount = AMOUNT_ERRORS[amount.error];
+  if (years === null) errors.years = '！勤続年数は0〜60の整数で入力してください。';
+  if (months === null) errors.months = '！月数は0〜11の整数で入力してください。';
+  if (years === 0 && months === 0) errors.years = '！勤続期間を1か月以上で入力してください。';
+  if (!condition) errors.condition = '！計算できる退職金か確認するため、どちらかを選んでください。';
+  return {
+    errors: errors, yen: amount.yen, years: years, months: months,
+    disability: $('disability').checked, condition: condition
+  };
+}
+
+/* 保存と復元。保存できない環境でも計算は続ける。 */
+function saveInput() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      amount: $('amount').value, years: $('years').value, months: $('months').value,
+      disability: $('disability').checked, condition: selectedCondition()
+    }));
+  } catch (e) { /* 保存なしで続ける */ }
+}
+function restoreInput() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || typeof saved !== 'object') return;
+    ['amount', 'years', 'months'].forEach(function (id) {
+      if (typeof saved[id] === 'string') $(id).value = saved[id].slice(0, 40);
+    });
+    $('disability').checked = saved.disability === true;
+    if (saved.condition === 'normal' || saved.condition === 'excluded') {
+      $('condition-' + saved.condition).checked = true;
+    }
+  } catch (e) { /* 初期値で続ける */ }
+}
+function updatePreview() {
+  var amount = parseAmount($('amount').value);
+  $('amount-yen').textContent = amount.error ? '' : yenText(amount.yen);
+}
+
+/* 結果の表示切替 */
+function setState(next) {
+  var done = next === 'done';
+  state = next;
+  $('result-message').hidden = done;
+  $('result-message').textContent = done ? '' : MESSAGES[next];
+  $('result-link').hidden = next !== 'excluded';
+  $('result-values').hidden = !done;
+  ['breakdown', 'zero', 'compare', 'copy-area'].forEach(function (id) { $(id).hidden = !done; });
+  $('copy').disabled = !done;
+  $('copy-status').textContent = '';
+  $('copy-guide').textContent = done
+    ? '次の文章をコピーして、家族への共有やメモに使えます。'
+    : '計算すると、家族への共有やメモに使える文章が出ます。';
+  if (!done) {
+    $('net-number').textContent = '';
+    $('result-sub').textContent = '';
+    $('result-status').textContent = next === 'start' ? '' : MESSAGES[next];
+    $('copy-text').value = '';
+    ['breakdown-body', 'stairs-figure', 'now-body', 'next-body', 'diff-body'].forEach(function (id) {
+      $(id).replaceChildren();
+    });
+    ['withholding-text', 'zero-text', 'zero-note', 'stairs-text', 'now-caption', 'next-caption'].forEach(function (id) {
+      $(id).textContent = '';
+    });
+  }
+}
+
+function addRow(body, label, value, note, total) {
+  var row = make('tr', total ? 'row-total' : '');
+  var head = make('th', '', label);
+  head.scope = 'row';
+  if (note) head.appendChild(make('span', 'note num', note));
+  row.appendChild(head);
+  row.appendChild(make('td', '', value));
+  body.appendChild(row);
+}
+
+function deductionNote(r) {
+  var text;
+  if (r.n === 1) text = '40万円×1年が80万円に満たないため、最低額の80万円';
+  else if (r.n <= 20) text = '40万円×' + r.n + '年';
+  else text = '800万円＋70万円×（' + r.n + '年−20年）';
+  return text + (r.disability ? '＋障害による退職の100万円' : '');
+}
+function incomeNote(r) {
+  if (r.taxable === 0) return '課税される退職所得が0円のため0円';
+  var b = taxBracket(r.taxable);
+  var base = '課税される退職所得×' + b.rate + '%';
+  if (b.deduct > 0) base = '（' + base + '−' + yenText(b.deduct) + '）';
+  return base + '×102.1%、1円未満切捨て';
+}
+
+function renderBreakdown(r, years, months) {
+  var body = $('breakdown-body');
+  body.replaceChildren();
+  addRow(body, '退職金額', yenText(r.yen), '税引き前の金額');
+  addRow(body, '計算に使う勤続年数', r.n + '年', months > 0
+    ? periodText(years, months) + '→' + r.n + '年（1年未満を切上げ）'
+    : '1年未満の端数なし');
+  addRow(body, '退職所得控除額', yenText(r.deduction), deductionNote(r));
+  addRow(body, '控除後の金額', yenText(r.after), r.after > 0
+    ? '退職金額−退職所得控除額'
+    : '退職金額が控除額以下のため0円');
+  addRow(body, '課税される退職所得', yenText(r.taxable), r.shortTerm
+    ? '150万円＋（控除後の金額−300万円）、1,000円未満切捨て。300万円を超える部分には1/2を適用していません'
+    : '控除後の金額×1/2、1,000円未満切捨て');
+  addRow(body, '所得税・復興特別所得税', yenText(r.income), incomeNote(r));
+  addRow(body, '市町村民税（6%）', yenText(r.city), '課税される退職所得×6%、100円未満切捨て');
+  addRow(body, '道府県民税（4%）', yenText(r.pref), '課税される退職所得×4%、100円未満切捨て');
+  addRow(body, '税金の合計', yenText(r.total), '所得税・復興特別所得税＋住民税' + yenText(r.resident), true);
+  addRow(body, '手取りの目安', yenText(r.net), '退職金額−税金の合計', true);
+  $('withholding-text').textContent =
+    '「退職所得の受給に関する申告書」を提出しないと、所得税・復興特別所得税として退職金額の20.42%が源泉徴収されます。この退職金額では' +
+    yenText(r.withholding) + 'が参考値で、確定申告で精算します。上の税金と手取りには含めていません。';
+}
+
+/* 控除の階段：横が勤続年数、高さが控除額 */
+function renderStairs(c) {
+  var now = c.now;
+  var next = c.next;
+  var left = 8, right = 560, top = 24, bottom = 284;
+  var count = Math.max(40, next.n);
+  var width = (right - left) / count;
+  var limit = Math.max(30000000, next.deduction * 1.1);
+  var over = now.yen > limit;
+  function x(n) { return left + (n - 1) * width; }
+  function y(yen) { return bottom - Math.min(yen, limit) / limit * (bottom - top); }
+
+  var description = '勤続年数ごとの控除額を階段で表した図。勤続' + now.n + '年の控除額は' + yenText(now.deduction) + '、' +
+    (now.after > 0 ? '退職金が控除額を超えた部分は' + yenText(now.after) : '退職金は控除額以下') +
+    '。1年後の控除額は' + yenText(next.deduction) + '。';
+  var svg = makeSvg('svg', { viewBox: '0 0 640 320', role: 'img', 'aria-label': description });
+  var outline = 'M' + left + ' ' + bottom;
+  var n, d;
+  for (n = 1; n <= count; n += 1) {
+    d = deduction(n, now.disability);
+    outline += ' L' + x(n) + ' ' + y(d) + ' L' + (x(n) + width) + ' ' + y(d);
+    if (n !== now.n && n !== next.n) {
+      svg.appendChild(makeSvg('rect', {
+        'class': 'step', x: x(n), y: y(d), width: width, height: bottom - y(d), 'shape-rendering': 'crispEdges'
+      }));
+    }
+  }
+  svg.appendChild(makeSvg('path', { 'class': 'outline', d: outline + ' L' + right + ' ' + bottom }));
+  svg.appendChild(makeSvg('line', { 'class': 'axis', x1: left, y1: bottom, x2: right, y2: bottom }));
+  svg.appendChild(makeSvg('rect', {
+    'class': 'step-next', x: x(next.n), y: y(next.deduction), width: width, height: bottom - y(next.deduction)
+  }));
+  if (now.after > 0) {
+    svg.appendChild(makeSvg('rect', {
+      'class': 'excess', x: x(now.n), y: y(now.yen), width: width, height: y(now.deduction) - y(now.yen)
+    }));
+  }
+  svg.appendChild(makeSvg('rect', {
+    'class': 'step-now grow', x: x(now.n), y: y(now.deduction), width: width, height: bottom - y(now.deduction)
+  }));
+  svg.appendChild(makeSvg('line', {
+    'class': 'pay-line', x1: left, y1: y(now.yen), x2: right, y2: y(now.yen)
+  }));
+  [
+    // 「今」は自分の段の中央に置き、「1年後」は段の幅に関係なく約10の間隔を空ける。
+    ['今', x(now.n) + width / 2, 304, 'middle'],
+    ['1年後', x(now.n) + width / 2 + 17, 304, 'start'],
+    ['退職金', right + 8, y(now.yen) + 5, 'start']
+  ].forEach(function (item) {
+    var label = makeSvg('text', { 'class': 'svg-label', x: item[1], y: item[2], 'text-anchor': item[3] });
+    label.textContent = item[0];
+    svg.appendChild(label);
+  });
+  // 横軸の目安。狭い画面でも文字が縮まないよう、文字はSVGの外に置く。
+  var axisLabels = make('div', 'axis-labels');
+  axisLabels.setAttribute('aria-hidden', 'true');
+  [1, 20, 40, 60].forEach(function (tick) {
+    if (tick > count) return;
+    var center = x(tick) + width / 2;
+    svg.appendChild(makeSvg('line', { 'class': 'axis', x1: center, y1: bottom, x2: center, y2: bottom + 6 }));
+    var tickLabel = make('span', 'axis-label', tick + '年');
+    tickLabel.style.left = (center / 640 * 100) + '%';
+    axisLabels.appendChild(tickLabel);
+  });
+  $('stairs-figure').replaceChildren(svg, axisLabels);
+  $('legend-excess').hidden = now.after === 0;
+  $('stairs-over').hidden = !over;
+  $('stairs-text').textContent = '階段の高さが控除額で、勤続3年目から、年数が長いほど高くなります。勤続' + now.n + '年の控除額は' +
+    yenText(now.deduction) + 'で、' +
+    (now.after > 0
+      ? '退職金のうち控除を超えた部分は' + yenText(now.after) + 'です。'
+      : '退職金はこの範囲に収まっています。') +
+    '1年後の控除額は' + yenText(next.deduction) + 'です。';
+}
+
+function renderCompare(c) {
+  [['now', '今', c.now], ['next', '1年後', c.next]].forEach(function (item) {
+    var body = $(item[0] + '-body');
+    $(item[0] + '-caption').textContent = item[1] + '（勤続' + item[2].n + '年で計算）';
+    body.replaceChildren();
+    addRow(body, '退職所得控除額', yenText(item[2].deduction));
+    addRow(body, '税金の合計', yenText(item[2].total));
+    addRow(body, '手取りの目安', yenText(item[2].net));
+  });
+  var diff = $('diff-body');
+  diff.replaceChildren();
+  addRow(diff, '退職所得控除額', signedYen(c.deductionDiff));
+  addRow(diff, '税金の合計', signedYen(c.totalDiff));
+  addRow(diff, '手取りの目安', signedYen(c.netDiff), '', true);
+  $('compare-zero').hidden = c.now.total !== 0;
+  $('compare-short').hidden = !(c.now.n === 5 && c.now.shortTerm);
+}
+
+function resultText(r, years, months) {
+  return [
+    '退職金の手取り（目安）',
+    '退職金額：' + yenText(r.yen),
+    '勤続年数：' + periodText(years, months) + '（計算上' + r.n + '年）',
+    '手取り：' + yenText(r.net),
+    '税金の合計：' + yenText(r.total),
+    '・所得税等：' + yenText(r.income),
+    '・住民税：' + yenText(r.resident),
+    '税金0円の目安：' + yenText(r.deduction) + 'まで',
+    '前提：一般の従業員、' + (r.disability ? '障害による退職の100万円加算あり、' : '') +
+      '退職所得の受給に関する申告書を提出、令和8年4月1日現在の法令等',
+    '計算：' + PAGE_URL
+  ].join('\n');
+}
+
+function renderResult(input) {
+  var n = serviceYears(input.years, input.months);
+  var c = compareNextYear(input.yen, n, input.disability);
+  var r = c.now;
+  setState('done');
+  $('net-number').textContent = formatNumber(r.net);
+  $('result-sub').textContent = '税金の合計 ' + yenText(r.total) + '／退職金に対する割合（実効税率） ' + r.rate.toFixed(2) + '%';
+  $('result-status').textContent = '手取りの目安は' + yenText(r.net) + '、税金の合計は' + yenText(r.total) + 'です。';
+  renderBreakdown(r, input.years, input.months);
+  $('zero-text').textContent = '勤続' + n + '年の場合、退職金が' + yenText(r.deduction) + 'までなら税金は0円です。';
+  $('zero-note').textContent = '1,000円未満を切り捨てて計算するため、この額を最大1,999円上回る' + yenText(r.zeroMax) + 'までは、税金が0円になる場合があります。';
+  renderStairs(c);
+  renderCompare(c);
+  $('copy-text').value = resultText(r, input.years, input.months);
+}
+
+function renderQuickTable() {
+  var head = $('quick-head');
+  var body = $('quick-body');
+  var corner = make('th', '', '勤続年数');
+  corner.scope = 'col';
+  head.appendChild(corner);
+  QUICK_AMOUNTS.forEach(function (yen) {
+    var th = make('th', '', formatNumber(yen / 10000) + '万円');
+    th.scope = 'col';
+    head.appendChild(th);
+  });
+  quickTable().forEach(function (totals, i) {
+    var row = make('tr');
+    var th = make('th', '', QUICK_YEARS[i] + '年');
+    th.scope = 'row';
+    row.appendChild(th);
+    totals.forEach(function (total) {
+      row.appendChild(make('td', total === 0 ? 'zero' : '', yenText(total)));
+    });
+    body.appendChild(row);
+  });
+}
+
+/* 操作 */
+function onInput(event) {
+  var id = event.target.id;
+  $('form-status').textContent = '';
+  if (event.target.name === 'condition') setError('condition', '');
+  else if (id === 'amount') setError('amount', '');
+  else if (id === 'years' || id === 'months') {
+    setError('years', '');
+    setError('months', '');
+  }
+  updatePreview();
+  saveInput();
+  if (state === 'done' || state === 'excluded') setState('changed');
+}
+
+function onSubmit(event) {
+  event.preventDefault();
+  $('form-status').textContent = '';
+  clearErrors();
+  var input = validate();
+  // 対象外の場合は、ほかの欄が未入力でも案内を優先する。
+  if (input.condition === 'excluded') {
+    setState('excluded');
+    $('result-title').focus();
+    return;
+  }
+  var invalid = FIELDS.filter(function (field) { return input.errors[field]; });
+  if (invalid.length > 0) {
+    if (state !== 'changed') setState('start');
+    invalid.forEach(function (field) { setError(field, input.errors[field]); });
+    $(invalid[0] === 'condition' ? 'condition-normal' : invalid[0]).focus();
+    return;
+  }
+  renderResult(input);
+  $('result-title').focus();
+}
+
+function onClear() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 画面の入力だけ消す */ }
+  $('form').reset();
+  clearErrors();
+  updatePreview();
+  setState('start');
+  $('form-status').textContent = '入力を消しました。';
+  $('amount').focus();
+}
+
+function copyFailed() {
+  if (state !== 'done') return;
+  $('copy-status').textContent = 'コピーできませんでした。下の文章を選択してコピーしてください。';
+  $('copy-text').focus();
+  $('copy-text').select();
+}
+function onCopy() {
+  if (state !== 'done') return;
+  $('copy-status').textContent = '';
+  if (!navigator.clipboard || !navigator.clipboard.writeText) {
+    copyFailed();
+    return;
+  }
+  navigator.clipboard.writeText($('copy-text').value).then(function () {
+    if (state === 'done') $('copy-status').textContent = '結果をコピーしました。';
+  }, copyFailed);
+}
+
+renderQuickTable();
+restoreInput();
+updatePreview();
+$('form').addEventListener('input', onInput);
+$('form').addEventListener('submit', onSubmit);
+$('clear').addEventListener('click', onClear);
+$('copy').addEventListener('click', onCopy);
+}());
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

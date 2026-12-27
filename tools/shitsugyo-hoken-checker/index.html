@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>失業保険 基本手当 いくらもらえる？チェッカー</title>
+<meta name="description" content="離職前6か月の賃金、年齢、雇用保険の被保険者期間、離職理由から、失業保険（基本手当）の日額・日数・総額の目安を計算します。令和8年8月1日からの額に対応。登録不要で、入力内容は外部に送信しません。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="失業保険 基本手当 いくらもらえる？チェッカー">
+<meta property="og:description" content="賃金、年齢、被保険者期間、離職理由から、失業保険（基本手当）の日額・日数・総額の目安を計算します。登録不要、ブラウザ内で計算します。">
+<meta property="og:image" content="https://fairblue.github.io/tools/shitsugyo-hoken-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="失業保険 基本手当 いくらもらえる？チェッカー">
+<meta name="twitter:description" content="失業保険（基本手当）の日額・日数・総額の目安を、ブラウザ内で計算します。">
+<meta name="twitter:image" content="og.png">
+<!--
+  作成：Claude Code（claude-opus-5-5）。生成時に計算の自動テストと画面の実測は未実行。視覚審査第1巡・第2巡の修正も、生成時に画面の実測は未実行。
+  数値の正本：SOURCE-CHECK.md ／ 画面の正本：DESIGN-PLAN.md
+
+  計算関数の公開方法
+  - ブラウザ：window.__checker
+  - Node：下の script（id="app"）の中身を取り出して読み込むと、module.exports が同じオブジェクトになる。
+    画面の処理は document がある時だけ動く。
+  関数
+  - wageDaily(amount, mode)            mode は 'total'（6か月合計）か 'monthly'（月額平均）。上限・下限を適用する前の賃金日額
+  - applyLimits(w0, age)               { w, limit }。limit は 'upper' / 'lower' / null。65歳以上は null
+  - benefitDaily(age, w0)              基本手当日額。上限・下限も適用する。65歳以上は null
+  - benefitRate(y, w)                  給付率（%、小数第1位まで）
+  - benefitDays(reason, age, months)   所定給付日数。該当なしは null
+  - totalAmount(y, days)               総額
+  - benefitPeriod(days)                受給期間の文字列
+  - eligibilityNote(reason, months)    受給資格の確認が必要な理由。不要なら空文字
+  - position(reason, age, months)      { table, row, col }
+  - steps(reason, age)                 [{ label, days }]
+  - quickTable()                       月給別早見表。[{ monthly, w0, cells: [{ value, limit }] }]
+  - calculate(raw)                     { status: 'ok' | 'error' | 'senior', ... }
+                                       raw は { mode, wage, age, years, months, reason }（文字列）
+  - copyText(result)                   コピー用の文章
+  reason は 'jiko'（自己都合）/ 'teinen'（定年・契約満了など）/ 'kaisha'（会社都合など）/ 'konnan'（就職困難者）
+
+  タップ領域：radio は input 自体を選択肢全体の大きさに広げている。
+-->
+<style>
+:root {
+  /* 共通6トークン：無改変 */
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  /* Stripeプロファイル用 */
+  --p-navy: #1C1E54;
+  --p-soft: #F6F9FC;
+  --p-hairline: #E3E8EE;
+  --p-on-dark-muted: #B9B9F9;
+  --p-accent-press: #004C99;
+
+  --p-space-1: 4px;
+  --p-space-2: 8px;
+  --p-space-3: 12px;
+  --p-space-4: 16px;
+  --p-space-6: 24px;
+  --p-space-8: 32px;
+  --p-space-section: 64px;
+
+  --p-radius-bar: 4px;
+  --p-radius-input: 6px;
+  --p-radius-alert: 8px;
+  --p-radius-panel: 12px;
+  --p-radius-pill: 9999px;
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+
+h1, h2 { font-weight: 300; line-height: 1.25; word-break: auto-phrase; }
+h1 { font-size: 32px; letter-spacing: -0.64px; }
+h2 { font-size: 26px; letter-spacing: -0.26px; }
+h3 { font-size: 18px; font-weight: 300; line-height: 1.4; }
+
+p, li { max-width: 44em; text-wrap: pretty; }
+
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 面 */
+.face-bg { --face: var(--bg); background: var(--face); }
+.face-paper { --face: var(--paper); background: var(--face); }
+.face-soft { --face: var(--p-soft); background: var(--face); }
+.face-navy { --face: var(--p-navy); background: var(--face); color: var(--paper); }
+.face-navy :focus-visible { outline-color: var(--paper); }
+#result-title:focus { outline: 3px solid var(--paper); outline-offset: 2px; }
+
+.wrap {
+  max-width: 1008px;
+  margin: 0 auto;
+  padding: var(--p-space-section) var(--p-space-4);
+}
+
+.lead { margin-top: var(--p-space-4); }
+.note { font-size: 13px; line-height: 1.5; color: var(--sub); }
+
+/* 入力パネル */
+.panel {
+  margin-top: var(--p-space-8);
+  padding: var(--p-space-4);
+  background: var(--paper);
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--p-radius-panel);
+}
+
+.fields { display: grid; gap: var(--p-space-8); }
+
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+.label { display: block; }
+.sublabel { display: block; font-size: 13px; line-height: 1.5; }
+.help { margin-top: var(--p-space-1); }
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  margin-top: var(--p-space-2);
+}
+
+.text-input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 var(--p-space-3);
+  background: var(--paper);
+  border: 1px solid var(--sub);
+  border-radius: var(--p-radius-input);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.text-input:active { border-color: var(--ink); }
+.text-input:disabled { background: var(--bg); color: var(--sub); }
+.text-input[aria-invalid="true"] {
+  padding: 0 calc(var(--p-space-3) - 1px);
+  border: 2px solid var(--ink);
+}
+.input-wage { max-width: 16rem; }
+.input-short { max-width: 6rem; }
+.unit { flex: none; }
+
+.period { display: flex; flex-wrap: wrap; gap: var(--p-space-3) var(--p-space-6); margin-top: var(--p-space-2); }
+.period .control { margin-top: var(--p-space-1); }
+
+.error { font-size: 16px; }
+.error:not(:empty), .status:not(:empty) { margin-top: var(--p-space-2); }
+
+/* 選択肢 */
+.options {
+  display: grid;
+  gap: var(--p-space-2);
+  margin: 0 calc(var(--p-space-2) * -1);
+  padding: calc(var(--p-space-2) - 2px);
+  border: 2px solid transparent;
+  border-radius: var(--p-radius-input);
+}
+[aria-invalid="true"] > .options { margin-top: var(--p-space-2); padding: var(--p-space-3); border-color: var(--ink); }
+
+.option { position: relative; display: block; min-height: 56px; cursor: pointer; }
+.option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.option-face {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  column-gap: var(--p-space-3);
+  align-items: center;
+  height: 100%;
+  min-height: 56px;
+  padding: var(--p-space-3);
+  background: var(--paper);
+  border: 1px solid var(--sub);
+  border-radius: var(--p-radius-input);
+}
+.option-face::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--sub);
+  border-radius: 50%;
+}
+.option-text { display: block; }
+.option-text .note { display: block; }
+.option input:active + .option-face { border-color: var(--ink); }
+.option input:checked + .option-face {
+  padding: calc(var(--p-space-3) - 1px);
+  border: 2px solid var(--ink);
+}
+.option input:checked + .option-face::before { border: 6px solid var(--ink); }
+.option input:focus-visible + .option-face { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option input:disabled + .option-face { background: var(--bg); color: var(--sub); }
+
+/* ボタン */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-3);
+  margin-top: var(--p-space-8);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--p-space-3) var(--p-space-6);
+  border: 1px solid var(--accent);
+  border-radius: var(--p-radius-pill);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button-primary { background: var(--accent); color: var(--paper); }
+.button-primary:active { background: var(--p-accent-press); border-color: var(--p-accent-press); }
+.button-secondary { background: var(--paper); color: var(--accent); }
+.button-secondary:active { color: var(--p-accent-press); border-color: var(--p-accent-press); }
+.button:disabled { background: var(--bg); color: var(--sub); border-color: var(--line); cursor: not-allowed; }
+.saved { margin-top: var(--p-space-4); }
+
+/* 結果 */
+.face-navy .note { color: var(--p-on-dark-muted); }
+.notice {
+  max-width: 44em;
+  padding: var(--p-space-4);
+  border: 1px solid var(--p-on-dark-muted);
+  border-radius: var(--p-radius-alert);
+}
+#eligibility { margin-bottom: var(--p-space-6); }
+#senior { margin-top: var(--p-space-6); }
+.notice a { display: inline-block; padding: var(--p-space-3) 0; color: var(--paper); }
+#result-message:not(:empty) { margin-top: var(--p-space-4); }
+
+.total {
+  margin-top: var(--p-space-4);
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.96px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.total-unit { margin-left: var(--p-space-1); font-size: 26px; letter-spacing: 0; }
+.formula { margin-top: var(--p-space-3); font-variant-numeric: tabular-nums; }
+.formula span { display: inline-block; }
+#basis { margin-top: var(--p-space-1); font-variant-numeric: tabular-nums; }
+
+.stairs-block { margin-top: var(--p-space-8); }
+.stairs {
+  display: grid;
+  gap: var(--p-space-4);
+  margin-top: var(--p-space-4);
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.stair {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--p-space-1) var(--p-space-3);
+  align-items: center;
+  max-width: none;
+}
+.stair-bar {
+  grid-column: 1 / -1;
+  width: calc(100% * var(--ratio));
+  height: 24px;
+  border: 1px solid var(--p-on-dark-muted);
+  border-radius: var(--p-radius-bar);
+}
+.stair-current .stair-bar { background: var(--paper); border-color: var(--paper); transform-origin: left center; }
+.stair-grow .stair-bar { animation: grow 400ms ease-out 1; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.stair-you { margin-left: var(--p-space-2); }
+.result-notes { display: grid; gap: var(--p-space-2); margin-top: var(--p-space-8); }
+
+/* 待期・給付制限・受給期間 */
+.facts { display: grid; gap: var(--p-space-8); margin-top: var(--p-space-8); }
+.fact-body { display: grid; gap: var(--p-space-2); }
+.list { padding-left: 1.25em; }
+.list li + li { margin-top: var(--p-space-2); }
+
+/* 表 */
+.table-block { margin-top: var(--p-space-8); }
+.table-scroll { margin-top: var(--p-space-3); overflow-x: auto; }
+.table-narrow { max-width: 560px; }
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  /* 行の高さを整数にし、固定列とほかの列で下罫線が1pxずれるのを防ぐ */
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.table-wide { min-width: 560px; }
+.table-title { font-size: 18px; font-weight: 300; line-height: 1.4; }
+th, td {
+  position: relative;
+  padding: var(--p-space-3) var(--p-space-2);
+  border-bottom: 1px solid var(--p-hairline);
+  text-align: right;
+  vertical-align: top;
+  font-weight: 400;
+}
+thead th { border-bottom-color: var(--line); vertical-align: bottom; }
+td { letter-spacing: -0.42px; }
+th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--face);
+  border-right: 1px solid var(--p-hairline);
+  text-align: left;
+  white-space: nowrap;
+}
+.cell-current { background: var(--p-navy); color: var(--paper); }
+.cell-tag { display: block; letter-spacing: 0; }
+.table-block .note { margin-top: var(--p-space-2); }
+.table-title + .note { margin-top: var(--p-space-1); }
+
+/* コピー */
+.copy-label { display: block; margin-top: var(--p-space-6); }
+.copy-area {
+  display: block;
+  width: 100%;
+  min-height: 24em;
+  margin-top: var(--p-space-2);
+  padding: var(--p-space-3);
+  background: var(--paper);
+  border: 1px solid var(--sub);
+  border-radius: var(--p-radius-input);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  resize: vertical;
+}
+.copy-area.is-empty { min-height: 6em; height: 6em; }
+.copy-actions { margin-top: var(--p-space-4); }
+
+.sheet { display: grid; gap: var(--p-space-2); margin-top: var(--p-space-4); justify-items: start; }
+.sheet .button { margin-top: var(--p-space-4); }
+.sheet strong { font-weight: 600; }
+
+/* 前提と出典 */
+.basis-block { margin-top: var(--p-space-8); }
+.basis-block .list, .sources { margin-top: var(--p-space-3); }
+.sources { padding: 0; list-style: none; }
+.sources a {
+  display: inline-block;
+  min-height: 44px;
+  padding: var(--p-space-3) 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.sources a:active { color: var(--p-accent-press); }
+.checked { margin-top: var(--p-space-6); font-variant-numeric: tabular-nums; }
+
+@media (min-width: 720px) {
+  h1 { line-height: 1.1; }
+  h2 { line-height: 1.12; }
+  .wrap { padding-left: var(--p-space-6); padding-right: var(--p-space-6); }
+  .panel { padding: var(--p-space-8); }
+  .fields { grid-template-columns: 1fr 1fr; }
+  .field-full { grid-column: 1 / -1; }
+  /* 右列の「年数」「月数」の1行分（13px × 1.5）だけ下げ、入力欄の上端をそろえる */
+  .field-age .control { margin-top: calc(var(--p-space-2) + 13px * 1.5 + var(--p-space-1)); }
+  .options { grid-template-columns: 1fr 1fr; }
+  .total { font-size: 56px; line-height: 1.03; letter-spacing: -1.4px; }
+  .stair {
+    grid-template-columns: 10rem calc((100% - 20rem) * var(--ratio)) auto;
+    justify-content: start;
+  }
+  .stair-period { grid-column: 1; grid-row: 1; }
+  .stair-bar { grid-column: 2; grid-row: 1; width: 100%; }
+  .stair-days { grid-column: 3; grid-row: 1; }
+  .fact { grid-template-columns: 10rem 1fr; column-gap: var(--p-space-6); }
+}
+.fact { display: grid; row-gap: var(--p-space-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button:active { transform: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<section class="face-bg" aria-labelledby="page-title">
+  <div class="wrap">
+    <h1 id="page-title">失業保険（基本手当）はいくらもらえる？</h1>
+    <p class="lead">離職前の賃金と年齢、被保険者期間、離職理由から、受け取れる総額の目安を計算します。</p>
+    <noscript><p class="lead">計算するには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+
+    <form id="form" class="panel" novalidate autocomplete="off">
+      <div class="fields">
+
+        <fieldset class="field-full">
+          <legend class="label">賃金の入力方法</legend>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="mode" value="total" checked>
+              <span class="option-face"><span class="option-text">離職前6か月の合計</span></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="mode" value="monthly">
+              <span class="option-face"><span class="option-text">月額の平均</span></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field-full">
+          <label class="label" for="wage" id="wage-label">離職前6か月の賃金合計</label>
+          <p class="note help" id="wage-help">賞与などは除きます。含まれる手当の範囲はハローワークで確認してください。</p>
+          <div class="control">
+            <input class="text-input input-wage" id="wage" type="text" inputmode="numeric" autocomplete="off" aria-describedby="wage-help wage-notice wage-error">
+            <span class="unit">円</span>
+          </div>
+          <p class="status" id="wage-notice" role="status"></p>
+          <p class="error" id="wage-error" role="alert"></p>
+        </div>
+
+        <div class="field-age">
+          <label class="label" for="age">離職時の年齢</label>
+          <div class="control">
+            <input class="text-input input-short" id="age" type="text" inputmode="numeric" autocomplete="off" aria-describedby="age-error">
+            <span class="unit">歳</span>
+          </div>
+          <p class="error" id="age-error" role="alert"></p>
+        </div>
+
+        <fieldset>
+          <legend class="label">雇用保険の被保険者期間</legend>
+          <div class="period">
+            <div>
+              <label class="sublabel" for="years">年数</label>
+              <div class="control">
+                <input class="text-input input-short" id="years" type="text" inputmode="numeric" autocomplete="off" aria-describedby="period-error">
+                <span class="unit">年</span>
+              </div>
+            </div>
+            <div>
+              <label class="sublabel" for="months">月数（0〜11）</label>
+              <div class="control">
+                <input class="text-input input-short" id="months" type="text" inputmode="numeric" autocomplete="off" aria-describedby="period-error">
+                <span class="unit">か月</span>
+              </div>
+            </div>
+          </div>
+          <p class="error" id="period-error" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="field-full" id="reason-group" role="radiogroup" aria-describedby="reason-error">
+          <legend class="label">離職理由</legend>
+          <div class="options">
+            <label class="option">
+              <input type="radio" name="reason" value="jiko">
+              <span class="option-face"><span class="option-text">自己都合<span class="note">正当な理由のない自己都合で離職した場合</span></span></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="reason" value="teinen">
+              <span class="option-face"><span class="option-text">定年・契約満了など<span class="note">区分が変わる場合があるため、ハローワークで確認してください</span></span></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="reason" value="kaisha">
+              <span class="option-face"><span class="option-text">会社都合など<span class="note">倒産・解雇などによる特定受給資格者と、一部の特定理由離職者。重責解雇では選ばないでください</span></span></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="reason" value="konnan">
+              <span class="option-face"><span class="option-text">就職困難者<span class="note">ハローワークで就職困難者と認められる場合</span></span></span>
+            </label>
+          </div>
+          <p class="error" id="reason-error" role="alert"></p>
+        </fieldset>
+      </div>
+
+      <div class="actions">
+        <button class="button button-primary" type="submit">もらえる額を計算する</button>
+        <button class="button button-secondary" type="button" id="clear">保存した入力を消す</button>
+      </div>
+      <p class="note saved">入力した内容はこのブラウザに保存します。計算もブラウザ内で行い、外部には送信しません。</p>
+      <p class="status" id="clear-status" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="face-navy" id="result" aria-labelledby="result-title">
+  <div class="wrap">
+    <p class="notice" id="eligibility" hidden></p>
+    <h2 id="result-title" tabindex="-1">受給総額の目安</h2>
+    <p id="result-message" role="status">4つの項目を入力すると、総額の目安が出ます</p>
+
+    <div id="result-values" hidden>
+      <p class="total"><span id="total"></span><span class="total-unit">円</span></p>
+      <p class="formula"><span id="formula-daily"></span> <span id="formula-days"></span></p>
+      <p class="note" id="basis"></p>
+    </div>
+
+    <div class="notice" id="senior" hidden>
+      <p>65歳以上の方は高年齢求職者給付金（一時金）の対象となるため、このツールでは計算できません。</p>
+      <a href="https://www.hellowork.mhlw.go.jp/insurance/insurance_basicbenefit.html" rel="noopener">ハローワークの案内を見る</a>
+    </div>
+
+    <div class="stairs-block" id="stairs-block">
+      <h3 id="stairs-title">自己都合の場合の日数</h3>
+      <ol class="stairs" id="stairs" aria-labelledby="stairs-title"></ol>
+    </div>
+
+    <div class="result-notes">
+      <p class="note" id="result-assumption" hidden>所定給付日数をすべて受け取った場合の目安です。令和8年8月1日からの額で計算しています。</p>
+      <p class="note">このページは公的機関のものではありません。最終決定はハローワークが行います。</p>
+    </div>
+  </div>
+</section>
+
+<section class="face-paper" aria-labelledby="before-title">
+  <div class="wrap">
+    <h2 id="before-title">受け取り始める前に確認すること</h2>
+    <div class="facts">
+      <div class="fact">
+        <h3>待期</h3>
+        <div class="fact-body">
+          <p>受給資格決定日から通算7日間は、離職理由にかかわらず全員に支給がありません。</p>
+        </div>
+      </div>
+      <div class="fact">
+        <h3>給付制限</h3>
+        <div class="fact-body">
+          <p id="restriction-text"></p>
+          <div class="fact-body" id="restriction-exceptions" hidden>
+            <p>次の場合は扱いが変わります。</p>
+            <ul class="list">
+              <li>離職日が令和7年3月31日以前：原則2か月</li>
+              <li>離職日から遡って5年間に2回以上、自己都合で受給資格決定を受けた場合：3か月</li>
+              <li>重責解雇：3か月</li>
+              <li>令和7年4月以降に対象の教育訓練等を受けた、または受けている場合：申出により給付制限が解除される場合がある</li>
+            </ul>
+          </div>
+          <p class="note">実際の期間はハローワークが判断します。</p>
+        </div>
+      </div>
+      <div class="fact">
+        <h3>受給期間</h3>
+        <div class="fact-body">
+          <p id="period-text" hidden></p>
+          <p>原則は、離職日の翌日から1年です。所定給付日数が330日の場合は1年＋30日、360日の場合は1年＋60日になります。</p>
+          <p>この期間を過ぎると、日数が残っていても受け取れなくなります。</p>
+          <p>病気・妊娠・育児などで30日以上働けない場合は、手続きにより最大3年延長できます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="face-soft" aria-labelledby="days-title">
+  <div class="wrap">
+    <h2 id="days-title">所定給付日数の表</h2>
+    <p class="lead">計算すると、あなたの条件に当てはまる日数に印が付きます。</p>
+    <div id="days-tables"></div>
+  </div>
+</section>
+
+<section class="face-paper" aria-labelledby="quick-title">
+  <div class="wrap">
+    <h2 id="quick-title">月給別の日額早見表</h2>
+    <div id="quick-table"></div>
+  </div>
+</section>
+
+<section class="face-soft" aria-labelledby="copy-title">
+  <div class="wrap">
+    <h2 id="copy-title">結果を文章でコピー</h2>
+    <label class="copy-label" for="copy-text">コピー用の文章</label>
+    <textarea class="copy-area is-empty" id="copy-text" readonly></textarea>
+    <div class="actions copy-actions">
+      <button class="button button-secondary" type="button" id="copy" disabled aria-describedby="copy-hint">結果をコピーする</button>
+      <span class="note" id="copy-hint">計算するとコピーできます</span>
+    </div>
+    <p class="status" id="copy-status" role="status"></p>
+  </div>
+</section>
+
+<section class="face-paper" aria-labelledby="sheet-title">
+  <div class="wrap">
+    <h2 id="sheet-title">失業保険 受給前チェックシート（準備中）</h2>
+    <div class="sheet">
+      <p>買い切り500円（予定価格）</p>
+      <p><strong>提供を準備中・料金は発生しません</strong></p>
+      <a class="button button-secondary" href="mailto:velvet-orbit-317@muse.ai?subject=%E5%A4%B1%E6%A5%AD%E4%BF%9D%E9%99%BA%20%E5%8F%97%E7%B5%A6%E5%89%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88%20%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85">先行案内に登録する</a>
+      <p class="note">メールアプリが開きます</p>
+    </div>
+  </div>
+</section>
+
+<section class="face-bg" aria-labelledby="basis-title">
+  <div class="wrap">
+    <h2 id="basis-title">計算の前提と出典</h2>
+
+    <div class="basis-block">
+      <h3>計算の前提</h3>
+      <ul class="list">
+        <li>賃金日額は、離職前6か月の賃金を180で割った目安です。1円未満は切り捨てています。端数の扱いは実際と異なる場合があります。</li>
+        <li>基本手当日額は、令和8年8月1日からの計算式と上限・下限で計算しています。令和8年7月31日以前に離職した方への適用は、ハローワークで確認してください。</li>
+        <li>所定給付日数は、選んだ離職理由が認められた場合の日数です。</li>
+      </ul>
+    </div>
+
+    <div class="basis-block">
+      <h3>このツールで判定できないこと</h3>
+      <ul class="list">
+        <li>受給資格があるかどうか。原則は、離職前2年間に被保険者期間が通算12か月以上あることです。特定受給資格者と特定理由離職者は、離職前1年間に6か月以上でも対象になります。</li>
+        <li>被保険者期間の数え方。賃金支払の基礎となる日数が11日以上、または80時間以上の月を1か月と数えるなどの条件があります。</li>
+        <li>賃金に含まれる手当の範囲</li>
+        <li>離職理由の区分と、就職困難者にあたるかどうか</li>
+        <li>教育訓練による給付制限の解除や、受給期間の延長が認められるかどうか</li>
+        <li>65歳以上の方が対象の高年齢求職者給付金（一時金）の額</li>
+      </ul>
+      <p class="lead">これらはハローワークで確認してください。</p>
+    </div>
+
+    <div class="basis-block">
+      <h3>出典</h3>
+      <ul class="sources">
+        <li><a href="https://www.mhlw.go.jp/content/11607000/001729233.pdf" rel="noopener">厚生労働省「雇用保険の基本手当日額の変更」令和8年7月31日（PDF）</a></li>
+        <li><a href="https://www.hellowork.mhlw.go.jp/insurance/insurance_basicbenefit.html" rel="noopener">ハローワーク「基本手当について」</a></li>
+        <li><a href="https://www.hellowork.mhlw.go.jp/insurance/insurance_benefitdays.html" rel="noopener">ハローワーク「基本手当の所定給付日数」</a></li>
+        <li><a href="https://www.hellowork.mhlw.go.jp/help/question05.html" rel="noopener">ハローワーク「よくあるご質問（雇用保険について）」</a></li>
+        <li><a href="https://jsite.mhlw.go.jp/kagawa-hellowork/zyuuyou_kussyon_00004.html" rel="noopener">「令和7年4月以降に教育訓練等を受ける場合、給付制限が解除され、基本手当を受給できます」</a></li>
+      </ul>
+    </div>
+
+    <p class="checked">制度情報最終確認日：2026-12-22</p>
+  </div>
+</section>
+
+</main>
+
+<script id="app">
+const Checker = (() => {
+  'use strict';
+
+  const WAGE_MIN = 3203;
+  const AGE_BANDS = [
+    { label: '30歳未満', min: 0, max: 29, cap: 14900 },
+    { label: '30〜44歳', min: 30, max: 44, cap: 16540 },
+    { label: '45〜59歳', min: 45, max: 59, cap: 18220 },
+    { label: '60〜64歳', min: 60, max: 64, cap: 17400 }
+  ];
+
+  const REASONS = {
+    jiko: { label: '自己都合', table: 'general' },
+    teinen: { label: '定年・契約満了など', table: 'general' },
+    kaisha: { label: '会社都合など', table: 'company' },
+    konnan: { label: '就職困難者', table: 'hard' }
+  };
+
+  const TABLES = {
+    general: {
+      caption: '自己都合、定年・契約満了など',
+      cols: ['10年未満', '10年以上20年未満', '20年以上'],
+      rows: [{ label: '全年齢', days: [90, 120, 150] }]
+    },
+    company: {
+      caption: '会社都合など（特定受給資格者と一部の特定理由離職者）',
+      cols: ['1年未満', '1年以上5年未満', '5年以上10年未満', '10年以上20年未満', '20年以上'],
+      rows: [
+        { label: '30歳未満', days: [90, 90, 120, 180, null] },
+        { label: '30〜34歳', days: [90, 120, 180, 210, 240] },
+        { label: '35〜44歳', days: [90, 150, 180, 240, 270] },
+        { label: '45〜59歳', days: [90, 180, 240, 270, 330] },
+        { label: '60〜64歳', days: [90, 150, 180, 210, 240] }
+      ]
+    },
+    hard: {
+      caption: '就職困難者',
+      cols: ['1年未満', '1年以上'],
+      rows: [
+        { label: '45歳未満', days: [150, 300] },
+        { label: '45〜64歳', days: [150, 360] }
+      ]
+    }
+  };
+
+  const RESTRICTION_COPY = {
+    jiko: '原則1か月（例外あり）',
+    teinen: 'ない可能性があります（区分はハローワークで確認）',
+    kaisha: 'なし（区分はハローワークが判定）',
+    konnan: '離職理由によって変わります（ハローワークで確認）'
+  };
+
+  const formatNumber = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+  const parseWhole = (value) => {
+    const text = String(value == null ? '' : value).normalize('NFKC').replace(/[,\s]/g, '');
+    if (!/^\d+$/.test(text)) return null;
+    const n = Number(text);
+    return Number.isSafeInteger(n * 6) ? n : null;
+  };
+
+  const ageBandIndex = (age) => AGE_BANDS.findIndex((b) => age >= b.min && age <= b.max);
+
+  const wageDaily = (amount, mode) => {
+    const sum = mode === 'monthly' ? amount * 6 : amount;
+    return Math.floor(sum / 180);
+  };
+
+  const applyLimits = (w0, age) => {
+    const band = AGE_BANDS[ageBandIndex(age)];
+    if (!band) return null;
+    if (w0 > band.cap) return { w: band.cap, limit: 'upper' };
+    if (w0 < WAGE_MIN) return { w: WAGE_MIN, limit: 'lower' };
+    return { w: w0, limit: null };
+  };
+
+  // 分子を整数で計算し、割り算と切り捨ては最後に1回だけ行う
+  const benefitDaily = (age, w0) => {
+    const limited = applyLimits(w0, age);
+    if (!limited) return null;
+    const w = limited.w;
+    if (w < 5480) return Math.floor((4 * w) / 5);
+    if (age < 60) {
+      if (w <= 13490) return Math.floor((64080 * w - 3 * (w - 5480) * w) / 80100);
+      return Math.floor(w / 2);
+    }
+    if (w <= 12120) {
+      const first = Math.floor((106240 * w - 7 * (w - 5480) * w) / 132800);
+      const second = Math.floor(w / 20) + 4848;
+      return Math.min(first, second);
+    }
+    return Math.floor((9 * w) / 20);
+  };
+
+  const benefitRate = (y, w) => Math.round((y * 1000) / w) / 10;
+
+  const position = (reason, age, months) => {
+    const def = REASONS[reason];
+    if (!def || age >= 65) return null;
+    if (def.table === 'general') {
+      return { table: 'general', row: 0, col: months < 120 ? 0 : months < 240 ? 1 : 2 };
+    }
+    if (def.table === 'company') {
+      const row = age < 30 ? 0 : age < 35 ? 1 : age < 45 ? 2 : age < 60 ? 3 : 4;
+      const col = months < 12 ? 0 : months < 60 ? 1 : months < 120 ? 2 : months < 240 ? 3 : 4;
+      return { table: 'company', row, col };
+    }
+    return { table: 'hard', row: age < 45 ? 0 : 1, col: months < 12 ? 0 : 1 };
+  };
+
+  const benefitDays = (reason, age, months) => {
+    const p = position(reason, age, months);
+    return p ? TABLES[p.table].rows[p.row].days[p.col] : null;
+  };
+
+  const steps = (reason, age) => {
+    const p = position(reason, age, 0);
+    if (!p) return [];
+    const table = TABLES[p.table];
+    return table.rows[p.row].days
+      .map((days, i) => ({ label: table.cols[i], days }))
+      .filter((step) => step.days !== null);
+  };
+
+  const totalAmount = (y, days) => y * days;
+
+  const benefitPeriod = (days) => {
+    if (days === 330) return '1年＋30日';
+    if (days === 360) return '1年＋60日';
+    return '1年';
+  };
+
+  const eligibilityNote = (reason, months) => {
+    if (reason === 'kaisha') {
+      return months < 6
+        ? '特定受給資格者と特定理由離職者は、離職前1年間に被保険者期間が6か月以上あれば対象になりますが、入力された期間は6か月未満です。ハローワークで確認してください。'
+        : '';
+    }
+    if (months >= 12) return '';
+    if (reason === 'konnan') {
+      return '必要な被保険者期間は離職理由によって変わり、入力された期間は12か月未満です。ハローワークで確認してください。';
+    }
+    return '原則として、離職前2年間に被保険者期間が通算12か月以上必要ですが、入力された期間は12か月未満です。ハローワークで確認してください。';
+  };
+
+  const quickTable = () => {
+    const rows = [];
+    for (let monthly = 150000; monthly <= 500000; monthly += 50000) {
+      const w0 = wageDaily(monthly, 'monthly');
+      rows.push({
+        monthly,
+        w0,
+        cells: AGE_BANDS.map((b) => ({
+          value: benefitDaily(b.min, w0),
+          limit: applyLimits(w0, b.min).limit
+        }))
+      });
+    }
+    return rows;
+  };
+
+  const calculate = (raw) => {
+    const age = parseWhole(raw.age);
+    if (age !== null && age >= 65) return { status: 'senior' };
+
+    const errors = {};
+    const wage = parseWhole(raw.wage);
+    const years = parseWhole(raw.years);
+    const extra = parseWhole(raw.months);
+
+    if (wage === null || wage < 1) errors.wage = '賃金を1円以上の数字で入力してください';
+    if (age === null || age < 1) errors.age = '離職時の年齢を整数で入力してください';
+    if (years === null) {
+      errors.years = '年数を0以上の整数で入力してください。1年未満の場合は0と入力します';
+    }
+    if (extra === null || extra > 11) {
+      errors.months = '月は0〜11で入力してください。12か月は1年と入力します';
+    }
+    if (!errors.age && !errors.years && !errors.months && age < 30 && years * 12 + extra >= 240) {
+      errors.combo = '年齢と被保険者期間の組み合わせを確認してください。30歳未満で20年以上になっています';
+    }
+    if (!Object.prototype.hasOwnProperty.call(REASONS, raw.reason || '')) {
+      errors.reason = '離職理由を1つ選んでください';
+    }
+    if (Object.keys(errors).length) return { status: 'error', errors };
+
+    const months = years * 12 + extra;
+    const w0 = wageDaily(wage, raw.mode);
+    const limited = applyLimits(w0, age);
+    const y = benefitDaily(age, w0);
+    const days = benefitDays(raw.reason, age, months);
+    return {
+      status: 'ok',
+      reason: raw.reason,
+      age,
+      years,
+      extraMonths: extra,
+      months,
+      w0,
+      w: limited.w,
+      limit: limited.limit,
+      y,
+      rate: benefitRate(y, limited.w),
+      days,
+      total: totalAmount(y, days),
+      period: benefitPeriod(days),
+      eligibility: eligibilityNote(raw.reason, months),
+      position: position(raw.reason, age, months)
+    };
+  };
+
+  const limitText = (limit) =>
+    limit === 'upper' ? '（上限を適用）' : limit === 'lower' ? '（下限を適用）' : '';
+
+  const copyText = (r) => {
+    if (!r || r.status !== 'ok') return '';
+    const lines = [
+      '失業保険（基本手当）の目安',
+      '離職時の年齢：' + r.age + '歳',
+      '離職理由：' + REASONS[r.reason].label,
+      '被保険者期間：' + r.years + '年' + r.extraMonths + 'か月',
+      '賃金日額：' + formatNumber(r.w) + '円' + limitText(r.limit),
+      '基本手当日額：' + formatNumber(r.y) + '円（給付率' + r.rate.toFixed(1) + '%）',
+      '所定給付日数：' + r.days + '日',
+      '受給総額：' + formatNumber(r.total) + '円（すべて受け取った場合）'
+    ];
+    if (r.eligibility) lines.push('受給資格の確認が必要です：' + r.eligibility);
+    lines.push(
+      '待期：受給資格決定日から通算7日間',
+      '給付制限：' + RESTRICTION_COPY[r.reason],
+      '受給期間：離職日の翌日から' + r.period,
+      '※令和8年8月1日からの額で計算した目安です。最終決定はハローワークが行います。',
+      '制度情報最終確認日：2026-12-22'
+    );
+    return lines.join('\n');
+  };
+
+  return {
+    AGE_BANDS, REASONS, TABLES,
+    formatNumber, parseWhole, ageBandIndex, limitText,
+    wageDaily, applyLimits, benefitDaily, benefitRate,
+    position, benefitDays, steps, totalAmount, benefitPeriod,
+    eligibilityNote, quickTable, calculate, copyText
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Checker;
+if (typeof window !== 'undefined') window.__checker = Checker;
+
+if (typeof document !== 'undefined') (() => {
+  'use strict';
+
+  const STORAGE_KEY = 'shitsugyo-kihonteate-checker-v1';
+  const EMPTY_MESSAGE = '4つの項目を入力すると、総額の目安が出ます';
+  const STALE_MESSAGE = '入力が変わりました。もう一度計算してください';
+  const RESTRICTION_DEFAULT = '有無と期間は離職理由によって変わります。計算すると、選んだ離職理由に合わせた説明が出ます。';
+  const RESTRICTION_TEXT = {
+    jiko: '離職日が令和7年4月1日以降の場合は、原則1か月です。',
+    teinen: '給付制限はない可能性があります。区分はハローワークで確認してください。',
+    kaisha: '給付制限はありません。ただし、区分はハローワークが判定します。',
+    konnan: '給付制限は離職理由によって変わります。ハローワークで確認してください。'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const make = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const yen = (n) => Checker.formatNumber(n) + '円';
+
+  const form = $('form');
+  const inputs = { wage: $('wage'), age: $('age'), years: $('years'), months: $('months') };
+  const dayCells = {};
+  const quickHeads = [];
+  const scrollAreas = [];
+  let view = 'empty';
+  let lastResult = null;
+
+  /* 入力と保存 */
+  const checkedValue = (name) => {
+    const el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  };
+
+  const readForm = () => ({
+    mode: checkedValue('mode') || 'total',
+    wage: inputs.wage.value,
+    age: inputs.age.value,
+    years: inputs.years.value,
+    months: inputs.months.value,
+    reason: checkedValue('reason')
+  });
+
+  const save = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readForm())); } catch (e) { /* 保存できない環境でも計算は続ける */ }
+  };
+
+  const updateWageLabel = () => {
+    $('wage-label').textContent = checkedValue('mode') === 'monthly'
+      ? '離職前6か月の月額平均'
+      : '離職前6か月の賃金合計';
+  };
+
+  const restore = () => {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { data = null; }
+    if (data && typeof data === 'object') {
+      Object.keys(inputs).forEach((key) => {
+        if (typeof data[key] === 'string') inputs[key].value = data[key];
+      });
+      ['mode', 'reason'].forEach((name) => {
+        form.querySelectorAll('input[name="' + name + '"]').forEach((el) => {
+          if (el.value === data[name]) el.checked = true;
+        });
+      });
+    }
+    updateWageLabel();
+  };
+
+  /* エラー */
+  const setError = (id, message) => {
+    const text = message ? '! ' + message : '';
+    const el = $(id);
+    if (el.textContent !== text) el.textContent = text;
+  };
+  const setInvalid = (el, invalid) => {
+    if (invalid) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
+  };
+
+  let shownErrors = {};
+  const showErrors = (errors) => {
+    shownErrors = errors;
+    setError('wage-error', errors.wage);
+    setError('age-error', errors.age);
+    setError('period-error', [errors.years, errors.months, errors.combo].filter(Boolean).join('。'));
+    setError('reason-error', errors.reason);
+    setInvalid(inputs.wage, errors.wage);
+    setInvalid(inputs.age, errors.age || errors.combo);
+    setInvalid(inputs.years, errors.years || errors.combo);
+    setInvalid(inputs.months, errors.months);
+    setInvalid($('reason-group'), errors.reason);
+  };
+
+  const focusFirstError = (errors) => {
+    if (errors.wage) inputs.wage.focus();
+    else if (errors.age || errors.combo) inputs.age.focus();
+    else if (errors.years) inputs.years.focus();
+    else if (errors.months) inputs.months.focus();
+    else form.querySelector('input[name="reason"]').focus();
+  };
+
+  // 表示中のエラーのうち、直った項目だけを消す
+  const clearFixedErrors = () => {
+    if (!Object.keys(shownErrors).length) return;
+    const current = Checker.calculate(readForm());
+    const remaining = {};
+    if (current.status === 'error') {
+      Object.keys(shownErrors).forEach((key) => {
+        if (current.errors[key]) remaining[key] = current.errors[key];
+      });
+    }
+    showErrors(remaining);
+  };
+
+  /* 階段 */
+  const renderStairs = (title, list, currentIndex) => {
+    $('stairs-title').textContent = title;
+    $('stairs').replaceChildren(...list.map((step, i) => {
+      const li = make('li', 'stair');
+      li.style.setProperty('--ratio', String(step.days / 360));
+      const days = make('span', 'stair-days', step.days + '日');
+      if (i === currentIndex) {
+        li.classList.add('stair-current', 'stair-grow');
+        const you = make('span', 'stair-you', 'あなた');
+        you.append(make('span', 'sr-only', 'の位置'));
+        days.append(you);
+      }
+      const bar = make('span', 'stair-bar');
+      bar.setAttribute('aria-hidden', 'true');
+      li.append(make('span', 'stair-period', step.label), ' ', days, bar);
+      return li;
+    }));
+  };
+
+  const renderDefaultStairs = () =>
+    renderStairs('自己都合の場合の日数', Checker.steps('jiko', 40), -1);
+
+  /* 表 */
+  const buildTable = (caption, corner, cols, wide) => {
+    const block = make('div', 'table-block');
+    const area = make('div', wide ? 'table-scroll' : 'table-scroll table-narrow');
+    area.setAttribute('role', 'region');
+    // 見出しと案内文は横スクロールで流れないよう、スクロールする枠の外（直前）に置く
+    const title = make('p', 'table-title', caption);
+    title.id = 'table-title-' + scrollAreas.length;
+    const hint = make('p', 'note', '表は横に動かせます');
+    hint.hidden = true;
+    area.setAttribute('aria-labelledby', title.id);
+    area.tabIndex = 0;
+    const table = make('table', wide ? 'table-wide' : '');
+    table.setAttribute('aria-labelledby', title.id);
+    const thead = make('thead');
+    const headRow = make('tr');
+    const heads = [corner].concat(cols).map((text) => {
+      const th = make('th', '', text);
+      th.scope = 'col';
+      headRow.append(th);
+      return th;
+    });
+    thead.append(headRow);
+    const tbody = make('tbody');
+    table.append(thead, tbody);
+    area.append(table);
+    block.append(title, hint, area);
+    scrollAreas.push({ area, table, hint });
+    return { block, tbody, heads: heads.slice(1) };
+  };
+
+  const buildRow = (label) => {
+    const tr = make('tr');
+    const th = make('th', '', label);
+    th.scope = 'row';
+    tr.append(th);
+    return tr;
+  };
+
+  const buildDaysTables = () => {
+    Object.keys(Checker.TABLES).forEach((key) => {
+      const def = Checker.TABLES[key];
+      const built = buildTable(def.caption, '離職時の年齢', def.cols, key === 'company');
+      dayCells[key] = def.rows.map((row) => {
+        const tr = buildRow(row.label);
+        const cells = row.days.map((days) => {
+          const td = make('td', '', days === null ? '―' : days + '日');
+          tr.append(td);
+          return td;
+        });
+        built.tbody.append(tr);
+        return cells;
+      });
+      if (key === 'company') {
+        built.block.append(make('p', 'note', '特定理由離職者をこの表の日数とする暫定措置は、離職日が2027年3月31日までの場合が対象です。'));
+      }
+      $('days-tables').append(built.block);
+    });
+  };
+
+  const markDaysTable = (pos) => {
+    Object.keys(dayCells).forEach((key) => {
+      dayCells[key].forEach((cells, row) => {
+        cells.forEach((td, col) => {
+          const days = Checker.TABLES[key].rows[row].days[col];
+          td.classList.remove('cell-current');
+          td.textContent = days === null ? '―' : days + '日';
+          if (pos && pos.table === key && pos.row === row && pos.col === col) {
+            td.classList.add('cell-current');
+            const tag = make('span', 'cell-tag', 'あなた');
+            tag.setAttribute('aria-hidden', 'true');
+            td.append(tag, make('span', 'sr-only', 'あなたの条件に当てはまる日数'));
+          }
+        });
+      });
+    });
+  };
+
+  const buildQuickTable = () => {
+    const built = buildTable(
+      '月給を、賞与等を除く6か月平均とみなした日額の目安（単位：円）',
+      '月給',
+      Checker.AGE_BANDS.map((b) => b.label),
+      true
+    );
+    quickHeads.push(...built.heads);
+    Checker.quickTable().forEach((row) => {
+      const tr = buildRow(row.monthly / 10000 + '万円');
+      row.cells.forEach((cell) => {
+        const td = make('td', '', Checker.formatNumber(cell.value));
+        if (cell.limit === 'upper') td.append(make('span', 'cell-tag', '（上限）'));
+        tr.append(td);
+      });
+      built.tbody.append(tr);
+    });
+    $('quick-table').append(built.block);
+  };
+
+  const markQuickTable = (age) => {
+    const index = age === null ? -1 : Checker.ageBandIndex(age);
+    quickHeads.forEach((th, i) => {
+      th.textContent = Checker.AGE_BANDS[i].label;
+      if (i === index) th.append(make('span', 'cell-tag', 'あなたの年齢'));
+    });
+  };
+
+  const updateScrollHints = () => {
+    scrollAreas.forEach(({ area, table, hint }) => {
+      hint.hidden = table.offsetWidth <= area.clientWidth;
+    });
+  };
+
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 現在位置のマスと「あなたの年齢」の列の左端を、固定した先頭列の右端にそろえる。
+  // 右端に近い列では最大スクロール量で止め、表の右側に空白を作らない。
+  // 表の左端から表示して全体が見える列なら、左端の位置のままにする
+  const revealCurrentCells = () => {
+    scrollAreas.forEach(({ area, table }) => {
+      const mark = area.querySelector('td.cell-current, thead .cell-tag');
+      if (!mark) return;
+      const cell = mark.closest('th, td').getBoundingClientRect();
+      const tableLeft = table.getBoundingClientRect().left;
+      const stickyWidth = table.querySelector('th').getBoundingClientRect().width;
+      const fits = cell.right - tableLeft <= area.clientWidth + 1;
+      const aligned = Math.max(0, Math.floor(cell.left - tableLeft - stickyWidth));
+      const maxScroll = Math.max(0, area.scrollWidth - area.clientWidth);
+      const left = fits ? 0 : Math.min(aligned, maxScroll);
+      area.scrollTo({ left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  };
+
+  // コピー用の文章を、枠内のスクロールなしで全文表示する
+  const fitCopyArea = () => {
+    const area = $('copy-text');
+    area.style.height = '';
+    if (!area.value) return;
+    area.style.height = 'auto';
+    area.style.height = area.scrollHeight + area.offsetHeight - area.clientHeight + 'px';
+  };
+
+  /* 結果 */
+  const resetResult = (nextView) => {
+    view = nextView;
+    lastResult = null;
+    ['total', 'formula-daily', 'formula-days', 'basis', 'eligibility', 'period-text'].forEach((id) => {
+      $(id).textContent = '';
+    });
+    $('result-values').hidden = true;
+    $('eligibility').hidden = true;
+    $('result-title').removeAttribute('aria-describedby');
+    $('result-assumption').hidden = true;
+    $('period-text').hidden = true;
+    $('senior').hidden = nextView !== 'senior';
+    $('stairs-block').hidden = nextView === 'senior';
+    $('result-message').textContent =
+      nextView === 'empty' ? EMPTY_MESSAGE : nextView === 'stale' ? STALE_MESSAGE : '';
+    $('restriction-text').textContent = RESTRICTION_DEFAULT;
+    $('restriction-exceptions').hidden = true;
+    renderDefaultStairs();
+    markDaysTable(null);
+    markQuickTable(null);
+    $('copy-text').value = '';
+    $('copy-text').classList.add('is-empty');
+    fitCopyArea();
+    $('copy').disabled = true;
+    $('copy-hint').hidden = false;
+    $('copy-status').textContent = '';
+  };
+
+  const stairsTitle = (r) => {
+    const label = Checker.REASONS[r.reason].label;
+    if (r.position.table === 'general') return label + 'の場合の日数';
+    return label + '、' + Checker.TABLES[r.position.table].rows[r.position.row].label + 'の場合の日数';
+  };
+
+  const showResult = (r) => {
+    resetResult('ok');
+    lastResult = r;
+    if (r.eligibility) {
+      $('eligibility').textContent = '! 受給資格の確認が必要です。' + r.eligibility;
+      $('eligibility').hidden = false;
+      $('result-title').setAttribute('aria-describedby', 'eligibility');
+    }
+    $('total').textContent = Checker.formatNumber(r.total);
+    $('formula-daily').textContent = '基本手当日額 ' + yen(r.y);
+    $('formula-days').textContent = '× 所定給付日数 ' + r.days + '日';
+    $('basis').textContent =
+      '賃金日額 ' + yen(r.w) + Checker.limitText(r.limit) + '、給付率 ' + r.rate.toFixed(1) + '%';
+    $('result-values').hidden = false;
+    $('result-assumption').hidden = false;
+    renderStairs(stairsTitle(r), Checker.steps(r.reason, r.age), r.position.col);
+
+    $('restriction-text').textContent = RESTRICTION_TEXT[r.reason];
+    $('restriction-exceptions').hidden = r.reason !== 'jiko';
+    $('period-text').textContent = 'あなたの条件では、離職日の翌日から' + r.period + 'です。';
+    $('period-text').hidden = false;
+
+    markDaysTable(r.position);
+    markQuickTable(r.age);
+    $('copy-text').value = Checker.copyText(r);
+    $('copy-text').classList.remove('is-empty');
+    fitCopyArea();
+    $('copy').disabled = false;
+    $('copy-hint').hidden = true;
+  };
+
+  const moveToResult = () => {
+    $('result-title').focus({ preventScroll: true });
+    $('result').scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  /* 操作 */
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    $('clear-status').textContent = '';
+    const result = Checker.calculate(readForm());
+    if (result.status === 'error') {
+      resetResult('empty');
+      showErrors(result.errors);
+      focusFirstError(result.errors);
+      return;
+    }
+    showErrors({});
+    if (result.status === 'senior') resetResult('senior');
+    else showResult(result);
+    updateScrollHints();
+    revealCurrentCells();
+    moveToResult();
+  });
+
+  form.addEventListener('input', (event) => {
+    if (event.target.name === 'mode') {
+      updateWageLabel();
+      if (inputs.wage.value !== '') {
+        inputs.wage.value = '';
+        $('wage-notice').textContent = '入力方法を変えたため、金額を入れ直してください';
+      }
+    } else if (event.target === inputs.wage) {
+      $('wage-notice').textContent = '';
+    }
+    $('clear-status').textContent = '';
+    save();
+    clearFixedErrors();
+    if (view === 'ok' || view === 'senior') resetResult('stale');
+  });
+
+  $('clear').addEventListener('click', () => {
+    let removed = true;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { removed = false; }
+    form.reset();
+    updateWageLabel();
+    showErrors({});
+    $('wage-notice').textContent = '';
+    resetResult('empty');
+    $('clear-status').textContent = removed
+      ? '保存した入力を消しました'
+      : '入力欄は空にしましたが、保存した入力を消せませんでした。ブラウザの設定からサイトのデータを消してください';
+  });
+
+  $('copy').addEventListener('click', async () => {
+    if (!lastResult) return;
+    const status = $('copy-status');
+    const area = $('copy-text');
+    status.textContent = '';
+    let message = '結果をコピーしました';
+    try {
+      await navigator.clipboard.writeText(area.value);
+    } catch (e) {
+      area.focus();
+      area.select();
+      message = 'コピーできませんでした。選択された文章を手動でコピーしてください';
+    }
+    // コピー中に入力が変わった場合は、古い結果の通知を出さない
+    if (lastResult) status.textContent = message;
+  });
+
+  let lastWidth = window.innerWidth;
+  window.addEventListener('resize', () => {
+    updateScrollHints();
+    // スマホのアドレスバーの開閉（高さだけの変化）では表を動かさない
+    if (window.innerWidth !== lastWidth) {
+      lastWidth = window.innerWidth;
+      revealCurrentCells();
+    }
+    fitCopyArea();
+  });
+
+  buildDaysTables();
+  buildQuickTable();
+  restore();
+  resetResult('empty');
+  updateScrollHints();
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

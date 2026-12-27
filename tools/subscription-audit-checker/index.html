@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サブスク棚卸し 年間コストチェッカー｜固定費の見直しに年間いくらかを無料で計算</title>
+<meta name="description" content="サブスクの棚卸しに使える無料ツールです。月額・年額・週額の支払いを入力すると、月換算と年間の合計、ほぼ使わない契約の金額、カテゴリ別の内訳がすぐに出ます。固定費の見直しに。登録不要で、入力内容は外部に送信しません。">
+<meta property="og:title" content="サブスク棚卸し 年間コストチェッカー">
+<meta property="og:description" content="月額・年額・週額のサブスクを1年分の金額にそろえて計算します。固定費の見直しに使える無料ツールです。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fairblue.github.io/tools/subscription-audit-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  --p-tile: #272729;
+  --p-on-dark: #FFFFFF;
+  --p-on-dark-sub: #CCCCCC;
+  --p-hairline: #E0E0E0;
+  --p-disabled-bg: #F0F0F0;
+  --p-disabled-ink: #7A7A7A;
+  --p-accent-press: #004C99;
+  --p-error: #B3261E;
+
+  --p-r-card: 18px;
+  --p-r-pill: 9999px;
+  --p-r-text: 11px;
+
+  --p-s-1: 4px;
+  --p-s-2: 8px;
+  --p-s-3: 12px;
+  --p-s-4: 17px;
+  --p-s-5: 24px;
+  --p-s-6: 32px;
+  --p-s-7: 48px;
+  --p-s-section: 80px;
+
+  --p-tap: 44px;
+  --p-max: 980px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
+ul { list-style: none; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.band { padding: 64px 16px; }
+.band-paper { background: var(--paper); }
+.band-soft { background: var(--bg); }
+.inner { max-width: var(--p-max); margin: 0 auto; }
+
+h1 {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+h2 {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+}
+h3 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.24;
+}
+.phrase { display: inline-block; }
+.lead, .section-text { max-width: 40em; margin-top: var(--p-s-4); }
+.note {
+  max-width: 48em;
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: -0.224px;
+}
+.num { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ボタン */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 11px 22px;
+  border: 1px solid var(--accent);
+  border-radius: var(--p-r-pill);
+  background: var(--paper);
+  color: var(--accent);
+  line-height: 1.24;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.button-primary { background: var(--accent); color: var(--paper); }
+.button:active { transform: scale(0.95); border-color: var(--p-accent-press); color: var(--p-accent-press); }
+.button-primary:active { background: var(--p-accent-press); color: var(--paper); }
+.button:disabled {
+  border-color: var(--sub);
+  background: var(--p-disabled-bg);
+  color: var(--p-disabled-ink);
+  cursor: not-allowed;
+  transform: none;
+}
+.text-button {
+  min-width: var(--p-tap);
+  min-height: var(--p-tap);
+  padding: 0 var(--p-s-2);
+  border: 0;
+  border-radius: var(--p-r-text);
+  background: transparent;
+  color: var(--accent);
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.text-button:active { transform: scale(0.95); color: var(--p-accent-press); }
+
+/* 入力行 */
+.privacy-note { margin-top: var(--p-s-2); }
+.audit-list { display: grid; gap: var(--p-s-3); margin-top: var(--p-s-5); }
+.audit-row {
+  min-width: 0;
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--p-r-card);
+  background: var(--paper);
+}
+.row-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--p-s-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--p-s-3) var(--p-s-4);
+  border: 0;
+  border-radius: var(--p-r-card);
+  background: var(--paper);
+  text-align: left;
+  cursor: pointer;
+}
+.row-summary:active { background: var(--bg); }
+.row-summary .sub-box { flex: none; width: 28px; height: 20px; }
+.summary-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.summary-amount { flex: none; white-space: nowrap; }
+.chevron {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin: 0 var(--p-s-1);
+  border-right: 2px solid var(--sub);
+  border-bottom: 2px solid var(--sub);
+  transform: translateY(-3px) rotate(45deg);
+}
+.is-open .row-summary .chevron { transform: translateY(3px) rotate(225deg); }
+.row-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--p-s-5);
+  padding: var(--p-s-2) var(--p-s-4) var(--p-s-4);
+}
+.field { min-width: 0; border: 0; }
+.field-label {
+  display: block;
+  margin-bottom: var(--p-s-2);
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.43;
+  letter-spacing: -0.224px;
+}
+.text-input, .select-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--sub);
+  border-radius: var(--p-r-text);
+  background: var(--paper);
+}
+.text-input:active, .select-input:active { border-color: var(--ink); }
+.text-input[aria-invalid="true"] {
+  padding: 0 19px;
+  border: 2px solid var(--p-error);
+}
+.select-wrap { position: relative; }
+.select-input { padding-right: 44px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.select-wrap .chevron {
+  position: absolute;
+  top: 19px;
+  right: 18px;
+  margin: 0;
+  pointer-events: none;
+}
+.field .note { margin-top: var(--p-s-2); }
+.error {
+  margin-top: var(--p-s-2);
+  color: var(--p-error);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.43;
+  letter-spacing: -0.224px;
+}
+.error:empty { display: none; }
+
+.choice-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--p-s-1); }
+.choice { position: relative; display: block; min-width: 0; }
+.choice-input, .check-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  height: 100%;
+  padding: var(--p-s-1);
+  border: 1px solid var(--sub);
+  border-radius: var(--p-r-pill);
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  text-align: center;
+  word-break: keep-all;
+  transition: transform 0.1s;
+}
+.choice-input:checked + .choice-chip {
+  padding: 3px;
+  border: 2px solid var(--accent);
+  font-weight: 600;
+}
+.choice-input:active + .choice-chip { transform: scale(0.95); }
+.choice-input:focus-visible + .choice-chip,
+.check-input:focus-visible + .check-box {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-s-5);
+}
+.check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-s-3);
+  min-height: var(--p-tap);
+}
+.check-box {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--sub);
+  border-radius: 5px;
+  background: var(--paper);
+}
+.check-input:checked + .check-box { border-color: var(--accent); background: var(--accent); }
+.check-input:checked + .check-box::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  width: 7px;
+  height: 12px;
+  border-right: 2px solid var(--paper);
+  border-bottom: 2px solid var(--paper);
+  transform: rotate(45deg);
+}
+.check-input:active + .check-box { border-color: var(--ink); }
+
+.undo-bar, .confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-s-2) var(--p-s-3);
+  margin-top: var(--p-s-3);
+}
+.undo-text { min-width: 0; overflow-wrap: anywhere; }
+.list-actions { margin-top: var(--p-s-4); }
+.list-actions .button { width: 100%; }
+.list-actions .note { margin-top: var(--p-s-2); }
+.subtotal { margin-top: var(--p-s-4); font-weight: 600; }
+.income { max-width: 480px; margin-top: var(--p-s-6); }
+.clear-area { margin-top: var(--p-s-5); }
+.clear-area > .text-button { margin-left: calc(var(--p-s-2) * -1); }
+.storage-warning { margin-top: var(--p-s-3); font-size: 14px; font-weight: 600; }
+
+/* 計算結果 */
+.result-tile { background: var(--p-tile); color: var(--p-on-dark); }
+.result-tile h2 {
+  font-size: 21px;
+  line-height: 1.19;
+  letter-spacing: 0.231px;
+}
+.result-tile .note { color: var(--p-on-dark-sub); }
+.result-empty { margin-top: var(--p-s-4); }
+.result-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--p-s-6); }
+.year-total {
+  margin-top: var(--p-s-3);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.28px;
+  white-space: nowrap;
+}
+.year-total.is-long { font-size: min(34px, 9.6vw); }
+.year-count { margin-top: var(--p-s-3); }
+.result-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--p-s-1) var(--p-s-3);
+  padding: var(--p-s-3) 0;
+  border-top: 1px solid var(--sub);
+}
+.result-list > div:last-child { border-bottom: 1px solid var(--sub); }
+.result-list dd {
+  margin-left: auto;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.19;
+  letter-spacing: 0.231px;
+  white-space: nowrap;
+}
+.result-notes { display: grid; gap: var(--p-s-1); margin-top: var(--p-s-4); }
+.result-excluded { margin-top: var(--p-s-5); font-weight: 600; }
+
+/* 棚 */
+.sub-box {
+  position: relative;
+  display: block;
+  height: 40px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+.sub-box::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  background: var(--ink);
+}
+.sub-box[data-usage="sometimes"]::after { height: 50%; }
+.sub-box[data-usage="rarely"]::after { height: 0; }
+.sub-box.is-considering { transform: translateY(8px); }
+.sub-box.is-considering::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  right: -2px;
+  left: -2px;
+  height: 8px;
+  border: 1px dashed var(--sub);
+  border-bottom: 0;
+}
+.shelf-list { display: grid; gap: var(--p-s-7); margin-top: var(--p-s-6); }
+.shelf { min-width: 0; }
+.shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--p-s-1) var(--p-s-3);
+}
+.shelf-amount {
+  margin-left: auto;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.19;
+  letter-spacing: 0.231px;
+  white-space: nowrap;
+}
+.shelf-meta { margin-top: var(--p-s-1); }
+.shelf-board {
+  position: relative;
+  margin: var(--p-s-3) -8px var(--p-s-4);
+  padding: 0 8px;
+  border-bottom: 2px solid var(--sub);
+}
+.shelf-board.has-considering { margin-bottom: 40px; }
+.shelf-mark {
+  position: absolute;
+  top: 50px;
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.224px;
+  white-space: nowrap;
+}
+.shelf-boxes { display: flex; gap: 3px; height: 40px; }
+.shelf-boxes .sub-box { flex: 0 1 auto; min-width: 6px; }
+.shelf-items { display: grid; gap: var(--p-s-1); }
+.shelf-items li {
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: -0.224px;
+  overflow-wrap: anywhere;
+}
+.legend { margin-top: var(--p-s-7); }
+.legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-s-4) var(--p-s-5);
+  margin-top: var(--p-s-3);
+}
+.legend li { display: flex; align-items: center; gap: var(--p-s-2); font-size: 14px; }
+.legend .sub-box { flex: none; width: 28px; height: 20px; }
+.legend-board { flex: none; padding: 0 6px; border-bottom: 2px solid var(--sub); }
+
+/* コピー・案内・説明 */
+.copy-panel { margin-top: var(--p-s-5); }
+.copy-text {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  max-height: 520px;
+  padding: var(--p-s-4);
+  border: 1px solid var(--sub);
+  border-radius: var(--p-r-text);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+  resize: none;
+}
+.copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-s-3);
+  margin-top: var(--p-s-4);
+}
+.offer-price { margin-top: var(--p-s-3); font-weight: 600; }
+.offer .button { margin-top: var(--p-s-5); }
+.offer .note { margin-top: var(--p-s-3); }
+.about { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--p-s-6); }
+.about h2 { font-size: 21px; line-height: 1.19; letter-spacing: 0.231px; }
+.about ul { display: grid; gap: var(--p-s-2); margin-top: var(--p-s-3); padding-left: 1.2em; list-style: disc; }
+.about li { font-size: 14px; line-height: 1.5; letter-spacing: -0.224px; }
+.page-end { margin-top: var(--p-s-6); padding-top: var(--p-s-4); border-top: 1px solid var(--line); }
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--p-tap);
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.home-link:active { color: var(--p-accent-press); }
+
+@media (max-width: 400px) {
+  h1 { font-size: 34px; line-height: 1.47; letter-spacing: -0.374px; }
+  h2 { font-size: 21px; line-height: 1.19; letter-spacing: 0.231px; }
+  .year-total { font-size: 40px; line-height: 1.1; letter-spacing: 0; }
+  .row-summary { gap: var(--p-s-2); padding-right: var(--p-s-3); }
+  .row-summary .chevron { margin: 0; }
+}
+@media (min-width: 600px) {
+  .band { padding: var(--p-s-section) var(--p-s-5); }
+  .row-summary { padding-right: var(--p-s-5); padding-left: var(--p-s-5); }
+  .row-body { padding: var(--p-s-2) var(--p-s-5) var(--p-s-5); }
+  .list-actions .button { width: auto; min-width: 240px; }
+}
+@media (min-width: 900px) {
+  .row-body { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+  .field-name { grid-column: span 5; }
+  .field-amount { grid-column: span 3; }
+  .field-cycle { grid-column: span 4; }
+  .field-freq, .field-category { grid-column: span 6; }
+  .row-actions { grid-column: 1 / -1; }
+  .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--p-s-7); }
+  .about { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--p-s-7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .button:active, .text-button:active, .choice-input:active + .choice-chip { transform: none !important; }
+  .choice-input:active + .choice-chip { background: var(--bg); }
+}
+</style>
+</head>
+<body>
+<header class="band band-paper">
+  <div class="inner">
+    <h1><span class="phrase">サブスクの</span><span class="phrase">1年分を棚卸し</span></h1>
+    <p class="lead">「サブスク棚卸し 年間コストチェッカー」は、月額・年額・週額の支払いを1年分の金額にそろえて計算する無料ツールです。固定費の見直しで、どの契約を続けるか考えるときに使えます。</p>
+  </div>
+</header>
+
+<main>
+  <section class="band band-soft" aria-labelledby="input-title">
+    <div class="inner">
+      <h2 id="input-title">契約を並べる</h2>
+      <p class="note privacy-note">入力内容はこの端末のブラウザに保存され、外部には送信されません。</p>
+      <noscript><p class="section-text">計算にはJavaScriptを使います。ブラウザの設定で有効にしてください。</p></noscript>
+
+      <ul class="audit-list" id="audit-list"></ul>
+
+      <div class="undo-bar" id="undo-bar" hidden>
+        <p class="undo-text" id="undo-text"></p>
+        <button type="button" class="text-button" id="undo-button">元に戻す</button>
+      </div>
+
+      <div class="list-actions">
+        <button type="button" class="button button-primary" id="add-button">もう1件追加</button>
+        <p class="note" id="limit-note" hidden>30件まで入力できます</p>
+      </div>
+      <p class="subtotal num" id="subtotal"></p>
+      <p class="sr-only" id="live-region" aria-live="polite"></p>
+
+      <div class="field income">
+        <label class="field-label" for="take-home">手取り月収（任意・円）</label>
+        <input class="text-input num" id="take-home" type="text" inputmode="numeric" autocomplete="off" aria-describedby="take-home-hint">
+        <p class="error" id="take-home-error" role="alert"></p>
+        <p class="note" id="take-home-hint">入力すると、月換算合計が手取りの何%かを表示します。コピー用テキストには入りません。</p>
+      </div>
+
+      <div class="clear-area">
+        <button type="button" class="text-button" id="clear-button">すべて消す</button>
+        <div class="confirm-bar" id="confirm-bar" role="group" aria-labelledby="confirm-text" hidden>
+          <p id="confirm-text">入力した契約と手取り月収をすべて消しますか？元には戻せません。</p>
+          <button type="button" class="button" id="clear-yes">すべて消す</button>
+          <button type="button" class="button" id="clear-no">消さずに戻る</button>
+        </div>
+      </div>
+      <p class="storage-warning" id="storage-warning" role="status" hidden>この端末には保存できません。ページを閉じると入力が消えます</p>
+    </div>
+  </section>
+
+  <section class="band result-tile" aria-labelledby="result-title">
+    <div class="inner">
+      <div class="result-grid">
+        <div>
+          <h2 id="result-title">サブスクの年間合計</h2>
+          <p class="result-empty" id="result-empty">金額を1件入れると、ここに年間合計が出ます</p>
+          <div id="result-main" hidden>
+            <p class="year-total num" id="year-total"></p>
+            <p class="year-count num" id="year-count"></p>
+          </div>
+        </div>
+        <div id="result-detail" hidden>
+          <dl class="result-list">
+            <div><dt>月換算合計</dt><dd class="num" id="month-total"></dd></div>
+            <div id="ratio-row" hidden><dt>手取りに対する割合</dt><dd class="num" id="ratio"></dd></div>
+            <div><dt>ほぼ使わない（年間）</dt><dd class="num" id="rarely-total"></dd></div>
+            <div><dt>解約検討分（年間）</dt><dd class="num" id="cancel-total"></dd></div>
+          </dl>
+          <div class="result-notes">
+            <p class="note">解約検討分は、チェックした分をすべて解約した場合に1年で減る金額の計算です。違約金や残りの契約期間は含みません。</p>
+            <p class="note">「ほぼ使わない」と「解約検討分」の金額は重なることがあります。</p>
+            <p class="note">合計は円未満を丸める前の金額から計算し、表示するときに四捨五入しています。</p>
+          </div>
+        </div>
+      </div>
+      <p class="result-excluded num" id="result-excluded" hidden></p>
+    </div>
+  </section>
+
+  <section class="band band-paper" aria-labelledby="shelf-title">
+    <div class="inner">
+      <h2 id="shelf-title">カテゴリ別の年間額</h2>
+      <div id="shelf-empty">
+        <div class="shelf-board" aria-hidden="true"><div class="shelf-boxes"></div></div>
+        <p>契約がここに並びます</p>
+      </div>
+      <ul class="shelf-list" id="shelf-list" hidden></ul>
+      <div class="legend" id="legend" hidden>
+        <p class="note">箱の幅は年間額、中身の量は利用頻度を表します。使っていない契約の箱も、払っている分だけ場所を取ります。</p>
+        <ul>
+          <li><span class="sub-box" data-usage="often" aria-hidden="true"></span>よく使う</li>
+          <li><span class="sub-box" data-usage="sometimes" aria-hidden="true"></span>ときどき</li>
+          <li><span class="sub-box" data-usage="rarely" aria-hidden="true"></span>ほぼ使わない</li>
+          <li><span class="legend-board" aria-hidden="true"><span class="sub-box is-considering" data-usage="rarely"></span></span>手前に下がった箱は解約を検討中</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-soft" aria-labelledby="copy-title">
+    <div class="inner">
+      <h2 id="copy-title">結果をコピー</h2>
+      <div class="copy-panel">
+        <label class="field-label" for="copy-text">コピー用テキスト</label>
+        <textarea class="copy-text" id="copy-text" readonly aria-describedby="copy-hint"></textarea>
+        <div class="copy-actions">
+          <button type="button" class="button" id="copy-button" disabled>結果をコピー</button>
+          <p id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+        <p class="note" id="copy-hint">金額を1件入れるとコピーできます</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-paper offer" aria-labelledby="offer-title">
+    <div class="inner">
+      <h2 id="offer-title"><span class="phrase">固定費見直しシート＋</span><span class="phrase">解約チェックリスト</span></h2>
+      <p class="offer-price num">買い切り¥500（準備中）</p>
+      <p class="section-text">サブスク以外の固定費も並べて見直すためのシートです。提供を準備中で、現在は購入できません。先行案内に申し込んでも料金は発生しません。</p>
+      <a class="button" href="mailto:velvet-orbit-317@muse.ai?subject=サブスク棚卸し%20年間コストチェッカー%20先行案内希望">先行案内をメールで申し込む</a>
+      <p class="note">メールアプリが開きます。このページに入力した内容は、メールに入りません。いただいたメールアドレスは先行案内以外に使いません。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band band-soft">
+  <div class="inner">
+    <div class="about">
+      <section aria-labelledby="method-title">
+        <h2 id="method-title">計算方法</h2>
+        <ul>
+          <li>月額：年間は金額×12で計算します。</li>
+          <li>年額：月換算は金額÷12で計算します。</li>
+          <li>週額：年間は金額×52、月換算は金額×52÷12で計算します。年52週として計算するため、実際の請求回数と異なる場合があります。</li>
+          <li>合計は丸める前の金額から計算し、表示するときに円未満を四捨五入します。そのため、表示された月換算を12倍しても年間合計と一致しないことがあります。</li>
+          <li>0円の契約も1件と数えます。サービス名が空でも金額があれば「名称未入力」として合計に入れます。</li>
+        </ul>
+      </section>
+      <section aria-labelledby="disclaimer-title">
+        <h2 id="disclaimer-title">免責事項</h2>
+        <ul>
+          <li>入力された金額と利用頻度をもとに計算する、一般的な情報です。金融に関する助言ではありません。</li>
+          <li>契約を続けるか解約するかは、ご自身で判断してください。</li>
+          <li>契約条件、違約金、自動更新日、解約の手続きは、契約ごとにご自身で確認してください。</li>
+        </ul>
+      </section>
+    </div>
+    <div class="page-end">
+      <a class="home-link" href="../">ほかの無料ツールを見る</a>
+      <p class="note">計算はブラウザの中だけで行い、入力内容を外部に送信しません。</p>
+    </div>
+  </div>
+</footer>
+
+<template id="row-template">
+  <li class="audit-row">
+    <button type="button" class="row-summary">
+      <span class="sub-box" aria-hidden="true"></span>
+      <span class="summary-name"></span>
+      <span class="summary-amount num"></span>
+      <span class="sr-only summary-state"></span>
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+    <div class="row-body">
+      <div class="field field-name">
+        <label class="field-label" data-for="name">サービス名（任意）</label>
+        <input class="text-input" data-field="name" type="text" maxlength="40" autocomplete="off">
+      </div>
+      <div class="field field-amount">
+        <label class="field-label" data-for="amount">金額（円）</label>
+        <input class="text-input num" data-field="amount" type="text" inputmode="numeric" autocomplete="off">
+        <p class="error" role="alert"></p>
+        <p class="note amount-hint">1回に支払う金額。例：1500</p>
+      </div>
+      <fieldset class="field field-cycle">
+        <legend class="field-label">支払いの周期</legend>
+        <div class="choice-group">
+          <label class="choice"><input class="choice-input" type="radio" data-field="cycle" value="monthly"><span class="choice-chip">月額</span></label>
+          <label class="choice"><input class="choice-input" type="radio" data-field="cycle" value="yearly"><span class="choice-chip">年額</span></label>
+          <label class="choice"><input class="choice-input" type="radio" data-field="cycle" value="weekly"><span class="choice-chip">週額</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field field-freq">
+        <legend class="field-label">利用頻度</legend>
+        <div class="choice-group">
+          <label class="choice"><input class="choice-input" type="radio" data-field="freq" value="often"><span class="choice-chip">よく使う</span></label>
+          <label class="choice"><input class="choice-input" type="radio" data-field="freq" value="sometimes"><span class="choice-chip">ときどき</span></label>
+          <label class="choice"><input class="choice-input" type="radio" data-field="freq" value="rarely"><span class="choice-chip"><span>ほぼ<wbr>使わない</span></span></label>
+        </div>
+      </fieldset>
+      <div class="field field-category">
+        <label class="field-label" data-for="category">カテゴリ（任意）</label>
+        <div class="select-wrap">
+          <select class="select-input" data-field="category">
+            <option value="動画">動画</option>
+            <option value="音楽">音楽</option>
+            <option value="クラウド">クラウド</option>
+            <option value="アプリ">アプリ</option>
+            <option value="ジム・習い事">ジム・習い事</option>
+            <option value="その他">その他</option>
+          </select>
+          <span class="chevron" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="row-actions">
+        <label class="check"><input class="check-input" type="checkbox" data-field="cancel"><span class="check-box" aria-hidden="true"></span><span>解約を検討する</span></label>
+        <button type="button" class="text-button row-delete">この行を削除</button>
+      </div>
+    </div>
+  </li>
+</template>
+
+<script>
+/*CALC-BEGIN*/
+function parseYen(raw, max) {
+  var limit = max === undefined ? 9999999 : max;
+  var text = String(raw === null || raw === undefined ? '' : raw)
+    .replace(/[０-９．]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[,，\s]/g, '')
+    .replace(/^[－−‐ー]/, '-')
+    .replace(/^[¥￥]/, '')
+    .replace(/円$/, '');
+  if (text === '') return { status: 'empty', value: null };
+  if (/^-\d+(\.\d+)?$/.test(text)) return { status: 'negative', value: null };
+  if (!/^\d+$/.test(text)) return { status: 'invalid', value: null };
+  var value = Number(text);
+  if (value > limit) return { status: 'too_large', value: null };
+  return { status: 'ok', value: value };
+}
+
+function toYearly(amount, cycle) {
+  if (cycle === 'yearly') return amount;
+  if (cycle === 'weekly') return amount * 52;
+  return amount * 12;
+}
+
+function roundYen(value) {
+  return Math.round(value);
+}
+
+function formatYen(value) {
+  return String(roundYen(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '円';
+}
+
+function classifyRow(row) {
+  var name = String(row.name === null || row.name === undefined ? '' : row.name).trim();
+  var parsed = parseYen(row.amount);
+  if (parsed.status === 'empty' && name === '') {
+    return { kind: 'blank', reason: null, name: name, amount: null };
+  }
+  if (parsed.status !== 'ok') {
+    return { kind: 'error', reason: parsed.status, name: name, amount: null };
+  }
+  return { kind: 'valid', reason: null, name: name, amount: parsed.value };
+}
+
+function collectItems(rows) {
+  var known = ['動画', '音楽', 'クラウド', 'アプリ', 'ジム・習い事', 'その他'];
+  var items = [];
+  rows.forEach(function (row, index) {
+    var checked = classifyRow(row);
+    if (checked.kind !== 'valid') return;
+    var yearly = toYearly(checked.amount, row.cycle);
+    items.push({
+      index: index,
+      name: checked.name || '名称未入力',
+      amount: checked.amount,
+      cycle: row.cycle === 'yearly' || row.cycle === 'weekly' ? row.cycle : 'monthly',
+      freq: row.freq === 'sometimes' || row.freq === 'rarely' ? row.freq : 'often',
+      cancel: row.cancel === true,
+      category: known.indexOf(row.category) >= 0 ? row.category : 'その他',
+      monthly: yearly / 12,
+      yearly: yearly
+    });
+  });
+  return items;
+}
+
+/* 年間額を先に足してから12で割り、割り算の誤差が積み重なるのを防ぐ */
+function calcSubscription(rows, takeHome) {
+  var errors = [];
+  rows.forEach(function (row, index) {
+    if (classifyRow(row).kind === 'error') errors.push(index);
+  });
+  var items = collectItems(rows);
+  var yearlyTotal = 0;
+  var rarelyYearly = 0;
+  var cancelYearly = 0;
+  var byCategory = [];
+  items.forEach(function (item) {
+    yearlyTotal += item.yearly;
+    if (item.freq === 'rarely') rarelyYearly += item.yearly;
+    if (item.cancel) cancelYearly += item.yearly;
+    var group = byCategory.find(function (g) { return g.category === item.category; });
+    if (!group) {
+      group = { category: item.category, monthly: 0, yearly: 0, count: 0 };
+      byCategory.push(group);
+    }
+    group.yearly += item.yearly;
+    group.monthly = group.yearly / 12;
+    group.count += 1;
+  });
+  byCategory.sort(function (a, b) { return b.yearly - a.yearly; });
+  var income = parseYen(takeHome, 999999999);
+  var hasIncome = income.status === 'ok' && income.value > 0;
+  return {
+    count: items.length,
+    monthlyTotal: yearlyTotal / 12,
+    yearlyTotal: yearlyTotal,
+    rarelyYearly: rarelyYearly,
+    cancelYearly: cancelYearly,
+    ratioPercent: hasIncome ? Math.round(yearlyTotal * 1000 / (12 * income.value)) / 10 : null,
+    byCategory: byCategory,
+    errors: errors
+  };
+}
+
+function buildCopyText(result, rows) {
+  var cycles = { monthly: '月額', yearly: '年額', weekly: '週額' };
+  var freqs = { often: 'よく使う', sometimes: 'ときどき', rarely: 'ほぼ使わない' };
+  var lines = [
+    'サブスク棚卸し（' + result.count + '件）',
+    '年間合計：' + formatYen(result.yearlyTotal),
+    '月換算合計：' + formatYen(result.monthlyTotal),
+    'ほぼ使わない：年間' + formatYen(result.rarelyYearly),
+    '解約検討分：年間' + formatYen(result.cancelYearly),
+    ''
+  ];
+  collectItems(rows).forEach(function (item) {
+    lines.push('・' + item.name + '：' + cycles[item.cycle] + formatYen(item.amount) +
+      '／月換算' + formatYen(item.monthly) + '／' + freqs[item.freq] +
+      (item.cancel ? '／【解約を検討】' : ''));
+  });
+  lines.push('');
+  if (result.errors.length > 0) {
+    lines.push('※金額を確認できない' + result.errors.length + '件は合計に入れていません');
+  }
+  lines.push('※入力した金額をもとにした目安');
+  return lines.join('\n');
+}
+/*CALC-END*/
+
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'subscription-audit-checker-v1';
+  var MAX_ROWS = 30;
+  var CYCLES = ['monthly', 'yearly', 'weekly'];
+  var FREQS = { often: 'よく使う', sometimes: 'ときどき', rarely: 'ほぼ使わない' };
+  var CATEGORIES = ['動画', '音楽', 'クラウド', 'アプリ', 'ジム・習い事', 'その他'];
+  var AMOUNT_ERRORS = {
+    empty: '！ 金額が入っていません。支払う金額を円で入れてください',
+    negative: '！ マイナスの金額は計算できません。0以上の数字を入れてください',
+    invalid: '！ 金額を読み取れません。1500のように整数で入れてください',
+    too_large: '！ 金額が大きすぎます。9,999,999円以下で入れてください'
+  };
+  var INCOME_ERROR = '！ 手取り月収を読み取れません。0以上の整数で入れてください';
+
+  function $(id) { return document.getElementById(id); }
+
+  function make(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  var list = $('audit-list');
+  var views = new Map();
+  var nextId = 1;
+  var state = { rows: [], takeHome: '', showIncomeError: false };
+  var removed = null;
+  var liveTimer = 0;
+
+  function newRow(data) {
+    var d = data || {};
+    return {
+      id: nextId++,
+      name: typeof d.name === 'string' ? d.name.slice(0, 40) : '',
+      amount: typeof d.amount === 'string' || typeof d.amount === 'number' ? String(d.amount).slice(0, 40) : '',
+      cycle: CYCLES.indexOf(d.cycle) >= 0 ? d.cycle : 'monthly',
+      freq: Object.keys(FREQS).indexOf(d.freq) >= 0 ? d.freq : 'often',
+      cancel: d.cancel === true,
+      category: CATEGORIES.indexOf(d.category) >= 0 ? d.category : 'その他',
+      open: true,
+      showError: false
+    };
+  }
+
+  /* 保存と復元 */
+  function load() {
+    try {
+      var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (data && Array.isArray(data.rows)) {
+        state.rows = data.rows.slice(0, MAX_ROWS).filter(function (r) {
+          return r && typeof r === 'object';
+        }).map(function (r) {
+          var row = newRow(r);
+          var kind = classifyRow(row).kind;
+          row.open = kind !== 'valid';
+          row.showError = kind === 'error';
+          return row;
+        });
+        state.takeHome = typeof data.takeHome === 'string' ? data.takeHome.slice(0, 40) : '';
+        state.showIncomeError = incomeIsInvalid();
+      }
+    } catch (e) {
+      state.rows = [];
+      state.takeHome = '';
+    }
+    if (state.rows.length === 0) state.rows.push(newRow());
+  }
+
+  function isUntouched(row) {
+    return row.name === '' && row.amount === '' && row.cycle === 'monthly' &&
+      row.freq === 'often' && !row.cancel && row.category === 'その他';
+  }
+
+  function save() {
+    try {
+      if (state.takeHome === '' && state.rows.every(isUntouched)) {
+        localStorage.removeItem(STORAGE_KEY);
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          rows: state.rows.map(function (r) {
+            return { name: r.name, amount: r.amount, cycle: r.cycle, freq: r.freq, cancel: r.cancel, category: r.category };
+          }),
+          takeHome: state.takeHome
+        }));
+      }
+      $('storage-warning').hidden = true;
+    } catch (e) {
+      $('storage-warning').hidden = false;
+    }
+  }
+
+  /* 欄を離れた瞬間のエラー表示でボタンの位置がずれ、クリックが外れるのを防ぐ */
+  var pointerDown = false;
+  var pending = [];
+  function afterPointer(fn) {
+    if (pointerDown) pending.push(fn);
+    else fn();
+  }
+  function releasePointer() {
+    pointerDown = false;
+    setTimeout(function () {
+      pending.splice(0).forEach(function (fn) { fn(); });
+    }, 0);
+  }
+  document.addEventListener('pointerdown', function () { pointerDown = true; }, true);
+  document.addEventListener('pointerup', releasePointer, true);
+  document.addEventListener('pointercancel', releasePointer, true);
+
+  function setError(input, errorEl, hintId, message) {
+    if (errorEl.textContent !== message) errorEl.textContent = message;
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', errorEl.id + ' ' + hintId);
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby', hintId);
+    }
+  }
+
+  /* 入力行 */
+  function createView(row) {
+    var el = $('row-template').content.firstElementChild.cloneNode(true);
+    var prefix = 'row-' + row.id + '-';
+    var view = {
+      el: el,
+      summary: el.querySelector('.row-summary'),
+      box: el.querySelector('.row-summary .sub-box'),
+      name: el.querySelector('.summary-name'),
+      yearly: el.querySelector('.summary-amount'),
+      usage: el.querySelector('.summary-state'),
+      body: el.querySelector('.row-body'),
+      nameInput: el.querySelector('[data-field="name"]'),
+      amountInput: el.querySelector('[data-field="amount"]'),
+      error: el.querySelector('.error'),
+      hint: el.querySelector('.amount-hint'),
+      remove: el.querySelector('.row-delete')
+    };
+    view.body.id = prefix + 'body';
+    view.summary.setAttribute('aria-controls', view.body.id);
+    view.error.id = prefix + 'error';
+    view.hint.id = prefix + 'hint';
+
+    el.querySelectorAll('[data-for]').forEach(function (label) {
+      label.htmlFor = prefix + label.dataset.for;
+    });
+    el.querySelectorAll('[data-field]').forEach(function (input) {
+      var field = input.dataset.field;
+      if (input.type === 'radio') {
+        input.name = prefix + field;
+        input.checked = input.value === row[field];
+        input.addEventListener('change', function () {
+          if (input.checked) { row[field] = input.value; update(); }
+        });
+      } else if (input.type === 'checkbox') {
+        input.checked = row[field];
+        input.addEventListener('change', function () { row[field] = input.checked; update(); });
+      } else {
+        input.id = prefix + field;
+        input.value = row[field];
+        input.addEventListener('input', function () {
+          row[field] = input.value;
+          if (classifyRow(row).kind !== 'error') row.showError = false;
+          update();
+        });
+      }
+    });
+
+    view.amountInput.addEventListener('blur', function () {
+      afterPointer(function () { checkRow(row); update(); });
+    });
+    view.summary.addEventListener('click', function () {
+      if (row.open && checkRow(row)) {
+        update();
+        view.amountInput.focus();
+        return;
+      }
+      row.open = !row.open;
+      update();
+    });
+    view.remove.addEventListener('click', function () { removeRow(row); });
+    views.set(row.id, view);
+    return view;
+  }
+
+  function checkRow(row) {
+    row.showError = classifyRow(row).kind === 'error';
+    return row.showError;
+  }
+
+  function updateRow(row, index) {
+    var view = views.get(row.id);
+    var checked = classifyRow(row);
+    var number = (index + 1) + '件目';
+    var title = checked.name || (checked.kind === 'valid' ? '名称未入力' : number + '（未入力）');
+    view.el.classList.toggle('is-open', row.open);
+    view.el.classList.toggle('is-error', row.showError);
+    view.el.classList.toggle('is-considering', row.cancel);
+    view.summary.setAttribute('aria-expanded', String(row.open));
+    view.body.hidden = !row.open;
+    view.box.hidden = checked.kind !== 'valid';
+    view.box.dataset.usage = row.freq;
+    view.name.textContent = title;
+    view.yearly.textContent = checked.kind === 'valid' ? '年' + formatYen(toYearly(checked.amount, row.cycle)) : '';
+    view.usage.textContent = checked.kind === 'valid' ? FREQS[row.freq] + (row.cancel ? '、解約を検討中' : '') : '';
+    view.remove.setAttribute('aria-label', 'この行を削除：' + title);
+    setError(view.amountInput, view.error, view.hint.id, row.showError ? AMOUNT_ERRORS[checked.reason] : '');
+  }
+
+  function rebuildRows() {
+    views.clear();
+    list.replaceChildren();
+    state.rows.forEach(function (row) { list.appendChild(createView(row).el); });
+  }
+
+  function clearUndo() {
+    removed = null;
+    $('undo-bar').hidden = true;
+  }
+
+  function addRow() {
+    if (state.rows.length >= MAX_ROWS) return;
+    clearUndo();
+    state.rows.forEach(function (row) {
+      if (!checkRow(row) && classifyRow(row).kind === 'valid') row.open = false;
+    });
+    var row = newRow();
+    state.rows.push(row);
+    var view = createView(row);
+    list.appendChild(view.el);
+    update();
+    view.nameInput.focus();
+  }
+
+  function removeRow(row) {
+    var index = state.rows.indexOf(row);
+    if (index < 0) return;
+    var title = views.get(row.id).name.textContent;
+    removed = { row: row, index: index };
+    state.rows.splice(index, 1);
+    views.get(row.id).el.remove();
+    views.delete(row.id);
+    if (state.rows.length === 0) {
+      var blank = newRow();
+      state.rows.push(blank);
+      list.appendChild(createView(blank).el);
+    }
+    $('undo-text').textContent = '「' + title + '」を削除しました';
+    $('undo-bar').hidden = false;
+    update();
+    $('undo-button').focus();
+  }
+
+  function undoRemove() {
+    if (!removed) return;
+    var row = removed.row;
+    var index = removed.index;
+    if (state.rows.length === 1 && isUntouched(state.rows[0])) state.rows = [];
+    state.rows.splice(index, 0, row);
+    clearUndo();
+    rebuildRows();
+    update();
+    views.get(row.id).summary.focus();
+  }
+
+  /* 結果の表示 */
+  function renderResult(result) {
+    var has = result.count > 0;
+    $('result-empty').hidden = has;
+    $('result-main').hidden = !has;
+    $('result-detail').hidden = !has;
+    $('year-total').textContent = formatYen(result.yearlyTotal);
+    $('year-total').classList.toggle('is-long', roundYen(result.yearlyTotal) >= 100000000);
+    $('year-count').textContent = result.count + '件の合計';
+    $('month-total').textContent = formatYen(result.monthlyTotal);
+    $('rarely-total').textContent = formatYen(result.rarelyYearly);
+    $('cancel-total').textContent = formatYen(result.cancelYearly);
+
+    $('ratio-row').hidden = result.ratioPercent === null;
+    if (result.ratioPercent !== null) {
+      var exact = result.monthlyTotal / parseYen(state.takeHome, 999999999).value * 100;
+      $('ratio').textContent = exact > 0 && exact < 0.1 ? '0.1%未満' : result.ratioPercent.toFixed(1) + '%';
+    }
+
+    var excluded = result.errors.length;
+    $('result-excluded').hidden = excluded === 0;
+    $('result-excluded').textContent = excluded + '件は金額を確認できないため、合計に入れていません';
+
+    var subtotal = has ? result.count + '件・年間' + formatYen(result.yearlyTotal) : 'まだ金額が入っていません';
+    if ($('subtotal').textContent !== subtotal) {
+      var first = $('subtotal').textContent === '';
+      $('subtotal').textContent = subtotal;
+      clearTimeout(liveTimer);
+      if (!first) {
+        liveTimer = setTimeout(function () { $('live-region').textContent = subtotal; }, 500);
+      }
+    }
+  }
+
+  function renderShelves(result) {
+    var has = result.count > 0;
+    var items = collectItems(state.rows);
+    var max = has ? result.byCategory[0].yearly : 0;
+    $('shelf-empty').hidden = has;
+    $('shelf-list').hidden = !has;
+    $('legend').hidden = max === 0;
+
+    $('shelf-list').replaceChildren.apply($('shelf-list'), result.byCategory.map(function (group) {
+      var shelf = make('li', 'shelf');
+      var head = make('div', 'shelf-head');
+      head.append(make('h3', '', group.category), make('p', 'shelf-amount num', '年' + formatYen(group.yearly)));
+      shelf.append(head, make('p', 'note shelf-meta num', '月換算' + formatYen(group.monthly) + '・' + group.count + '件'));
+
+      var members = items.filter(function (item) { return item.category === group.category; })
+        .sort(function (a, b) { return b.yearly - a.yearly; });
+
+      if (group.yearly > 0) {
+        var board = make('div', 'shelf-board');
+        var boxes = make('div', 'shelf-boxes');
+        var paid = members.filter(function (item) { return item.yearly > 0; });
+        board.setAttribute('aria-hidden', 'true');
+        if (paid.some(function (item) { return item.cancel; })) board.classList.add('has-considering');
+        boxes.style.width = (group.yearly / max * 100) + '%';
+        boxes.style.minWidth = (paid.length * 9 - 3) + 'px';
+        paid.forEach(function (item) {
+          var box = make('span', 'sub-box' + (item.cancel ? ' is-considering' : ''));
+          box.dataset.usage = item.freq;
+          box.style.width = (item.yearly / group.yearly * 100) + '%';
+          boxes.appendChild(box);
+        });
+        board.appendChild(boxes);
+        shelf.appendChild(board);
+      }
+
+      var names = make('ul', 'shelf-items');
+      members.forEach(function (item) {
+        names.appendChild(make('li', 'num', item.name + '：年' + formatYen(item.yearly) +
+          '（' + FREQS[item.freq] + (item.cancel ? '・解約を検討中' : '') + '）'));
+      });
+      shelf.appendChild(names);
+      return shelf;
+    }));
+    placeMarks();
+  }
+
+  /* 近すぎる「検討中」は左の1つにまとめ、文字の重なりを防ぐ */
+  function placeMarks() {
+    $('shelf-list').querySelectorAll('.has-considering').forEach(function (board) {
+      var edge = 0;
+      board.querySelectorAll('.shelf-mark').forEach(function (mark) { mark.remove(); });
+      board.querySelectorAll('.is-considering').forEach(function (box) {
+        var mark = make('span', 'shelf-mark', '検討中');
+        board.appendChild(mark);
+        var width = mark.offsetWidth;
+        var center = box.offsetLeft + box.offsetWidth / 2;
+        var left = Math.max(0, Math.min(center - width / 2, board.clientWidth - width));
+        if (left < edge) { mark.remove(); return; }
+        mark.style.left = left + 'px';
+        edge = left + width + 4;
+      });
+    });
+  }
+
+  function fitCopyText() {
+    var area = $('copy-text');
+    area.style.height = 'auto';
+    area.style.height = (area.scrollHeight + 2) + 'px';
+  }
+
+  function renderCopy(result) {
+    var has = result.count > 0;
+    var text = has ? buildCopyText(result, state.rows) : '';
+    if ($('copy-text').value !== text) {
+      $('copy-text').value = text;
+      fitCopyText();
+      $('copy-status').textContent = '';
+    }
+    $('copy-button').disabled = !has;
+    $('copy-hint').textContent = has
+      ? '手取り月収と、手取りに対する割合は入りません。'
+      : '金額を1件入れるとコピーできます';
+  }
+
+  function incomeIsInvalid() {
+    var status = parseYen(state.takeHome, 999999999).status;
+    return status !== 'ok' && status !== 'empty';
+  }
+
+  function update() {
+    var result = calcSubscription(state.rows, state.takeHome);
+    state.rows.forEach(updateRow);
+    setError($('take-home'), $('take-home-error'), 'take-home-hint', state.showIncomeError ? INCOME_ERROR : '');
+    $('add-button').disabled = state.rows.length >= MAX_ROWS;
+    $('limit-note').hidden = state.rows.length < MAX_ROWS;
+    renderResult(result);
+    renderShelves(result);
+    renderCopy(result);
+    save();
+  }
+
+  /* 操作 */
+  $('add-button').addEventListener('click', addRow);
+  $('undo-button').addEventListener('click', undoRemove);
+
+  $('take-home').addEventListener('input', function () {
+    state.takeHome = this.value;
+    if (!incomeIsInvalid()) state.showIncomeError = false;
+    update();
+  });
+  $('take-home').addEventListener('blur', function () {
+    afterPointer(function () {
+      state.showIncomeError = incomeIsInvalid();
+      update();
+    });
+  });
+
+  function showConfirm(show) {
+    $('confirm-bar').hidden = !show;
+    $('clear-button').hidden = show;
+  }
+  $('clear-button').addEventListener('click', function () {
+    showConfirm(true);
+    $('clear-no').focus();
+  });
+  $('clear-no').addEventListener('click', function () {
+    showConfirm(false);
+    $('clear-button').focus();
+  });
+  $('clear-yes').addEventListener('click', function () {
+    state.rows = [newRow()];
+    state.takeHome = '';
+    state.showIncomeError = false;
+    $('take-home').value = '';
+    clearUndo();
+    showConfirm(false);
+    rebuildRows();
+    update();
+    views.get(state.rows[0].id).nameInput.focus();
+  });
+
+  $('copy-button').addEventListener('click', function () {
+    var area = $('copy-text');
+    var status = $('copy-status');
+    status.textContent = '';
+    function failed() {
+      area.focus();
+      area.select();
+      status.textContent = 'コピーできませんでした。選択された文章を長押しするか、Ctrl+C / Command+Cでコピーしてください';
+    }
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      failed();
+      return;
+    }
+    navigator.clipboard.writeText(area.value).then(function () {
+      status.textContent = 'コピーしました';
+    }, failed);
+  });
+
+  window.addEventListener('resize', function () {
+    placeMarks();
+    fitCopyText();
+  });
+
+  load();
+  $('take-home').value = state.takeHome;
+  rebuildRows();
+  update();
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

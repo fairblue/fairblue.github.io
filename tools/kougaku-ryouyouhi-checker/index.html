@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<title>高額療養費の自己負担限度額チェッカー｜上限額と払い戻しの目安</title>
+<meta name="description" content="年齢、所得区分、1か月の総医療費から、高額療養費の自己負担限度額と払い戻しの目安を計算します。令和8年8月〜令和9年7月の診療分に対応。入力内容は外部に送信しません。">
+<link rel="canonical" href="https://fairblue.github.io/tools/kougaku-ryouyouhi-checker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="高額療養費 自己負担限度額チェッカー">
+<meta property="og:description" content="1か月の自己負担限度額と、窓口で払った額のうち戻る分の目安を計算します。令和8年8月〜令和9年7月の診療分に対応。">
+<meta property="og:url" content="https://fairblue.github.io/tools/kougaku-ryouyouhi-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/kougaku-ryouyouhi-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  /* 固定6トークン：変更しない */
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  /* Notionプロファイル */
+  --p-canvas: #ffffff;
+  --p-surface: #f6f5f4;
+  --p-ink: #1a1a1a;
+  --p-body: #5d5b54;
+  --p-control-line: #787671;
+  --p-hairline: #e5e3df;
+  --p-action: #5645d4;
+  --p-action-pressed: #4534b3;
+  --p-selected: #000000;
+  --p-link: #005bab;
+  --p-burden: #ffe8d4;
+  --p-error: #e03131;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--p-canvas);
+  color: var(--p-body);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+h1, h2, h3, p, ul, dl, dd, fieldset, legend, table { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+ul { padding-left: 20px; }
+h1, h2, h3 { color: var(--p-ink); font-weight: 600; }
+h1 { font-size: 22px; line-height: 1.3; }
+h2 { font-size: 18px; line-height: 1.4; }
+h3 { font-size: 16px; line-height: 1.4; }
+h1 span, h2 span, .chunk { display: inline-block; }
+a { color: var(--p-link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.band { padding: 48px 16px; background: var(--p-canvas); }
+.band-surface { background: var(--p-surface); }
+.band-first { padding-top: 12px; }
+.inner { max-width: 960px; margin: 0 auto; }
+.text { max-width: 640px; }
+.small { font-size: 14px; line-height: 1.5; }
+.strong { color: var(--p-ink); }
+.back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px; }
+.lead { margin-top: 12px; }
+.notice {
+  display: flex;
+  gap: 8px;
+  max-width: 640px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--p-control-line);
+  border-radius: 8px;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+}
+.notice::before { content: "！"; flex: 0 0 auto; font-weight: 600; }
+
+/* 入力 */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 24px;
+  padding: 20px 16px;
+  border: 1px solid var(--p-hairline);
+  border-radius: 12px;
+  background: var(--p-canvas);
+}
+.field { min-width: 0; }
+.label { display: block; color: var(--p-ink); font-size: 16px; font-weight: 600; line-height: 1.4; }
+.body { min-width: 0; }
+.help { margin-top: 4px; font-size: 14px; line-height: 1.5; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pill { position: relative; display: block; }
+.pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pill span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--p-control-line);
+  border-radius: 9999px;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  line-height: 1.4;
+}
+.pill input:checked + span { border-color: var(--p-selected); background: var(--p-selected); color: var(--p-canvas); }
+.pill input:active + span { background: var(--p-surface); color: var(--p-ink); }
+.pill input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--p-control-line);
+  border-radius: 8px;
+  color: var(--p-ink);
+  line-height: 1.4;
+  cursor: pointer;
+}
+.option input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--p-ink); }
+.option b { display: inline-block; margin-right: 8px; font-weight: 600; white-space: nowrap; }
+.option:has(input:checked) { padding: 7px 11px; border: 2px solid var(--p-ink); }
+.option:active { background: var(--p-surface); }
+.option:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.option:has(input:focus-visible) input { outline: none; }
+[aria-invalid="true"] .option { padding: 7px 11px; border: 2px solid var(--p-error); }
+[aria-invalid="true"] .pill span { padding: 7px 15px; border: 2px solid var(--p-error); }
+/* マウスやタップで送信した時も、最初のエラー欄のフォーカス枠を見せる */
+[aria-invalid="true"] .option:has(input:focus),
+[aria-invalid="true"] .pill input:focus + span,
+.input[aria-invalid="true"]:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.money { display: flex; align-items: center; gap: 8px; max-width: 320px; margin-top: 8px; color: var(--p-ink); }
+.input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--p-control-line);
+  border-radius: 8px;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.input[aria-invalid="true"] { padding: 7px 15px; border: 2px solid var(--p-error); }
+.error { display: flex; gap: 4px; margin-top: 8px; color: var(--p-ink); font-size: 14px; line-height: 1.5; }
+.error .mark { flex: 0 0 auto; color: var(--p-error); font-weight: 600; }
+
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--p-link);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "＋"; display: inline-block; margin-right: 4px; }
+details[open] summary::before { content: "−"; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 1px solid var(--p-control-line);
+  border-radius: 8px;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font: inherit;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:active { background: var(--p-surface); }
+.button:disabled { border-color: var(--p-hairline); background: var(--p-surface); color: var(--p-body); cursor: not-allowed; }
+.button-main { width: 100%; min-height: 48px; border-color: var(--p-action); background: var(--p-action); color: var(--p-canvas); font-weight: 600; }
+.button-main:active { border-color: var(--p-action-pressed); background: var(--p-action-pressed); }
+.button-plain { padding: 8px 0; border-color: transparent; background: transparent; color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+
+/* 結果 */
+.message { max-width: 640px; margin-top: 12px; color: var(--p-ink); }
+.limit-label { margin-top: 20px; color: var(--p-ink); font-weight: 600; line-height: 1.4; }
+.limit { color: var(--p-ink); font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.outcome { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 24px 12px; margin-top: 32px; }
+.figure { position: relative; width: 136px; height: 200px; margin-top: 4px; }
+.seg { position: absolute; left: 50%; width: 88px; margin-left: -44px; border: 1px solid var(--p-control-line); }
+.seg-keep { background: var(--p-burden); }
+.seg-maybe { border-style: dashed; background: var(--p-burden); }
+.seg-back { border-style: dashed; }
+.ceiling { position: absolute; right: 0; left: 0; height: 0; margin-bottom: -1.5px; border-top: 3px solid var(--p-ink); }
+.ceiling-multi { border-top-style: dotted; }
+.falling .ceiling { animation: fall 300ms ease-out; }
+@keyframes fall { from { bottom: 100%; } }
+
+.marks { display: grid; gap: 12px; align-content: start; }
+.marks dt { display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 1.4; }
+.marks dd { color: var(--p-ink); font-variant-numeric: tabular-nums; }
+.key { flex: 0 0 auto; width: 20px; height: 14px; border: 1px solid var(--p-control-line); }
+.key.seg-maybe, .key.seg-back { border-style: dashed; }
+.key-line { height: 0; border: 0; border-top: 3px solid var(--p-ink); }
+.key-multi { border-top-style: dotted; }
+.details { grid-column: 1 / -1; }
+.details > div { padding: 12px 0; border-top: 1px solid var(--p-hairline); }
+.details dt { line-height: 1.4; }
+.details dd { color: var(--p-ink); font-variant-numeric: tabular-nums; }
+.details .note { margin-top: 4px; color: var(--p-body); font-size: 14px; line-height: 1.5; }
+.after { display: grid; gap: 12px; max-width: 640px; margin-top: 20px; }
+.copy { margin-top: 20px; }
+.copy textarea { display: block; min-height: 280px; margin-top: 8px; resize: vertical; }
+
+/* 比較表 */
+.table {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  border: 1px solid var(--p-hairline);
+  border-radius: 8px;
+  background: var(--p-canvas);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.table caption { display: block; padding: 16px; color: var(--p-ink); font-weight: 600; text-align: left; }
+.table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.table tbody { display: block; }
+.table tbody tr { display: block; padding: 16px; border-top: 1px solid var(--p-hairline); }
+.table th, .table td { padding: 0; font-weight: 400; text-align: left; vertical-align: top; }
+.table tbody th { display: block; color: var(--p-ink); }
+.table tbody th b { display: block; font-weight: 600; }
+.table tbody td { display: block; margin-top: 12px; color: var(--p-ink); font-variant-numeric: tabular-nums; }
+.table tbody td::before { content: attr(data-label); display: block; color: var(--p-body); }
+.table tbody tr.chosen { border-top: 2px solid var(--p-ink); border-bottom: 2px solid var(--p-ink); }
+.chosen-text { display: block; color: var(--p-ink); font-weight: 600; }
+
+/* 結果より下 */
+.guide { display: grid; gap: 32px; margin-top: 24px; }
+.guide > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.guide p, .guide ul { max-width: 640px; }
+.guide p + p { margin-top: 12px; }
+.offer p { max-width: 640px; margin-top: 12px; }
+.offer .button { margin-top: 20px; }
+.offer .button:active { background: var(--p-hairline); }
+.source { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (min-width: 720px) {
+  .band { padding: 64px 32px; }
+  .band-first { padding-top: 20px; }
+  h1 { font-size: 36px; line-height: 1.2; letter-spacing: -0.5px; }
+  h2 { font-size: 28px; line-height: 1.25; }
+  .panel { padding: 32px; }
+  .field { display: flow-root; }
+  .field > .label { float: left; width: 192px; padding-top: 4px; }
+  .field > .body { margin-left: 216px; }
+  .actions { padding-left: 216px; }
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .option:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .button-main { width: auto; padding: 8px 32px; }
+  .limit { font-size: 56px; }
+  .outcome { grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 24px 48px; }
+  .figure { grid-row: 1 / 3; width: 168px; height: 240px; margin-left: 36px; }
+  .seg { width: 120px; margin-left: -60px; }
+  .marks > div, .details > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 24px; }
+  .marks dt { gap: 8px; font-size: 16px; }
+  .details { grid-column: 2; }
+  .details .note, .details .wide { grid-column: 1 / -1; }
+  .table { display: table; border-collapse: separate; border-spacing: 0; }
+  .table caption { display: table-caption; padding: 0 0 12px; }
+  .table thead { position: static; display: table-header-group; width: auto; height: auto; clip-path: none; }
+  .table tbody { display: table-row-group; }
+  .table tbody tr { display: table-row; }
+  .table thead th, .table tbody th, .table tbody td { display: table-cell; padding: 16px 20px; }
+  .table tbody th, .table tbody td { border-top: 1px solid var(--p-hairline); }
+  .table tbody td::before { content: none; }
+  /* 見出しと金額は語の途中で折り返さない。計算前に長い式が入る月額の列（右から3列目）だけは折り返しを許す */
+  .table thead .chunk,
+  .table tbody td:not(:nth-last-child(3)) .chunk { white-space: nowrap; }
+  .table tbody tr.chosen > * { border-top: 2px solid var(--p-ink); border-bottom: 2px solid var(--p-ink); }
+  .guide > div { grid-template-columns: 280px minmax(0, 1fr); gap: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="band band-surface band-first">
+    <div class="inner">
+      <a class="back" href="../">ツール集へ戻る</a>
+      <h1><span>高額療養費</span> <span>自己負担限度額</span><span>チェッカー</span></h1>
+      <p class="lead text">1か月の自己負担の上限額と、窓口で払った額のうち戻る分の目安を計算します。</p>
+      <p class="text strong"><span class="chunk">令和8年8月〜</span><span class="chunk">令和9年7月の</span><span class="chunk">診療分を計算します。</span></p>
+      <p class="notice" id="expired" hidden>令和9年8月以降の診療分は、この表と異なります。加入先で最新の額を確認してください。</p>
+      <noscript><p class="notice">計算にはJavaScriptが必要です。ブラウザの設定で有効にしてください。</p></noscript>
+
+      <form class="panel" id="form" novalidate autocomplete="off" aria-label="計算に使う内容の入力">
+        <fieldset class="field" id="f-age" role="radiogroup" aria-describedby="h-age">
+          <legend class="label">年齢</legend>
+          <div class="body">
+            <p class="help" id="h-age">診療を受けた月の年齢区分を選びます。</p>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="age" value="under" checked><span>70歳未満</span></label>
+              <label class="pill"><input type="radio" name="age" value="over"><span>70歳以上</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="field" id="f-category" role="radiogroup" aria-required="true" aria-describedby="h-category">
+          <legend class="label">所得区分</legend>
+          <div class="body">
+            <p class="help" id="h-category">金額は標準報酬月額です。加入先や勤務先で確認できます。</p>
+            <div class="options" id="categories"></div>
+            <div id="e-category"></div>
+            <details>
+              <summary>国保・後期高齢者医療の方の目安</summary>
+              <div class="small" id="hint-under">
+                <p>国保の目安（宮城県の案内による、旧ただし書き所得）</p>
+                <ul>
+                  <li>ア：901万円超</li>
+                  <li>イ：600万円超〜901万円以下</li>
+                  <li>ウ：210万円超〜600万円以下</li>
+                  <li>エ：210万円以下</li>
+                  <li>オ：住民税非課税世帯</li>
+                </ul>
+              </div>
+              <div class="small" id="hint-over" hidden>
+                <p>70歳以上75歳未満の国保の目安（宮城県の案内による、課税所得）</p>
+                <ul>
+                  <li>現役並みⅢ：690万円以上</li>
+                  <li>現役並みⅡ：380万円以上</li>
+                  <li>現役並みⅠ：145万円以上</li>
+                  <li>一般：145万円未満</li>
+                </ul>
+                <p>後期高齢者医療の方は、所得区分を加入先で確認してください。</p>
+              </div>
+              <p class="small">区分の見方は、加入先で確認してください。</p>
+            </details>
+          </div>
+        </fieldset>
+
+        <fieldset class="field" id="f-visit" role="radiogroup" aria-required="true" aria-describedby="h-visit" hidden>
+          <legend class="label">受診の内容</legend>
+          <div class="body">
+            <p class="help" id="h-visit">外来だけの上限は個人ごと、入院を含む上限は世帯ごとに計算します。</p>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="visit" value="out"><span>外来のみ（個人）</span></label>
+              <label class="pill"><input type="radio" name="visit" value="all"><span>入院を含む（世帯）</span></label>
+            </div>
+            <div id="e-visit"></div>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label class="label" for="total">1か月の総医療費（10割）</label>
+          <div class="body">
+            <p class="help" id="h-total"></p>
+            <div class="money">
+              <input class="input" id="total" type="text" inputmode="numeric" maxlength="20" aria-required="true" aria-describedby="h-total">
+              <span>円</span>
+            </div>
+            <div id="e-total"></div>
+          </div>
+        </div>
+
+        <fieldset class="field" id="f-ratio" role="radiogroup" aria-required="true" aria-describedby="h-ratio">
+          <legend class="label">窓口負担割合</legend>
+          <div class="body">
+            <p class="help" id="h-ratio">70歳以上の方は、加入先から届いた書類などで割合を確認して選んでください。</p>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="ratio" value="3" checked><span>3割</span></label>
+              <label class="pill"><input type="radio" name="ratio" value="2"><span>2割</span></label>
+              <label class="pill"><input type="radio" name="ratio" value="1"><span>1割</span></label>
+            </div>
+            <div id="e-ratio"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="field" id="f-multi" role="radiogroup" aria-describedby="h-multi">
+          <legend class="label">多数回該当</legend>
+          <div class="body">
+            <p class="help" id="h-multi">直近1年間に高額療養費の支給を3か月以上受けていると、4か月目から上限額が下がります。</p>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="multi" value="yes"><span>該当する</span></label>
+              <label class="pill"><input type="radio" name="multi" value="no"><span>該当しない</span></label>
+              <label class="pill"><input type="radio" name="multi" value="unknown" checked><span>わからない</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button class="button button-main" type="submit">上限額を計算する</button>
+          <button class="button button-plain" type="button" id="clear">保存した入力内容を消す</button>
+          <p class="small">入力内容はこの端末のブラウザにだけ保存し、外部には送信しません。</p>
+          <p class="small strong" id="store-status" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="inner">
+      <h2 id="result-title" tabindex="-1">計算結果</h2>
+      <p class="vh" id="announce" role="status"></p>
+      <p class="notice" id="stale" role="status" hidden></p>
+      <p class="message" id="message">所得区分と総医療費を入力すると、ここに上限額の目安が出ます。</p>
+      <div id="limit-box" hidden>
+        <p class="limit-label">1か月の自己負担限度額（目安）</p>
+        <p class="limit" id="limit"></p>
+      </div>
+      <div class="outcome">
+        <div class="figure" id="figure" aria-hidden="true"></div>
+        <dl class="marks" id="marks"></dl>
+        <dl class="details" id="details"></dl>
+      </div>
+      <div class="after" id="after" hidden>
+        <p class="strong">協会けんぽが公開している、令和8年8月〜令和9年7月診療分の表で計算した目安です。支給の可否と金額は、加入先の健康保険が決定します。</p>
+        <div class="small" id="notes"></div>
+      </div>
+      <div class="copy">
+        <button class="button" type="button" id="copy" disabled>結果をコピー</button>
+        <p class="small strong" id="copy-status" role="status"></p>
+        <div id="copy-fallback" hidden>
+          <label class="label" for="copy-text">コピー用の文章</label>
+          <textarea class="input" id="copy-text" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-surface">
+    <div class="inner">
+      <h2><span>所得区分ごとの</span><span>上限額</span></h2>
+      <p class="lead text">区分に自信がない時は、近い区分の額も見比べてください。</p>
+      <p class="text" id="table-state"></p>
+      <table class="table" role="table">
+        <caption id="table-caption"></caption>
+        <thead role="rowgroup"><tr role="row" id="table-head"></tr></thead>
+        <tbody role="rowgroup" id="table-body"></tbody>
+      </table>
+      <p class="lead text small">※ 標準報酬月額15万円以下が確認できた方の年間上限は、41万円です。令和9年8月以降に払い戻されます。</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="inner">
+      <h2><span>支払いの前後に</span><span>確認すること</span></h2>
+      <div class="guide">
+        <div>
+          <h3>支払う前の手続き</h3>
+          <div>
+            <p>マイナ保険証を使うと、窓口での支払いを上限額までにできます。使わない時は、事前に限度額適用認定証を申請し、窓口で見せます。使えるかどうかは、受診前に加入先と医療機関で確認してください。</p>
+            <p>住民税非課税の方は、必要な手続きを受診前に加入先で確認してください。</p>
+          </div>
+        </div>
+        <div>
+          <h3>家族や複数の医療機関の分を合わせる</h3>
+          <div>
+            <p>同じ月の、同じ世帯（被保険者と被扶養者）の自己負担は合算できます。70歳未満の方は、1件の自己負担が21,000円以上のものだけが対象です。70歳以上の方の分は、すべて対象になります。</p>
+            <p>1件は医療機関ごとに数え、同じ医療機関でも入院と外来、医科と歯科は分けます。薬局の分は、処方せんを出した医療機関に合わせます。世帯の合算は、このツールでは計算しません。</p>
+          </div>
+        </div>
+        <div>
+          <h3>計算に入れない費用</h3>
+          <p>保険外併用療養費の差額部分と、入院中の食事や生活療養の自己負担は、高額療養費の対象になりません。総医療費に含めずに入力してください。</p>
+        </div>
+        <div>
+          <h3>払い戻しの申請</h3>
+          <div>
+            <p>申請の期限と払い戻しの時期は、加入先で確認してください。</p>
+          </div>
+        </div>
+        <div>
+          <h3>立て替えが難しい時</h3>
+          <p>協会けんぽには、支給見込額の8割相当を無利子で貸し付ける制度があります。ほかの健康保険の方は、同じような制度があるかを加入先で確認してください。</p>
+        </div>
+        <div>
+          <h3>人工透析などの長期治療</h3>
+          <p>人工透析が必要な慢性腎不全など、特定疾病には別の上限があります。このツールでは計算しないため、加入先で確認してください。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-surface">
+    <div class="inner offer">
+      <h2><span>高額療養費</span> <span>申請前</span><span>チェックシート</span></h2>
+      <p class="strong">買い切り ¥500</p>
+      <p class="strong">提供を準備中・料金は発生しません。</p>
+      <p>提供を始める時に案内が必要な方は、メールで登録してください。病名や治療の内容は書かないでください。</p>
+      <a class="button" id="offer-link" href="mailto:velvet-orbit-317@muse.ai">先行案内にメールで登録する</a>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="inner">
+      <h2>この計算について</h2>
+      <div class="guide">
+        <div>
+          <h3>計算に使っている表</h3>
+          <div>
+            <p>協会けんぽが公開している、令和8年8月〜令和9年7月診療分の表を使っています。</p>
+            <p>健康保険組合、国民健康保険、後期高齢者医療制度などに加入している方は、所得区分の見方や手続きを加入先で確認してください。</p>
+          </div>
+        </div>
+        <div>
+          <h3>令和9年8月の改正</h3>
+          <p>令和9年8月から所得区分が細かく分かれ、標準報酬月額15万円以下の方の多数回該当の額が下がる予定です。令和9年8月以降の診療分は、この表では計算できません。</p>
+        </div>
+        <div>
+          <h3>多数回該当の数え方</h3>
+          <p>限度額適用認定証を使って上限額まで払った月も、回数に入ります。加入先が変わった時や、被保険者から被扶養者になった時は、前の回数を引き継ぎません。70歳以上75歳未満の方が、通院で限度額の適用を受けた回数は数えません。</p>
+        </div>
+        <div>
+          <h3>計算していないもの</h3>
+          <ul>
+            <li>世帯や複数の医療機関の合算（70歳未満の方）</li>
+            <li>70歳未満と70歳以上の方がいる世帯の合算</li>
+            <li>70歳以上の方の、外来の個人上限と世帯の上限を組み合わせた計算</li>
+            <li>月の途中で75歳になる方の、その月の上限額（通常の半額）</li>
+            <li>健康保険組合などの付加給付と、自治体の医療費助成</li>
+            <li>特定疾病の上限</li>
+            <li>年間上限による払い戻し</li>
+            <li>令和8年7月以前の診療分</li>
+          </ul>
+        </div>
+        <div>
+          <h3>1円未満の扱い</h3>
+          <p>1円未満は四捨五入しています。1円未満の扱いにより、実際の額と差が出る場合があります。</p>
+        </div>
+        <div>
+          <h3>利用上の注意</h3>
+          <div>
+            <p>このツールは、高額療養費の自己負担限度額の目安を計算するものです。診断や治療、受診に関する助言は行いません。</p>
+            <p>支給の可否と金額は、加入先の健康保険が決定します。</p>
+          </div>
+        </div>
+        <div>
+          <h3>出典</h3>
+          <div>
+            <a class="source" href="https://www.kyoukaikenpo.or.jp/benefit/high_cost_medical_expenses/002/index.html">協会けんぽ「高額療養費」</a>
+            <a class="source" href="https://www.pref.miyagi.jp/soshiki/kkh-iryou/kokuho10.html">宮城県「病院の窓口などでの支払いが高額になった場合の取扱いは？」</a>
+            <p>国保の所得区分の目安、マイナ保険証と限度額適用認定証の使い方、月の途中で75歳になる方の上限額は、宮城県のページをもとにしています。自治体の国保の案内のため、お住まいの地域や加入先での扱いは、加入先で確認してください。</p>
+            <p>制度情報の最終確認日：2026-12-25</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script id="app">
+(function () {
+  'use strict';
+
+  var PAGE_URL = 'https://fairblue.github.io/tools/kougaku-ryouyouhi-checker/';
+  var STORE_KEY = 'kougaku-ryouyouhi-checker:v1';
+  var MAX_TOTAL = 50000000;
+
+  /* 金額はすべて円。threshold がある区分だけ1%を加える。multi の null は「多数回該当の額がない」 */
+  var CATEGORIES = {
+    under: [
+      { id: 'a', name: 'ア', pay: '83万円以上', base: 270300, threshold: 901000, multi: 140100, annual: 1680000 },
+      { id: 'i', name: 'イ', pay: '53万〜79万円', base: 179100, threshold: 597000, multi: 93000, annual: 1110000 },
+      { id: 'u', name: 'ウ', pay: '28万〜50万円', base: 85800, threshold: 286000, multi: 44400, annual: 530000 },
+      { id: 'e', name: 'エ', pay: '26万円以下', base: 61500, multi: 44400, annual: 530000, lowPay: true },
+      { id: 'o', name: 'オ', cond: '住民税非課税で、ア・イに該当しない', base: 36900, multi: 24600, annual: 290000 }
+    ],
+    over: [
+      { id: 'g3', name: '現役並みⅢ', pay: '83万円以上', base: 270300, threshold: 901000, multi: 140100, annual: 1680000 },
+      { id: 'g2', name: '現役並みⅡ', pay: '53万〜79万円', base: 179100, threshold: 597000, multi: 93000, annual: 1110000 },
+      { id: 'g1', name: '現役並みⅠ', pay: '28万〜50万円', base: 85800, threshold: 286000, multi: 44400, annual: 530000 },
+      { id: 'ippan', name: '一般', pay: '26万円以下', base: 61500, multi: 44400, annual: 530000, lowPay: true, out: 22000, outAnnual: 216000 },
+      { id: 'low2', name: '低所得者Ⅱ', cond: '住民税非課税で、現役並みに該当しない', base: 25700, multi: 24600, annual: 290000, out: 11000, outAnnual: 96000 },
+      { id: 'low1', name: '低所得者Ⅰ', cond: '被保険者と扶養家族すべての所得がなく、現役並みに該当しない', base: 15700, multi: null, annual: 180000, out: 8000, outAnnual: null }
+    ]
+  };
+
+  var ERRORS = {
+    category: '所得区分を選んでください。',
+    visit: '「外来のみ」か「入院を含む」を選んでください。',
+    totalEmpty: '1か月の総医療費を入力してください。',
+    totalFormat: '総医療費は、1000000のように数字だけで入力してください。',
+    totalRange: '総医療費は、1円から50,000,000円の間で入力してください。',
+    ratio: '窓口負担割合を選んでください。'
+  };
+
+  /* 70歳以上で「入院を含む（世帯）」を選んだ時の注記。結果とコピー文の両方に出す */
+  var HOUSEHOLD_NOTE = '外来の分には、個人ごとの上限額もあります。この計算には入れていないため、実際の払い戻しは表示より多くなる場合があります。加入先で確認してください。';
+
+  /* 「窓口負担（限度額適用あり）」に添える文 */
+  var WINDOW_NOTES = {
+    under: '1つの医療機関で払う場合の目安です。世帯の合算や年間上限により、あとから払い戻しを受けられる場合があります。',
+    over: '複数の医療機関で払うと、窓口で払う合計がこの額を超えることがあります。超えた分の払い戻しは、加入先で確認してください。'
+  };
+
+  function comma(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+  function yen(n) { return comma(n) + '円'; }
+  function man(n) { return comma(n / 10000) + '万円'; }
+
+  function findCategory(age, id) {
+    return (CATEGORIES[age] || []).filter(function (c) { return c.id === id; })[0] || null;
+  }
+
+  /* 全角数字と桁区切りのカンマを直す。戻り値は { value } か { error } */
+  function parseTotal(raw) {
+    var text = String(raw === null || raw === undefined ? '' : raw).trim()
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/，/g, ',');
+    if (text === '') return { error: ERRORS.totalEmpty };
+    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(text)) return { error: ERRORS.totalFormat };
+    var value = Number(text.replace(/,/g, ''));
+    if (value < 1 || value > MAX_TOTAL) return { error: ERRORS.totalRange };
+    return { value: value };
+  }
+
+  function normalLimit(cat, total) {
+    if (!cat.threshold) return cat.base;
+    return cat.base + Math.floor((Math.max(0, total - cat.threshold) + 50) / 100);
+  }
+
+  function condition(cat) { return cat.pay ? '標準報酬月額' + cat.pay : cat.cond; }
+
+  /* 計算式。withAnswer が true の時は、答えの金額まで書く */
+  function normalFormula(cat, total, outOnly, withAnswer) {
+    if (outOnly) return cat.name + 'の外来（個人）の上限額は、医療費にかかわらず' + yen(cat.out);
+    if (!cat.threshold) {
+      return (cat.name.length === 1 ? '区分' : '') + cat.name + 'の上限額は、医療費にかかわらず' + yen(cat.base);
+    }
+    if (total <= cat.threshold) {
+      return '総医療費が' + yen(cat.threshold) + '以下のため、1%の加算はなく' + yen(cat.base);
+    }
+    var text = yen(cat.base) + '＋（' + yen(total) + '−' + yen(cat.threshold) + '）×1%';
+    if (withAnswer) text += '＝' + yen(normalLimit(cat, total));
+    if ((total - cat.threshold) % 100 !== 0) text += '（1円未満を四捨五入）';
+    return text;
+  }
+
+  function leadText(r) {
+    var pay = yen(r.copay);
+    var zero = (r.visit === 'all' ? '世帯の上限額だけで計算した' : '') + '払い戻しの目安は0円です。';
+    if (r.alt) {
+      if (r.copay > r.limit) {
+        return '窓口負担が上限額を超えます。多数回該当なら、上限額は' + yen(r.alt.limit) + 'に下がります。';
+      }
+      if (r.copay > r.alt.limit) {
+        return '窓口負担は' + pay + 'で、通常の上限額' + (r.copay === r.limit ? 'と同じです。' : 'に届きません。') +
+          '多数回該当なら上限額は' + yen(r.alt.limit) + 'に下がり、払い戻しの目安は' + yen(r.alt.refund) + 'です。';
+      }
+      return '窓口負担は' + pay + 'で、上限額に届きません。多数回該当で上限額が' + yen(r.alt.limit) +
+        'に下がっても、' + zero;
+    }
+    if (r.copay > r.limit) return '窓口負担が上限額を超えます。';
+    return '窓口負担は' + pay + 'で、上限額' + (r.copay === r.limit ? 'と同じです。' : 'に届きません。') + zero;
+  }
+
+  function buildCopy(r) {
+    var also = function (key) { return r.alt ? '（多数回該当なら' + yen(r.alt[key]) + '）' : ''; };
+    var lines = ['高額療養費の自己負担限度額（目安）', '', '上限額：' + yen(r.limit)];
+    if (r.alt) lines.push('多数回該当の場合：' + yen(r.alt.limit));
+    lines.push('',
+      '窓口負担（限度額適用なし）：' + yen(r.copay),
+      '窓口負担（限度額適用あり）：' + yen(r.window) + also('window'),
+      '限度額適用なしで払った場合の払い戻し：' + yen(r.refund) + also('refund'));
+    if (r.outOnly) {
+      lines.push('外来の年間上限（個人）：' +
+        (r.outAnnual === null ? '協会けんぽの表に記載なし' : yen(r.outAnnual) + '（計算には含めていません）'));
+    }
+    lines.push('年間上限：' + man(r.annual) + '（計算には含めていません）',
+      '',
+      '計算の条件',
+      '年齢：' + (r.age === 'under' ? '70歳未満' : '70歳以上'),
+      '所得区分：' + r.category.name + '（' + condition(r.category) + '）');
+    if (r.visit) lines.push('受診の内容：' + (r.outOnly ? '外来のみ（個人）' : '入院を含む（世帯）'));
+    lines.push('1か月の総医療費：' + yen(r.total) + '（10割）', '窓口負担割合：' + r.ratio + '割');
+    if (r.multiLimit !== null && r.multi === 'yes') lines.push('多数回該当：該当する');
+    if (r.multiLimit !== null && r.multi === 'no') lines.push('多数回該当：該当しない');
+    lines.push('計算式：' + r.shortFormula, '');
+    if (r.visit === 'all') lines.push(HOUSEHOLD_NOTE);
+    lines.push(
+      '協会けんぽが公開している、令和8年8月〜令和9年7月診療分の表で計算した目安です。支給の可否と金額は、加入先の健康保険が決定します。',
+      '付加給付と自治体の医療費助成は含めていません。',
+      '制度情報の最終確認日：2026-12-25',
+      PAGE_URL);
+    return lines.join('\n');
+  }
+
+  /*
+   * 入力  age 'under'|'over' / category 区分のid / visit 'out'|'all' / total / ratio 3|2|1 / multi 'yes'|'no'|'unknown'
+   * 戻り値 { status: 'error', errors } または { status: 'ok', limit, copay, window, refund, alt, ... }
+   *        alt は多数回該当が「わからない」時の、多数回該当の場合の { limit, window, refund }
+   */
+  function calculate(input) {
+    var age = input.age === 'over' ? 'over' : 'under';
+    var cat = findCategory(age, input.category);
+    var multi = input.multi === 'yes' || input.multi === 'no' ? input.multi : 'unknown';
+    var ratio = Number(input.ratio);
+    var parsed = parseTotal(input.total);
+    var needsVisit = Boolean(cat && cat.out);
+    var errors = {};
+
+    if (!cat) errors.category = ERRORS.category;
+    if (needsVisit && input.visit !== 'out' && input.visit !== 'all') errors.visit = ERRORS.visit;
+    if (parsed.error) errors.total = parsed.error;
+    if ([1, 2, 3].indexOf(ratio) < 0) errors.ratio = ERRORS.ratio;
+    if (Object.keys(errors).length) return { status: 'error', errors: errors };
+
+    var total = parsed.value;
+    var outOnly = needsVisit && input.visit === 'out';
+    var normal = outOnly ? cat.out : normalLimit(cat, total);
+    var multiLimit = outOnly ? null : cat.multi;
+    var copay = Math.floor((total * ratio + 5) / 10);
+    var settle = function (limit) {
+      return { limit: limit, window: Math.min(copay, limit), refund: Math.max(0, copay - limit) };
+    };
+    var useMulti = multi === 'yes' && multiLimit !== null;
+    var main = settle(useMulti ? multiLimit : normal);
+
+    var r = {
+      status: 'ok', errors: {}, age: age, category: cat, visit: needsVisit ? input.visit : null, outOnly: outOnly,
+      total: total, ratio: ratio, multi: multi, normal: normal, multiLimit: multiLimit, copay: copay,
+      limit: main.limit, window: main.window, refund: main.refund,
+      alt: multi === 'unknown' && multiLimit !== null ? settle(multiLimit) : null,
+      annual: cat.annual, outAnnual: outOnly ? cat.outAnnual : null, notes: []
+    };
+
+    var multiFormula = multiLimit === null ? '' : '多数回該当の上限額は、医療費にかかわらず' + yen(multiLimit);
+    r.formulas = useMulti ? [multiFormula] : [normalFormula(cat, total, outOnly, true)];
+    if (r.alt) r.formulas.push(multiFormula);
+    r.shortFormula = useMulti ? multiFormula : normalFormula(cat, total, outOnly, false);
+
+    r.windowNote = WINDOW_NOTES[age];
+    if (r.visit === 'all') r.notes.push(HOUSEHOLD_NOTE);
+    if (age === 'over' && !cat.out) r.notes.push('この区分には外来だけの上限がないため、世帯の上限額で計算しました。');
+    if (multiLimit === null) r.notes.push('この条件には多数回該当の額がないため、通常の上限額で計算しました。');
+    r.lead = leadText(r);
+    r.copyText = buildCopy(r);
+    return r;
+  }
+
+  /* 柱の図。下からの位置を%で返す。区切りの間が3%（高さ200pxで6px）未満になる時は3%まで広げる */
+  function geometry(r) {
+    var MIN = 3;
+    var top = Math.max(r.copay, r.normal);
+    var points = [r.copay, r.limit].concat(r.alt ? [r.alt.limit] : [])
+      .sort(function (a, b) { return a - b; })
+      .filter(function (v, i, list) { return i === 0 || v !== list[i - 1]; });
+    var adjusted = false;
+    var gaps = points.map(function (v, i) {
+      var gap = (v - (i ? points[i - 1] : 0)) / top * 100;
+      if (gap < MIN) { adjusted = true; return MIN; }
+      return gap;
+    });
+    var sum = gaps.reduce(function (a, b) { return a + b; }, 0);
+    if (sum > 100) gaps[gaps.indexOf(Math.max.apply(null, gaps))] -= sum - 100;
+    var at = {};
+    var pos = 0;
+    points.forEach(function (v, i) { pos += gaps[i]; at[v] = pos; });
+
+    var low = r.alt ? r.alt.limit : r.limit;
+    var keep = at[Math.min(r.copay, low)];
+    return {
+      keep: keep,
+      maybe: r.alt && r.copay > low ? at[Math.min(r.copay, r.limit)] - keep : 0,
+      back: r.copay > r.limit ? at[r.copay] - at[r.limit] : 0,
+      line: at[r.limit],
+      multiLine: r.alt ? at[r.alt.limit] : null,
+      adjusted: adjusted
+    };
+  }
+
+  /* 比較表の中身。total が null の時は式で書く */
+  function tableRows(age, total) {
+    return CATEGORIES[age].map(function (cat) {
+      var month = yen(cat.base);
+      if (cat.threshold) {
+        month = total === null
+          ? yen(cat.base) + '＋（総医療費−' + yen(cat.threshold) + '）×1%'
+          : yen(normalLimit(cat, total));
+      }
+      return {
+        id: cat.id, name: cat.name, cond: condition(cat), month: month,
+        out: cat.out ? yen(cat.out) + (cat.outAnnual ? '（年間' + yen(cat.outAnnual) + '）' : '') : 'なし',
+        multi: cat.multi === null ? '記載なし' : yen(cat.multi),
+        annual: man(cat.annual) + (cat.lowPay ? '（※）' : '')
+      };
+    });
+  }
+
+  function isExpired(date) { return date.getFullYear() * 100 + date.getMonth() + 1 >= 202708; }
+
+  function offerHref() {
+    return 'mailto:velvet-orbit-317@muse.ai?subject=' +
+      encodeURIComponent('【先行案内】高額療養費 自己負担限度額チェッカー／申請前チェックシート') +
+      '&body=' + encodeURIComponent('高額療養費 申請前チェックシートの先行案内を希望します。');
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      calculate: calculate, parseTotal: parseTotal, geometry: geometry, tableRows: tableRows,
+      isExpired: isExpired, offerHref: offerHref
+    };
+  }
+  if (typeof document === 'undefined') return;
+
+  /* ---------- 画面 ---------- */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form');
+  var current = null;      /* いまの入力と一致している結果。入力を変えたら null に戻す */
+  var hasResult = false;   /* 画面に結果が出ているか */
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function empty(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  /* 語のまとまりごとに包み、途中で改行させない。区切りは「（」「＝」の前、「、」「＋」の後と、文中の | */
+  function addChunks(node, text) {
+    text.replace(/[（＝]/g, '|$&').replace(/[、＋]/g, '$&|').split('|').filter(Boolean)
+      .forEach(function (part) { node.appendChild(el('span', 'chunk', part)); });
+    return node;
+  }
+  function picked(name) {
+    var node = form.querySelector('input[name="' + name + '"]:checked');
+    return node ? node.value : '';
+  }
+  function pick(name, value) {
+    form.querySelectorAll('input[name="' + name + '"]').forEach(function (node) { node.checked = node.value === value; });
+  }
+  function readForm() {
+    return {
+      age: picked('age'), category: picked('category'), visit: picked('visit'),
+      total: $('total').value, ratio: picked('ratio'), multi: picked('multi')
+    };
+  }
+
+  function drawCategories() {
+    var box = $('categories');
+    empty(box);
+    CATEGORIES[picked('age')].forEach(function (cat) {
+      var label = el('label', 'option');
+      var radio = el('input');
+      radio.type = 'radio';
+      radio.name = 'category';
+      radio.value = cat.id;
+      var text = el('span');
+      text.appendChild(el('b', '', cat.name));
+      text.appendChild(document.createTextNode(cat.pay || cat.cond));
+      label.appendChild(radio);
+      label.appendChild(text);
+      box.appendChild(label);
+    });
+    $('hint-under').hidden = picked('age') !== 'under';
+    $('hint-over').hidden = picked('age') !== 'over';
+  }
+
+  function syncFields() {
+    var age = picked('age');
+    var cat = findCategory(age, picked('category'));
+    var needsVisit = Boolean(cat && cat.out);
+    $('f-visit').hidden = !needsVisit;
+    if (!needsVisit) pick('visit', '');
+    var help = '所得区分と受診の内容を選ぶと、入力する範囲がここに出ます。';
+    if (age === 'under') {
+      help = '窓口で払った額ではなく、保険適用前の10割の額です。1人が同じ月に、1つの医療機関で受けた分を入力します。入院と外来、医科と歯科は分けてください。薬局の分は、処方せんを出した医療機関の分に足してください。';
+    } else if (picked('visit') === 'out') {
+      help = '1人が同じ月に受けた外来の、保険適用前の10割の額を合計して入力します。薬局の分も含めます。';
+    } else if (picked('visit') === 'all' || (cat && !cat.out)) {
+      help = '同じ月の、同じ健康保険に入っている世帯（被保険者と被扶養者）のうち、70歳以上の方の医療費を、10割の額で合計して入力します。薬局の分も含めます。負担割合が違う方がいる場合は計算できません。';
+    }
+    $('h-total').textContent = help;
+  }
+
+  function drawTable() {
+    var over = picked('age') === 'over';
+    var total = current ? current.total : null;
+    var heads = ['区分と条件'].concat(over ? ['外来（個人）', '世帯（入院を含む）'] : ['1か月の上限額'], ['多数回該当', '年間上限']);
+    empty($('table-caption'));
+    addChunks($('table-caption'), (over ? '70歳以上' : '70歳未満') + 'の上限額（令和8年8月〜|令和9年7月の診療分）');
+    $('table-state').textContent = total === null
+      ? '計算すると、入力した総医療費での額に変わります。'
+      : '総医療費' + yen(total) + 'での額です。';
+    empty($('table-head'));
+    heads.forEach(function (text) {
+      var th = addChunks(el('th'), text);
+      th.scope = 'col';
+      th.setAttribute('role', 'columnheader');
+      $('table-head').appendChild(th);
+    });
+    empty($('table-body'));
+    tableRows(over ? 'over' : 'under', total).forEach(function (row) {
+      var chosen = row.id === picked('category');
+      var tr = el('tr', chosen ? 'chosen' : '');
+      tr.setAttribute('role', 'row');
+      var th = el('th');
+      th.scope = 'row';
+      th.setAttribute('role', 'rowheader');
+      if (chosen) th.appendChild(el('span', 'chosen-text', '選んだ区分'));
+      th.appendChild(el('b', '', row.name));
+      th.appendChild(document.createTextNode(row.cond));
+      tr.appendChild(th);
+      (over ? [row.out] : []).concat([row.month, row.multi, row.annual]).forEach(function (text, i) {
+        var td = el('td');
+        td.setAttribute('role', 'cell');
+        td.setAttribute('data-label', heads[i + 1]);
+        addChunks(td, text);
+        tr.appendChild(td);
+      });
+      $('table-body').appendChild(tr);
+    });
+  }
+
+  function addSegment(className, bottom, height) {
+    if (height <= 0) return;
+    var node = el('div', className);
+    node.style.bottom = bottom + '%';
+    node.style.height = height + '%';
+    $('figure').appendChild(node);
+  }
+
+  function drawFigure(r) {
+    var g = r ? geometry(r) : { keep: 0, maybe: 0, back: 100, line: 40, multiLine: null, adjusted: false };
+    empty($('figure'));
+    addSegment('seg seg-keep', 0, g.keep);
+    addSegment('seg seg-maybe', g.keep, g.maybe);
+    addSegment('seg seg-back', g.keep + g.maybe, g.back);
+    [['ceiling', g.line], ['ceiling ceiling-multi', g.multiLine]].forEach(function (item) {
+      if (item[1] === null) return;
+      var line = el('div', item[0]);
+      line.style.bottom = item[1] + '%';
+      $('figure').appendChild(line);
+    });
+    $('figure').classList.toggle('falling', Boolean(r));
+    return g;
+  }
+
+  function addMark(keyClass, label, value) {
+    var row = el('div');
+    var dt = el('dt');
+    var key = el('span', 'key ' + keyClass);
+    key.setAttribute('aria-hidden', 'true');
+    dt.appendChild(key);
+    dt.appendChild(addChunks(el('span'), label));
+    row.appendChild(dt);
+    row.appendChild(el('dd', '', value));
+    $('marks').appendChild(row);
+  }
+
+  function addDetail(label, values, note) {
+    var row = el('div');
+    row.appendChild(el('dt', '', label));
+    [].concat(values).forEach(function (value) {
+      row.appendChild(addChunks(el('dd', Array.isArray(values) ? 'wide' : ''), value));
+    });
+    if (note) row.appendChild(el('dd', 'note', note));
+    $('details').appendChild(row);
+  }
+
+  function drawResult(r) {
+    var also = function (key) { return r.alt ? '（多数回該当なら' + yen(r.alt[key]) + '）' : ''; };
+    $('message').textContent = r.lead;
+    $('limit').textContent = yen(r.limit);
+    $('limit-box').hidden = false;
+    var g = drawFigure(r);
+
+    empty($('marks'));
+    if (g.back > 0) addMark('seg-back', '戻る分', yen(r.refund));
+    addMark('key-line', r.alt ? '通常の上限額' : '上限額', yen(r.limit));
+    if (r.alt) {
+      if (g.maybe > 0) addMark('seg-maybe', '多数回該当なら、さらに戻る分', yen(r.alt.refund - r.refund));
+      addMark('key-line key-multi', '多数回該当の|上限額', yen(r.alt.limit));
+    }
+    addMark('seg-keep', g.maybe > 0 ? 'どちらの場合も|負担する分' : '自分が|負担する分', yen(r.alt ? r.alt.window : r.window));
+
+    empty($('details'));
+    addDetail('払い戻しの目安', yen(r.refund) + also('refund'), '限度額適用なしで払った場合の、払い戻しの目安です。');
+    addDetail('窓口負担（限度額適用なし）', yen(r.copay) + '（' + r.ratio + '割）');
+    addDetail('窓口負担（限度額適用あり）', yen(r.window) + also('window'),
+      r.windowNote);
+    if (r.outOnly) {
+      addDetail('外来の年間上限（個人）', r.outAnnual === null ? '協会けんぽの表に記載なし' : yen(r.outAnnual));
+    }
+    addDetail('年間上限', man(r.annual),
+      '年間上限は表示だけで、計算には含めていません。申請は令和9年8月から始まる予定です。' +
+      (r.category.lowPay ? '標準報酬月額15万円以下が確認できた方の年間上限は、41万円です。' : ''));
+    addDetail('計算式', r.formulas);
+
+    empty($('notes'));
+    r.notes.concat(g.adjusted ? ['図の高さは実際の比率と異なります。'] : [])
+      .forEach(function (text) { $('notes').appendChild(el('p', '', text)); });
+    $('after').hidden = false;
+  }
+
+  function drawEmpty() {
+    current = null;
+    hasResult = false;
+    $('message').textContent = '所得区分と総医療費を入力すると、ここに上限額の目安が出ます。';
+    $('limit-box').hidden = true;
+    $('after').hidden = true;
+    $('stale').hidden = true;
+    $('copy').disabled = true;
+    $('announce').textContent = '';
+    empty($('marks'));
+    empty($('details'));
+    drawFigure(null);
+  }
+
+  /* エラー */
+  var FIELDS = {
+    category: { holder: 'f-category', help: 'h-category' },
+    visit: { holder: 'f-visit', help: 'h-visit' },
+    total: { holder: 'total', help: 'h-total' },
+    ratio: { holder: 'f-ratio', help: 'h-ratio' }
+  };
+  function setError(name, text) {
+    var holder = $(FIELDS[name].holder);
+    var box = $('e-' + name);
+    empty(box);
+    holder.setAttribute('aria-describedby', FIELDS[name].help + (text ? ' m-' + name : ''));
+    if (!text) { holder.removeAttribute('aria-invalid'); return; }
+    holder.setAttribute('aria-invalid', 'true');
+    var p = el('p', 'error');
+    p.id = 'm-' + name;
+    p.setAttribute('role', 'alert');
+    p.appendChild(el('span', 'mark', '！'));
+    p.appendChild(el('span', '', text));
+    box.appendChild(p);
+  }
+  function clearErrors() {
+    Object.keys(FIELDS).forEach(function (name) { setError(name, ''); });
+  }
+
+  /* 保存 */
+  var STORE_FAILED = 'この端末では入力内容を保存できません。計算はそのまま使えます。';
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(readForm()));
+      $('store-status').textContent = '';
+    } catch (e) {
+      $('store-status').textContent = STORE_FAILED;
+    }
+  }
+  function restore() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { data = null; }
+    if (!data || typeof data !== 'object') return;
+    if (data.age === 'over') { pick('age', 'over'); drawCategories(); }
+    if (findCategory(picked('age'), data.category)) pick('category', data.category);
+    if (['out', 'all'].indexOf(data.visit) >= 0) pick('visit', data.visit);
+    if (['3', '2', '1', ''].indexOf(data.ratio) >= 0) pick('ratio', data.ratio);
+    if (['yes', 'no', 'unknown'].indexOf(data.multi) >= 0) pick('multi', data.multi);
+    if (typeof data.total === 'string') $('total').value = data.total.slice(0, 20);
+  }
+
+  function hideCopyResult() {
+    $('copy-status').textContent = '';
+    $('copy-fallback').hidden = true;
+  }
+
+  form.addEventListener('input', function (event) {
+    var name = event.target.name || event.target.id;
+    if (name === 'age') {
+      drawCategories();
+      pick('visit', '');
+      pick('ratio', picked('age') === 'under' ? '3' : '');
+      clearErrors();
+    } else if (FIELDS[name]) {
+      setError(name, '');
+    }
+    syncFields();
+    save();
+    current = null;
+    $('copy').disabled = true;
+    hideCopyResult();
+    if (hasResult && $('stale').hidden) {
+      $('stale').hidden = false;
+      $('stale').textContent = '入力内容が変わりました。もう一度計算すると、結果が更新されます。';
+    }
+    drawTable();
+  });
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var r = calculate(readForm());
+    Object.keys(FIELDS).forEach(function (name) { setError(name, r.errors[name] || ''); });
+    if (r.status === 'error') {
+      var first = Object.keys(FIELDS).filter(function (name) { return r.errors[name]; })[0];
+      (first === 'total' ? $('total') : form.querySelector('input[name="' + first + '"]')).focus();
+      return;
+    }
+    current = r;
+    hasResult = true;
+    $('stale').hidden = true;
+    hideCopyResult();
+    drawResult(r);
+    drawTable();
+    $('copy').disabled = false;
+    $('announce').textContent = '計算しました。上限額の目安は' + yen(r.limit) + 'です。';
+    $('result-title').focus();
+  });
+
+  $('clear').addEventListener('click', function () {
+    var message = '保存した入力内容を消しました。';
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { message = STORE_FAILED; }
+    form.reset();
+    drawCategories();
+    syncFields();
+    clearErrors();
+    hideCopyResult();
+    drawEmpty();
+    drawTable();
+    $('store-status').textContent = message;
+  });
+
+  $('copy').addEventListener('click', function () {
+    if (!current) return;
+    var text = current.copyText;
+    var done = function () {
+      $('copy-fallback').hidden = true;
+      $('copy-status').textContent = '結果をコピーしました。';
+    };
+    var failed = function () {
+      $('copy-status').textContent = 'コピーできませんでした。下の文章を選択してコピーしてください。';
+      $('copy-text').value = text;
+      $('copy-fallback').hidden = false;
+      $('copy-text').focus();
+      $('copy-text').select();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, failed);
+    else failed();
+  });
+
+  $('offer-link').href = offerHref();
+  $('expired').hidden = !isExpired(new Date());
+  form.reset();
+  drawCategories();
+  restore();
+  syncFields();
+  drawEmpty();
+  drawTable();
+}());
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

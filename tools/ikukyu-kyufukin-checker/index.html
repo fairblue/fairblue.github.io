@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<!--
+  作成：Claude Code（claude-opus-5-6）
+  計算の正本：SOURCE-CHECK.md　画面の正本：DESIGN-PLAN.md
+  未確認：賃金に含める手当の範囲と、控除前の額で入力すること（SOURCE-CHECK.md 5章）。画面では断定していない。
+  賃金欄は、全角数字とカンマを受け付けるため type="text" と inputmode="numeric" にした（type="number" ではカンマ入りの値を読めない）。
+  視覚審査第1巡の修正版：Claude Code（claude-opus-5-6）。計算部は変えていない。ブラウザでの表示確認と test.js は未実行。
+  帯と基準線のずれは、67%と50%の帯が同じ倍率で縮んで写っていたため、帯が伸びる途中の撮影が主因と推定した。
+  動きを400msから150msに縮め、基準線は帯のトラックの右端に直接引いた。撮影は、入力から1秒ほど待ってから行うこと。
+-->
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>育児休業給付金 いくらもらえる？チェッカー</title>
+<meta name="description" content="育児休業給付金の目安を、賃金と育休の期間から1か月ごとに計算します。180日を過ぎて給付率が50%に変わる時期と、上乗せの有無も確認できます。">
+<meta property="og:title" content="育児休業給付金 いくらもらえる？チェッカー">
+<meta property="og:description" content="賃金と育休の期間から、育児休業給付金の目安を1か月ごとに計算します。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://fairblue.github.io/tools/ikukyu-kyufukin-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  --p-canvas: #FFFFFF;
+  --p-surface-soft: #F7F7F7;
+  --p-ink: #222222;
+  --p-muted: #6A6A6A;
+  --p-action: #E00B41;
+  --p-error: #C13515;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font: 400 16px/1.5 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  overflow-wrap: anywhere;
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.page { max-width: 1112px; margin: 0 auto; padding: 32px 16px 64px; }
+header { padding-bottom: 32px; }
+h1 { font-size: clamp(21px, 6.6vw, 28px); font-weight: 700; line-height: 1.43; }
+h1 span { display: inline-block; }
+h2 { font-size: 22px; font-weight: 500; line-height: 1.18; }
+h3 { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.help { color: var(--p-muted); font-size: 14px; line-height: 1.43; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; align-items: start; }
+.layout > * { min-width: 0; }
+
+/* 入力 */
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; align-items: start; }
+fieldset { border: 0; min-width: 0; }
+legend, .label { display: block; padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 500; line-height: 1.43; }
+.field { min-width: 0; }
+.field .help, fieldset .help { margin-top: 8px; }
+.choices { display: grid; gap: 8px; }
+.choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 11px 12px;
+  border: 1px solid var(--sub); border-radius: 8px;
+  background: var(--p-canvas); cursor: pointer;
+}
+.choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--p-ink); }
+.choice:has(input:checked) { border: 2px solid var(--p-ink); padding: 10px 11px; }
+.choice:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.choice:has(input:focus-visible) input { outline: none; }
+/* 320pxでも「6か月の合計」を1行に収める */
+.choices.two .choice { gap: 6px; padding: 11px 8px; }
+.choices.two .choice:has(input:checked) { padding: 10px 7px; }
+.choices.two .choice span { white-space: nowrap; }
+.input {
+  display: block; width: 100%; min-width: 0; height: 56px; padding: 14px 12px;
+  border: 1px solid var(--sub); border-radius: 8px;
+  background: var(--p-canvas); font-variant-numeric: tabular-nums;
+  -webkit-appearance: none; appearance: none;
+}
+.input[aria-invalid="true"] { border: 2px solid var(--p-error); padding: 13px 11px; }
+.with-unit { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.stepper { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; }
+.stepper .input { text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.stepper .input::-webkit-inner-spin-button, .stepper .input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.error { color: var(--p-error); font-size: 14px; line-height: 1.43; }
+.error:not(:empty) { margin-top: 8px; }
+
+button { min-height: 48px; border-radius: 8px; cursor: pointer; font-weight: 500; line-height: 1.25; }
+.primary { width: 100%; min-height: 48px; padding: 14px 24px; border: 0; background: var(--p-action); color: var(--paper); }
+.primary:hover, .primary:active { background: var(--p-ink); }
+.secondary { padding: 11px 16px; border: 1px solid var(--p-ink); background: var(--p-canvas); }
+.secondary:hover, .secondary:active { background: var(--p-ink); color: var(--paper); }
+.stepper .secondary { height: 56px; padding: 0; font-size: 20px; }
+.saved { display: grid; gap: 8px; justify-items: start; align-content: start; }
+
+/* 結果 */
+.total {
+  margin-top: 8px;
+  font-size: clamp(44px, 14vw, 64px); font-weight: 700; line-height: 1.1; letter-spacing: -1px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.total small { font-size: 0.45em; letter-spacing: 0; margin-left: 4px; }
+.lead { margin-top: 12px; }
+.lead + .lead { margin-top: 4px; }
+.schedule { margin-top: 32px; }
+.scale { margin-top: 16px; text-align: right; color: var(--p-muted); font-size: 14px; line-height: 1.43; }
+.scale span { display: inline-block; padding-right: 8px; border-right: 1px solid var(--p-muted); }
+.rows { list-style: none; }
+.row {
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px;
+  padding: 8px 0 4px;
+}
+.row .name { grid-column: 1; grid-row: 1; font-weight: 500; line-height: 1.25; }
+.row .meta { grid-column: 1 / -1; grid-row: 2; color: var(--p-muted); font-size: 14px; line-height: 1.43; font-variant-numeric: tabular-nums; }
+.row .money { grid-column: 2; grid-row: 1; font-weight: 600; line-height: 1.25; }
+/* トラックの幅が100%。基準線はその右端の内側に重ね、帯の幅の計算に影響させない */
+.row .track { position: relative; grid-column: 1 / -1; grid-row: 3; min-width: 0; margin-top: 4px; }
+.row .track::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 1px; background: var(--p-muted); }
+.bar { display: block; flex: none; height: 28px; background: var(--p-ink); transform-origin: left center; }
+.bar.half { background: var(--p-muted); }
+.bar.apart { background: var(--p-canvas); border: 2px solid var(--p-ink); }
+.animate .bar { animation: grow 150ms ease-out; }
+@keyframes grow { from { transform: scaleX(0); } }
+.boundary { padding: 12px 0; font-size: 14px; font-weight: 600; line-height: 1.43; }
+.boundary span { display: block; }
+.boundary .before { padding-bottom: 6px; border-bottom: 2px solid var(--p-ink); }
+.boundary .after { padding-top: 6px; }
+.extra { margin-top: 16px; }
+.after-rows { margin-top: 12px; }
+.detail { margin-top: 32px; padding: 16px; border-radius: 8px; background: var(--p-surface-soft); }
+.detail dl { margin-top: 12px; display: grid; gap: 8px; }
+.detail dl div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; }
+.detail dd { font-weight: 600; margin-left: auto; }
+.copy { margin-top: 32px; display: grid; gap: 8px; justify-items: start; }
+.copy .label { margin: 0; }
+/* 高さは fitCopy() が内容に合わせる */
+.copy textarea {
+  display: block; width: 100%; min-width: 0; padding: 12px; resize: none; overflow: hidden;
+  border: 1px solid var(--sub); border-radius: 8px; background: var(--p-surface-soft);
+  font-size: 16px; line-height: 1.5;
+}
+.stale { margin-bottom: 16px; padding: 12px 16px; border: 2px solid var(--p-ink); border-radius: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 案内と注記 */
+.offer, .notes { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
+.offer p, .notes p { margin-top: 12px; max-width: 42em; }
+.tap { display: inline-flex; align-items: center; min-height: 44px; }
+.notes section { margin-top: 32px; }
+.notes ul { margin-top: 12px; padding-left: 1.25em; max-width: 42em; }
+.notes li + li { margin-top: 8px; }
+.links { list-style: none; }
+.notes .links { padding-left: 0; }
+.links .tap { display: flex; width: fit-content; max-width: 100%; padding: 10px 0; }
+.notes .links li + li { margin-top: 12px; }
+
+@media (min-width: 600px) {
+  .page { padding-left: 24px; padding-right: 24px; }
+  .row, .scale {
+    display: grid; grid-template-columns: 176px minmax(0, 1fr) 104px; column-gap: 12px;
+  }
+  .row { padding: 0; align-items: center; }
+  .row .name { align-self: end; }
+  .row .meta { grid-column: 1; align-self: start; }
+  .row.solo .name { grid-row: 1 / 3; align-self: center; }
+  .row .money { grid-column: 3; grid-row: 1 / 3; text-align: right; }
+  .row .track { grid-column: 2; grid-row: 1 / 3; align-self: stretch; display: flex; align-items: center; margin: 0; padding: 2px 0; }
+  .bar { height: 44px; }
+  .scale span { grid-column: 1 / 3; }
+}
+@media (min-width: 960px) {
+  .layout { grid-template-columns: 320px minmax(0, 1fr); gap: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1><span>育児休業給付金</span> <span>いくらもらえる？チェッカー</span></h1>
+  <p>育休中の給付を、1か月ごとの目安で計算します。産休中の出産手当金は含みません。</p>
+</header>
+
+<main>
+<div class="layout">
+  <form id="form" novalidate aria-label="計算の条件">
+    <fieldset id="mode-field" aria-describedby="mode-error">
+      <legend>賃金の入力方法</legend>
+      <div class="choices two">
+        <label class="choice"><input type="radio" name="wageMode" value="total6"><span>6か月の合計</span></label>
+        <label class="choice"><input type="radio" name="wageMode" value="monthly" checked><span>月給の平均</span></label>
+      </div>
+      <p class="error" id="mode-error" role="alert"></p>
+    </fieldset>
+
+    <div class="field">
+      <label class="label" for="amount" id="amount-label">月給の平均</label>
+      <div class="with-unit">
+        <input class="input" id="amount" type="text" inputmode="numeric" autocomplete="off" aria-describedby="amount-error amount-help">
+        <span aria-hidden="true">円</span>
+      </div>
+      <p class="error" id="amount-error" role="alert"></p>
+      <p class="help" id="amount-help">手取りではなく、税金や社会保険料が引かれる前の額を入れてください。休業に入る前の直近6か月の賃金で計算します。産後休業を取った人は原則、産前産後休業に入る前の6か月です。臨時の賃金と、3か月を超える間隔で支払われる賃金は含めません。含める手当などに迷う時は、勤務先に確認してください。</p>
+    </div>
+
+    <div class="field">
+      <label class="label" for="start">育休開始日（任意）</label>
+      <input class="input" id="start" type="date" aria-describedby="start-error start-help">
+      <p class="error" id="start-error" role="alert"></p>
+      <p class="help" id="start-help">入れると、期間ごとの日付も表示します。</p>
+    </div>
+
+    <div class="field">
+      <label class="label" for="periods">期間の数</label>
+      <div class="stepper">
+        <button class="secondary" type="button" id="minus" aria-label="期間を1つ減らす">−</button>
+        <input class="input" id="periods" type="number" inputmode="numeric" min="1" max="24" step="1" value="12" aria-describedby="periods-error periods-help">
+        <button class="secondary" type="button" id="plus" aria-label="期間を1つ増やす">＋</button>
+      </div>
+      <p class="error" id="periods-error" role="alert"></p>
+      <p class="help" id="periods-help">育休開始日から1か月ごとに1期間と数えます。1〜24で入れてください。給付は原則、子が1歳になるまでです。産後休業の後に育休を取る人は、12より少なくなります。</p>
+    </div>
+
+    <fieldset id="topup-field" aria-describedby="topup-error topup-help">
+      <legend>上乗せ（出生後休業支援給付金）の対象</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="topUp" value="yes"><span>対象見込み</span></label>
+        <label class="choice"><input type="radio" name="topUp" value="no"><span>対象外</span></label>
+        <label class="choice"><input type="radio" name="topUp" value="unknown" checked><span>わからない</span></label>
+      </div>
+      <p class="error" id="topup-error" role="alert"></p>
+      <p class="help" id="topup-help">本人が対象期間内に通算14日以上の育休を取り、配偶者も14日以上取った場合などに、28日分を上限に13%が上乗せされます。</p>
+    </fieldset>
+
+    <button class="primary" type="submit">支給額の目安を計算する</button>
+
+    <div class="saved">
+      <p class="help">入力した内容は、このブラウザの中だけに保存します。送信はしません。</p>
+      <p class="help" id="save-note" role="status"></p>
+      <button class="secondary" type="button" id="clear" hidden>保存した入力を消す</button>
+    </div>
+  </form>
+
+  <section id="result" aria-labelledby="result-title" tabindex="-1">
+    <p class="stale" id="stale" hidden>上限・下限額が古い可能性があります。このツールは、令和9年7月31日までの額で計算しています。</p>
+    <h2 id="result-title">支給額の目安</h2>
+    <p class="lead" id="empty">賃金と期間を入れると、1か月ごとの目安が出ます</p>
+    <p class="sr" id="status" role="status" aria-live="polite"></p>
+
+    <div id="output" hidden>
+      <p class="total"><span id="total"></span><small>円</small></p>
+      <p class="lead" id="breakdown"></p>
+      <p class="lead" id="topup-note"></p>
+      <p class="lead" id="limit-note"></p>
+    <p class="help">支給の可否と金額は、ハローワークが決定します。</p>
+
+      <div class="schedule">
+        <h3>期間ごとの支給額</h3>
+        <p class="scale" aria-hidden="true"><span id="scale"></span></p>
+        <ol class="rows" id="rows"></ol>
+        <p class="after-rows" id="period-note"></p>
+        <div class="extra" id="extra"></div>
+      </div>
+
+      <div class="detail">
+        <h3>計算に使った日額と条件</h3>
+        <dl id="detail"></dl>
+      </div>
+
+      <div class="copy">
+        <label class="label" for="copy-text">コピー用の文</label>
+        <textarea id="copy-text" readonly></textarea>
+        <button class="secondary" type="button" id="copy">結果をコピー</button>
+        <p class="help" id="copy-status" role="status"></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="offer" aria-labelledby="offer-title">
+  <h2 id="offer-title">育休手続きチェックシート（買い切り¥500・準備中）</h2>
+  <p>提供を準備中です。料金は発生しません。</p>
+  <p><a class="tap" href="mailto:velvet-orbit-317@muse.ai?subject=育休手続きチェックシート先行案内希望">先行案内を希望するメールを書く</a></p>
+</section>
+
+<section class="notes" aria-labelledby="notes-title">
+  <h2 id="notes-title">この計算について</h2>
+  <p>この計算は目安です。支給の可否と金額は、ハローワークが決定します。対象になるかどうかや申請については、原則として勤務先を通じて確認してください。休業中に賃金が支払われた場合の減額と、出生時育児休業給付金を受けた日数の通算は、計算に入れていません。</p>
+
+  <section aria-labelledby="simple-title">
+    <h3 id="simple-title">実際の額と違うことがある点</h3>
+    <ul>
+      <li>どの期間も30日で計算します。途中で育休が終わる期間は、実際より多めに出ます。</li>
+      <li>出生時育児休業給付金を受けた人は、実際にはこの表示より早く50%に変わります。</li>
+      <li>上乗せは28日分で計算します。対象期間内の休業が28日より短い人には、多めに出ます。</li>
+      <li>1円未満は、日額、期間ごとの額、上乗せ額のそれぞれで切り捨てています。端数の扱いは目安です。</li>
+      <li>期間の日付も目安です。開始日と同じ日がない月は、その月の末日で区切ります。</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="terms-title">
+    <h3 id="terms-title">対象になる条件と申請</h3>
+    <ul>
+      <li>休業開始日前の2年間に、賃金支払基礎日数が11日以上（ない場合は基礎となる時間が80時間以上）の完全な月が12か月以上あることなどの条件があります。</li>
+      <li>給付は原則、子が1歳になるまでです。このツールで選んだ期間すべてで受け取れるとは限りません。</li>
+      <li>上乗せには、本人と配偶者それぞれに条件があります。配偶者が無業、自営、産後休業中などの場合は、配偶者の育休を条件としないことがあります。</li>
+      <li>申請は原則、勤務先を経由して、事業所の所在地を管轄するハローワークに行います。</li>
+      <li>初回の申請期限は、休業開始日から4か月を経過する日の属する月の末日です。</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="source-title">
+    <h3 id="source-title">出典と適用期間</h3>
+    <p>賃金日額の上限16,540円と下限3,203円は、令和9年7月31日までの額です。このツールは、全期間をこの額で計算します。</p>
+    <ul class="links">
+      <li><a class="tap" href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000135090_00001.html" target="_blank" rel="noopener">厚生労働省「育児休業等給付について」（新しいタブで開く）</a></li>
+      <li><a class="tap" href="https://www.mhlw.go.jp/content/11600000/001461102.pdf" target="_blank" rel="noopener">厚生労働省パンフレット「育児休業等給付の内容と支給申請手続」2026（令和8）年8月1日改訂版（PDF、新しいタブで開く）</a></li>
+    </ul>
+  </section>
+</section>
+</main>
+</div>
+
+<script id="app">
+/* 作成：Claude Code（claude-opus-5-6）／計算の正本：SOURCE-CHECK.md／画面の正本：DESIGN-PLAN.md */
+(function () {
+  'use strict';
+
+  var UPPER = 16540;
+  var LOWER = 3203;
+  var DAYS = 30;
+  var BOUNDARY = 180;
+  var MAX_PERIODS = 24;
+  var MAX_AMOUNT = 99999999; // 打ち間違いを止めるための入力上限。制度の上限ではない
+  var LIMITS_END = '2027-07-31';
+
+  /* ---------- 計算 ---------- */
+
+  function wageDaily(amount, mode) {
+    var total = mode === 'monthly' ? amount * 6 : amount;
+    return Math.floor(total / 180);
+  }
+
+  function applyLimits(w0) {
+    if (w0 > UPPER) return { w: UPPER, limit: 'upper' };
+    if (w0 < LOWER) return { w: LOWER, limit: 'lower' };
+    return { w: w0, limit: 'none' };
+  }
+
+  function splitDays(priorDays) {
+    var days67 = Math.min(DAYS, Math.max(0, BOUNDARY - priorDays));
+    return { days67: days67, days50: DAYS - days67 };
+  }
+
+  // 率は整数のまま掛け、最後に100で割る
+  function periodAmount(w, priorDays) {
+    var d = splitDays(priorDays);
+    return Math.floor(w * (67 * d.days67 + 50 * d.days50) / 100);
+  }
+
+  function pad(n, len) { return String(n).padStart(len, '0'); }
+
+  function toIso(date) {
+    return pad(date.getUTCFullYear(), 4) + '-' + pad(date.getUTCMonth() + 1, 2) + '-' + pad(date.getUTCDate(), 2);
+  }
+
+  function parseDate(text) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text));
+    if (!m || Number(m[1]) < 1900) return null;
+    var date = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+    return toIso(date) === m[0] ? { y: Number(m[1]), m: Number(m[2]) - 1, d: Number(m[3]) } : null;
+  }
+
+  // 必ず最初の開始日から数える。応当日がない月は末日
+  function monthsLater(start, months) {
+    var last = new Date(Date.UTC(start.y, start.m + months + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(start.y, start.m + months, Math.min(start.d, last)));
+  }
+
+  function periodDates(startDateStr, n) {
+    var start = parseDate(startDateStr);
+    var list = [];
+    if (!start) return list;
+    for (var i = 0; i < n; i++) {
+      var end = monthsLater(start, i + 1);
+      end.setUTCDate(end.getUTCDate() - 1);
+      list.push({ startDate: toIso(monthsLater(start, i)), endDate: toIso(end) });
+    }
+    return list;
+  }
+
+  function normalizeNumber(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .normalize('NFKC').replace(/[,\s]/g, '').replace(/^\u2212/, '-');
+  }
+
+  function checkAmount(value) {
+    var text = normalizeNumber(value);
+    if (text === '') return { error: '賃金が入力されていません。1円以上の金額を入れてください' };
+    if (!/^-?\d+$/.test(text)) return { error: '金額に数字以外が入っています。数字だけで入れてください' };
+    var n = Number(text);
+    if (n < 1) return { error: '金額は1円以上で入れてください' };
+    if (n > MAX_AMOUNT) return { error: '金額が大きすぎます。99,999,999円以下で入れてください' };
+    return { value: n };
+  }
+
+  function calculate(raw) {
+    raw = raw || {};
+    var errors = {};
+    if (raw.wageMode !== 'total6' && raw.wageMode !== 'monthly') errors.wageMode = '賃金の入力方法を選んでください';
+    var amount = checkAmount(raw.amount);
+    if (amount.error) errors.amount = amount.error;
+    var startDate = raw.startDate ? String(raw.startDate) : '';
+    if (startDate && !parseDate(startDate)) errors.startDate = '正しい日付ではありません。年月日を入れ直すか、空にしてください';
+    var periodText = normalizeNumber(raw.periods);
+    var n = /^\d+$/.test(periodText) ? Number(periodText) : 0;
+    if (n < 1 || n > MAX_PERIODS) errors.periods = '期間の数は1〜24で入れてください';
+    if (['yes', 'no', 'unknown'].indexOf(raw.topUp) < 0) errors.topUp = '上乗せの対象を選んでください';
+    if (Object.keys(errors).length) return { status: 'error', errors: errors };
+
+    var w0 = wageDaily(amount.value, raw.wageMode);
+    var applied = applyLimits(w0);
+    var w = applied.w;
+    var dates = startDate ? periodDates(startDate, n) : [];
+    var periods = [];
+    var baseTotal = 0;
+    for (var i = 1; i <= n; i++) {
+      var prior = DAYS * (i - 1);
+      var days = splitDays(prior);
+      var money = periodAmount(w, prior);
+      baseTotal += money;
+      periods.push({
+        index: i,
+        days67: days.days67,
+        days50: days.days50,
+        rateLabel: days.days50 === 0 ? '67%' : days.days67 === 0 ? '50%' : '67%と50%',
+        amount: money,
+        startDate: dates.length ? dates[i - 1].startDate : '',
+        endDate: dates.length ? dates[i - 1].endDate : ''
+      });
+    }
+    var topUpDays = Math.min(28, DAYS * n);
+    var topUp = raw.topUp === 'no' ? 0 : Math.floor(w * topUpDays * 13 / 100);
+    var included = raw.topUp === 'yes';
+    return {
+      status: 'ok', errors: errors,
+      w0: w0, w: w, limit: applied.limit,
+      periodCount: n, periods: periods, baseTotal: baseTotal,
+      topUpChoice: raw.topUp, topUpDays: topUpDays, topUp: topUp, topUpIncluded: included,
+      grandTotal: baseTotal + (included ? topUp : 0)
+    };
+  }
+
+  function comma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function yen(n) { return comma(n) + '円'; }
+
+  function copyText(result) {
+    if (!result || result.status !== 'ok') return '';
+    var lines = [
+      '育児休業給付金の目安',
+      '総額：' + yen(result.grandTotal) + '（' + result.periodCount + '期間）',
+      '給付金：' + yen(result.baseTotal)
+    ];
+    if (result.topUpChoice === 'yes') lines.push('上乗せ：' + yen(result.topUp) + '（対象になった場合）');
+    else if (result.topUpChoice === 'no') lines.push('上乗せ：0円（対象外）');
+    else lines.push('上乗せ：総額に入れていません。対象になった場合は、さらに約' + yen(result.topUp));
+
+    var list = result.periods;
+    for (var from = 0; from < list.length;) {
+      var to = from;
+      while (to + 1 < list.length && list[to + 1].amount === list[from].amount) to++;
+      lines.push(from === to
+        ? list[from].index + '期間目：' + yen(list[from].amount)
+        : list[from].index + '〜' + list[to].index + '期間目：各' + yen(list[from].amount));
+      from = to + 1;
+    }
+    var limit = result.limit === 'upper' ? '（上限を適用）' : result.limit === 'lower' ? '（下限を適用）' : '';
+    lines.push('計算に使った賃金日額：' + yen(result.w) + limit);
+    lines.push('1期間を30日とした目安です。支給の可否と金額はハローワークが決定します。');
+    return lines.join('\n');
+  }
+
+  function dateRange(startDate, endDate) {
+    if (!startDate) return '';
+    var a = startDate.split('-').map(Number);
+    var b = endDate.split('-').map(Number);
+    return a.join('/') + '〜' + (a[0] === b[0] ? b.slice(1) : b).join('/');
+  }
+
+  var api = {
+    wageDaily: wageDaily, applyLimits: applyLimits, periodAmount: periodAmount,
+    calculate: calculate, copyText: copyText, periodDates: periodDates, dateRange: dateRange
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window !== 'undefined') window.__checker = api;
+  if (typeof document === 'undefined') return;
+
+  /* ---------- 画面 ---------- */
+
+  var KEY = 'ikukyu-kyufukin-checker-v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form');
+  var fields = [
+    { key: 'wageMode', error: 'mode-error', target: form.querySelector('[name="wageMode"]') },
+    { key: 'amount', error: 'amount-error', target: $('amount') },
+    { key: 'startDate', error: 'start-error', target: $('start') },
+    { key: 'periods', error: 'periods-error', target: $('periods') },
+    { key: 'topUp', error: 'topup-error', target: form.querySelector('[name="topUp"]') }
+  ];
+  var touched = {};
+  var calculated = false; // 一度でも結果を出したか
+  var timer = 0;
+  var copyTimer = 0;
+
+  function setText(id, text) {
+    var node = $(id);
+    if (node.textContent !== text) node.textContent = text;
+    return node;
+  }
+  function note(id, text) { setText(id, text).hidden = !text; }
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function picked(name) {
+    var node = form.querySelector('[name="' + name + '"]:checked');
+    return node ? node.value : '';
+  }
+  function pick(name, value) {
+    form.querySelectorAll('[name="' + name + '"]').forEach(function (node) { node.checked = node.value === value; });
+  }
+  function readForm() {
+    return {
+      wageMode: picked('wageMode'),
+      amount: $('amount').value,
+      // 途中まで入れた日付は value が空になるので、未入力と区別する
+      startDate: $('start').validity.badInput ? 'incomplete' : $('start').value,
+      periods: $('periods').value,
+      topUp: picked('topUp')
+    };
+  }
+  function syncLabel() {
+    setText('amount-label', picked('wageMode') === 'total6' ? '6か月の賃金の合計' : '月給の平均');
+  }
+
+  // 操作済みの欄のエラーだけを出し、1つでも出したかを返す
+  function showErrors(errors) {
+    var shown = false;
+    fields.forEach(function (field) {
+      var message = touched[field.key] && errors[field.key] ? '！ ' + errors[field.key] : '';
+      setText(field.error, message);
+      if (message) {
+        shown = true;
+        field.target.setAttribute('aria-invalid', 'true');
+      } else {
+        field.target.removeAttribute('aria-invalid');
+      }
+    });
+    return shown;
+  }
+
+  // hiddenText は画面に出さず、読み上げだけに残す文字
+  function makeRow(tag, name, meta, hiddenText, money, percent, barClass) {
+    var row = make(tag, meta ? 'row' : 'row solo');
+    row.appendChild(make('span', 'name', name));
+    if (meta) row.appendChild(make('span', 'meta', meta));
+    if (hiddenText) row.appendChild(make('span', 'sr', hiddenText));
+    var track = make('span', 'track');
+    track.setAttribute('aria-hidden', 'true');
+    var bar = make('span', 'bar' + (barClass ? ' ' + barClass : ''));
+    bar.style.width = percent + '%';
+    track.appendChild(bar);
+    row.appendChild(track);
+    row.appendChild(make('span', 'money num', yen(money)));
+    return row;
+  }
+
+  // 表示した後に呼ぶ。隠れている間は高さを測れない
+  function fitCopy() {
+    var area = $('copy-text');
+    if ($('output').hidden) return;
+    area.style.height = 'auto';
+    area.style.height = (area.scrollHeight + area.offsetHeight - area.clientHeight) + 'px';
+  }
+
+  function render(result) {
+    var n = result.periodCount;
+    var full = result.w * DAYS;
+    setText('result-title', n + '期間の総額（目安）');
+    setText('total', comma(result.grandTotal));
+    setText('breakdown', '給付金 ' + yen(result.baseTotal) + (result.topUpIncluded ? '＋上乗せ ' + yen(result.topUp) : ''));
+    note('topup-note', result.topUpChoice === 'unknown' ? '対象になった場合は、さらに約' + yen(result.topUp) : '');
+    note('limit-note', result.limit === 'none' ? '' :
+      '日額は' + yen(result.w0) + 'ですが、' + (result.limit === 'upper' ? '上限の' : '下限の') + yen(result.w) + 'で計算しています');
+    setText('scale', result.limit === 'none' ? '休業前の賃金30日分' : '計算に使う賃金30日分');
+
+    var rows = document.createDocumentFragment();
+    result.periods.forEach(function (p) {
+      rows.appendChild(makeRow('li', p.index + '期間目', dateRange(p.startDate, p.endDate), p.rateLabel,
+        p.amount, p.amount / full * 100, p.days67 ? '' : 'half'));
+      if (p.index * DAYS === BOUNDARY) {
+        var line = make('li', 'boundary');
+        line.appendChild(make('span', 'before', '180日分はここまで（6期間目の終わり）'));
+        if (n > p.index) line.appendChild(make('span', 'after', 'ここから50%'));
+        rows.appendChild(line);
+      }
+    });
+    $('rows').replaceChildren(rows);
+    note('period-note', n < 6 ? '7期間目から50%になります' :
+      n > 12 ? '給付は原則、子が1歳になるまでです。延長できるかは勤務先に確認してください。' : '');
+
+    $('extra').replaceChildren();
+    if (result.topUpChoice !== 'no') {
+      $('extra').appendChild(makeRow('div', '上乗せ（' + result.topUpDays + '日分）',
+        result.topUpIncluded ? '13%　総額に含む' : '13%　総額に含まない', '',
+        result.topUp, result.topUp / full * 100, result.topUpIncluded ? '' : 'apart'));
+    }
+
+    var detail = document.createDocumentFragment();
+    [
+      ['適用前の賃金日額', yen(result.w0)],
+      ['上限・下限の適用', { upper: '上限を適用', lower: '下限を適用', none: 'なし' }[result.limit]],
+      ['計算に使った賃金日額', yen(result.w)],
+      ['1期間の日数', '30日'],
+      ['給付金の合計', yen(result.baseTotal)],
+      ['上乗せ', result.topUpIncluded ? yen(result.topUp) : result.topUpChoice === 'no' ? '0円' : '総額に含まない']
+    ].forEach(function (pair) {
+      var item = make('div');
+      item.appendChild(make('dt', '', pair[0]));
+      item.appendChild(make('dd', 'num', pair[1]));
+      detail.appendChild(item);
+    });
+    $('detail').replaceChildren(detail);
+
+    $('copy-text').value = copyText(result);
+    resetCopy();
+    $('empty').hidden = true;
+    $('output').hidden = false;
+    fitCopy();
+    setText('status', '総額の目安は' + yen(result.grandTotal) + 'です');
+  }
+
+  function clearResult(message, announce) {
+    $('output').hidden = true;
+    $('rows').replaceChildren();
+    $('copy-text').value = '';
+    resetCopy();
+    setText('result-title', '支給額の目安');
+    note('empty', message);
+    setText('status', announce ? message : '');
+  }
+
+  function update(animate) {
+    clearTimeout(timer);
+    var result = calculate(readForm());
+    if (calculated) fields.forEach(function (field) { touched[field.key] = true; });
+    var shown = showErrors(result.errors);
+    if (result.status === 'ok') {
+      $('output').classList.toggle('animate', animate && !calculated);
+      calculated = true;
+      render(result);
+    } else {
+      var needsFix = calculated || shown;
+      clearResult(needsFix ? '入力を直すと、もう一度計算します' : '賃金と期間を入れると、1か月ごとの目安が出ます', needsFix);
+    }
+    return result;
+  }
+
+  /* 保存 */
+  function save() {
+    try {
+      var data = readForm();
+      if (data.startDate === 'incomplete') data.startDate = '';
+      localStorage.setItem(KEY, JSON.stringify(data));
+      setText('save-note', '');
+      $('clear').hidden = false;
+    } catch (e) {
+      setText('save-note', 'このブラウザでは入力を保存できません');
+    }
+  }
+  function restore() {
+    try {
+      var data = JSON.parse(localStorage.getItem(KEY));
+      if (!data || typeof data !== 'object') return false;
+      if (data.wageMode === 'total6' || data.wageMode === 'monthly') pick('wageMode', data.wageMode);
+      if (typeof data.amount === 'string') $('amount').value = data.amount.slice(0, 20);
+      if (parseDate(data.startDate)) $('start').value = data.startDate;
+      if (typeof data.periods === 'string' && /^\d{1,2}$/.test(data.periods)) $('periods').value = data.periods;
+      if (['yes', 'no', 'unknown'].indexOf(data.topUp) >= 0) pick('topUp', data.topUp);
+      // 前回入れた値が不正なら、戻した時点でエラーを出す。空の賃金は未入力として扱う
+      if ($('amount').value) touched.amount = true;
+      touched.periods = true;
+      setText('save-note', '前回の入力を表示しています');
+      $('clear').hidden = false;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* コピー */
+  function resetCopy() {
+    clearTimeout(copyTimer);
+    setText('copy', '結果をコピー');
+    setText('copy-status', '');
+  }
+  function copyDone() {
+    setText('copy', 'コピーしました');
+    setText('copy-status', 'コピーしました');
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(resetCopy, 3000);
+  }
+  function copyFailed() {
+    var area = $('copy-text');
+    area.focus();
+    area.select();
+    area.setSelectionRange(0, area.value.length);
+    setText('copy-status', 'コピーできませんでした。上の文を選択してコピーしてください');
+  }
+
+  /* 操作 */
+  function fieldKey(node) {
+    return { amount: 'amount', start: 'startDate', periods: 'periods' }[node.id] || node.name;
+  }
+  form.addEventListener('input', function (event) {
+    var key = fieldKey(event.target);
+    syncLabel();
+    save();
+    // 日付は年の入力途中で不正になるため、欄を離れた時に調べる
+    if (key && key !== 'startDate') touched[key] = true;
+    clearTimeout(timer);
+    if (key !== 'startDate' && (calculate(readForm()).errors || {})[key]) update(true);
+    else timer = setTimeout(function () { update(true); }, 250);
+  });
+  form.addEventListener('focusout', function (event) {
+    var key = fieldKey(event.target);
+    if (!key) return;
+    touched[key] = true;
+    // すぐに出すと、押している途中のボタンがエラー文の分だけ下へずれるため、少し待つ
+    setTimeout(function () {
+      var result = calculate(readForm());
+      if (result.status === 'ok') showErrors(result.errors);
+      else update(true);
+    }, 150);
+  });
+  $('amount').addEventListener('change', function () {
+    var text = normalizeNumber(this.value);
+    if (/^\d+$/.test(text)) { this.value = comma(text); save(); }
+  });
+  function step(diff) {
+    var now = Number($('periods').value) || 0;
+    $('periods').value = Math.min(MAX_PERIODS, Math.max(1, Math.trunc(now) + diff));
+    save();
+    update(true);
+  }
+  $('minus').addEventListener('click', function () { step(-1); });
+  $('plus').addEventListener('click', function () { step(1); });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    fields.forEach(function (field) { touched[field.key] = true; });
+    save();
+    var result = update(true);
+    if (result.status === 'ok') {
+      $('result').focus({ preventScroll: true });
+      if ($('result').getBoundingClientRect().top > window.innerHeight / 2) $('result').scrollIntoView();
+      return;
+    }
+    fields.some(function (field) {
+      if (!result.errors[field.key]) return false;
+      field.target.focus();
+      return true;
+    });
+  });
+  $('clear').addEventListener('click', function () {
+    try { localStorage.removeItem(KEY); } catch (e) { /* 保存できない環境では消す物もない */ }
+    form.reset();
+    touched = {};
+    calculated = false;
+    syncLabel();
+    update(false);
+    $('clear').hidden = true;
+    setText('save-note', '保存した入力を消しました');
+    $('amount').focus();
+  });
+  $('copy').addEventListener('click', function () {
+    try {
+      navigator.clipboard.writeText($('copy-text').value).then(copyDone, copyFailed);
+    } catch (e) {
+      copyFailed();
+    }
+  });
+  window.addEventListener('resize', fitCopy);
+
+  var today = new Date();
+  $('stale').hidden = pad(today.getFullYear(), 4) + '-' + pad(today.getMonth() + 1, 2) + '-' + pad(today.getDate(), 2) <= LIMITS_END;
+  restore();
+  syncLabel();
+  update(false);
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
