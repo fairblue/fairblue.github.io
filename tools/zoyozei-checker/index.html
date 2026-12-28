@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>贈与税はいくらかかる？ 特例・一般の税額と分割比較の計算ツール</title>
+<meta name="description" content="贈与で受け取った額を入れると、贈与税額と計算過程、申告の目安が分かります。特例税率と一般税率が混ざる年の按分計算と、1・2・3・5・10年に分けた場合の比較に対応。">
+<link rel="canonical" href="https://fairblue.github.io/tools/zoyozei-checker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="贈与税はいくらかかる？">
+<meta property="og:description" content="受け取った額から贈与税額と計算過程が分かります。特例と一般が混ざる年の計算と、年を分けた場合の比較もできます。">
+<meta property="og:url" content="https://fairblue.github.io/tools/zoyozei-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/zoyozei-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+  --p-tile-dark: #272729;
+  --p-on-dark-muted: #CCCCCC;
+  --p-on-dark-line: #7A7A7A;
+  --r-pill: 9999px;
+  --r-area: 18px;
+  --s-section: 80px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, dl, dd, ul { margin: 0; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+.ph { display: inline-block; } /* 見出しを文節の途中で折り返さない */
+h1 { font-size: 40px; line-height: 1.1; letter-spacing: 0; }
+h2 { font-size: 28px; line-height: 1.2; letter-spacing: 0; }
+h3 { font-size: 21px; line-height: 1.19; letter-spacing: 0; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+
+.tile { padding: var(--s-section) 20px; }
+.tile-bg { background: var(--bg); }
+.tile-paper { background: var(--paper); }
+.tile-dark { background: var(--p-tile-dark); color: var(--paper); }
+.inner { max-width: 980px; margin: 0 auto; }
+.measure { max-width: 40em; }
+.lead { margin-top: 12px; }
+.small { font-size: 14px; line-height: 1.43; letter-spacing: -0.224px; }
+.muted { color: var(--sub); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* 入力 */
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 32px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field label { font-weight: 600; }
+.control { display: flex; align-items: center; gap: 12px; }
+.control input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 300px;
+  min-height: 48px;
+  padding: 11px 20px;
+  border: 1px solid var(--sub);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.control input[aria-invalid="true"] { border: 2px solid var(--ink); padding: 10px 19px; }
+.unit { flex: none; }
+.error { font-weight: 600; }
+.error:empty { display: none; }
+.below-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
+
+/* ボタン */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 22px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease-out;
+}
+.btn-main { background: var(--accent); color: var(--paper); }
+.btn:active { transform: scale(0.95); }
+.btn:disabled { background: transparent; border-color: var(--line); color: var(--sub); cursor: not-allowed; transform: none; }
+
+/* 税額 */
+.result { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.result h2 { font-size: 21px; line-height: 1.19; }
+.tax {
+  margin-top: 8px;
+  font-size: clamp(44px, 14vw, 56px);
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.28px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.tax.is-long { font-size: clamp(32px, 10.5vw, 56px); }
+.tax .yen { font-size: 0.5em; margin-left: 0.1em; }
+.filing { margin-top: 24px; }
+.filing strong { font-weight: 600; }
+.tile-dark .small { margin-top: 12px; color: var(--p-on-dark-muted); }
+.steps > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--p-on-dark-line);
+}
+.steps > div:first-child { padding-top: 0; }
+.steps dt { color: var(--p-on-dark-muted); }
+.steps dd { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.steps .formula { grid-column: 1 / -1; white-space: normal; font-size: 14px; line-height: 1.43; color: var(--p-on-dark-muted); }
+
+/* 110万円の線と柱 */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 32px 0 16px; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.key { flex: none; width: 16px; height: 16px; }
+.key-in { border: 1px solid var(--sub); background: var(--bg); }
+.key-over { background: var(--ink); }
+.key-line { height: 0; border-top: 2px solid var(--ink); }
+/* 柱21本とグループ間4本の列を、図と年数ラベルで共有する。柱幅は1つの値だけで決まる。 */
+.chart { --gutter: 64px; --gap: 2px; --between: 28px; container-type: inline-size; }
+.plot, .axis {
+  --bar: calc((100cqw - var(--gutter) - 4 * var(--between) - 24 * var(--gap)) / 21);
+  display: grid;
+  grid-template-columns:
+    var(--bar) minmax(0, 1fr)
+    repeat(2, var(--bar)) minmax(0, 1fr)
+    repeat(3, var(--bar)) minmax(0, 1fr)
+    repeat(5, var(--bar)) minmax(0, 1fr)
+    repeat(10, var(--bar));
+  column-gap: var(--gap);
+  margin-right: var(--gutter);
+}
+/* 端数のある幅は描画時に1pxずれるので、整数に切り捨てる。余りはグループ間に回る。 */
+@supports (width: round(down, 1.5px, 1px)) {
+  .plot, .axis { --bar: round(down, calc((100cqw - var(--gutter) - 4 * var(--between) - 24 * var(--gap)) / 21), 1px); }
+}
+.plot { position: relative; grid-template-rows: 100%; height: 280px; border-bottom: 1px solid var(--sub); }
+.group { display: contents; }
+.col { grid-row: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.over, .in { flex: none; height: 0; transition: height 0.3s ease-out; }
+.over { background: var(--ink); }
+.in { background: var(--bg); border: solid var(--sub); border-width: 1px 1px 0; }
+.limit { position: absolute; left: 0; right: 0; bottom: 0; border-top: 2px solid var(--ink); transition: bottom 0.3s ease-out; }
+.limit-label { position: absolute; left: 100%; top: -1px; padding-left: 8px; transform: translateY(-50%); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.axis { padding-top: 8px; }
+.axis span { grid-row: 1; justify-self: center; white-space: nowrap; }
+.axis .g1 { grid-column: 1; } .axis .g2 { grid-column: 3 / 5; } .axis .g3 { grid-column: 6 / 9; } .axis .g5 { grid-column: 10 / 15; } .axis .g10 { grid-column: 16 / 26; }
+.caution { margin: 32px 0; }
+.caution p + p { margin-top: 12px; }
+.caution h3 { margin-bottom: 8px; }
+
+/* 表 */
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.43; letter-spacing: -0.224px; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding-bottom: 12px; color: var(--sub); }
+th, td { padding: 12px 4px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; vertical-align: top; }
+thead th { font-weight: 600; }
+th:first-child { text-align: left; padding-left: 0; }
+td:last-child, th:last-child { padding-right: 0; }
+.quick { margin-top: 32px; }
+
+/* コピー・対象外・案内 */
+.copy-box { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 24px; }
+.copy-box label { font-weight: 600; }
+.copy-box textarea {
+  width: 100%;
+  min-height: 240px;
+  padding: 16px 20px;
+  border: 1px solid var(--sub);
+  border-radius: var(--r-area);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: inherit;
+  resize: none;
+  overflow: hidden;
+}
+.copy-row { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.outside { margin-top: 64px; }
+.outside ul { margin-top: 16px; padding-left: 1.3em; }
+.outside li + li { margin-top: 8px; }
+.outside p { margin-top: 16px; }
+.offer p { margin-top: 12px; }
+.offer .btn { margin-top: 24px; }
+footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
+footer a { display: inline-block; min-height: 44px; padding: 12px 0; }
+
+@media (max-width: 733px) {
+  :root { --s-section: 64px; }
+  h1 { font-size: 28px; line-height: 1.14; }
+  h2 { font-size: 24px; }
+  .fields, .result { grid-template-columns: minmax(0, 1fr); }
+  .result { gap: 32px; }
+  .plot { height: 220px; }
+  .chart { --gutter: 36px; --gap: 1px; --between: 10px; }
+  .limit-label { padding-left: 6px; }
+  .limit-label span { display: block; }
+}
+@media (min-width: 734px) {
+  .tile-top { padding-top: 48px; padding-bottom: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .btn:active { transform: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<section class="tile tile-top tile-bg" aria-labelledby="page-title">
+  <div class="inner">
+    <h1 id="page-title"><span class="ph">贈与税は</span><span class="ph">いくらかかる？</span></h1>
+    <p class="lead measure">1人が1月1日から12月31日までに贈与で受け取った額を入れてください。くれた人が何人いても、受け取った額を合計して計算します。</p>
+    <div class="fields">
+      <div class="field">
+        <label for="special">特例贈与財産の額</label>
+        <div class="control">
+          <input id="special" type="text" inputmode="decimal" autocomplete="off" value="500" aria-describedby="special-hint special-error">
+          <span class="unit">万円</span>
+        </div>
+        <p class="error small" id="special-error" role="alert"></p>
+        <p class="small muted" id="special-hint">父母や祖父母などから受け取った額。受け取った人が、贈与の年の1月1日に18歳以上の場合だけです。</p>
+      </div>
+      <div class="field">
+        <label for="general">一般贈与財産の額</label>
+        <div class="control">
+          <input id="general" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="general-hint general-error">
+          <span class="unit">万円</span>
+        </div>
+        <p class="error small" id="general-error" role="alert"></p>
+        <p class="small muted" id="general-hint">特例に当たらない額。兄弟や夫婦の間、親から未成年の子、夫の父から妻への贈与などです。</p>
+      </div>
+    </div>
+    <div class="below-fields">
+      <button class="btn" type="button" id="reset">最初の金額に戻す</button>
+      <p class="small muted">入力した金額はこのブラウザにだけ保存され、外部には送信されません。</p>
+    </div>
+  </div>
+</section>
+
+<section class="tile tile-top tile-dark" aria-labelledby="result-title">
+  <div class="inner result">
+    <div>
+      <h2 id="result-title">贈与税額</h2>
+      <p class="tax" id="tax" role="status"><span id="tax-number">485,000</span><span class="yen" id="tax-yen">円</span></p>
+      <p class="filing"><strong id="filing-head">申告が必要な目安です</strong></p>
+      <p id="filing-body">申告期間は、贈与を受けた年の翌年2月1日から3月15日です。</p>
+      <p class="small">暦年課税の概算です。端数処理などで、実際の税額と異なる場合があります。申告の要否と税額は、税務署か税理士に確認してください。</p>
+    </div>
+    <dl class="steps" id="steps"></dl>
+  </div>
+</section>
+
+<section class="tile tile-paper" aria-labelledby="split-title">
+  <div class="inner">
+    <h2 id="split-title"><span class="ph">何年に</span><span class="ph">分けると、</span><span class="ph">税額は</span><span class="ph">どう変わる？</span></h2>
+    <p class="lead measure" id="split-lead">合計額は変えずに、受け取る年を分けた場合です。</p>
+    <ul class="legend small" aria-hidden="true">
+      <li><span class="key key-line"></span>1年の基礎控除110万円</li>
+      <li><span class="key key-over"></span>税金がかかる部分</li>
+      <li><span class="key key-in"></span>控除の枠に入る部分</li>
+    </ul>
+    <div class="chart" aria-hidden="true">
+      <div class="plot" id="plot"><div class="limit" id="limit"><div class="limit-label small"><span>110</span><span>万円</span></div></div></div>
+      <div class="axis small">
+        <span class="g1">1年</span><span class="g2">2年</span><span class="g3">3年</span><span class="g5">5年</span><span class="g10">10年</span>
+      </div>
+    </div>
+    <div class="caution measure">
+      <h3><span class="ph">分ければ</span><span class="ph">必ず</span><span class="ph">この税額に</span><span class="ph">なるとは</span><span class="ph">限りません</span></h3>
+      <p>あらかじめ定期的に贈与する約束があると、約束した年にまとめて贈与を受けたものとして扱われる場合があります。</p>
+      <p>暦年課税で受けた贈与でも、相続開始前の一定期間のものは相続財産に加算される場合があります。この比較には入っていません。</p>
+    </div>
+    <table>
+      <caption>毎年同じ額を受け取り、ほかの贈与はなく、特例と一般の割合も税率も変わらない場合の計算例</caption>
+      <thead><tr><th scope="col">分け方</th><th scope="col">1年の額</th><th scope="col">税額の合計</th></tr></thead>
+      <tbody id="split-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="tile tile-bg" aria-labelledby="quick-title">
+  <div class="inner">
+    <h2 id="quick-title">贈与税の早見表</h2>
+    <p class="lead measure">1年間に受け取った合計額と、その年の贈与税額です。</p>
+    <table class="quick" id="quick">
+      <thead><tr><th scope="col">合計額</th><th scope="col">特例のみ</th><th scope="col">一般のみ</th></tr></thead>
+      <tbody>
+        <tr data-total="110"><th scope="row">110万円</th><td>0円</td><td>0円</td></tr>
+        <tr data-total="200"><th scope="row">200万円</th><td>9万円</td><td>9万円</td></tr>
+        <tr data-total="300"><th scope="row">300万円</th><td>19万円</td><td>19万円</td></tr>
+        <tr data-total="500"><th scope="row">500万円</th><td>48.5万円</td><td>53万円</td></tr>
+        <tr data-total="1000"><th scope="row">1,000万円</th><td>177万円</td><td>231万円</td></tr>
+        <tr data-total="2000"><th scope="row">2,000万円</th><td>585.5万円</td><td>695万円</td></tr>
+        <tr data-total="3000"><th scope="row">3,000万円</th><td>1,035.5万円</td><td>1,195万円</td></tr>
+        <tr data-total="5000"><th scope="row">5,000万円</th><td>2,049.5万円</td><td>2,289.5万円</td></tr>
+        <tr data-total="10000"><th scope="row">1億円</th><td>4,799.5万円</td><td>5,039.5万円</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="tile tile-paper" aria-labelledby="copy-title">
+  <div class="inner">
+    <h2 id="copy-title"><span class="ph">計算結果を</span><span class="ph">コピーする</span></h2>
+    <div class="copy-box">
+      <label for="summary">コピーされる内容</label>
+      <textarea id="summary" readonly></textarea>
+      <div class="copy-row">
+        <button class="btn btn-main" type="button" id="copy">結果をコピー</button>
+        <p class="small" id="copy-status" role="status"></p>
+      </div>
+    </div>
+    <div class="outside measure">
+      <h2><span class="ph">このツールで</span><span class="ph">計算して</span><span class="ph">いないこと</span></h2>
+      <ul>
+        <li>相続時精算課税</li>
+        <li>住宅取得等資金、教育資金、結婚・子育て資金の非課税特例</li>
+        <li>贈与税の配偶者控除</li>
+        <li>土地や株式などの財産評価</li>
+        <li>相続開始前の一定期間に受けた贈与の、相続財産への加算</li>
+      </ul>
+      <p>計算結果は税務上の助言ではありません。当てはまるものがある時や、贈与の方法を決める時は、税務署か税理士に確認してください。</p>
+    </div>
+  </div>
+</section>
+
+<section class="tile tile-bg" aria-labelledby="offer-title">
+  <div class="inner">
+    <div class="offer measure">
+      <h2 id="offer-title"><span class="ph">贈与税</span> <span class="ph">申告前</span><span class="ph">チェックシート</span></h2>
+      <p>買い切り500円（準備中）</p>
+      <p>提供を準備中です。登録しても料金は発生しません。</p>
+      <p class="small muted">ボタンを押すとメールアプリが開きます。入力した金額はメールに入りません。</p>
+      <a class="btn" href="mailto:velvet-orbit-317@muse.ai?subject=%E8%B4%88%E4%B8%8E%E7%A8%8E%20%E7%94%B3%E5%91%8A%E5%89%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88%20%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E7%99%BB%E9%8C%B2">メールで先行案内に登録</a>
+    </div>
+    <footer class="small">
+      <p>税率と計算方法の出典</p>
+      <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4408.htm" rel="noopener noreferrer">国税庁 No.4408 贈与税の計算と税率（暦年課税）</a>
+      <p class="muted">令和8年4月1日現在法令等。2026年12月29日確認。</p>
+    </footer>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+/* CALC START */
+const MAN = 10000;
+const BASIC = 110 * MAN;
+const MAX_MAN = 100000;
+const PLANS = [1, 2, 3, 5, 10];
+/* [基礎控除後の上限（万円）, 税率（%）, 控除額（万円）] */
+const SPECIAL_TABLE = [[200, 10, 0], [400, 15, 10], [600, 20, 30], [1000, 30, 90], [1500, 40, 190], [3000, 45, 265], [4500, 50, 415], [Infinity, 55, 640]];
+const GENERAL_TABLE = [[200, 10, 0], [300, 15, 10], [400, 20, 25], [600, 30, 65], [1000, 40, 125], [1500, 45, 175], [3000, 50, 250], [Infinity, 55, 400]];
+
+/* total円をyears年で均等に受け取った時の、全年分の課税価格と税額。
+   年ごとに割らず全年分のまま計算し、割り切れない額の誤差を避ける。 */
+function taxAtRate(total, table, years) {
+  const base = Math.max(0, total - BASIC * years);
+  const row = table.find(function (r) { return base <= r[0] * MAN * years; });
+  return { base: base, rate: row[1], deduction: row[2] * MAN, tax: base * row[1] / 100 - row[2] * MAN * years };
+}
+function floorYen(n) { return Math.floor(n + 1e-6); }
+
+function calcGift(special, general, years) {
+  const n = years || 1;
+  const total = special + general;
+  const s = taxAtRate(total, SPECIAL_TABLE, n);
+  const g = taxAtRate(total, GENERAL_TABLE, n);
+  const specialPart = total > 0 ? s.tax * special / total : 0;
+  const generalPart = total > 0 ? g.tax * general / total : 0;
+  const tax = floorYen(specialPart + generalPart);
+  return {
+    total: total, base: s.base, special: s, general: g,
+    specialPart: specialPart, generalPart: generalPart,
+    tax: tax, rate: total > 0 ? tax / total * 100 : 0,
+    needsFiling: total > BASIC
+  };
+}
+function comparePlans(special, general) {
+  return PLANS.map(function (years) {
+    return { years: years, perYear: (special + general) / years, tax: calcGift(special, general, years).tax };
+  });
+}
+/* 万円の入力を円に直す。空欄は0円。 */
+function parseMan(text) {
+  const s = String(text).normalize('NFKC').replace(/[,\s、]/g, '').replace(/(万円|万)$/, '');
+  if (s === '') return { ok: true, yen: 0 };
+  if (!/^\d+(\.\d{1,4})?$/.test(s)) return { ok: false, message: '！ 0以上の数字で入力してください。500万円なら「500」です。' };
+  if (Number(s) > MAX_MAN) return { ok: false, message: '！ 10億円（100,000）以下で入力してください。単位は万円なので、500万円なら「500」です。' };
+  return { ok: true, yen: Math.round(Number(s) * MAN) };
+}
+/* CALC END */
+
+/* UI START */
+(function () {
+  const KEY = 'zoyozei-checker-v1';
+  const DEFAULTS = { special: '500', general: '0' };
+  const $ = function (id) { return document.getElementById(id); };
+  const inputs = { special: $('special'), general: $('general') };
+  const yen = function (n) { return floorYen(n).toLocaleString('ja-JP') + '円'; };
+  const man = function (n) { return (n / MAN).toLocaleString('ja-JP', { maximumFractionDigits: 4 }) + '万円'; };
+  const manShort = function (n) { return (n / MAN).toLocaleString('ja-JP', { maximumFractionDigits: 1 }) + '万円'; };
+  const pct = function (n) { return n.toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'; };
+  const planName = function (years) { return years === 1 ? '1年で一括' : years + '年均等'; };
+  const columns = [];
+
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function buildPlot() {
+    let track = 1;
+    PLANS.forEach(function (years) {
+      const group = make('div', 'group');
+      for (let i = 0; i < years; i += 1) {
+        const col = make('div', 'col');
+        col.style.gridColumn = String(track);
+        track += 1;
+        const over = make('div', 'over');
+        const inside = make('div', 'in');
+        col.appendChild(over);
+        col.appendChild(inside);
+        group.appendChild(col);
+        columns.push({ years: years, over: over, inside: inside });
+      }
+      $('plot').appendChild(group);
+      track += 1; /* グループ間の列を1つ空ける */
+    });
+  }
+
+  function drawPlot(total) {
+    const top = Math.max(total, BASIC) * 1.08;
+    $('limit').style.bottom = BASIC / top * 100 + '%';
+    columns.forEach(function (c) {
+      const each = total / c.years;
+      c.over.style.height = Math.max(0, each - BASIC) / top * 100 + '%';
+      c.inside.style.height = Math.min(each, BASIC) / top * 100 + '%';
+    });
+  }
+
+  function formula(r) {
+    return man(r.base) + ' × ' + r.rate + '%' + (r.deduction ? ' − ' + man(r.deduction) : '');
+  }
+
+  function stepRows(special, general, r) {
+    const rows = [
+      ['合計額', yen(r.total)],
+      ['基礎控除', '−' + yen(BASIC)],
+      ['基礎控除後の課税価格', yen(r.base)]
+    ];
+    if (r.base > 0 && special > 0 && general > 0) {
+      rows.push(['全額を特例税率で計算', yen(r.special.tax), formula(r.special)]);
+      rows.push(['うち特例の分', yen(r.specialPart), yen(r.special.tax) + ' × ' + man(special) + ' ÷ ' + man(r.total)]);
+      rows.push(['全額を一般税率で計算', yen(r.general.tax), formula(r.general)]);
+      rows.push(['うち一般の分', yen(r.generalPart), yen(r.general.tax) + ' × ' + man(general) + ' ÷ ' + man(r.total)]);
+      rows.push(['特例の分 ＋ 一般の分', yen(r.tax), '内訳は円未満切り捨て']);
+    } else if (r.base > 0) {
+      const only = special > 0 ? r.special : r.general;
+      rows.push([special > 0 ? '特例税率で計算' : '一般税率で計算', yen(r.tax), formula(only)]);
+    }
+    rows.push(['実効税率（税額 ÷ 合計額）', r.total > 0 ? pct(r.rate) : '—']);
+    return rows;
+  }
+
+  function filing(r) {
+    return r.needsFiling
+      ? ['申告が必要な目安です', '申告期間は、贈与を受けた年の翌年2月1日から3月15日です。']
+      : ['贈与税はかからず、申告も不要な目安です', '1年間の合計が基礎控除の110万円以下です。'];
+  }
+
+  function renderSteps(rows) {
+    $('steps').replaceChildren();
+    rows.forEach(function (row) {
+      const wrap = make('div');
+      wrap.appendChild(make('dt', '', row[0]));
+      wrap.appendChild(make('dd', '', row[1]));
+      if (row[2]) wrap.appendChild(make('dd', 'formula', row[2]));
+      $('steps').appendChild(wrap);
+    });
+  }
+
+  function renderPlans(plans) {
+    $('split-body').replaceChildren();
+    plans.forEach(function (p) {
+      const tr = make('tr');
+      const th = make('th', '', planName(p.years));
+      th.setAttribute('scope', 'row');
+      tr.appendChild(th);
+      tr.appendChild(make('td', '', manShort(p.perYear)));
+      tr.appendChild(make('td', '', yen(p.tax)));
+      $('split-body').appendChild(tr);
+    });
+  }
+
+  function summaryText(special, general, r, plans, note) {
+    return [
+      '贈与税の概算（暦年課税）',
+      '特例贈与財産：' + man(special),
+      '一般贈与財産：' + man(general),
+      '合計額：' + man(r.total),
+      '基礎控除後の課税価格：' + man(r.base),
+      '贈与税額：' + yen(r.tax),
+      '実効税率：' + (r.total > 0 ? pct(r.rate) : '—'),
+      note[0] + '。' + note[1],
+      '',
+      '年を分けた場合の税額の合計',
+      '前提：毎年同額、ほかの贈与なし',
+      plans.map(function (p) { return planName(p.years) + '：' + yen(p.tax); }).join('\n'),
+      '※定期的に贈与する約束があると、約束した年にまとめて贈与を受けたものとして扱われる場合があります。',
+      '',
+      '概算のため、申告の要否と税額は税務署か税理士に確認してください。',
+      'https://fairblue.github.io/tools/zoyozei-checker/'
+    ].join('\n');
+  }
+
+  function readField(name) {
+    const result = parseMan(inputs[name].value);
+    $(name + '-error').textContent = result.ok ? '' : result.message;
+    if (result.ok) inputs[name].removeAttribute('aria-invalid');
+    else inputs[name].setAttribute('aria-invalid', 'true');
+    return result;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ special: inputs.special.value, general: inputs.general.value }));
+    } catch (e) { /* 保存できない環境でも計算は続ける */ }
+  }
+
+  /* コピー欄を全文が見える高さにする。border-box なので枠線の分も足す。 */
+  function showSummary(text) {
+    const box = $('summary');
+    if (text !== undefined) box.value = text;
+    box.style.height = 'auto';
+    box.style.height = box.scrollHeight + box.offsetHeight - box.clientHeight + 'px';
+  }
+
+  function renderInvalid() {
+    $('tax-number').textContent = '—';
+    $('tax-yen').hidden = true;
+    $('filing-head').textContent = '入力を直すと税額が出ます';
+    $('filing-body').textContent = '';
+    $('split-lead').textContent = '入力を直すと比較が出ます。';
+    $('steps').replaceChildren();
+    $('split-body').replaceChildren();
+    drawPlot(0);
+    showSummary('');
+    $('copy').disabled = true;
+  }
+
+  function update() {
+    const s = readField('special');
+    const g = readField('general');
+    $('copy-status').textContent = '';
+    if (!s.ok || !g.ok) { renderInvalid(); return false; }
+    const r = calcGift(s.yen, g.yen);
+    const plans = comparePlans(s.yen, g.yen);
+    const note = filing(r);
+    const number = r.tax.toLocaleString('ja-JP');
+    $('tax-number').textContent = number;
+    $('tax-yen').hidden = false;
+    $('tax').classList.toggle('is-long', number.length > 8);
+    $('filing-head').textContent = note[0];
+    $('filing-body').textContent = note[1];
+    $('split-lead').textContent = '合計' + man(r.total) + 'は変えずに、受け取る年を分けた場合です。柱1本が1年分です。';
+    renderSteps(stepRows(s.yen, g.yen, r));
+    renderPlans(plans);
+    drawPlot(r.total);
+    showSummary(summaryText(s.yen, g.yen, r, plans, note));
+    $('copy').disabled = false;
+    return true;
+  }
+
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved && typeof saved.special === 'string' && typeof saved.general === 'string' && parseMan(saved.special).ok && parseMan(saved.general).ok) {
+        inputs.special.value = saved.special;
+        inputs.general.value = saved.general;
+      }
+    } catch (e) { /* 読めない保存内容は使わない */ }
+  }
+
+  function selectSummary() {
+    $('summary').focus();
+    $('summary').select();
+    $('copy-status').textContent = '自動でコピーできませんでした。選択された文章を手動でコピーしてください。';
+  }
+
+  Object.keys(inputs).forEach(function (name) {
+    inputs[name].addEventListener('input', function () { if (update()) save(); });
+  });
+  $('reset').addEventListener('click', function () {
+    inputs.special.value = DEFAULTS.special;
+    inputs.general.value = DEFAULTS.general;
+    try { localStorage.removeItem(KEY); } catch (e) { /* 保存が使えない環境 */ }
+    update();
+  });
+  $('copy').addEventListener('click', function () {
+    if (!navigator.clipboard) { selectSummary(); return; }
+    navigator.clipboard.writeText($('summary').value).then(function () {
+      $('copy-status').textContent = '結果をコピーしました';
+    }, selectSummary);
+  });
+
+  /* 幅が変わると折り返しも変わる。スマホのスクロールで起きる高さだけの変化は無視する。 */
+  let lastWidth = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    showSummary();
+  });
+
+  /* ブラウザの入力復元で初期値がずれないよう、毎回そろえてから保存分を読む */
+  inputs.special.value = DEFAULTS.special;
+  inputs.general.value = DEFAULTS.general;
+  buildPlot();
+  restore();
+  update();
+}());
+/* UI END */
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
