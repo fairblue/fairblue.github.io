@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<title>介護休業給付金 いくらもらえる？チェッカー｜93日の残りと総額を計算</title>
+<meta name="description" content="月給と休む日数を入れると、介護休業給付金の総額、30日ごとの内訳、93日のうち残る日数の目安が分かります。すでに受けた日数と、休業中の賃金による減額にも対応。">
+<link rel="canonical" href="https://fairblue.github.io/tools/kaigo-kyugyou-kyufukin-checker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="介護休業給付金 いくらもらえる？チェッカー">
+<meta property="og:description" content="月給と休む日数から、給付金の総額と、93日のうち残る日数の目安を計算します。">
+<meta property="og:url" content="https://fairblue.github.io/tools/kaigo-kyugyou-kyufukin-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/kaigo-kyugyou-kyufukin-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  /* 固定6トークン：変更しない */
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  /* Stripeプロファイル */
+  --p-soft: #f6f9fc;
+  --p-tape: #f5e9d4;
+  --p-deep: #1c1e54;
+  --p-ink: #0d253d;
+  --p-body: #273951;
+  --p-mute: #61718a;
+  --p-hairline: #e3e8ee;
+  --p-action: #533afd;
+  --p-action-press: #2e2b8c;
+  --p-error: #b3174a;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--p-body);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; }
+h1, h2, h3 { color: var(--p-ink); }
+h1 { font-size: 32px; font-weight: 300; line-height: 1.3; letter-spacing: -0.64px; }
+h2 { font-size: 26px; font-weight: 300; line-height: 1.35; letter-spacing: -0.26px; }
+h3 { font-size: 18px; font-weight: 400; line-height: 1.4; }
+.ph { display: inline-block; } /* 見出しを語の切れ目だけで折り返す */
+a { color: var(--p-ink); text-underline-offset: 3px; }
+button, input, textarea { font: inherit; letter-spacing: inherit; }
+:focus-visible { outline: 3px solid var(--p-action); outline-offset: 2px; }
+
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.band { padding: 48px 0; }
+.soft { background: var(--p-soft); }
+.cream { background: var(--p-tape); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.stack > * + * { margin-top: 12px; }
+.small { font-size: 14px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.top { padding: 40px 0 0; }
+.top p { margin-top: 12px; max-width: 42em; }
+
+/* 入力 */
+.field { margin-top: 24px; }
+.field label, legend { display: block; padding: 0; color: var(--p-ink); font-weight: 600; }
+.field .hint { margin-top: 2px; font-size: 14px; }
+.box { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.input {
+  width: 100%; min-width: 0; height: 52px; padding: 0 13px;
+  color: var(--p-ink); background: var(--paper);
+  border: 1px solid var(--p-mute); border-radius: 6px;
+  font-size: 18px; font-variant-numeric: tabular-nums; text-align: right;
+}
+.input[aria-invalid="true"] { border: 2px solid var(--p-error); padding: 0 12px; }
+.unit { flex: none; min-width: 2em; color: var(--p-ink); }
+.error { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--p-error); }
+.modes { border: 0; padding: 0; margin-top: 24px; }
+.modes div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mode { position: relative; }
+.mode input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mode span {
+  display: flex; align-items: center; min-height: 44px; padding: 8px 16px;
+  border: 1px solid var(--p-mute); border-radius: 9999px; color: var(--p-ink); background: var(--paper);
+}
+.mode input:checked + span { background: var(--p-deep); border-color: var(--p-deep); color: var(--paper); }
+.mode input:focus-visible + span { outline: 3px solid var(--p-action); outline-offset: 2px; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 10px 24px; border-radius: 9999px;
+  font-size: 16px; font-weight: 400; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer;
+}
+.button-primary { border: 1px solid var(--p-action); background: var(--p-action); color: var(--paper); }
+.button-primary:active { background: var(--p-action-press); border-color: var(--p-action-press); }
+.button-line { border: 1px solid var(--p-ink); background: transparent; color: var(--p-ink); }
+.button-line:active { background: var(--p-hairline); }
+.button-text { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--p-ink); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.button-text:active { color: var(--p-action-press); }
+
+/* 結果 */
+.result { background: var(--p-deep); color: var(--paper); border-radius: 12px; padding: 24px 16px; }
+.result h2 { color: var(--paper); font-size: 18px; font-weight: 400; letter-spacing: 0; }
+.total { margin-top: 4px; font-size: clamp(38px, 12vw, 56px); font-weight: 300; line-height: 1.15; letter-spacing: -1.4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total small { font-size: 22px; letter-spacing: 0; margin-left: 6px; }
+.notes { list-style: none; padding: 0; }
+.notes li { margin-top: 8px; font-size: 14px; }
+
+/* 93日の巻尺 */
+.tape-area { margin-top: 24px; }
+.tape { position: relative; display: flex; height: 64px; }
+.piece { flex-basis: 0; flex-shrink: 1; min-width: 0; height: 100%; }
+.piece-used { border: 1px dashed var(--p-tape); border-right: 0; }
+.piece-now { background: var(--p-tape); }
+.piece-now + .piece-now { border-left: 2px solid var(--p-deep); }
+.piece-rest { background: var(--p-mute); }
+.piece-used + .piece, .piece-now + .piece-rest { border-left: 2px solid var(--p-deep); }
+.tick { position: absolute; top: 0; width: 1px; height: 10px; background: var(--p-deep); }
+.tick-long { height: 20px; }
+.tick-used { background: var(--p-tape); }
+.scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 13px; }
+.legend { list-style: none; padding: 0; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.swatch { flex: none; width: 20px; height: 14px; }
+.swatch-used { border: 1px dashed var(--p-tape); }
+.swatch-now { background: var(--p-tape); }
+.swatch-rest { background: var(--p-mute); }
+.facts { margin-top: 24px; border-top: 1px solid var(--p-mute); }
+.facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 10px 0; border-bottom: 1px solid var(--p-mute); }
+.facts dd { font-variant-numeric: tabular-nums; }
+
+/* 表 */
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding-bottom: 8px; font-size: 14px; }
+th, td { padding: 12px 4px; border-bottom: 1px solid var(--p-hairline); text-align: right; vertical-align: top; font-weight: 400; }
+th:first-child { text-align: left; padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { font-size: 13px; vertical-align: bottom; }
+tbody th, td { color: var(--p-ink); }
+tbody th span { display: block; font-size: 13px; color: var(--p-body); }
+td { white-space: nowrap; }
+.soft th, .soft td { border-bottom-color: var(--line); }
+tfoot th, tfoot td { border-bottom: 0; border-top: 1px solid var(--p-ink); color: var(--p-ink); font-weight: 600; }
+
+.copy { display: block; width: 100%; min-height: 260px; margin-top: 8px; padding: 12px; border: 1px solid var(--p-mute); border-radius: 6px; background: var(--paper); color: var(--p-ink); font-size: 16px; line-height: 1.6; resize: vertical; }
+.copy-label { display: block; color: var(--p-ink); font-weight: 600; }
+
+/* 条件と手続き */
+.checks { list-style: none; padding: 0; }
+.checks li { border-bottom: 1px solid var(--line); }
+.check { display: flex; gap: 12px; min-height: 44px; padding: 14px 0; cursor: pointer; }
+.check input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--p-deep); }
+.check b { display: block; color: var(--p-ink); font-weight: 400; }
+.check small { display: block; font-size: 14px; }
+.steps { padding: 0; list-style: none; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; padding: 0 0 24px 40px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; font-size: 26px; font-weight: 300; line-height: 1; color: var(--p-ink); font-variant-numeric: tabular-nums; }
+.plain { padding-left: 1.2em; }
+.plain li + li { margin-top: 8px; }
+.links { list-style: none; padding: 0; display: grid; row-gap: 12px; }
+.standalone { display: inline-flex; align-items: center; min-height: 44px; }
+.foot { padding: 24px 0 40px; }
+
+@media (min-width: 600px) {
+  .wrap { padding: 0 24px; }
+  .result { padding: 32px; }
+  .field .box { max-width: 360px; }
+  table { font-size: 16px; }
+  th, td { padding-left: 12px; padding-right: 12px; }
+}
+@media (min-width: 900px) {
+  .band { padding: 64px 0; }
+  .top { padding-top: 56px; }
+  .split { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 64px; }
+  .first { padding-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1><span class="ph">介護休業給付金</span> <span class="ph">いくらもらえる？</span><span class="ph">チェッカー</span></h1>
+    <p>月給と休む日数を入れると、給付金の総額と、93日のうち残る日数が分かります。金額は目安です。雇用保険に入っている人が対象です。</p>
+  </div>
+</header>
+
+<main>
+<noscript>
+  <div class="wrap band stack">
+    <h2>計算にはJavaScriptが必要です</h2>
+    <p>給付金の目安は「休業前6か月の賃金合計÷180×支給日数×67％」です。月給の平均が30万円なら、30日で201,000円になります。</p>
+  </div>
+</noscript>
+
+<div id="tool" hidden>
+  <section class="band first">
+    <div class="wrap split">
+      <form id="form" novalidate autocomplete="off">
+        <h2>賃金と日数を入力</h2>
+        <p class="small" id="example">例として、月給30万円で93日休む場合を入れてあります。</p>
+        <fieldset class="modes">
+          <legend>賃金の入れ方</legend>
+          <div>
+            <label class="mode"><input type="radio" name="mode" id="mode-avg" value="avg" checked><span>月給の平均</span></label>
+            <label class="mode"><input type="radio" name="mode" id="mode-sum" value="sum"><span>6か月の合計</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="amount" id="amount-label">休業前6か月の月給の平均</label>
+          <p class="hint" id="amount-hint">税金や社会保険料が引かれる前の額です。賞与は入れません。</p>
+          <div class="box"><input class="input" type="text" inputmode="numeric" id="amount" value="300000" aria-describedby="amount-hint amount-error"><span class="unit">円</span></div>
+          <p class="error" id="amount-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="days">今回休む日数</label>
+          <p class="hint" id="days-hint">土日も含めた日数です。1〜93日で入れてください。</p>
+          <div class="box"><input class="input" type="text" inputmode="numeric" id="days" value="93" aria-describedby="days-hint days-error"><span class="unit">日</span></div>
+          <p class="error" id="days-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="used">同じ家族の介護で、すでに給付を受けた日数</label>
+          <p class="hint" id="used-hint">初めてなら0のままで大丈夫です。</p>
+          <div class="box"><input class="input" type="text" inputmode="numeric" id="used" value="0" aria-describedby="used-hint used-error"><span class="unit">日</span></div>
+          <p class="error" id="used-error" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="wage">休業中に会社から出る賃金（任意）</label>
+          <p class="hint" id="wage-hint">30日あたりの額です。働く日が10日を超える期間は給付の対象外ですが、この計算では判定しません。</p>
+          <div class="box"><input class="input" type="text" inputmode="numeric" id="wage" value="0" aria-describedby="wage-hint wage-error"><span class="unit">円</span></div>
+          <p class="error" id="wage-error" role="alert" hidden></p>
+        </div>
+        <p class="small" style="margin-top:24px">入力した内容はこのブラウザに保存され、次に開いた時も残ります。外部には送信しません。</p>
+        <button type="button" class="button-text" id="clear">保存した内容を消して最初に戻す</button>
+      </form>
+
+      <div>
+        <section class="result" aria-labelledby="result-title">
+          <h2 id="result-title">今回もらえる額の目安</h2>
+          <p id="result-empty" hidden>入力を直すと、ここに金額が出ます。</p>
+          <div id="result-body">
+            <p class="total"><span id="total"></span><small>円</small></p>
+            <ul class="notes" id="notes"></ul>
+            <div class="tape-area">
+              <div class="tape" id="tape" role="img" aria-label=""></div>
+              <div class="scale" aria-hidden="true"><span>0日</span><span>93日</span></div>
+              <ul class="legend num" id="legend"></ul>
+            </div>
+            <dl class="facts">
+              <div><dt>30日あたりの額</dt><dd id="per30"></dd></div>
+              <div><dt>今回の対象日数</dt><dd id="target"></dd></div>
+              <div><dt>このあと残る日数</dt><dd id="rest"></dd></div>
+            </dl>
+            <p class="small" style="margin-top:12px">日数が残っていても、休めるのは同じ家族について3回までです。</p>
+            <p class="small" id="zero-note" style="margin-top:8px">この計算では、支給が0円の期間も93日に数えています。実際に数えるかどうかは、ハローワークに確認してください。</p>
+          </div>
+        </section>
+        <p class="sr" id="live" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band soft" id="detail">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>30日ごとの内訳</h2>
+        <ul class="plain num" id="steps"></ul>
+      </div>
+      <div>
+        <table>
+          <caption>単位は円</caption>
+          <thead><tr><th scope="col">期間</th><th scope="col">減額前</th><th scope="col">休業中の賃金</th><th scope="col">支給額</th></tr></thead>
+          <tbody id="periods"></tbody>
+          <tfoot><tr><th scope="row" colspan="3">合計</th><td id="periods-total"></td></tr></tfoot>
+        </table>
+        <p class="small" style="margin-top:12px">実際の期間は、休み始めた日から1か月ごとに区切ります。最後の期間は暦の日数で数えるので、支給日数や額がこの表と違うことがあります。</p>
+        <div style="margin-top:32px">
+          <label class="copy-label" for="copy-text">家族や会社に送れる文</label>
+          <textarea class="copy" id="copy-text" readonly></textarea>
+          <p style="margin-top:12px"><button type="button" class="button button-primary" id="copy">結果をコピーする</button></p>
+          <p class="small" id="copy-status" role="status" style="margin-top:8px"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>月給ごとの早見表</h2>
+        <p>休業中に賃金が出ない場合の額です。</p>
+        <p class="small">月給の平均が546,600円を超えても、給付金は増えません。</p>
+      </div>
+      <div>
+        <table>
+          <caption>単位は円</caption>
+          <thead><tr><th scope="col">月給の平均</th><th scope="col">30日</th><th scope="col">93日の総額</th></tr></thead>
+          <tbody id="quick"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band soft">
+    <div class="wrap split">
+      <div class="stack">
+        <h2><span class="ph">給付を受ける</span><span class="ph">条件の確認</span></h2>
+        <p><strong>雇用保険に入っている人が対象です。</strong></p>
+        <p>当てはまるものにチェックを入れて、会社に相談する時に使ってください。受け取れるかどうかの判定はしません。</p>
+        <p class="num"><span id="check-count">0</span>／7 確認しました</p>
+      </div>
+      <ul class="checks">
+        <li><label class="check"><input type="checkbox" id="check-1"><span><b>介護する相手が、対象の家族に入っている</b><small>配偶者（事実婚を含む）、父母、子、配偶者の父母、祖父母、兄弟姉妹、孫です。父母には養父母、子には養子も含みます。</small></span></label></li>
+        <li><label class="check"><input type="checkbox" id="check-2"><span><b>その家族に、2週間以上ずっと介護が必要</b><small>けが、病気、体や心の障害で、常に介護が必要な状態です。休み自体は2週間より短くてもかまいません。</small></span></label></li>
+        <li><label class="check"><input type="checkbox" id="check-3"><span><b>休む前の2年間に、賃金の支払い対象の日が11日以上ある月が12か月以上ある</b><small>11日に満たない月は、働いた時間が80時間以上なら1か月と数えます。</small></span></label></li>
+        <li><label class="check"><input type="checkbox" id="check-4"><span><b>休みが終わったら職場に戻る</b><small>休み始める時点で、終了後に離職する予定の場合は対象外です。</small></span></label></li>
+        <li><label class="check"><input type="checkbox" id="check-5"><span><b>同じ家族についての休みが、今回を入れて3回以内、合計93日以内</b><small>93日を超えた分は支給されません。</small></span></label></li>
+        <li><label class="check"><input type="checkbox" id="check-6"><span><b>休業中に働く日が、1か月ごとの期間で10日以下</b><small>最後の期間が1か月に満たない時は、丸一日休む日が1日以上必要です。</small></span></label></li>
+        <li><label class="check"><input type="checkbox" id="check-7"><span><b>契約社員など期間の定めがある人は、契約がすぐに終わらない</b><small>休み始める予定の日から93日を経過する日から、さらに6か月を経過する日までに、契約が満了することが明らかでないことが条件です。期間の定めがない人は、チェックを入れて進めてください。</small></span></label></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="stack">
+      <h2>申請の流れ</h2>
+      <p>原則は会社を通して申請します。希望すれば、自分で申請することもできます。</p>
+    </div>
+    <ol class="steps">
+      <li><h3>会社に介護休業を申し出る</h3><p>介護休業申出書は、給付金の申請でも使います。</p></li>
+      <li><h3>書類をそろえる</h3><p>休業開始時賃金月額証明書、支給申請書、介護休業申出書、続柄を確認できる書類、賃金台帳や出勤簿などです。</p></li>
+      <li><h3>期限までにハローワークへ申請する</h3><p>窓口は、勤め先の事業所を管轄するハローワークです。期限は、休業が終わった日の翌日から2か月を経過する日が入る月の末日です。休業が3か月以上続く時は、休み始めてから3か月を経過した日の翌日から数えます。</p></li>
+      <li><h3>振り込みを確かめる</h3><p>支給が決まってから、約1週間で振り込まれます。給付金に税金はかかりません。</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band soft">
+  <div class="wrap split">
+    <div class="stack">
+      <h2>計算の前提</h2>
+      <p class="small">制度情報の確認日：2026年12月28日</p>
+    </div>
+    <div class="stack">
+      <ul class="plain">
+        <li>休業前6か月の賃金合計を180で割った額を賃金日額とし、日数と67％を掛けています。</li>
+        <li>賃金日額の30日分には、上限546,600円と下限96,090円があります。令和9年7月31日までの額で、毎年8月1日に変わることがあります。</li>
+        <li>休業中の賃金が賃金日額の30日分の13％を超えると、80％との差額に減ります。80％以上なら支給されません。</li>
+        <li>この計算は30日ごとに区切ります。実際は1か月ごとの区切りで、1回の休業につき最大3期間です。早見表の93日の総額も、続けて休む場合の実際の額とは違うことがあります。</li>
+        <li>30日に満たない最後の期間は、休業中の賃金を日割りにして計算しています。</li>
+        <li>1円未満は切り捨てています。</li>
+      </ul>
+      <p>この計算は目安で、支給を約束するものではありません。支給の可否と額は、ハローワークが決めます。医療、介護、法律についての助言は行いません。</p>
+      <ul class="links">
+        <li><a class="standalone" href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000158665.html">厚生労働省「Q&amp;A 介護休業給付」</a></li>
+        <li><a class="standalone" href="https://www.hellowork.mhlw.go.jp/doc/kaigokyuugyou.pdf">ハローワーク「介護休業給付の内容及び支給申請手続について」（PDF）</a></li>
+        <li><a class="standalone" href="https://jsite.mhlw.go.jp/tokushima-roudoukyoku/newpage_02068.html">徳島労働局の案内ページ</a></li>
+        <li><a class="standalone" href="https://jsite.mhlw.go.jp/tokushima-roudoukyoku/content/contents/002562872.pdf">徳島労働局の支給額の資料（PDF）</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band cream">
+  <div class="wrap split">
+    <h2><span class="ph">介護休業</span> <span class="ph">手続きチェックシート</span></h2>
+    <div class="stack">
+      <p>会社への申し出から給付金の申請まで、確認することをまとめるシートを検討しています。予定価格は買い切り500円です。</p>
+      <p><strong>提供を準備中・料金は発生しません。</strong>希望が少ない場合は販売しないことがあります。</p>
+      <p><a class="button button-line" href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%80%91%E4%BB%8B%E8%AD%B7%E4%BC%91%E6%A5%AD%20%E6%89%8B%E7%B6%9A%E3%81%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88">先行案内にメールで登録する</a></p>
+      <p class="small">メールアプリが開きます。送信すると、メールアドレスがこちらに届きます。メールアドレスは、このシートの案内にだけ使います。</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><a class="standalone" href="https://fairblue.github.io/tools/">ほかの無料ツールを見る</a></div>
+</footer>
+
+<script id="app">
+(function () {
+  'use strict';
+
+  /* ---------- 計算（画面には触れない） ---------- */
+  var LIMIT = 93, UNIT = 30, MONTHLY_MAX = 546600, MONTHLY_MIN = 96090;
+
+  function yen(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+
+  /* 全角とカンマを受け付ける。空欄は null、読めない時は NaN */
+  function parse(raw) {
+    var s = String(raw === null || raw === undefined ? '' : raw)
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/，/g, ',').trim();
+    if (s === '') return null;
+    if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(s)) return NaN;
+    return Number(s.replace(/,/g, ''));
+  }
+
+  function check(errors, key, raw, min, max, unit, fallback) {
+    var n = parse(raw);
+    if (n === null) {
+      if (fallback !== undefined) return fallback;
+      errors[key] = '入力してください。' + yen(min) + '〜' + yen(max) + unit + 'の数字です。';
+    } else if (isNaN(n)) {
+      errors[key] = '数字だけで入力してください。例：' + (unit === '円' ? '300000' : '30');
+    } else if (n < min || n > max) {
+      errors[key] = yen(min) + '〜' + yen(max) + unit + 'の間で入力してください。';
+    }
+    return n;
+  }
+
+  /* d は実効日額（整数）、n は日数、w は30日あたりの賃金。境界は整数どうしで比べる */
+  function periodPay(d, n, w) {
+    var base = Math.floor(d * n * 67 / 100);
+    if (10 * w <= 39 * d) return { base: base, pay: base, state: 'full' };
+    if (w >= 24 * d) return { base: base, pay: 0, state: 'none' };
+    return { base: base, pay: Math.floor(n * (24 * d - w) / UNIT), state: 'reduced' };
+  }
+
+  function calculate(input) {
+    var errors = {}, sumMode = input.mode === 'sum';
+    var amount = check(errors, 'amount', input.amount, sumMode ? 60000 : 10000, sumMode ? 60000000 : 10000000, '円');
+    var days = check(errors, 'days', input.days, 1, LIMIT, '日');
+    var used = check(errors, 'used', input.used, 0, LIMIT - 1, '日', 0);
+    var wage = check(errors, 'wage', input.wage, 0, 10000000, '円', 0);
+    if (Object.keys(errors).length) return { status: 'error', errors: errors };
+
+    var daily = Math.floor((sumMode ? amount : amount * 6) / 180);
+    var rawMonthly = daily * UNIT;
+    var monthly = Math.min(MONTHLY_MAX, Math.max(MONTHLY_MIN, rawMonthly));
+    var effective = monthly / UNIT;
+    var target = Math.min(days, LIMIT - used);
+    var periods = [], total = 0;
+    for (var from = 1; from <= target; from += UNIT) {
+      var n = Math.min(UNIT, target - from + 1);
+      var p = periodPay(effective, n, wage);
+      p.from = from;
+      p.to = from + n - 1;
+      p.days = n;
+      p.wage = Math.floor(wage * n / UNIT);
+      total += p.pay;
+      periods.push(p);
+    }
+    return {
+      status: 'ok', daily: daily, rawMonthly: rawMonthly, monthly: monthly, effective: effective,
+      limit: rawMonthly > MONTHLY_MAX ? 'max' : rawMonthly < MONTHLY_MIN ? 'min' : '',
+      days: days, used: used, wage: wage, target: target, rest: LIMIT - used - target,
+      periods: periods, total: total, per30: periodPay(effective, UNIT, wage).pay, state: periods[0].state
+    };
+  }
+
+  function notes(r) {
+    var out = [];
+    if (r.limit === 'max') out.push('賃金が上限を超えているため、上限の月546,600円で計算しました。');
+    if (r.limit === 'min') out.push('賃金が下限より低いため、下限の月96,090円で計算しました。');
+    if (r.target < r.days) out.push('93日のうち残りは' + r.target + '日なので、' + r.days + '日のうち' + r.target + '日分だけが対象です。');
+    if (r.state === 'reduced') out.push('休業中の賃金があるため、減額した額です。');
+    if (r.state === 'none') out.push('休業中の賃金が、計算に使う月額（' + yen(r.monthly) + '円）の80％以上になるため支給されません。');
+    if (r.periods.length > 3) out.push('1回の休業で給付の対象になるのは、1か月ごとに区切って最大3期間です。' + r.target + '日を続けて休む場合、実際の額はこの目安と違うことがあります。');
+    return out;
+  }
+
+  function steps(r) {
+    var out = ['賃金日額：' + yen(r.daily) + '円', '30日分：' + yen(r.rawMonthly) + '円'];
+    if (r.limit) out.push((r.limit === 'max' ? '上限' : '下限') + 'の' + yen(r.monthly) + '円に置き換え（1日' + yen(r.effective) + '円）');
+    out.push('減額前の額：' + yen(r.effective) + '円×日数×67％');
+    return out;
+  }
+
+  function range(p) { return p.from === p.to ? p.from + '日目' : p.from + '〜' + p.to + '日目'; }
+
+  function copyText(r) {
+    var lines = ['介護休業給付金の目安', '',
+      '今回もらえる額：' + yen(r.total) + '円',
+      '30日あたり：' + yen(r.per30) + '円',
+      '対象の日数：' + r.target + '日',
+      'このあと残る日数：' + r.rest + '日（93日まで、休めるのは3回まで）', '', '内訳'];
+    r.periods.forEach(function (p) { lines.push(range(p) + '：' + yen(p.pay) + '円'); });
+    lines.push('', '計算の条件',
+      '休業前の賃金日額：' + yen(r.daily) + '円',
+      '今回休む日数：' + r.days + '日',
+      'すでに受けた日数：' + r.used + '日',
+      '休業中の賃金（30日あたり）：' + yen(r.wage) + '円');
+    notes(r).forEach(function (t) { lines.push(t); });
+    lines.push('', '目安の額です。支給の可否と額はハローワークが決めます。',
+      'https://fairblue.github.io/tools/kaigo-kyugyou-kyufukin-checker/');
+    return lines.join('\n');
+  }
+
+  function quickTable() {
+    return [150000, 200000, 250000, 300000, 400000, MONTHLY_MAX].map(function (m) {
+      var r = calculate({ mode: 'avg', amount: String(m), days: '93', used: '0', wage: '0' });
+      return { monthly: m, per30: r.per30, total: r.total };
+    });
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { calculate: calculate, notes: notes, copyText: copyText, quickTable: quickTable, parse: parse };
+  }
+  if (typeof document === 'undefined') return;
+
+  /* ---------- 画面 ---------- */
+  var KEY = 'kaigo-kyugyou-kyufukin-checker-v1';
+  var FIELDS = ['amount', 'days', 'used', 'wage'];
+  var DEFAULTS = { mode: 'avg', amount: '300000', days: '93', used: '0', wage: '0' };
+  var CHECKS = ['check-1', 'check-2', 'check-3', 'check-4', 'check-5', 'check-6', 'check-7'];
+  var mode = 'avg', lastValid = DEFAULTS, liveTimer = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function make(tag, className, text) {
+    var e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function fill(id, children) {
+    var e = $(id);
+    e.textContent = '';
+    children.forEach(function (c) { e.appendChild(c); });
+  }
+  function read() {
+    return { mode: mode, amount: $('amount').value, days: $('days').value, used: $('used').value, wage: $('wage').value };
+  }
+
+  /* 保存できない環境でも計算は続ける */
+  function save() {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify({
+        input: lastValid, checks: CHECKS.map(function (id) { return $(id).checked; })
+      }));
+    } catch (e) { /* 保存しないだけ */ }
+  }
+  function load() {
+    try {
+      var data = JSON.parse(window.localStorage.getItem(KEY));
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.checks)) CHECKS.forEach(function (id, i) { $(id).checked = data.checks[i] === true; });
+      if (data.input && calculate(data.input).status === 'ok') {
+        lastValid = {
+          mode: data.input.mode === 'sum' ? 'sum' : 'avg',
+          amount: String(data.input.amount), days: String(data.input.days),
+          used: String(data.input.used || '0'), wage: String(data.input.wage || '0')
+        };
+        if (JSON.stringify(lastValid) !== JSON.stringify(DEFAULTS)) $('example').hidden = true;
+      }
+    } catch (e) { /* 壊れた保存内容は使わない */ }
+  }
+  function write(input) {
+    setMode(input.mode);
+    FIELDS.forEach(function (key) { $(key).value = input[key]; });
+  }
+  function setMode(next) {
+    mode = next;
+    $('mode-avg').checked = next === 'avg';
+    $('mode-sum').checked = next === 'sum';
+    $('amount-label').textContent = next === 'sum' ? '休業前6か月の賃金の合計' : '休業前6か月の月給の平均';
+  }
+  function setError(key, message) {
+    var box = $(key + '-error');
+    if (message) {
+      $(key).setAttribute('aria-invalid', 'true');
+      box.textContent = '！ ' + message;
+    } else {
+      $(key).removeAttribute('aria-invalid');
+      box.textContent = '';
+    }
+    box.hidden = !message;
+  }
+  function announce(text) {
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () { $('live').textContent = text; }, 600);
+  }
+
+  function drawTape(r) {
+    var parts = [];
+    function piece(kind, n) {
+      if (!n) return;
+      var e = make('span', 'piece piece-' + kind);
+      e.style.flexGrow = String(n);
+      parts.push(e);
+    }
+    piece('used', r.used);
+    r.periods.forEach(function (p) { piece('now', p.days); });
+    piece('rest', r.rest);
+    for (var d = 5; d < LIMIT; d += 5) {
+      var t = make('span', 'tick' + (d % 10 ? '' : ' tick-long') + (d <= r.used ? ' tick-used' : ''));
+      t.style.left = (d / LIMIT * 100) + '%';
+      parts.push(t);
+    }
+    fill('tape', parts);
+    $('tape').setAttribute('aria-label', '93日のうち、受けた分' + r.used + '日、今回' + r.target + '日、残り' + r.rest + '日');
+    fill('legend', [['used', '受けた分', r.used], ['now', '今回', r.target], ['rest', '残り', r.rest]].map(function (x) {
+      var li = make('li');
+      li.appendChild(make('span', 'swatch swatch-' + x[0]));
+      li.appendChild(make('span', '', x[1] + ' ' + x[2] + '日'));
+      return li;
+    }));
+  }
+
+  function row(head, sub, cells) {
+    var tr = make('tr'), th = make('th', '', head);
+    th.setAttribute('scope', 'row');
+    if (sub) th.appendChild(make('span', '', sub));
+    tr.appendChild(th);
+    cells.forEach(function (c) { tr.appendChild(make('td', '', c)); });
+    return tr;
+  }
+  function items(list) { return list.map(function (t) { return make('li', '', t); }); }
+
+  /* コピー用の欄を全文が収まる高さにする。scrollHeight は枠線を含まないので足す */
+  function fitCopy() {
+    var box = $('copy-text');
+    box.style.height = 'auto';
+    box.style.height = (box.scrollHeight + box.offsetHeight - box.clientHeight) + 'px';
+  }
+
+  /* strict の時だけ、新しいエラー文を出す（入力の途中では出さない） */
+  function update(strict) {
+    var input = read(), r = calculate(input), ok = r.status === 'ok';
+    FIELDS.forEach(function (key) {
+      var message = ok ? '' : r.errors[key] || '';
+      if (!message || strict || $(key).getAttribute('aria-invalid') === 'true') setError(key, message);
+    });
+    $('result-body').hidden = !ok;
+    $('result-empty').hidden = ok;
+    $('detail').hidden = !ok;
+    $('copy-status').textContent = '';
+    if (!ok) {
+      $('total').textContent = '';
+      $('copy-text').value = '';
+      clearTimeout(liveTimer);
+      $('live').textContent = '';
+      return;
+    }
+    $('total').textContent = yen(r.total);
+    fill('notes', items(notes(r)));
+    drawTape(r);
+    $('per30').textContent = yen(r.per30) + '円';
+    $('target').textContent = r.target + '日';
+    $('rest').textContent = r.rest + '日';
+    fill('steps', items(steps(r)));
+    fill('periods', r.periods.map(function (p) {
+      return row(range(p), p.days + '日分', [yen(p.base), yen(p.wage), yen(p.pay)]);
+    }));
+    $('periods-total').textContent = yen(r.total);
+    $('copy-text').value = copyText(r);
+    fitCopy();
+    lastValid = input;
+    announce('もらえる額の目安は' + yen(r.total) + '円、残りは' + r.rest + '日です。');
+  }
+  function edited(strict) {
+    $('example').hidden = true;
+    update(strict);
+    save();
+  }
+  function countChecks() {
+    $('check-count').textContent = String(CHECKS.filter(function (id) { return $(id).checked; }).length);
+  }
+
+  FIELDS.forEach(function (key) {
+    $(key).addEventListener('input', function () { edited(false); });
+    $(key).addEventListener('change', function () { edited(true); });
+  });
+  ['avg', 'sum'].forEach(function (next) {
+    $('mode-' + next).addEventListener('change', function () {
+      if (mode === next) return;
+      var n = parse($('amount').value);
+      setMode(next);
+      if (n) $('amount').value = String(next === 'sum' ? n * 6 : Math.floor(n / 6));
+      edited(true);
+    });
+  });
+  CHECKS.forEach(function (id) {
+    $(id).addEventListener('change', function () { countChecks(); save(); });
+  });
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); edited(true); });
+  $('clear').addEventListener('click', function () {
+    try { window.localStorage.removeItem(KEY); } catch (e) { /* 保存されていない */ }
+    CHECKS.forEach(function (id) { $(id).checked = false; });
+    lastValid = DEFAULTS;
+    write(DEFAULTS);
+    $('example').hidden = false;
+    countChecks();
+    update(true);
+  });
+  $('copy').addEventListener('click', function () {
+    var box = $('copy-text');
+    function done() { $('copy-status').textContent = '結果をコピーしました。'; }
+    function manual() {
+      box.focus();
+      box.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      if (ok) done();
+      else $('copy-status').textContent = 'コピーできませんでした。文を選択してあるので、長押しかCtrl+C（MacはCommand+C）でコピーしてください。';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(done, manual);
+    else manual();
+  });
+
+  fill('quick', quickTable().map(function (q) {
+    return row(q.monthly === MONTHLY_MAX ? '546,600円以上' : (q.monthly / 10000) + '万円', '', [yen(q.per30), yen(q.total)]);
+  }));
+  load();
+  write(lastValid);
+  countChecks();
+  $('tool').hidden = false;
+  update(true);
+  window.addEventListener('resize', fitCopy);
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
