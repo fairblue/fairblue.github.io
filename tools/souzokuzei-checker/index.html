@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>相続税はいくらかかる？ 基礎控除と家族の納付額の計算ツール</title>
+<meta name="description" content="遺産総額と相続人の構成を入れると、基礎控除額、課税遺産総額、相続税の総額、配偶者の税額軽減を使った家族全体の納付目安が分かります。計算過程と早見表、申告期限の目安つき。">
+<link rel="canonical" href="https://fairblue.github.io/tools/souzokuzei-checker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="相続税はいくらかかる？">
+<meta property="og:description" content="遺産総額と相続人の構成から、基礎控除を超えた分にかかる相続税と、家族全体の納付目安が分かります。">
+<meta property="og:url" content="https://fairblue.github.io/tools/souzokuzei-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/souzokuzei-checker/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  /* 固定6トークン：変更しない */
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  /* Notionプロファイル */
+  --p-canvas: #ffffff;
+  --p-surface: #f6f5f4;
+  --p-navy: #0a1530;
+  --p-ink: #1a1a1a;
+  --p-slate: #5d5b54;
+  --p-steel: #787671;
+  --p-hairline: #e5e3df;
+  --p-hairline-soft: #ede9e4;
+  --p-hairline-strong: #c8c4be;
+  --p-tag: #f0eeec;
+  --p-selected: #000000;
+  --p-action: #5645d4;
+  --p-action-pressed: #4534b3;
+  --p-disabled-ink: #bbb8b1;
+  --p-on-dark-muted: #c8c4be;
+  --p-on-dark-line: #5d5b54;
+
+  --r-tag: 6px;
+  --r-control: 8px;
+  --r-pill: 9999px;
+  --s-section: 64px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, dl, dd, ul, fieldset, legend { margin: 0; }
+fieldset { padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+.ph { display: inline-block; } /* 見出しを文節の途中で折り返さない */
+h1 { font-size: 36px; line-height: 1.2; letter-spacing: -0.5px; }
+h2 { font-size: 28px; line-height: 1.25; }
+h3 { font-size: 18px; line-height: 1.4; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.tile { padding: var(--s-section) 20px; }
+.tile-canvas { background: var(--p-canvas); }
+.tile-surface { background: var(--p-surface); }
+.tile-navy { background: var(--p-navy); color: var(--p-canvas); }
+.inner { max-width: 960px; margin: 0 auto; }
+.measure { max-width: 40em; }
+.lead { margin-top: 12px; }
+.small { font-size: 14px; line-height: 1.5; }
+.caption-text { font-size: 13px; line-height: 1.4; }
+.muted { color: var(--p-slate); }
+
+/* 入力 */
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px 48px; margin-top: 32px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field + .field { margin-top: 32px; }
+.field-label, .heirs legend { font-weight: 600; }
+.control { display: flex; align-items: center; gap: 8px; }
+.text-input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 1px solid var(--p-steel);
+  border-radius: var(--r-control);
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.text-input[aria-invalid="true"] { border: 2px solid var(--p-ink); padding: 11px 15px; }
+.text-input:disabled { background: var(--p-surface); border-color: var(--p-hairline-strong); color: var(--p-steel); }
+.money { flex: 1 1 auto; max-width: 240px; text-align: right; }
+.date { max-width: 240px; }
+.unit { flex: none; }
+.error { font-weight: 600; }
+.error:empty { display: none; }
+
+.heirs { display: flex; flex-direction: column; gap: 16px; }
+.heirs-lead { margin-top: 8px; }
+.heir { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding-top: 16px; border-top: 1px solid var(--p-hairline); }
+.heir .note { grid-column: 1 / -1; }
+.heir .error { grid-column: 1 / -1; }
+.heir-name { font-weight: 600; }
+.tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: var(--r-tag);
+  background: var(--p-tag);
+  color: var(--p-slate);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: 1px;
+}
+.heir.is-blocked .heir-name { color: var(--p-slate); }
+
+/* 配偶者の有無（黒反転のピル） */
+.choice { display: flex; gap: 8px; }
+.choice label { position: relative; display: block; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--p-steel);
+  border-radius: var(--r-pill);
+  color: var(--p-ink);
+  line-height: 1.3;
+}
+.choice input:active + span { background: var(--p-hairline); }
+.choice input:checked + span { background: var(--p-selected); border-color: var(--p-selected); color: var(--p-canvas); }
+.choice input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* 人数の増減 */
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper .text-input { width: 64px; text-align: center; }
+.step {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--p-steel);
+  border-radius: var(--r-control);
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.step:active { background: var(--p-hairline); }
+.step:disabled { border-color: var(--p-hairline); background: var(--p-canvas); color: var(--p-disabled-ink); cursor: not-allowed; }
+
+/* ボタン */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--p-hairline-strong);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--p-ink);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:active { background: var(--p-hairline); }
+.btn-main { border-color: var(--p-action); background: var(--p-action); color: var(--p-canvas); }
+.btn-main:active { border-color: var(--p-action-pressed); background: var(--p-action-pressed); }
+.btn:disabled { border-color: var(--p-hairline); background: var(--p-hairline); color: var(--p-disabled-ink); cursor: not-allowed; }
+.below-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
+
+/* 結果（濃紺の反転面） */
+.result { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.result h2 { font-size: 18px; line-height: 1.4; }
+.big {
+  margin-top: 8px;
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.big.is-long { font-size: 36px; letter-spacing: -0.5px; }
+.big .yen { font-size: 0.5em; margin-left: 0.1em; }
+.on-dark-muted { color: var(--p-on-dark-muted); }
+.result .basis { margin-top: 12px; }
+.facts { margin-top: 32px; }
+.facts > div, .per-heir > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--p-on-dark-line);
+}
+.facts > div:first-child, .per-heir > div:first-child { border-top: 1px solid var(--p-on-dark-line); }
+.facts dt, .per-heir dt { color: var(--p-on-dark-muted); }
+.facts dd, .per-heir dd { text-align: right; font-variant-numeric: tabular-nums; }
+.facts .wide, .per-heir .note { grid-column: 1 / -1; text-align: left; }
+.per-heir .note { color: var(--p-on-dark-muted); font-size: 14px; line-height: 1.5; }
+.facts strong { font-weight: 600; }
+.per-heir-title { margin-bottom: 12px; }
+.per-heir-foot { margin-top: 16px; }
+
+/* 図：家族の板で積んだ基礎控除の線と、遺産総額の柱 */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.key { flex: none; width: 16px; height: 16px; }
+.key-slab { border: 1px solid var(--p-steel); background: var(--p-canvas); }
+.key-free { border: 1px solid var(--p-steel); background: var(--p-hairline); }
+.key-taxed { background: var(--p-ink); }
+.key-line { height: 0; border-top: 2px solid var(--p-ink); }
+.chart { --gutter: 104px; margin-top: 64px; }
+.plot { position: relative; height: 320px; margin-right: var(--gutter); border-bottom: 1px solid var(--p-ink); }
+.stack { position: absolute; left: 0; bottom: 0; width: 36%; height: 100%; display: flex; flex-direction: column-reverse; }
+.slab {
+  position: relative;
+  flex: none;
+  height: 0;
+  display: flex;
+  border: 1px solid var(--p-steel);
+  border-bottom-width: 0;
+  background: var(--p-canvas);
+  transition: height 0.3s ease-out;
+}
+.slab.is-empty { border-width: 0; }
+.cells { flex: 1 1 auto; display: flex; flex-direction: column; }
+.cell { flex: 1 1 0; min-height: 0; }
+.cell + .cell { border-top: 1px solid var(--p-hairline-strong); }
+.slab-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.slab-name { font-weight: 600; }
+.slab-label.is-short .slab-amount { display: none; }
+.slab-label.is-tiny { display: none; }
+.estate { position: absolute; left: 46%; right: 0; bottom: 0; height: 0; display: flex; flex-direction: column; transition: height 0.3s ease-out; }
+.estate-label { position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 6px; text-align: center; font-size: 13px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.estate-label span { display: inline-block; }
+.taxed { flex: none; height: 0; display: flex; gap: 2px; transition: height 0.3s ease-out; }
+.strip {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--p-ink);
+  color: var(--p-canvas);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.free { flex: 1 1 auto; min-height: 0; border: 1px solid var(--p-steel); background: var(--p-hairline); }
+.free.is-empty { border-width: 0; }
+.limit { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-top: 2px solid var(--p-ink); transition: bottom 0.3s ease-out; }
+.limit-label {
+  position: absolute;
+  left: 100%;
+  top: -1px;
+  width: var(--gutter);
+  padding-left: 8px;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.limit-label span { display: block; }
+.axis { display: grid; grid-template-columns: 36% 10% 54%; margin-right: var(--gutter); padding-top: 8px; font-size: 13px; line-height: 1.4; }
+.axis span:first-child { grid-column: 1; text-align: center; }
+.axis span:last-child { grid-column: 3; text-align: center; }
+.chart-caption { margin-top: 24px; }
+
+/* 計算の過程（申告書の「相続税の総額の計算書」と同じ順） */
+.ledger { margin-top: 24px; }
+.ledger > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--p-hairline);
+}
+.ledger > div:first-child { border-top: 1px solid var(--p-hairline); }
+.ledger dt { font-weight: 600; }
+.ledger dd { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ledger .formula { grid-column: 1 / -1; text-align: left; white-space: normal; color: var(--p-slate); font-size: 14px; line-height: 1.5; }
+.no { display: inline-block; min-width: 1.6em; font-variant-numeric: tabular-nums; }
+.process h3 { margin-top: 40px; }
+.process .lead-small { margin-top: 8px; }
+
+/* 表 */
+.table-wrap { margin-top: 16px; overflow-x: auto; border: 1px solid var(--p-hairline); border-radius: var(--r-control); background: var(--p-canvas); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 16px; border-bottom: 1px solid var(--p-hairline-soft); text-align: right; font-weight: 400; white-space: nowrap; vertical-align: top; }
+thead th { background: var(--p-surface); font-weight: 600; }
+thead tr + tr th { border-top: 1px solid var(--p-hairline-soft); }
+tbody tr:last-child > * { border-bottom: 0; }
+th:first-child { text-align: left; }
+.quick th[colspan] { text-align: center; }
+.quick tbody th { font-weight: 600; }
+
+/* コピー・含めていないこと・案内 */
+.copy-box { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 24px; }
+.copy-box label { font-weight: 600; }
+.copy-box textarea {
+  width: 100%;
+  min-height: 240px;
+  padding: 12px 16px;
+  border: 1px solid var(--p-steel);
+  border-radius: var(--r-control);
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  resize: none;
+  overflow: hidden;
+}
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.outside { margin-top: 64px; }
+.outside ul { margin-top: 16px; padding-left: 1.3em; }
+.outside li + li { margin-top: 8px; }
+.outside p { margin-top: 16px; }
+.outside .btn { margin-top: 16px; }
+.offer p { margin-top: 12px; }
+.offer .btn { margin-top: 24px; }
+footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--p-hairline-strong); }
+footer ul { margin-top: 8px; padding: 0; list-style: none; }
+footer a { display: inline-block; min-height: 44px; padding: 11px 0; }
+footer .muted { margin-top: 8px; }
+
+@media (max-width: 820px) {
+  th, td { padding: 12px; }
+}
+@media (max-width: 733px) {
+  :root { --s-section: 48px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: 0; }
+  h2 { font-size: 22px; line-height: 1.3; }
+  .fields, .result { grid-template-columns: minmax(0, 1fr); }
+  .result { gap: 32px; }
+  .big { font-size: 48px; line-height: 1.15; letter-spacing: -0.5px; }
+  .big.is-long { font-size: 36px; }
+  .chart { --gutter: 72px; margin-top: 56px; }
+  .plot { height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  button:active { transform: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<section class="tile tile-canvas" aria-labelledby="page-title">
+  <div class="inner">
+    <h1 id="page-title"><span class="ph">相続税は</span><span class="ph">いくらかかる？</span></h1>
+    <p class="lead measure">遺産総額と相続人の構成を入れてください。基礎控除を超えた分にだけ相続税がかかります。その額と、家族全体で納める目安が分かります。</p>
+    <div class="fields">
+      <div>
+        <div class="field">
+          <label class="field-label" for="estate">遺産総額（正味）</label>
+          <div class="control">
+            <input class="text-input money" id="estate" type="text" inputmode="decimal" autocomplete="off" value="5000" aria-describedby="estate-hint estate-error">
+            <span class="unit">万円</span>
+          </div>
+          <p class="error small" id="estate-error" role="alert"></p>
+          <p class="small muted" id="estate-hint">預貯金、土地や建物、株などの合計から、借入金などの債務と葬式費用を引いた額です。</p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="death-date">亡くなった日（入れなくても計算できます）</label>
+          <input class="text-input date" id="death-date" type="date" autocomplete="off" aria-describedby="date-hint date-error">
+          <p class="error small" id="date-error" role="alert"></p>
+          <p class="small muted" id="date-hint">申告と納付の期限の目安を出します。亡くなったことを後から知った場合は、知った日を入れてください。</p>
+        </div>
+      </div>
+      <fieldset class="heirs" aria-describedby="heirs-lead heirs-error">
+        <legend>相続人</legend>
+        <p class="small muted heirs-lead" id="heirs-lead">配偶者はいつも相続人です。子、父母、兄弟姉妹は、この順で先にいる人だけが相続人になります。</p>
+        <div class="heir">
+          <span class="heir-name" id="spouse-label">配偶者</span>
+          <div class="choice" role="radiogroup" aria-labelledby="spouse-label">
+            <label><input type="radio" name="spouse" id="spouse-yes" value="yes" checked><span>いる</span></label>
+            <label><input type="radio" name="spouse" id="spouse-no" value="no"><span>いない</span></label>
+          </div>
+        </div>
+        <div class="heir" id="children-row">
+          <label class="heir-name" for="children"><span class="tag">第1順位</span>子</label>
+          <div class="stepper">
+            <button class="step" type="button" id="children-dec" aria-label="子を1人減らす">−</button>
+            <input class="text-input" id="children" type="text" inputmode="numeric" autocomplete="off" value="2" aria-describedby="children-note children-error">
+            <button class="step" type="button" id="children-inc" aria-label="子を1人増やす">＋</button>
+            <span class="unit">人</span>
+          </div>
+          <p class="error small" id="children-error" role="alert"></p>
+          <p class="small muted note" id="children-note">亡くなった子の代わりに相続する孫も数えます。</p>
+        </div>
+        <div class="heir" id="parents-row">
+          <label class="heir-name" for="parents"><span class="tag">第2順位</span>父母</label>
+          <div class="stepper">
+            <button class="step" type="button" id="parents-dec" aria-label="父母を1人減らす">−</button>
+            <input class="text-input" id="parents" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="parents-note parents-error">
+            <button class="step" type="button" id="parents-inc" aria-label="父母を1人増やす">＋</button>
+            <span class="unit">人</span>
+          </div>
+          <p class="error small" id="parents-error" role="alert"></p>
+          <p class="small muted note" id="parents-note">子がいない場合だけ相続人になります。</p>
+        </div>
+        <div class="heir" id="siblings-row">
+          <label class="heir-name" for="siblings"><span class="tag">第3順位</span>兄弟姉妹</label>
+          <div class="stepper">
+            <button class="step" type="button" id="siblings-dec" aria-label="兄弟姉妹を1人減らす">−</button>
+            <input class="text-input" id="siblings" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="siblings-note siblings-error">
+            <button class="step" type="button" id="siblings-inc" aria-label="兄弟姉妹を1人増やす">＋</button>
+            <span class="unit">人</span>
+          </div>
+          <p class="error small" id="siblings-error" role="alert"></p>
+          <p class="small muted note" id="siblings-note">子も父母もいない場合だけ相続人になります。</p>
+        </div>
+        <p class="error small" id="heirs-error" role="alert"></p>
+      </fieldset>
+    </div>
+    <div class="below-fields">
+      <button class="btn" type="button" id="reset">最初の例に戻す</button>
+      <p class="small muted">入力はこのブラウザにだけ保存され、外部には送信されません。</p>
+    </div>
+  </div>
+</section>
+
+<section class="tile tile-navy" aria-labelledby="result-title">
+  <div class="inner result">
+    <div>
+      <h2 id="result-title">家族全体で納める相続税の目安</h2>
+      <p class="big" id="family" role="status"><span id="family-number">100,000</span><span class="yen" id="family-yen">円</span></p>
+      <p class="basis on-dark-muted small">法定相続分どおりに分け、配偶者の税額軽減を使った場合の合計です。兄弟姉妹の税額には2割加算を含めています。</p>
+      <dl class="facts">
+        <div><dt>相続税の総額（軽減前）</dt><dd id="total">200,000円</dd></div>
+        <div><dt>実効税率（総額 ÷ 遺産総額）</dt><dd id="rate">0.4%</dd></div>
+        <div><dt>申告</dt><dd class="wide"><strong id="filing-head">申告と納付が必要な目安です</strong><br><span id="filing-body" class="small on-dark-muted">基礎控除額を超えています。</span></dd></div>
+        <div><dt>申告と納付の期限</dt><dd class="wide"><span id="deadline">相続の開始を知った日（通常は亡くなった日）の翌日から10か月以内です。</span><br><span class="small on-dark-muted">期限の日が土日・祝日・年末年始なら次の平日です。日付を出す時、祝日は計算に入れていません。</span></dd></div>
+      </dl>
+    </div>
+    <div>
+      <h3 class="per-heir-title">1人ずつの目安</h3>
+      <dl class="per-heir" id="per-heir"></dl>
+      <p class="small on-dark-muted per-heir-foot">概算です。実際の税額は、遺産の分け方や特例で変わります。申告の要否と税額は、税務署か税理士に確認してください。</p>
+    </div>
+  </div>
+</section>
+
+<section class="tile tile-surface" aria-labelledby="chart-title">
+  <div class="inner">
+    <h2 id="chart-title"><span class="ph">どこから</span><span class="ph">相続税がかかる？</span></h2>
+    <p class="lead measure">基礎控除は、3,000万円の土台に、相続人1人につき600万円の板を積んだ高さです。遺産総額の柱のうち、その線より上の黒い部分だけに相続税がかかります。</p>
+    <ul class="legend small" aria-hidden="true">
+      <li><span class="key key-slab"></span>基礎控除（土台と相続人の板）</li>
+      <li><span class="key key-line"></span>基礎控除の線</li>
+      <li><span class="key key-free"></span>線より下（かからない）</li>
+      <li><span class="key key-taxed"></span>課税遺産総額（幅は法定相続分）</li>
+    </ul>
+    <div class="chart" aria-hidden="true">
+      <div class="plot" id="plot">
+        <div class="stack" id="stack"></div>
+        <div class="estate" id="estate-col">
+          <p class="estate-label"><span>遺産総額</span> <span id="estate-amount">5,000万円</span></p>
+          <div class="taxed" id="taxed"></div>
+          <div class="free" id="free"></div>
+        </div>
+        <div class="limit" id="limit"><p class="limit-label"><span>基礎控除</span><span id="limit-amount">4,800万円</span></p></div>
+      </div>
+      <p class="axis"><span>基礎控除の積み上げ</span><span>遺産総額の柱</span></p>
+    </div>
+    <p class="chart-caption measure" id="chart-caption">遺産総額5,000万円のうち、基礎控除4,800万円を超えた200万円に相続税がかかります。</p>
+  </div>
+</section>
+
+<section class="tile tile-canvas process" aria-labelledby="process-title">
+  <div class="inner">
+    <h2 id="process-title">計算の過程</h2>
+    <p class="lead measure">相続税の申告書にある「相続税の総額の計算書」と同じ順で計算しています。</p>
+    <dl class="ledger">
+      <div><dt><span class="no">①</span>遺産総額</dt><dd id="v-estate"></dd></div>
+      <div><dt><span class="no">②</span>基礎控除額</dt><dd id="v-deduction"></dd><dd class="formula" id="f-deduction"></dd></div>
+      <div><dt><span class="no">③</span>課税遺産総額（① − ②）</dt><dd id="v-taxable"></dd></div>
+    </dl>
+    <h3><span class="ph">③を法定相続分で</span><span class="ph">分けて、税率を当てる</span></h3>
+    <p class="small muted lead-small">実際の分け方に関係なく、法定相続分で分けたものとして計算します。取得金額は千円未満を切り捨てます。</p>
+    <div class="table-wrap">
+      <table aria-labelledby="process-title">
+        <thead><tr><th scope="col">相続人</th><th scope="col">法定相続分</th><th scope="col">取得金額</th><th scope="col">速算表</th><th scope="col">税額</th></tr></thead>
+        <tbody id="base-body"></tbody>
+      </table>
+    </div>
+    <dl class="ledger">
+      <div><dt><span class="no">④</span>相続税の総額</dt><dd id="v-total"></dd><dd class="formula" id="f-total"></dd></div>
+    </dl>
+    <h3><span class="ph">④を法定相続分どおりに</span><span class="ph">分けて、納める額を出す</span></h3>
+    <p class="small muted lead-small">配偶者は、取得した額が1億6,000万円か法定相続分相当額の多い方までなら、税額がかかりません。各人の納付目安は百円未満を切り捨てます。</p>
+    <div class="table-wrap">
+      <table aria-labelledby="process-title">
+        <thead><tr><th scope="col">相続人</th><th scope="col">④の按分</th><th scope="col">2割加算</th><th scope="col">配偶者の税額軽減</th><th scope="col">納付目安</th></tr></thead>
+        <tbody id="pay-body"></tbody>
+      </table>
+    </div>
+    <dl class="ledger">
+      <div><dt><span class="no">⑤</span>家族全体の納付目安</dt><dd id="v-family"></dd></div>
+      <div><dt>実効税率（④ ÷ ①）</dt><dd id="v-rate"></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="tile tile-surface" aria-labelledby="quick-title">
+  <div class="inner">
+    <h2 id="quick-title">相続税の早見表</h2>
+    <p class="lead measure">法定相続分どおりに分け、配偶者の税額軽減を使った場合の、家族全体の納付目安です。</p>
+    <div class="table-wrap">
+      <table class="quick" id="quick" aria-labelledby="quick-title">
+        <thead>
+          <tr><th scope="col" rowspan="2">遺産総額</th><th scope="colgroup" colspan="3">配偶者と子</th><th scope="colgroup" colspan="3">子だけ</th></tr>
+          <tr><th scope="col">子1人</th><th scope="col">子2人</th><th scope="col">子3人</th><th scope="col">子1人</th><th scope="col">子2人</th><th scope="col">子3人</th></tr>
+        </thead>
+        <tbody>
+          <tr data-estate="4000"><th scope="row">4,000万円</th><td>0円</td><td>0円</td><td>0円</td><td>40万円</td><td>0円</td><td>0円</td></tr>
+          <tr data-estate="5000"><th scope="row">5,000万円</th><td>40万円</td><td>10万円</td><td>0円</td><td>160万円</td><td>80万円</td><td>19.98万円</td></tr>
+          <tr data-estate="6000"><th scope="row">6,000万円</th><td>90万円</td><td>60万円</td><td>30万円</td><td>310万円</td><td>180万円</td><td>120万円</td></tr>
+          <tr data-estate="7000"><th scope="row">7,000万円</th><td>160万円</td><td>112.5万円</td><td>79.98万円</td><td>480万円</td><td>320万円</td><td>219.99万円</td></tr>
+          <tr data-estate="8000"><th scope="row">8,000万円</th><td>235万円</td><td>175万円</td><td>137.49万円</td><td>680万円</td><td>470万円</td><td>329.97万円</td></tr>
+          <tr data-estate="9000"><th scope="row">9,000万円</th><td>310万円</td><td>240万円</td><td>199.98万円</td><td>920万円</td><td>620万円</td><td>480万円</td></tr>
+          <tr data-estate="10000"><th scope="row">1億円</th><td>385万円</td><td>315万円</td><td>262.47万円</td><td>1,220万円</td><td>770万円</td><td>629.97万円</td></tr>
+          <tr data-estate="15000"><th scope="row">1億5,000万円</th><td>920万円</td><td>747.5万円</td><td>664.98万円</td><td>2,860万円</td><td>1,840万円</td><td>1,440万円</td></tr>
+          <tr data-estate="20000"><th scope="row">2億円</th><td>1,670万円</td><td>1,350万円</td><td>1,217.49万円</td><td>4,860万円</td><td>3,340万円</td><td>2,459.94万円</td></tr>
+          <tr data-estate="30000"><th scope="row">3億円</th><td>3,460万円</td><td>2,860万円</td><td>2,539.98万円</td><td>9,180万円</td><td>6,920万円</td><td>5,460万円</td></tr>
+          <tr data-estate="50000"><th scope="row">5億円</th><td>7,605万円</td><td>6,555万円</td><td>5,962.47万円</td><td>19,000万円</td><td>15,210万円</td><td>12,979.92万円</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted lead measure">取得金額の千円未満と、各人の税額の百円未満を切り捨てています。そのため、端数を丸めた他の早見表と、数千円ずれる欄があります。</p>
+  </div>
+</section>
+
+<section class="tile tile-canvas" aria-labelledby="copy-title">
+  <div class="inner">
+    <h2 id="copy-title"><span class="ph">計算結果を</span><span class="ph">コピーする</span></h2>
+    <div class="copy-box">
+      <label for="summary">コピーされる内容</label>
+      <textarea id="summary" readonly></textarea>
+      <div class="copy-row">
+        <button class="btn btn-main" type="button" id="copy">結果をコピー</button>
+        <p class="small" id="copy-status" role="status"></p>
+      </div>
+    </div>
+    <div class="outside measure">
+      <h2><span class="ph">この概算に</span><span class="ph">含めていないこと</span></h2>
+      <ul>
+        <li>小規模宅地等の特例（自宅や事業の土地の評価を下げる特例）</li>
+        <li>生命保険金・死亡退職金の非課税枠</li>
+        <li>亡くなる前の一定期間に受けた贈与の加算（生前贈与加算）と、相続時精算課税</li>
+        <li>土地・建物・株などの財産評価。入力した額をそのまま使います</li>
+        <li>未成年者控除、障害者控除などの税額控除</li>
+        <li>法定相続分と違う分け方をした場合の、各人の税額と配偶者の税額軽減</li>
+        <li>養子を数える人数の上限、相続放棄、父母の一方だけが同じ兄弟姉妹、祖父母や甥・姪が相続人になる場合</li>
+      </ul>
+      <p>兄弟姉妹の2割加算は、納付目安に含めています。</p>
+      <p>計算結果は税務上の助言ではありません。当てはまるものがある時や、遺産の分け方を決める時は、税務署か税理士に確認してください。</p>
+      <p>生前に贈与で渡す場合の税額は、贈与税のチェッカーで計算できます。</p>
+      <a class="btn" href="../zoyozei-checker/">贈与税はいくらかかる？を開く</a>
+    </div>
+  </div>
+</section>
+
+<section class="tile tile-surface" aria-labelledby="offer-title">
+  <div class="inner">
+    <div class="offer measure">
+      <h2 id="offer-title"><span class="ph">相続税</span> <span class="ph">申告前</span><span class="ph">チェックシート</span></h2>
+      <p>買い切り500円（準備中）</p>
+      <p>申告の前に、集める書類と確かめる特例を順に確認できるシートです。提供を準備中です。登録しても料金は発生しません。</p>
+      <p class="small muted">ボタンを押すとメールアプリが開きます。入力した金額はメールに入りません。</p>
+      <a class="btn" href="mailto:velvet-orbit-317@muse.ai?subject=%E7%9B%B8%E7%B6%9A%E7%A8%8E%20%E7%94%B3%E5%91%8A%E5%89%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88%20%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E7%99%BB%E9%8C%B2">メールで先行案内に登録</a>
+    </div>
+    <footer class="small">
+      <p>計算方法の出典（国税庁）</p>
+      <ul>
+        <li><a href="https://www.nta.go.jp/publication/pamph/koho/kurashi/html/05_5.htm" rel="noopener noreferrer">財産を相続したとき</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4132.htm" rel="noopener noreferrer">No.4132 相続人の範囲と法定相続分</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4152.htm" rel="noopener noreferrer">No.4152 相続税の計算</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4155.htm" rel="noopener noreferrer">No.4155 相続税の税率</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4157.htm" rel="noopener noreferrer">No.4157 相続税額の2割加算</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4158.htm" rel="noopener noreferrer">No.4158 配偶者の税額の軽減</a></li>
+        <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4205.htm" rel="noopener noreferrer">No.4205 相続税の申告と納税</a></li>
+      </ul>
+      <p class="muted">2026年12月30日確認。</p>
+    </footer>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+/* CALC START */
+const MAN = 10000;
+const BASE_DEDUCTION = 3000 * MAN;
+const PER_HEIR = 600 * MAN;
+const SPOUSE_FLOOR = 16000 * MAN;
+const MAX_MAN = 1000000;
+const LIMITS = { children: 20, parents: 2, siblings: 20 };
+/* [法定相続分に応ずる取得金額の上限（万円）, 税率（%）, 控除額（万円）] 国税庁 No.4155 */
+const RATE_TABLE = [[1000, 10, 0], [3000, 15, 50], [5000, 20, 200], [10000, 30, 700], [20000, 40, 1700], [30000, 45, 2700], [60000, 50, 4200], [Infinity, 55, 7200]];
+/* 先の順位の人がいると、後の順位の人は相続人にならない。spouse は、配偶者もいる時の配偶者の法定相続分 */
+const RANKS = [
+  { key: 'children', name: '子', spouse: [1, 2] },
+  { key: 'parents', name: '父母', spouse: [2, 3] },
+  { key: 'siblings', name: '兄弟姉妹', spouse: [3, 4] }
+];
+
+function floorTo(n, unit) { return Math.floor(n / unit) * unit; }
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function fraction(num, den) { const g = gcd(num, den); return (num / g) + '/' + (den / g); }
+
+/* 相続人のまとまり（配偶者／相続人になる順位の血族）と、1人あたりの法定相続分 num/den */
+function heirsOf(spouse, counts) {
+  const rank = RANKS.find(function (r) { return counts[r.key] > 0; }) || null;
+  const n = rank ? counts[rank.key] : 0;
+  const groups = [];
+  if (spouse) {
+    groups.push({ key: 'spouse', name: '配偶者', count: 1, num: rank ? rank.spouse[0] : 1, den: rank ? rank.spouse[1] : 1, surcharge: false });
+  }
+  if (rank) {
+    groups.push({
+      key: rank.key, name: rank.name, count: n,
+      num: spouse ? rank.spouse[1] - rank.spouse[0] : 1,
+      den: spouse ? rank.spouse[1] * n : n,
+      surcharge: rank.key === 'siblings' /* 配偶者と1親等の血族（子・父母）以外は2割加算 */
+    });
+  }
+  return { rank: rank ? rank.key : null, groups: groups, count: (spouse ? 1 : 0) + n };
+}
+
+function rateRow(amount) { return RATE_TABLE.find(function (r) { return amount <= r[0] * MAN; }); }
+
+/* estate：正味の遺産総額（円）。法定相続分どおりに分け、配偶者の税額軽減を使った場合を計算する */
+function calcInheritance(estate, spouse, counts) {
+  const h = heirsOf(spouse, counts);
+  if (h.count === 0) return null;
+  const deduction = BASE_DEDUCTION + PER_HEIR * h.count;
+  const taxable = Math.max(0, estate - deduction);
+  const groups = h.groups.map(function (g) {
+    const amount = floorTo(Math.floor(taxable * g.num / g.den), 1000); /* 千円未満切り捨て */
+    const row = rateRow(amount);
+    return Object.assign({}, g, { amount: amount, rate: row[1], rateDeduction: row[2] * MAN, baseTax: amount * row[1] / 100 - row[2] * MAN });
+  });
+  const total = floorTo(groups.reduce(function (s, g) { return s + g.baseTax * g.count; }, 0), 100); /* 百円未満切り捨て */
+  groups.forEach(function (g) {
+    g.share = Math.floor(total * g.num / g.den);
+    g.surchargeAmount = g.surcharge ? Math.floor(g.share / 5) : 0;
+    g.relief = 0;
+    if (g.key === 'spouse' && estate > 0) {
+      /* 取得額（ここでは法定相続分どおり）と、1億6,000万円・法定相続分相当額の多い方の、少ない方に対応する税額まで軽減 */
+      const acquired = estate * g.num / g.den;
+      const cap = Math.max(SPOUSE_FLOOR, estate * g.num / g.den);
+      g.relief = Math.min(g.share, Math.floor(total * Math.min(acquired, cap) / estate + 1e-6));
+    }
+    g.pay = floorTo(g.share + g.surchargeAmount - g.relief, 100); /* 百円未満切り捨て */
+  });
+  const family = groups.reduce(function (s, g) { return s + g.pay * g.count; }, 0);
+  return {
+    estate: estate, deduction: deduction, heirCount: h.count, rank: h.rank, taxable: taxable,
+    groups: groups, total: total, family: family,
+    rate: estate > 0 ? total / estate * 100 : 0,
+    needsFiling: taxable > 0
+  };
+}
+
+/* 万円の入力を円に直す。空欄は0円 */
+function parseMan(text) {
+  const s = String(text).normalize('NFKC').replace(/[,\s、]/g, '').replace(/(万円|万)$/, '');
+  if (s === '') return { ok: true, yen: 0 };
+  if (!/^\d+(\.\d{1,4})?$/.test(s)) return { ok: false, message: '！ 0以上の数字で入力してください。5,000万円なら「5000」です。' };
+  if (Number(s) > MAX_MAN) return { ok: false, message: '！ 100億円（1000000）以下で入力してください。単位は万円です。' };
+  return { ok: true, yen: Math.round(Number(s) * MAN) };
+}
+/* 人数の入力。空欄は0人 */
+function parseCount(text, max) {
+  const s = String(text).normalize('NFKC').replace(/\s/g, '').replace(/人$/, '');
+  if (s === '') return { ok: true, n: 0 };
+  if (!/^\d+$/.test(s) || Number(s) > max) return { ok: false, message: '！ 0から' + max + 'までの整数で入力してください。' };
+  return { ok: true, n: Number(s) };
+}
+
+const DAY = 86400000;
+function isClosedDay(t) {
+  const d = new Date(t);
+  const w = d.getUTCDay();
+  const m = d.getUTCMonth() + 1;
+  const day = d.getUTCDate();
+  return w === 0 || w === 6 || (m === 12 && day >= 29) || (m === 1 && day <= 3);
+}
+/* 相続の開始を知った日（YYYY-MM-DD）の10か月後の同じ日。その日がない月は月末。
+   土日と12月29日〜1月3日は次の日へ送る。祝日は見ない */
+function deadlineOf(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const check = new Date(Date.UTC(y, mo - 1, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
+  const ty = y + Math.floor((mo - 1 + 10) / 12);
+  const tm = (mo - 1 + 10) % 12;
+  const last = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+  const due = Date.UTC(ty, tm, Math.min(d, last));
+  let shifted = due;
+  while (isClosedDay(shifted)) shifted += DAY;
+  return { due: due, shifted: shifted };
+}
+/* CALC END */
+
+/* UI START */
+(function () {
+  const KEY = 'souzokuzei-checker-v1';
+  const DEFAULTS = { estate: '5000', spouse: 'yes', children: '2', parents: '0', siblings: '0', date: '' };
+  const COUNT_KEYS = ['children', 'parents', 'siblings'];
+  const NOTES = {
+    children: '亡くなった子の代わりに相続する孫も数えます。',
+    parents: '子がいない場合だけ相続人になります。',
+    siblings: '子も父母もいない場合だけ相続人になります。'
+  };
+  const BLOCKED = {
+    children: '子がいるので、この欄の人は相続人になりません。計算には使いません。',
+    parents: '父母がいるので、兄弟姉妹は相続人になりません。計算には使いません。'
+  };
+  const SLAB_KEYS = ['base', 'spouse', 'children', 'parents', 'siblings'];
+  const $ = function (id) { return document.getElementById(id); };
+  const inputs = { estate: $('estate'), children: $('children'), parents: $('parents'), siblings: $('siblings'), date: $('death-date') };
+  const slabs = {};
+
+  const yen = function (n) { return Math.floor(n).toLocaleString('ja-JP') + '円'; };
+  const num4 = function (n) { return n.toLocaleString('ja-JP', { maximumFractionDigits: 4 }); };
+  function jpMan(n) {
+    const man = n / MAN;
+    if (man >= 10000) {
+      const oku = Math.floor(man / 10000);
+      const rest = man - oku * 10000;
+      return oku + '億' + (rest > 0 ? num4(rest) + '万' : '') + '円';
+    }
+    return num4(man) + '万円';
+  }
+  const pct = function (n) { return n.toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'; };
+  function dateJp(t) {
+    const d = new Date(t);
+    return d.getUTCFullYear() + '年' + (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日（' + '日月火水木金土'.charAt(d.getUTCDay()) + '）';
+  }
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function groupName(g) { return g.count > 1 ? g.name + '（1人あたり）' : g.name; }
+  function shareText(g) { return fraction(g.num, g.den) + (g.count > 1 ? 'ずつ' : ''); }
+  function heirsText(r) {
+    return r.groups.map(function (g) { return g.key === 'spouse' ? g.name : g.name + g.count + '人'; }).join('、') + '（' + r.heirCount + '人）';
+  }
+
+  /* 図：基礎控除の土台と相続人の板を積み、その上端に線を引く */
+  function buildChart() {
+    SLAB_KEYS.forEach(function (key) {
+      const slab = make('div', 'slab is-empty');
+      const cells = make('div', 'cells');
+      const label = make('p', 'slab-label is-tiny');
+      const name = make('span', 'slab-name');
+      const amount = make('span', 'slab-amount');
+      label.appendChild(name);
+      label.appendChild(amount);
+      slab.appendChild(cells);
+      slab.appendChild(label);
+      $('stack').appendChild(slab);
+      slabs[key] = { slab: slab, cells: cells, label: label, name: name, amount: amount, persons: -1 };
+    });
+  }
+  function setSlab(key, persons, value, top, nameText) {
+    const s = slabs[key];
+    const height = top > 0 ? value / top * 100 : 0;
+    s.slab.style.height = height + '%';
+    s.slab.classList.toggle('is-empty', value === 0);
+    if (s.persons !== persons) {
+      s.cells.replaceChildren();
+      for (let i = 0; i < persons; i += 1) s.cells.appendChild(make('div', 'cell'));
+      s.persons = persons;
+    }
+    s.name.textContent = nameText;
+    s.amount.textContent = value > 0 ? jpMan(value) : '';
+    s.label.classList.toggle('is-short', height < 11);
+    s.label.classList.toggle('is-tiny', height < 7);
+  }
+  function drawChart(r) {
+    if (!r) {
+      SLAB_KEYS.forEach(function (key) { setSlab(key, 0, 0, 0, ''); });
+      $('limit').hidden = true;
+      $('estate-col').style.height = '0%';
+      $('estate-amount').textContent = '';
+      $('taxed').replaceChildren();
+      $('chart-caption').textContent = '入力を直すと図が出ます。';
+      return;
+    }
+    const top = Math.max(r.estate, r.deduction) * 1.12;
+    const persons = { spouse: 0, children: 0, parents: 0, siblings: 0 };
+    r.groups.forEach(function (g) { persons[g.key] = g.count; });
+    setSlab('base', 1, BASE_DEDUCTION, top, '土台');
+    setSlab('spouse', persons.spouse, PER_HEIR * persons.spouse, top, '配偶者');
+    setSlab('children', persons.children, PER_HEIR * persons.children, top, '子' + persons.children + '人');
+    setSlab('parents', persons.parents, PER_HEIR * persons.parents, top, '父母' + persons.parents + '人');
+    setSlab('siblings', persons.siblings, PER_HEIR * persons.siblings, top, '兄弟姉妹' + persons.siblings + '人');
+    $('limit').hidden = false;
+    $('limit').style.bottom = r.deduction / top * 100 + '%';
+    $('limit-amount').textContent = jpMan(r.deduction);
+    $('estate-col').style.height = r.estate / top * 100 + '%';
+    $('estate-amount').textContent = jpMan(r.estate);
+    $('taxed').style.height = r.estate > 0 ? r.taxable / r.estate * 100 + '%' : '0%';
+    $('free').classList.toggle('is-empty', r.estate === 0);
+    $('taxed').replaceChildren();
+    const capHeight = r.taxable / top * 100;
+    r.groups.forEach(function (g) {
+      for (let i = 0; i < g.count; i += 1) {
+        const strip = make('div', 'strip');
+        strip.style.flexGrow = String(g.num / g.den);
+        if (capHeight >= 9 && g.num / g.den >= 0.15) strip.textContent = g.name;
+        $('taxed').appendChild(strip);
+      }
+    });
+    $('chart-caption').textContent = r.taxable > 0
+      ? '遺産総額' + jpMan(r.estate) + 'のうち、基礎控除' + jpMan(r.deduction) + 'を超えた' + jpMan(r.taxable) + 'に相続税がかかります。'
+      : '遺産総額' + jpMan(r.estate) + 'は基礎控除' + jpMan(r.deduction) + 'の線より下なので、相続税はかかりません。';
+  }
+
+  function filing(r) {
+    if (!r.needsFiling) {
+      return ['申告は不要な目安です', '遺産総額が基礎控除額以下です。ただし、小規模宅地等の特例などを使ってこの額になる場合は、申告が必要です。'];
+    }
+    const relieved = r.groups.some(function (g) { return g.relief > 0; });
+    if (r.family === 0) {
+      return ['納める税額は0円の目安ですが、申告は必要です', relieved ? '配偶者の税額軽減を使うには、税額が0円でも申告が必要です。' : '遺産総額が基礎控除額を超えています。'];
+    }
+    return ['申告と納付が必要な目安です', '遺産総額が基礎控除額を超えています。'];
+  }
+  function deadlineText(iso) {
+    const d = iso ? deadlineOf(iso) : null;
+    if (!d) return '相続の開始を知った日（通常は亡くなった日）の翌日から10か月以内です。';
+    if (d.due === d.shifted) return dateJp(d.due) + 'まで（目安）';
+    return dateJp(d.shifted) + 'まで（目安）。10か月後の' + dateJp(d.due) + 'が休日のため、次の平日です。';
+  }
+
+  function payNote(g) {
+    if (g.key === 'spouse' && g.relief > 0 && g.pay === 0) return '配偶者の税額軽減で0円';
+    if (g.surchargeAmount > 0) return '2割加算を含む';
+    return '';
+  }
+  function renderPerHeir(r) {
+    $('per-heir').replaceChildren();
+    r.groups.forEach(function (g) {
+      const wrap = make('div');
+      wrap.appendChild(make('dt', '', g.count > 1 ? g.name + '（1人あたり・' + g.count + '人）' : g.name));
+      wrap.appendChild(make('dd', '', yen(g.pay)));
+      const note = payNote(g);
+      if (note) wrap.appendChild(make('dd', 'note', note));
+      $('per-heir').appendChild(wrap);
+    });
+  }
+  function fillRows(body, rows) {
+    $(body).replaceChildren();
+    rows.forEach(function (cells) {
+      const tr = make('tr');
+      const th = make('th', '', cells[0]);
+      th.setAttribute('scope', 'row');
+      tr.appendChild(th);
+      cells.slice(1).forEach(function (c) { tr.appendChild(make('td', '', c)); });
+      $(body).appendChild(tr);
+    });
+  }
+  function renderProcess(r) {
+    $('v-estate').textContent = yen(r.estate);
+    $('v-deduction').textContent = yen(r.deduction);
+    $('f-deduction').textContent = '3,000万円 ＋ 600万円 × ' + r.heirCount + '人（' + heirsText(r).replace(/（\d+人）$/, '') + '）';
+    $('v-taxable').textContent = yen(r.taxable);
+    fillRows('base-body', r.groups.map(function (g) {
+      return [groupName(g), shareText(g), yen(g.amount), g.rate + '%' + (g.rateDeduction ? ' − ' + jpMan(g.rateDeduction) : ''), yen(g.baseTax)];
+    }));
+    $('v-total').textContent = yen(r.total);
+    $('f-total').textContent = r.groups.map(function (g) { return yen(g.baseTax) + (g.count > 1 ? ' × ' + g.count + '人' : ''); }).join(' ＋ ') + '（百円未満切り捨て）';
+    fillRows('pay-body', r.groups.map(function (g) {
+      return [groupName(g), yen(g.share), g.surchargeAmount ? '＋' + yen(g.surchargeAmount) : '—', g.relief ? '−' + yen(g.relief) : '—', yen(g.pay)];
+    }));
+    $('v-family').textContent = yen(r.family);
+    $('v-rate').textContent = r.estate > 0 ? pct(r.rate) : '—';
+  }
+
+  function summaryText(r, note, deadline) {
+    return [
+      '相続税の概算（法定相続分どおりに分け、配偶者の税額軽減を使った場合）',
+      '遺産総額（正味）：' + jpMan(r.estate),
+      '相続人：' + heirsText(r),
+      '基礎控除額：' + jpMan(r.deduction) + '（3,000万円＋600万円×' + r.heirCount + '人）',
+      '課税遺産総額：' + jpMan(r.taxable),
+      '相続税の総額：' + yen(r.total),
+      '家族全体の納付目安：' + yen(r.family),
+      r.groups.map(function (g) {
+        const note2 = payNote(g);
+        return '・' + groupName(g) + '：' + yen(g.pay) + (g.count > 1 ? ' × ' + g.count + '人' : '') + (note2 ? '（' + note2 + '）' : '');
+      }).join('\n'),
+      '実効税率（総額÷遺産総額）：' + (r.estate > 0 ? pct(r.rate) : '—'),
+      note[0] + '。' + note[1],
+      '期限：' + deadline,
+      '',
+      '※小規模宅地等の特例、生命保険金等の非課税枠、生前贈与の加算、財産評価は計算していません。',
+      '概算のため、申告の要否と税額は税務署か税理士に確認してください。',
+      'https://fairblue.github.io/tools/souzokuzei-checker/'
+    ].join('\n');
+  }
+
+  function setError(input, errorId, message) {
+    $(errorId).textContent = message || '';
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+  /* 人数欄を読む。blockedBy があれば、その順位の人がいるので欄を止めて0人として扱う */
+  function readCount(key, blockedBy) {
+    const input = inputs[key];
+    const blocked = Boolean(blockedBy);
+    input.disabled = blocked;
+    $(key + '-row').classList.toggle('is-blocked', blocked);
+    $(key + '-note').textContent = blocked ? BLOCKED[blockedBy].replace('この欄の人', key === 'parents' ? '父母' : '兄弟姉妹') : NOTES[key];
+    if (blocked) {
+      setError(input, key + '-error', '');
+      $(key + '-dec').disabled = true;
+      $(key + '-inc').disabled = true;
+      return { ok: true, n: 0 };
+    }
+    const p = parseCount(input.value, LIMITS[key]);
+    setError(input, key + '-error', p.ok ? '' : p.message);
+    $(key + '-dec').disabled = !p.ok || p.n <= 0;
+    $(key + '-inc').disabled = p.ok && p.n >= LIMITS[key];
+    return p;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        estate: inputs.estate.value,
+        spouse: $('spouse-yes').checked ? 'yes' : 'no',
+        children: inputs.children.value,
+        parents: inputs.parents.value,
+        siblings: inputs.siblings.value,
+        date: inputs.date.value
+      }));
+    } catch (e) { /* 保存できない環境でも計算は続ける */ }
+  }
+
+  /* コピー欄を全文が見える高さにする。border-box なので枠線の分も足す */
+  function showSummary(text) {
+    const box = $('summary');
+    if (text !== undefined) box.value = text;
+    box.style.height = 'auto';
+    box.style.height = box.scrollHeight + box.offsetHeight - box.clientHeight + 'px';
+  }
+
+  function renderInvalid() {
+    $('family-number').textContent = '—';
+    $('family-yen').hidden = true;
+    $('family').classList.toggle('is-long', false);
+    $('total').textContent = '—';
+    $('rate').textContent = '—';
+    $('filing-head').textContent = '入力を直すと税額が出ます';
+    $('filing-body').textContent = '';
+    $('per-heir').replaceChildren();
+    ['v-estate', 'v-deduction', 'f-deduction', 'v-taxable', 'v-total', 'f-total', 'v-family', 'v-rate'].forEach(function (id) { $(id).textContent = ''; });
+    $('base-body').replaceChildren();
+    $('pay-body').replaceChildren();
+    drawChart(null);
+    showSummary('');
+    $('copy').disabled = true;
+  }
+
+  function update() {
+    $('copy-status').textContent = '';
+    const estate = parseMan(inputs.estate.value);
+    setError(inputs.estate, 'estate-error', estate.ok ? '' : estate.message);
+    const children = readCount('children', null);
+    const parents = readCount('parents', children.ok && children.n > 0 ? 'children' : null);
+    const siblings = readCount('siblings', children.ok && children.n > 0 ? 'children' : (parents.ok && parents.n > 0 ? 'parents' : null));
+    const spouse = $('spouse-yes').checked;
+    const countsOk = children.ok && parents.ok && siblings.ok;
+    const nobody = countsOk && !spouse && children.n + parents.n + siblings.n === 0;
+    $('heirs-error').textContent = nobody ? '！ 相続人が0人です。配偶者を「いる」にするか、子・父母・兄弟姉妹のどれかを1人以上にしてください。' : '';
+    const dateValue = inputs.date.value;
+    const dateOk = dateValue === '' || deadlineOf(dateValue) !== null;
+    setError(inputs.date, 'date-error', dateOk ? '' : '！ 日付を読み取れませんでした。カレンダーから選ぶか、2026-01-06 の形で入れてください。');
+    if (!estate.ok || !countsOk || nobody || !dateOk) { renderInvalid(); return false; }
+
+    const r = calcInheritance(estate.yen, spouse, { children: children.n, parents: parents.n, siblings: siblings.n });
+    const note = filing(r);
+    const deadline = deadlineText(dateValue);
+    const number = r.family.toLocaleString('ja-JP');
+    $('family-number').textContent = number;
+    $('family-yen').hidden = false;
+    $('family').classList.toggle('is-long', number.length > 9);
+    $('total').textContent = yen(r.total);
+    $('rate').textContent = r.estate > 0 ? pct(r.rate) : '—';
+    $('filing-head').textContent = note[0];
+    $('filing-body').textContent = note[1];
+    $('deadline').textContent = deadline;
+    renderPerHeir(r);
+    renderProcess(r);
+    drawChart(r);
+    showSummary(summaryText(r, note, deadline));
+    $('copy').disabled = false;
+    return true;
+  }
+
+  function applyValues(v) {
+    inputs.estate.value = v.estate;
+    $('spouse-yes').checked = v.spouse === 'yes';
+    $('spouse-no').checked = v.spouse !== 'yes';
+    COUNT_KEYS.forEach(function (key) { inputs[key].value = v[key]; });
+    inputs.date.value = v.date;
+  }
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      const fields = Object.keys(DEFAULTS);
+      if (saved && fields.every(function (k) { return typeof saved[k] === 'string'; }) && parseMan(saved.estate).ok) applyValues(saved);
+    } catch (e) { /* 読めない保存内容は使わない */ }
+  }
+  function selectSummary() {
+    $('summary').focus();
+    $('summary').select();
+    $('copy-status').textContent = '自動でコピーできませんでした。選択された文章を手動でコピーしてください。';
+  }
+  function step(key, delta) {
+    const p = parseCount(inputs[key].value, LIMITS[key]);
+    const n = p.ok ? p.n : 0;
+    inputs[key].value = String(Math.min(LIMITS[key], Math.max(0, n + delta)));
+    if (update()) save();
+  }
+
+  ['estate', 'children', 'parents', 'siblings', 'date'].forEach(function (key) {
+    inputs[key].addEventListener('input', function () { if (update()) save(); });
+  });
+  inputs.date.addEventListener('change', function () { if (update()) save(); });
+  ['spouse-yes', 'spouse-no'].forEach(function (id) {
+    $(id).addEventListener('change', function () { if (update()) save(); });
+  });
+  COUNT_KEYS.forEach(function (key) {
+    $(key + '-dec').addEventListener('click', function () { step(key, -1); });
+    $(key + '-inc').addEventListener('click', function () { step(key, 1); });
+  });
+  $('reset').addEventListener('click', function () {
+    applyValues(DEFAULTS);
+    try { localStorage.removeItem(KEY); } catch (e) { /* 保存が使えない環境 */ }
+    update();
+  });
+  $('copy').addEventListener('click', function () {
+    if (!navigator.clipboard) { selectSummary(); return; }
+    navigator.clipboard.writeText($('summary').value).then(function () {
+      $('copy-status').textContent = '結果をコピーしました';
+    }, selectSummary);
+  });
+
+  /* 幅が変わると折り返しも変わる。スマホのスクロールで起きる高さだけの変化は無視する */
+  let lastWidth = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    showSummary();
+  });
+
+  /* ブラウザの入力復元で初期値がずれないよう、毎回そろえてから保存分を読む */
+  applyValues(DEFAULTS);
+  buildChart();
+  restore();
+  update();
+}());
+/* UI END */
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
