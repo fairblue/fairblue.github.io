@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ga4-tag: G-95QMPS6E83 -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-95QMPS6E83');
+</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>iDeCo 節税額 いくら？チェッカー｜課税所得から所得税・住民税の軽減額を計算（2026年12月新上限対応）</title>
+<meta name="description" content="課税所得と月の掛金から、iDeCoで所得税・住民税がいくら減るかを差額方式で計算。2026年12月施行の新しい拠出限度額（会社員62,000円・自営業75,000円・公務員54,000円）で上限もチェック。登録不要・ブラウザ内処理。">
+<link rel="canonical" href="https://fairblue.github.io/tools/ideco-setsuzei-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="iDeCo 節税額 いくら？チェッカー">
+<meta property="og:description" content="課税所得と月の掛金から、所得税・住民税の軽減額を差額方式で計算。2026年12月の新上限で上限チェックも。登録不要・ブラウザ内処理。">
+<meta property="og:url" content="https://fairblue.github.io/tools/ideco-setsuzei-checker/">
+<meta property="og:image" content="https://fairblue.github.io/tools/ideco-setsuzei-checker/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #F5F5F7;
+  --paper: #FFFFFF;
+  --ink: #1D1D1F;
+  --sub: #6E6E73;
+  --line: #D2D2D7;
+  --accent: #0066CC;
+
+  --p-canvas: #ffffff;
+  --p-canvas-soft: #f6f9fc;
+  --p-ink: #0d253d;
+  --p-ink-2: #273951;
+  --p-mute: #61718a;
+  --p-hairline: #e3e8ee;
+  --p-step: #a8c3de;
+  --p-lemon: #9b6829;
+  --p-ruby: #ea2261;
+  --p-accent-press: #004F9E;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 64px;
+
+  --r-pill: 9999px;
+  --r-input: 6px;
+  --r-card: 12px;
+  --r-table: 4px;
+
+  --tap: 44px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--p-canvas);
+  color: var(--p-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+input, select, textarea, button { font: inherit; letter-spacing: inherit; color: inherit; }
+
+a { color: var(--accent); text-underline-offset: 3px; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--s-4);
+}
+
+.band { padding: var(--s-7) 0; }
+.band-white { background: var(--p-canvas); }
+.band-soft { background: var(--p-canvas-soft); }
+
+.num, table, .ruler-scale, .stair-axis, .legend { font-variant-numeric: tabular-nums; }
+
+/* header */
+.site-head { padding: var(--s-6) 0 var(--s-5); }
+.crumb { font-size: 13px; font-weight: 400; color: var(--p-mute); margin: 0 0 var(--s-3); }
+.crumb a { display: inline-flex; align-items: center; min-height: var(--tap); }
+h1 {
+  font-size: clamp(26px, 8vw, 32px);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.64px;
+  margin: 0 0 var(--s-4);
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
+}
+.lead { max-width: 40em; margin: 0; color: var(--p-ink-2); }
+
+h2 {
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.22px;
+  margin: 0 0 var(--s-4);
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.4;
+  margin: 0 0 var(--s-2);
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
+}
+.ib { display: inline-block; }
+p { margin: 0 0 var(--s-3); }
+.measure { max-width: 40em; }
+
+/* tool grid */
+.tool {
+  display: grid;
+  gap: var(--s-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 880px) {
+  .tool { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: start; }
+}
+
+.card {
+  background: var(--p-canvas);
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--r-card);
+  padding: var(--s-5);
+}
+@media (min-width: 560px) { .card { padding: var(--s-6); } }
+
+.field { margin: 0 0 var(--s-5); }
+.field:last-child { margin-bottom: 0; }
+.field-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--p-ink);
+  margin: 0 0 var(--s-2);
+}
+.step-no { font-variant-numeric: tabular-nums; color: var(--p-mute); margin-right: var(--s-1); }
+.hint { font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--p-mute); margin: var(--s-2) 0 0; }
+
+.input-row { display: flex; align-items: center; gap: var(--s-2); }
+.unit { font-size: 15px; font-weight: 400; color: var(--p-ink-2); white-space: nowrap; }
+
+.text-input, .select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 9px 12px;
+  background: var(--p-canvas);
+  border: 1px solid var(--sub);
+  border-radius: var(--r-input);
+  font-size: 16px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-ink);
+}
+.text-input { max-width: 14em; text-align: right; }
+.select { appearance: auto; font-feature-settings: "palt" 1; }
+.text-input:focus-visible, .select:focus-visible { border-color: var(--accent); }
+.text-input[aria-invalid="true"] {
+  border: 2px solid var(--p-ruby);
+  padding: 8px 11px;
+}
+
+.fixed-value {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 9px 12px;
+  background: var(--p-canvas-soft);
+  border: 1px dashed var(--sub);
+  border-radius: var(--r-input);
+  font-weight: 400;
+  max-width: 18em;
+}
+
+.field-error {
+  margin: var(--s-2) 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--p-ink);
+}
+.field-error .mark {
+  display: inline-block;
+  min-width: 1.4em;
+  font-weight: 700;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  font-size: 15px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.check input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); flex: none; }
+
+details.howto { margin-top: var(--s-2); }
+details > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "＋"; margin-right: var(--s-2); }
+details[open] > summary::before { content: "−"; }
+.howto-body { font-size: 14px; color: var(--p-ink-2); padding: 0 0 var(--s-2); }
+.howto-body ol { margin: 0; padding-left: 1.4em; }
+.howto-body li { margin-bottom: var(--s-2); }
+
+/* result panel (the one inverted surface) */
+.result {
+  background: var(--p-ink);
+  color: var(--paper);
+  border-radius: var(--r-card);
+  padding: var(--s-5);
+}
+@media (min-width: 560px) { .result { padding: var(--s-6); } }
+@media (min-width: 880px) { .result { position: sticky; top: var(--s-4); } }
+.result-label { font-size: 15px; font-weight: 400; color: var(--p-step); margin: 0 0 var(--s-2); }
+.hero-num {
+  font-size: clamp(36px, 11vw, 56px);
+  font-weight: 300;
+  line-height: 1.03;
+  letter-spacing: -1.4px;
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 var(--s-2);
+  white-space: nowrap;
+}
+.hero-num .yen { font-size: 0.45em; letter-spacing: 0; margin-left: var(--s-1); }
+.hero-sub { font-size: 14px; font-weight: 400; color: var(--p-step); margin: 0 0 var(--s-5); }
+.result table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.result th, .result td {
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--p-ink-2);
+  text-align: left;
+  font-weight: 300;
+  vertical-align: top;
+}
+.result th { color: var(--p-step); font-weight: 400; padding-right: var(--s-3); white-space: nowrap; }
+.result td { text-align: right; color: var(--paper); font-weight: 400; white-space: nowrap; }
+.result td small { display: block; font-size: 12px; color: var(--p-step); white-space: normal; word-break: auto-phrase; overflow-wrap: break-word; }
+@media (max-width: 479px) {
+  .result td { white-space: normal; word-break: keep-all; overflow-wrap: break-word; }
+}
+.result-foot { font-size: 13px; font-weight: 400; color: var(--p-step); margin: var(--s-4) 0 0; }
+
+/* stair */
+.stair-scroll { margin: 0 0 var(--s-4); }
+.stair {
+  padding-top: 44px;
+}
+.stair-plot {
+  position: relative;
+  height: 176px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  border-bottom: 1px solid var(--p-mute);
+}
+.step {
+  position: relative;
+  background: var(--p-hairline);
+  border-radius: 2px 2px 0 0;
+}
+.step span {
+  position: absolute;
+  top: -38px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--p-ink-2);
+  white-space: nowrap;
+}
+.step.is-on {
+  background: var(--p-step);
+  border-top: 2px solid var(--p-ink);
+}
+.step.is-on span { color: var(--p-ink); font-weight: 700; }
+.h5 { height: 11.1%; }
+.h10 { height: 22.2%; }
+.h20 { height: 44.4%; }
+.h23 { height: 51.1%; }
+.h33 { height: 73.3%; }
+.h40 { height: 88.9%; }
+.h45 { height: 100%; }
+.marker {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 2px solid var(--p-ink);
+  border-radius: 50%;
+  background: var(--p-canvas);
+  z-index: 2;
+  transition: left 0.5s var(--ease), bottom 0.5s var(--ease);
+}
+.marker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 6px;
+  margin-left: -1px;
+  background: var(--p-ink);
+}
+.marker.after { background: var(--p-ink); z-index: 3; }
+.marker[hidden] { display: none; }
+.stair-axis {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--p-mute);
+  padding-top: var(--s-1);
+}
+.stair-axis span { text-align: left; white-space: nowrap; }
+.stair-unit {
+  margin: var(--s-1) 0 0;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--p-mute);
+}
+@media (max-width: 479px) {
+  .step span { font-size: 11px; top: -34px; }
+  .marker { width: 12px; height: 12px; margin-left: -6px; }
+  .stair-axis { font-size: 11px; letter-spacing: -0.02em; }
+}
+.legend { list-style: none; margin: 0 0 var(--s-3); padding: 0; font-size: 14px; font-weight: 400; }
+.legend li { display: flex; gap: var(--s-2); align-items: baseline; margin-bottom: var(--s-1); }
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--p-ink);
+  border-radius: 50%;
+  flex: none;
+  transform: translateY(1px);
+}
+.dot.after { background: var(--p-ink); }
+.stair-say { font-weight: 400; }
+
+/* ruler */
+.ruler-block { margin-top: var(--s-7); }
+.ruler {
+  position: relative;
+  display: flex;
+  height: 20px;
+  border: 1px solid var(--p-mute);
+  border-radius: var(--r-table);
+  overflow: hidden;
+  background: var(--p-canvas);
+  margin: var(--s-6) 0 var(--s-2);
+}
+.seg { height: 100%; width: 0; transition: width 0.5s var(--ease); }
+.seg-other { background: var(--p-step); }
+.seg-ideco { background: var(--p-ink); }
+.seg-over { background: var(--p-lemon); }
+.ruler-wrap { position: relative; }
+.tick {
+  position: absolute;
+  top: calc(-1 * var(--s-5));
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--p-ink);
+  transition: left 0.5s var(--ease);
+}
+.tick-label {
+  position: absolute;
+  top: calc(-1 * var(--s-6) - 2px);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  transform: translateX(-100%);
+  color: var(--p-ink);
+}
+.ruler-scale { display: flex; justify-content: space-between; font-size: 12px; font-weight: 400; color: var(--p-mute); }
+.ruler-key { list-style: none; padding: 0; margin: var(--s-3) 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: 13px; font-weight: 400; color: var(--p-ink-2); }
+.key { display: inline-block; width: 14px; height: 10px; margin-right: var(--s-1); border: 1px solid var(--p-mute); }
+.key-other { background: var(--p-step); }
+.key-ideco { background: var(--p-ink); }
+.key-over { background: var(--p-lemon); }
+
+.status { font-size: 15px; font-weight: 400; line-height: 1.5; margin: var(--s-3) 0 0; }
+.status .mark { display: inline-block; min-width: 1.4em; font-weight: 700; }
+.status.is-warn { color: var(--p-lemon); }
+.status.is-ok { color: var(--p-ink); }
+
+.process { margin-top: var(--s-6); border-top: 1px solid var(--p-hairline); }
+.process ol {
+  margin: 0;
+  padding: var(--s-3) 0 0 1.6em;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--p-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.process li { margin-bottom: var(--s-1); }
+
+/* copy */
+.copy-area {
+  width: 100%;
+  height: auto;
+  field-sizing: content;
+  min-block-size: 16em;
+  padding: var(--s-3);
+  background: var(--p-canvas);
+  border: 1px solid var(--sub);
+  border-radius: var(--r-input);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  resize: vertical;
+}
+.actions { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-top: var(--s-3); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 8px 20px;
+  border-radius: var(--r-pill);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.12s linear;
+}
+.btn-primary { background: var(--accent); color: var(--paper); border: 1px solid var(--accent); }
+.btn-primary:active { background: var(--p-accent-press); border-color: var(--p-accent-press); }
+.btn-primary:disabled { background: var(--p-hairline); border-color: var(--p-hairline); color: var(--p-mute); cursor: not-allowed; }
+.btn-secondary { background: var(--p-canvas); color: var(--accent); border: 1px solid var(--accent); }
+.btn-secondary:active { background: var(--p-canvas-soft); }
+.copy-done { font-size: 14px; font-weight: 400; color: var(--p-ink); margin: 0; }
+
+.table-note { margin: 0 0 var(--s-2); }
+.scroll-hint { display: none; margin: 0 0 var(--s-2); font-size: 12px; font-weight: 400; color: var(--p-mute); }
+@media (max-width: 679px) { .scroll-hint { display: block; } }
+.table-scroll {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  background: var(--p-canvas);
+  border: 1px solid var(--p-hairline);
+  border-radius: var(--r-table);
+  margin-bottom: var(--s-3);
+}
+.quick {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--p-canvas);
+  font-size: 14px;
+}
+.quick th, .quick td {
+  padding: var(--s-3);
+  border-bottom: 1px solid var(--p-hairline);
+  text-align: right;
+  font-weight: 300;
+  white-space: nowrap;
+}
+.quick tbody tr:last-child td { border-bottom: 0; }
+.quick th { font-weight: 400; color: var(--p-ink-2); }
+.quick th:first-child, .quick td:first-child { text-align: left; }
+.quick tr.is-on td { font-weight: 700; }
+
+.notes { margin: 0; padding-left: 1.4em; max-width: 44em; }
+.notes li { margin-bottom: var(--s-3); }
+
+.offer-price { font-variant-numeric: tabular-nums; }
+.fine { font-size: 13px; font-weight: 400; color: var(--p-mute); }
+
+.site-foot { padding: var(--s-7) 0; font-size: 14px; color: var(--p-ink-2); }
+.site-foot ul { list-style: none; padding: 0; margin: 0 0 var(--s-4); }
+.site-foot li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-feature-settings: "palt" 1;
+}
+
+.vh {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button:active { transform: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head band-white">
+  <div class="wrap">
+    <p class="crumb"><a href="../">無料ツール集</a> ／ iDeCo 節税額</p>
+    <h1><span class="ib">iDeCo 節税額</span> <span class="ib">いくら？チェッカー</span></h1>
+    <p class="lead">課税所得と月の掛金を入れると、所得税と住民税がいくら減るかを「控除前の税額 − 控除後の税額」で計算します。2026年12月施行の新しい拠出限度額で上限も確かめられます。登録不要、計算はこの端末の中だけで行い、どこにも送信しません。</p>
+  </div>
+</header>
+
+<main>
+<section class="band band-soft" aria-labelledby="tool-title">
+  <div class="wrap">
+    <h2 id="tool-title" class="vh">節税額を計算する</h2>
+    <div class="tool">
+      <div class="card" id="inputs">
+        <div class="field">
+          <label class="field-label" for="category"><span class="step-no">1</span>加入区分</label>
+          <select class="select" id="category" aria-describedby="category-hint">
+            <option value="employee">会社員（企業年金なし）</option>
+            <option value="employeeCorp">会社員（企業年金あり）</option>
+            <option value="civil">公務員</option>
+            <option value="shigaku">私学共済</option>
+            <option value="self">自営業・フリーランス</option>
+            <option value="spouse">専業主婦・主夫（第3号）</option>
+          </select>
+          <p class="hint" id="category-hint">2026年12月分の掛金（2027年1月引落し）からの限度額です。</p>
+        </div>
+
+        <div class="field" id="other-field" hidden>
+          <label class="field-label" for="other"><span class="step-no">1-2</span><span id="other-label-text">他制度掛金相当額（月額）</span></label>
+          <div class="input-row">
+            <input class="text-input" id="other" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="other-hint">
+            <span class="unit">円</span>
+          </div>
+          <p class="hint" id="other-hint">企業型DC・DB等の掛金相当額（月額）。分からない場合は勤務先に確認してください。</p>
+          <p class="field-error" id="other-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field" id="fixed-field" hidden>
+          <span class="field-label" id="fixed-label"><span class="step-no">1-2</span>他制度掛金相当額（固定）</span>
+          <div class="fixed-value num" id="fixed-value" aria-labelledby="fixed-label">8,000円</div>
+          <p class="hint" id="fixed-hint"></p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="monthly"><span class="step-no">2</span>月額掛金</label>
+          <div class="input-row">
+            <input class="text-input" id="monthly" type="text" inputmode="numeric" autocomplete="off" value="23000" aria-describedby="monthly-hint">
+            <span class="unit">円 / 月</span>
+          </div>
+          <p class="hint" id="monthly-hint">5,000円以上・1,000円単位。<span id="limit-hint" class="num">この区分の上限は月62,000円です。</span></p>
+          <p class="field-error" id="monthly-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="taxable"><span class="step-no">3</span>課税所得（iDeCo控除前）</label>
+          <div class="input-row">
+            <input class="text-input" id="taxable" type="text" inputmode="decimal" autocomplete="off" value="400" aria-describedby="taxable-hint">
+            <span class="unit">万円</span>
+          </div>
+          <p class="hint" id="taxable-hint">所得税の「課税される所得金額」です。年収ではありません。例：400万円なら 400。</p>
+          <p class="field-error" id="taxable-error" role="alert" hidden></p>
+          <details class="howto">
+            <summary>課税所得の見つけ方</summary>
+            <div class="howto-body">
+              <ol>
+                <li>会社員：源泉徴収票の「給与所得控除後の金額」から「所得控除の額の合計額」を引いた金額（1,000円未満切捨）。</li>
+                <li>自営業・フリーランス：確定申告書の「課税される所得金額」の欄。</li>
+                <li>すでにiDeCoに加入している人は、所得控除の合計からiDeCoの掛金分を足し戻した金額（iDeCo控除前）を入れてください。</li>
+              </ol>
+            </div>
+          </details>
+        </div>
+
+        <div class="field">
+          <label class="check" for="resident"><input id="resident" type="checkbox" checked><span><span class="step-no">4</span>住民税の軽減も含める（所得割10%の目安）</span></label>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="years"><span class="step-no">5</span>続ける年数</label>
+          <div class="input-row">
+            <input class="text-input" id="years" type="text" inputmode="numeric" autocomplete="off" value="30" aria-describedby="years-hint">
+            <span class="unit">年</span>
+          </div>
+          <p class="hint" id="years-hint">1〜50年。長期の合計を単純に掛け算します。</p>
+          <p class="field-error" id="years-error" role="alert" hidden></p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" id="reset">入力を初期値に戻す</button>
+        </div>
+      </div>
+
+      <div class="result" id="result" aria-labelledby="result-label">
+        <p class="result-label" id="result-label">年間の節税額（目安）</p>
+        <p class="hero-num" aria-live="polite" aria-atomic="true"><span id="r-total">—</span><span class="yen">円</span></p>
+        <p class="hero-sub" id="r-total-sub">入力を直すと計算します</p>
+        <table>
+          <caption class="vh">節税額の内訳</caption>
+          <tbody>
+            <tr><th scope="row">所得税の軽減<small></small></th><td class="num"><span id="r-income">—</span><small>復興特別所得税込み</small></td></tr>
+            <tr><th scope="row">住民税の軽減</th><td class="num"><span id="r-resident">—</span><small id="r-resident-note">10%の目安</small></td></tr>
+            <tr><th scope="row">年間の掛金</th><td class="num" id="r-annual">—</td></tr>
+            <tr><th scope="row">実質の負担</th><td class="num"><span id="r-net">—</span><small>掛金 − 節税額</small></td></tr>
+            <tr><th scope="row">節税率</th><td class="num"><span id="r-rate">—</span><small>節税額 ÷ 掛金</small></td></tr>
+            <tr><th scope="row">限界税率</th><td class="num"><span id="r-marginal">—</span><small id="r-marginal-note"></small></td></tr>
+            <tr><th scope="row"><span id="r-years-label">30年</span>の単純累計</th><td class="num"><span id="r-long">—</span><small>税率・制度が変わらない前提</small></td></tr>
+          </tbody>
+        </table>
+        <p class="result-foot" id="r-foot">概算です。受け取るときは課税対象になります（下の「知っておきたいこと」）。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-white" aria-labelledby="stair-title">
+  <div class="wrap">
+    <h2 id="stair-title"><span class="ib">積むほど、</span><span class="ib">税率の階段を降りる</span></h2>
+    <p class="measure">掛金の全額が課税所得から引かれるので、印は階段の上を左へ降ります。段をまたぐと、上の段の税率と下の段の税率が混ざった分だけ税金が減ります。</p>
+    <div class="stair-scroll" role="img" aria-labelledby="stair-say">
+      <div class="stair">
+        <div class="stair-plot" id="stair">
+          <div class="step h5" data-i="0"><span>5%</span></div>
+          <div class="step h10" data-i="1"><span>10%</span></div>
+          <div class="step h20" data-i="2"><span>20%</span></div>
+          <div class="step h23" data-i="3"><span>23%</span></div>
+          <div class="step h33" data-i="4"><span>33%</span></div>
+          <div class="step h40" data-i="5"><span>40%</span></div>
+          <div class="step h45" data-i="6"><span>45%</span></div>
+          <div class="marker before" id="m-before" hidden></div>
+          <div class="marker after" id="m-after" hidden></div>
+        </div>
+      </div>
+      <div class="stair-axis" aria-hidden="true">
+        <span>0</span><span>195</span><span>330</span><span>695</span><span>900</span><span>1800</span><span>4000〜</span>
+      </div>
+      <p class="stair-unit" aria-hidden="true">横軸：課税所得（万円）</p>
+    </div>
+    <ul class="legend">
+      <li><span class="dot" aria-hidden="true"></span><span>控除前 <span id="l-before">—</span></span></li>
+      <li><span class="dot after" aria-hidden="true"></span><span>控除後 <span id="l-after">—</span></span></li>
+    </ul>
+    <p class="stair-say" id="stair-say">入力を直すと、階段の位置を表示します。</p>
+
+    <div class="ruler-block">
+      <h2 id="ruler-title">上限の物差し</h2>
+      <div class="ruler-wrap" role="img" aria-labelledby="limit-status">
+        <div class="ruler" id="ruler">
+          <div class="seg seg-other" id="seg-other"></div>
+          <div class="seg seg-ideco" id="seg-ideco"></div>
+          <div class="seg seg-over" id="seg-over"></div>
+        </div>
+        <div class="tick" id="tick"><span class="tick-label num" id="tick-label">上限</span></div>
+      </div>
+      <div class="ruler-scale" aria-hidden="true"><span>0円</span><span id="scale-max">62,000円</span></div>
+      <ul class="ruler-key">
+        <li><span class="key key-other" aria-hidden="true"></span>他制度の掛金</li>
+        <li><span class="key key-ideco" aria-hidden="true"></span>iDeCo（上限内）</li>
+        <li><span class="key key-over" aria-hidden="true"></span>上限を超えた分</li>
+      </ul>
+      <p class="status" id="limit-status" role="status">—</p>
+      <p class="status is-ok" id="limit-max" hidden></p>
+    </div>
+
+    <details class="process">
+      <summary>計算過程を見る</summary>
+      <ol id="process-list"><li>入力を直すと表示します。</li></ol>
+    </details>
+  </div>
+</section>
+
+<section class="band band-soft" aria-labelledby="copy-title">
+  <div class="wrap">
+    <h2 id="copy-title">コピペ用テキスト</h2>
+    <p class="measure">家族や勤務先、運営管理機関に相談するときのメモにどうぞ。</p>
+    <label class="field-label" for="copy-text">結果のテキスト</label>
+    <textarea class="copy-area" id="copy-text" readonly></textarea>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="copy-btn">結果をコピー</button>
+      <p class="copy-done" id="copy-done" role="status"></p>
+    </div>
+
+    <h2 style="margin-top: var(--s-7)" id="quick-title">税率区分の早見表</h2>
+    <p class="fine table-note" id="quick-note">国税庁 No.2260（令和8年4月1日現在）。課税所得は1,000円未満切捨後。</p>
+    <p class="scroll-hint" aria-hidden="true">← 表は左右にスクロールできます →</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="quick-title">
+      <table class="quick" id="quick" aria-describedby="quick-note">
+        <caption class="vh">税率区分の早見表</caption>
+        <thead>
+          <tr><th scope="col">課税所得</th><th scope="col">所得税率</th><th scope="col">控除額</th><th scope="col">復興込み</th><th scope="col">住民税込みの目安</th></tr>
+        </thead>
+        <tbody>
+          <tr data-i="0"><td>1,000円〜1,949,000円</td><td>5%</td><td>0円</td><td>5.105%</td><td>15.105%</td></tr>
+          <tr data-i="1"><td>1,950,000円〜3,299,000円</td><td>10%</td><td>97,500円</td><td>10.21%</td><td>20.21%</td></tr>
+          <tr data-i="2"><td>3,300,000円〜6,949,000円</td><td>20%</td><td>427,500円</td><td>20.42%</td><td>30.42%</td></tr>
+          <tr data-i="3"><td>6,950,000円〜8,999,000円</td><td>23%</td><td>636,000円</td><td>23.483%</td><td>33.483%</td></tr>
+          <tr data-i="4"><td>9,000,000円〜17,999,000円</td><td>33%</td><td>1,536,000円</td><td>33.693%</td><td>43.693%</td></tr>
+          <tr data-i="5"><td>18,000,000円〜39,999,000円</td><td>40%</td><td>2,796,000円</td><td>40.84%</td><td>50.84%</td></tr>
+          <tr data-i="6"><td>40,000,000円以上</td><td>45%</td><td>4,796,000円</td><td>45.945%</td><td>55.945%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">復興特別所得税は所得税額の2.1%。2027年以後は防衛特別所得税1%＋復興特別所得税1.1%で、合計2.1%は変わりません。</p>
+  </div>
+</section>
+
+<section class="band band-white" aria-labelledby="notes-title">
+  <div class="wrap">
+    <h2 id="notes-title">知っておきたいこと</h2>
+    <ul class="notes">
+      <li>掛金は全額が「小規模企業共済等掛金控除」として所得控除になります。会社員は年末調整（保険料控除申告書）、自営業などは確定申告で控除を受ける手続きが必要です。</li>
+      <li>運用益は非課税です。ただし運用の成果は商品と相場で変わるため、このツールでは金額を出しません。</li>
+      <li>受け取るときは課税の対象です（一時金は退職所得控除、年金は公的年金等控除の対象）。ここで出る節税額が、そのまま得になるわけではありません。</li>
+      <li>原則として60歳まで引き出せません。</li>
+      <li>所得がなく税金がかからない人（本人の所得がない第3号被保険者など）は、掛金を払っても税金は減りません。</li>
+      <li>住民税は所得税の課税所得を流用した10%の目安です。実際の住民税は基礎控除などの額が所得税と違い、調整控除や自治体、非課税限度額によって変わります。</li>
+      <li>2026年12月施行で、70歳になるまで拠出できるようになりました（要件あり）。2024年12月には、企業年金のある会社員・公務員の上限が月12,000円から20,000円に上がっていました（経緯）。</li>
+      <li>私学共済の他制度掛金相当額7,000円（上限55,000円）は二次情報複数で一致していますが、公式原文は未確認です。勤務先で確認してください。</li>
+      <li>このツールは金融助言ではありません。加入・掛金の最終確認は、厚生労働省・iDeCo公式サイト、勤務先、運営管理機関で行ってください。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band band-soft" aria-labelledby="offer-title" id="offer">
+  <div class="wrap">
+    <h2 id="offer-title">iDeCo 加入前チェックシート 買い切り<span class="offer-price">500円</span>（準備中）</h2>
+    <p class="measure">加入区分ごとの必要書類、勤務先に確かめること（企業年金の有無・他制度掛金相当額）、運営管理機関を選ぶときの観点、年末調整・確定申告の書き方を1枚にまとめる予定です。</p>
+    <p class="measure"><strong>提供を準備中・料金は発生しません。</strong>先行案内を希望する方はメールでお知らせください。いただいたメールアドレスは先行案内の連絡にだけ使います。</p>
+    <div class="actions">
+      <a class="btn btn-secondary" id="offer-link" href="mailto:velvet-orbit-317@muse.ai?subject=%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E7%99%BB%E9%8C%B2%EF%BC%9AiDeCo%20%E5%8A%A0%E5%85%A5%E5%89%8D%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88&amp;body=%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%82%92%E5%B8%8C%E6%9C%9B%E3%81%97%E3%81%BE%E3%81%99%E3%80%82%EF%BC%88%E6%96%99%E9%87%91%E3%81%AF%E7%99%BA%E7%94%9F%E3%81%97%E3%81%BE%E3%81%9B%E3%82%93%EF%BC%89">先行案内を受け取る（メールが開きます）</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot band-white">
+  <div class="wrap">
+    <h2>出典（確認日 2026-12-31）</h2>
+    <ul>
+      <li><a href="https://www.mhlw.go.jp/web_magazine/column/20261020.html" rel="noopener noreferrer">厚生労働省 Webマガジン（2026年12月施行の拠出限度額）</a></li>
+      <li><a href="https://www.mhlw.go.jp/web/t_doc?dataId=00tc9646&amp;dataType=1&amp;pageNo=1" rel="noopener noreferrer">厚生労働省 通知（令和7年12月24日年発第1224001号）</a></li>
+      <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" rel="noopener noreferrer">国税庁 No.2260 所得税の税率</a></li>
+      <li><a href="https://www.ideco-koushiki.jp/special/column/08.html" rel="noopener noreferrer">iDeCo公式サイト コラム（掛金は5,000円から1,000円単位）</a></li>
+    </ul>
+    <p class="fine">掛金の所得控除は国税庁タックスアンサー No.1135（小規模企業共済等掛金控除）による。入力値はこの端末のブラウザ（localStorage）にだけ保存され、外部には送信されません。</p>
+  </div>
+</footer>
+
+<script id="ideco-calc">
+var IdecoCalc = (function () {
+  'use strict';
+
+  /* 国税庁 No.2260（令和8年4月1日現在）。min は「以上」。rateBp は万分率。 */
+  var BRACKETS = [
+    { min: 0,        rateBp: 500,  ded: 0 },
+    { min: 1950000,  rateBp: 1000, ded: 97500 },
+    { min: 3300000,  rateBp: 2000, ded: 427500 },
+    { min: 6950000,  rateBp: 2300, ded: 636000 },
+    { min: 9000000,  rateBp: 3300, ded: 1536000 },
+    { min: 18000000, rateBp: 4000, ded: 2796000 },
+    { min: 40000000, rateBp: 4500, ded: 4796000 }
+  ];
+
+  /* 2026年12月1日施行の拠出限度額（月額） */
+  var CATEGORIES = {
+    employee:     { label: '会社員（企業年金なし）',         base: 62000, other: 'none',  fixedOther: 0 },
+    employeeCorp: { label: '会社員（企業年金あり）',         base: 62000, other: 'input', fixedOther: 0 },
+    civil:        { label: '公務員',                         base: 62000, other: 'fixed', fixedOther: 8000 },
+    shigaku:      { label: '私学共済',                       base: 62000, other: 'fixed', fixedOther: 7000 },
+    self:         { label: '自営業・フリーランス（第1号）', base: 75000, other: 'input', fixedOther: 0 },
+    spouse:       { label: '専業主婦・主夫（第3号）',       base: 23000, other: 'none',  fixedOther: 0 }
+  };
+
+  var MIN_MONTHLY = 5000;
+  var UNIT = 1000;
+  var RESIDENT_RATE_PCT = 10;
+  var TAXABLE_MAX_MAN = 100000;
+
+  function truncThousand(yen) {
+    var v = Math.max(0, Math.floor(yen));
+    return Math.floor(v / 1000) * 1000;
+  }
+
+  function bracketIndex(taxableYen) {
+    var t = truncThousand(taxableYen);
+    for (var i = BRACKETS.length - 1; i >= 0; i--) {
+      if (t >= BRACKETS[i].min) return i;
+    }
+    return 0;
+  }
+
+  /* 所得税（復興特別所得税込み・100円未満切捨） */
+  function incomeTax(taxableYen) {
+    var t = truncThousand(taxableYen);
+    if (t < 1000) return 0;
+    var b = BRACKETS[bracketIndex(t)];
+    var base = (t / 1000) * (b.rateBp / 10) - b.ded;
+    if (base <= 0) return 0;
+    return Math.floor(base * 1021 / 100000) * 100;
+  }
+
+  function baseIncomeTax(taxableYen) {
+    var t = truncThousand(taxableYen);
+    if (t < 1000) return 0;
+    var b = BRACKETS[bracketIndex(t)];
+    return Math.max(0, (t / 1000) * (b.rateBp / 10) - b.ded);
+  }
+
+  function otherFor(category, otherInput) {
+    var c = CATEGORIES[category];
+    if (!c) return 0;
+    if (c.other === 'fixed') return c.fixedOther;
+    if (c.other === 'input') return otherInput || 0;
+    return 0;
+  }
+
+  function limitFor(category, otherInput) {
+    var c = CATEGORIES[category];
+    if (!c) return 0;
+    return Math.max(0, c.base - otherFor(category, otherInput));
+  }
+
+  /* 上限内で積める最大の月額（1,000円単位切捨・5,000円未満なら0） */
+  function maxMonthly(limit) {
+    var m = Math.floor(Math.max(0, limit) / UNIT) * UNIT;
+    return m >= MIN_MONTHLY ? m : 0;
+  }
+
+  function normalizeDigits(s) {
+    return String(s == null ? '' : s)
+      .replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .replace(/[．]/g, '.')
+      .replace(/[,，、\s]/g, '');
+  }
+
+  function parseYen(s) {
+    var v = normalizeDigits(s);
+    if (v === '') return { ok: false, empty: true };
+    if (!/^\d+$/.test(v)) return { ok: false, empty: false };
+    return { ok: true, value: parseInt(v, 10) };
+  }
+
+  function parseMan(s) {
+    var v = normalizeDigits(s);
+    if (v === '') return { ok: false, empty: true };
+    if (!/^\d+(\.\d{1,4})?$/.test(v)) return { ok: false, empty: false };
+    return { ok: true, value: Math.round(parseFloat(v) * 10000) };
+  }
+
+  function fmt(n) {
+    var s = String(Math.round(Math.abs(n)));
+    var out = s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (n < 0 ? '−' : '') + out;
+  }
+
+  function validate(raw) {
+    var errors = {};
+    var values = {};
+    var c = CATEGORIES[raw.category] ? raw.category : 'employee';
+    values.category = c;
+    var cat = CATEGORIES[c];
+
+    values.other = 0;
+    if (cat.other === 'input') {
+      var o = parseYen(raw.other);
+      if (o.empty) {
+        values.other = 0;
+      } else if (!o.ok) {
+        errors.other = '他制度の掛金は0以上の半角数字（円）で入力してください。なければ 0 のままにしてください。';
+      } else if (o.value > cat.base) {
+        errors.other = '他制度の掛金は月' + fmt(cat.base) + '円以下で入力してください（いまは' + fmt(o.value) + '円）。';
+      } else {
+        values.other = o.value;
+      }
+    }
+
+    var m = parseYen(raw.monthly);
+    if (m.empty) {
+      errors.monthly = '月額掛金を入力してください（例：23000）。';
+    } else if (!m.ok) {
+      errors.monthly = '月額掛金は半角数字の円で入力してください（例：23000）。小数やマイナスは使えません。';
+    } else if (m.value < MIN_MONTHLY) {
+      errors.monthly = '月額掛金は5,000円以上です。5,000円以上を入力してください（いまは' + fmt(m.value) + '円）。';
+    } else if (m.value % UNIT !== 0) {
+      var lo = Math.floor(m.value / UNIT) * UNIT;
+      errors.monthly = '月額掛金は1,000円単位です。' + fmt(m.value) + '円なら ' + fmt(lo) + '円 か ' + fmt(lo + UNIT) + '円 にしてください。';
+    } else {
+      values.monthly = m.value;
+    }
+
+    var t = parseMan(raw.taxable);
+    if (t.empty) {
+      errors.taxable = '課税所得を万円で入力してください（例：400）。所得がない場合は 0 です。';
+    } else if (!t.ok) {
+      errors.taxable = '課税所得は0以上の数字（万円）で入力してください。小数は4桁まで（例：412.5）。';
+    } else if (t.value > TAXABLE_MAX_MAN * 10000) {
+      errors.taxable = '課税所得は' + fmt(TAXABLE_MAX_MAN) + '万円以下で入力してください。';
+    } else {
+      values.taxableYen = t.value;
+    }
+
+    var y = parseYen(raw.years);
+    if (y.empty) {
+      errors.years = '続ける年数を入力してください（1〜50）。';
+    } else if (!y.ok || y.value < 1 || y.value > 50) {
+      errors.years = '続ける年数は1〜50の整数で入力してください。';
+    } else {
+      values.years = y.value;
+    }
+
+    values.includeResident = raw.includeResident !== false;
+    return { ok: Object.keys(errors).length === 0, errors: errors, values: values };
+  }
+
+  function savingsFor(monthly, taxableYen, includeResident) {
+    var annual = monthly * 12;
+    var before = truncThousand(taxableYen);
+    var after = truncThousand(Math.max(0, taxableYen - annual));
+    var taxBefore = incomeTax(before);
+    var taxAfter = incomeTax(after);
+    var incomeSave = taxBefore - taxAfter;
+    var residentBase = Math.min(annual, before);
+    var residentSave = includeResident ? Math.floor(residentBase * RESIDENT_RATE_PCT / 100) : 0;
+    return {
+      annual: annual,
+      taxableBefore: before,
+      taxableAfter: after,
+      taxBefore: taxBefore,
+      taxAfter: taxAfter,
+      baseBefore: baseIncomeTax(before),
+      baseAfter: baseIncomeTax(after),
+      incomeSave: incomeSave,
+      residentBase: residentBase,
+      residentSave: residentSave,
+      total: incomeSave + residentSave
+    };
+  }
+
+  function calculate(v) {
+    var limit = limitFor(v.category, v.other);
+    var s = savingsFor(v.monthly, v.taxableYen, v.includeResident);
+    var bi = bracketIndex(s.taxableBefore);
+    var ai = bracketIndex(s.taxableAfter);
+    var maxM = maxMonthly(limit);
+    var over = v.monthly > limit;
+    var r = {
+      category: v.category,
+      categoryLabel: CATEGORIES[v.category].label,
+      base: CATEGORIES[v.category].base,
+      otherApplied: otherFor(v.category, v.other),
+      limit: limit,
+      maxMonthly: maxM,
+      monthly: v.monthly,
+      years: v.years,
+      includeResident: v.includeResident,
+      annual: s.annual,
+      taxableBefore: s.taxableBefore,
+      taxableAfter: s.taxableAfter,
+      taxBefore: s.taxBefore,
+      taxAfter: s.taxAfter,
+      baseBefore: s.baseBefore,
+      baseAfter: s.baseAfter,
+      incomeSave: s.incomeSave,
+      residentBase: s.residentBase,
+      residentSave: s.residentSave,
+      total: s.total,
+      net: s.annual - s.total,
+      ratePct: s.annual > 0 ? Math.round(s.total / s.annual * 1000) / 10 : 0,
+      longTerm: s.total * v.years,
+      bracketBefore: bi,
+      bracketAfter: ai,
+      marginalRatePct: s.taxableBefore >= 1000 ? BRACKETS[bi].rateBp / 100 : 0,
+      crossesBracket: bi !== ai,
+      noTax: s.taxableBefore < 1000,
+      overLimit: over,
+      overBy: over ? v.monthly - limit : 0,
+      belowMinimumLimit: limit < MIN_MONTHLY,
+      atMax: null
+    };
+    if (over && maxM > 0) {
+      var m = savingsFor(maxM, v.taxableYen, v.includeResident);
+      r.atMax = { monthly: maxM, annual: m.annual, incomeSave: m.incomeSave, residentSave: m.residentSave, total: m.total };
+    }
+    return r;
+  }
+
+  function processLines(r) {
+    var b = BRACKETS[r.bracketBefore];
+    var a = BRACKETS[r.bracketAfter];
+    var lines = [];
+    lines.push('年間掛金 = ' + fmt(r.monthly) + '円 × 12 = ' + fmt(r.annual) + '円');
+    lines.push('控除前の課税所得（1,000円未満切捨）= ' + fmt(r.taxableBefore) + '円');
+    lines.push('控除後の課税所得 = max(0, ' + fmt(r.taxableBefore) + ' − ' + fmt(r.annual) + ') → ' + fmt(r.taxableAfter) + '円');
+    if (r.taxableBefore >= 1000) {
+      lines.push('控除前の所得税 = ' + fmt(r.taxableBefore) + ' × ' + (b.rateBp / 100) + '% − ' + fmt(b.ded) + ' = ' + fmt(r.baseBefore) + '円 → ×1.021・100円未満切捨 = ' + fmt(r.taxBefore) + '円');
+    } else {
+      lines.push('控除前の所得税 = 0円（課税所得が1,000円未満）');
+    }
+    if (r.taxableAfter >= 1000) {
+      lines.push('控除後の所得税 = ' + fmt(r.taxableAfter) + ' × ' + (a.rateBp / 100) + '% − ' + fmt(a.ded) + ' = ' + fmt(r.baseAfter) + '円 → ×1.021・100円未満切捨 = ' + fmt(r.taxAfter) + '円');
+    } else {
+      lines.push('控除後の所得税 = 0円（課税所得が0円）');
+    }
+    lines.push('所得税の軽減 = ' + fmt(r.taxBefore) + ' − ' + fmt(r.taxAfter) + ' = ' + fmt(r.incomeSave) + '円');
+    if (r.includeResident) {
+      lines.push('住民税の軽減（目安）= 10% × min(' + fmt(r.annual) + ', ' + fmt(r.taxableBefore) + ') = ' + fmt(r.residentSave) + '円');
+    } else {
+      lines.push('住民税の軽減 = 含めない');
+    }
+    lines.push('合計 = ' + fmt(r.incomeSave) + ' + ' + fmt(r.residentSave) + ' = ' + fmt(r.total) + '円');
+    lines.push('実質負担 = ' + fmt(r.annual) + ' − ' + fmt(r.total) + ' = ' + fmt(r.net) + '円');
+    lines.push(r.years + '年の単純累計 = ' + fmt(r.total) + ' × ' + r.years + ' = ' + fmt(r.longTerm) + '円');
+    return lines;
+  }
+
+  function copyText(r, url) {
+    var L = [];
+    L.push('【iDeCo 節税額の目安】');
+    L.push('加入区分：' + r.categoryLabel + '（上限 月' + fmt(r.limit) + '円）');
+    L.push('月額掛金：' + fmt(r.monthly) + '円（年間 ' + fmt(r.annual) + '円）');
+    L.push('課税所得（iDeCo控除前）：' + fmt(r.taxableBefore) + '円');
+    L.push('所得税の軽減：' + fmt(r.incomeSave) + '円（復興特別所得税込み）');
+    L.push('住民税の軽減：' + (r.includeResident ? fmt(r.residentSave) + '円（10%の目安）' : '含めない'));
+    L.push('合計節税額：' + fmt(r.total) + '円/年');
+    L.push('実質負担：' + fmt(r.net) + '円/年　節税率：' + r.ratePct.toFixed(1) + '%');
+    L.push(r.years + '年の単純累計：' + fmt(r.longTerm) + '円（税率・制度が変わらない前提）');
+    if (r.overLimit) {
+      L.push('注意：上限を月' + fmt(r.overBy) + '円超えています。' + (r.atMax ? '上限内の最大 月' + fmt(r.atMax.monthly) + '円 なら節税額 ' + fmt(r.atMax.total) + '円/年。' : ''));
+    }
+    L.push('※概算です。受取時は課税対象。最終確認は公式・勤務先・運営管理機関へ。');
+    if (url) L.push(url);
+    return L.join('\n');
+  }
+
+  return {
+    BRACKETS: BRACKETS,
+    CATEGORIES: CATEGORIES,
+    MIN_MONTHLY: MIN_MONTHLY,
+    truncThousand: truncThousand,
+    bracketIndex: bracketIndex,
+    incomeTax: incomeTax,
+    limitFor: limitFor,
+    maxMonthly: maxMonthly,
+    normalizeDigits: normalizeDigits,
+    parseYen: parseYen,
+    parseMan: parseMan,
+    fmt: fmt,
+    validate: validate,
+    savingsFor: savingsFor,
+    calculate: calculate,
+    processLines: processLines,
+    copyText: copyText
+  };
+})();
+</script>
+
+<script id="ideco-ui">
+(function () {
+  'use strict';
+  var C = IdecoCalc;
+  var STORE_KEY = 'ideco-setsuzei-checker:v1';
+  var PAGE_URL = 'https://fairblue.github.io/tools/ideco-setsuzei-checker/';
+  var DEFAULTS = { category: 'employee', other: '0', monthly: '23000', taxable: '400', resident: true, years: '30' };
+
+  function $(id) { return document.getElementById(id); }
+  var el = {
+    category: $('category'), other: $('other'), monthly: $('monthly'), taxable: $('taxable'),
+    resident: $('resident'), years: $('years'), otherField: $('other-field'), otherLabel: $('other-label-text'),
+    otherHint: $('other-hint'), fixedField: $('fixed-field'), fixedValue: $('fixed-value'), fixedHint: $('fixed-hint'),
+    limitHint: $('limit-hint'), copyText: $('copy-text'), copyBtn: $('copy-btn'), copyDone: $('copy-done')
+  };
+  var lastResult = null;
+
+  function setText(id, text) { $(id).textContent = text; }
+
+  function setError(field, msg) {
+    var input = el[field];
+    var err = $(field + '-error');
+    var hint = field + '-hint';
+    if (!input || !err) return;
+    if (msg) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', hint + ' ' + field + '-error');
+      err.textContent = '';
+      var mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '×';
+      err.appendChild(mark);
+      err.appendChild(document.createTextNode('入力を確認してください：' + msg));
+      err.hidden = false;
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby', hint);
+      err.textContent = '';
+      err.hidden = true;
+    }
+  }
+
+  function syncCategoryUI() {
+    var cat = C.CATEGORIES[el.category.value];
+    if (cat.other === 'input') {
+      el.otherField.hidden = false;
+      el.fixedField.hidden = true;
+      if (el.category.value === 'self') {
+        el.otherLabel.textContent = '国民年金基金・付加保険料等の掛金（月額）';
+        el.otherHint.textContent = '国民年金基金などの掛金（月額）を合算して入力。付加保険料の扱いは公式で確認してください。なければ 0。';
+      } else {
+        el.otherLabel.textContent = '他制度掛金相当額（月額）';
+        el.otherHint.textContent = '企業型DC・DB等の掛金相当額（月額）。分からない場合は勤務先に確認してください。';
+      }
+    } else if (cat.other === 'fixed') {
+      el.otherField.hidden = true;
+      el.fixedField.hidden = false;
+      el.fixedValue.textContent = C.fmt(cat.fixedOther) + '円';
+      el.fixedHint.textContent = el.category.value === 'shigaku'
+        ? '私学共済のみ加入の相当額7,000円は二次情報複数で一致・公式原文は未確認です。勤務先で確認してください。'
+        : '公務員（共済）の他制度掛金相当額は8,000円として計算します（62,000 − 8,000 = 54,000円）。';
+    } else {
+      el.otherField.hidden = true;
+      el.fixedField.hidden = true;
+    }
+  }
+
+  function readRaw() {
+    return {
+      category: el.category.value,
+      other: el.other.value,
+      monthly: el.monthly.value,
+      taxable: el.taxable.value,
+      includeResident: el.resident.checked,
+      years: el.years.value
+    };
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        category: el.category.value, other: el.other.value, monthly: el.monthly.value,
+        taxable: el.taxable.value, resident: el.resident.checked, years: el.years.value
+      }));
+    } catch (e) { /* 保存できない環境では何もしない */ }
+  }
+
+  function restore() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { data = null; }
+    apply(data && typeof data === 'object' ? data : DEFAULTS);
+  }
+
+  function apply(d) {
+    var str = function (v, f) { return typeof v === 'string' && v.length <= 20 ? v : f; };
+    el.category.value = C.CATEGORIES[d.category] ? d.category : DEFAULTS.category;
+    el.other.value = str(d.other, DEFAULTS.other);
+    el.monthly.value = str(d.monthly, DEFAULTS.monthly);
+    el.taxable.value = str(d.taxable, DEFAULTS.taxable);
+    el.resident.checked = typeof d.resident === 'boolean' ? d.resident : DEFAULTS.resident;
+    el.years.value = str(d.years, DEFAULTS.years);
+  }
+
+  function fitCopyArea() {
+    if (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content')) return;
+    el.copyText.style.height = 'auto';
+    if (el.copyText.scrollHeight > 0) {
+      el.copyText.style.height = (el.copyText.scrollHeight + 4) + 'px';
+    }
+  }
+
+  function clearResult() {
+    ['r-total', 'r-income', 'r-resident', 'r-annual', 'r-net', 'r-rate', 'r-marginal', 'r-long'].forEach(function (id) { setText(id, '—'); });
+    setText('r-total-sub', '入力を直すと計算します');
+    setText('r-marginal-note', '');
+    setText('l-before', '—');
+    setText('l-after', '—');
+    setText('stair-say', '入力を直すと、階段の位置を表示します。');
+    $('m-before').hidden = true;
+    $('m-after').hidden = true;
+    $('seg-other').style.width = '0%';
+    $('seg-ideco').style.width = '0%';
+    $('seg-over').style.width = '0%';
+    var cat = C.CATEGORIES[el.category.value] || C.CATEGORIES.employee;
+    $('tick').style.left = '100%';
+    setText('tick-label', '上限 ' + C.fmt(cat.base) + '円');
+    setText('scale-max', C.fmt(cat.base) + '円');
+    var st = $('limit-status');
+    st.className = 'status';
+    st.textContent = '入力を直すと、上限との関係を表示します。';
+    $('limit-max').hidden = true;
+    var list = $('process-list');
+    list.textContent = '';
+    var li = document.createElement('li');
+    li.textContent = '入力を直すと表示します。';
+    list.appendChild(li);
+    el.copyText.value = '';
+    fitCopyArea();
+    el.copyBtn.disabled = true;
+    lastResult = null;
+    markSteps(-1, -1);
+  }
+
+  function markSteps(bi, ai) {
+    var steps = document.querySelectorAll('#stair .step');
+    for (var i = 0; i < steps.length; i++) {
+      steps[i].classList.toggle('is-on', i === bi || i === ai);
+    }
+    var rows = document.querySelectorAll('#quick tbody tr');
+    for (var j = 0; j < rows.length; j++) {
+      rows[j].classList.toggle('is-on', j === bi);
+    }
+  }
+
+  var STEP_H = [11.1, 22.2, 44.4, 51.1, 73.3, 88.9, 100];
+  function stairPos(taxable) {
+    var i = C.bracketIndex(taxable);
+    var lo = C.BRACKETS[i].min;
+    var hi = i + 1 < C.BRACKETS.length ? C.BRACKETS[i + 1].min : 80000000;
+    var frac = Math.min(1, Math.max(0, (taxable - lo) / (hi - lo)));
+    return { left: (i + frac) / 7 * 100, bottom: STEP_H[i], i: i };
+  }
+
+  function placeMarkers(taxBefore, taxAfter) {
+    var plot = $('stair');
+    var w = plot.clientWidth || 320;
+    var d = w < 448 ? 12 : 14;
+    var minGap = d + 4;
+    var pb = stairPos(taxBefore);
+    var pa = stairPos(taxAfter);
+    var bx = pb.left / 100 * w;
+    var ax = pa.left / 100 * w;
+
+    if (pb.i === pa.i) {
+      var stepLo = pb.i / 7 * w + d / 2 + 1;
+      var stepHi = (pb.i + 1) / 7 * w - d / 2 - 1;
+      if (bx - ax < minGap) {
+        var mid = (bx + ax) / 2;
+        ax = mid - minGap / 2;
+        bx = mid + minGap / 2;
+      }
+      if (ax < stepLo) {
+        ax = stepLo;
+        bx = Math.min(stepHi, ax + minGap);
+      }
+      if (bx > stepHi) {
+        bx = stepHi;
+        ax = Math.max(stepLo, bx - minGap);
+      }
+    } else {
+      var bLo = pb.i / 7 * w + d / 2 + 1;
+      var bHi = (pb.i + 1) / 7 * w - d / 2 - 1;
+      var aLo = pa.i / 7 * w + d / 2 + 1;
+      var aHi = (pa.i + 1) / 7 * w - d / 2 - 1;
+      bx = Math.min(bHi, Math.max(bLo, bx));
+      ax = Math.min(aHi, Math.max(aLo, ax));
+    }
+
+    var mb = $('m-before');
+    var ma = $('m-after');
+    mb.hidden = false;
+    ma.hidden = false;
+    mb.style.left = (bx / w * 100).toFixed(2) + '%';
+    mb.style.bottom = 'calc(' + pb.bottom.toFixed(1) + '% + 6px)';
+    ma.style.left = (ax / w * 100).toFixed(2) + '%';
+    ma.style.bottom = 'calc(' + pa.bottom.toFixed(1) + '% + 6px)';
+  }
+
+  function rateLabel(i) { return C.BRACKETS[i].rateBp / 100 + '%'; }
+
+  function renderStair(r) {
+    if (r.noTax) {
+      $('m-before').hidden = true;
+      $('m-after').hidden = true;
+      setText('l-before', '0円（所得税はかかりません）');
+      setText('l-after', '0円');
+      setText('stair-say', '課税所得が0円のため、iDeCoの掛金で減る税金はありません。');
+      markSteps(-1, -1);
+      return;
+    }
+    placeMarkers(r.taxableBefore, r.taxableAfter);
+    markSteps(r.bracketBefore, r.bracketAfter);
+    setText('l-before', C.fmt(r.taxableBefore) + '円（' + rateLabel(r.bracketBefore) + '）');
+    setText('l-after', C.fmt(r.taxableAfter) + '円（' + (r.taxableAfter >= 1000 ? rateLabel(r.bracketAfter) : '所得税0円') + '）');
+    var say;
+    if (r.taxableAfter < 1000) {
+      say = '課税所得が掛金より少ないので、控除後の課税所得は0円になります。減る所得税は、控除前の所得税の全額（' + C.fmt(r.taxBefore) + '円）までです。';
+    } else if (r.crossesBracket) {
+      var steps = r.bracketBefore - r.bracketAfter;
+      say = rateLabel(r.bracketBefore) + 'の段から' + rateLabel(r.bracketAfter) + 'の段へ' + steps + '段降ります。「掛金 × ' + rateLabel(r.bracketBefore) + '」より少なく減るのはこのためです。';
+    } else {
+      say = '同じ' + rateLabel(r.bracketBefore) + 'の段の中で降ります。所得税は掛金のおよそ' + (C.BRACKETS[r.bracketBefore].rateBp / 100 * 1.021).toFixed(3).replace(/\.?0+$/, '') + '%減ります。';
+    }
+    setText('stair-say', say);
+  }
+
+  function renderRuler(r) {
+    var used = r.otherApplied + r.monthly;
+    var scale = Math.max(r.base, used);
+    var otherW = r.otherApplied / scale * 100;
+    var idecoIn = Math.min(r.monthly, r.limit);
+    var idecoW = idecoIn / scale * 100;
+    var overW = r.overBy / scale * 100;
+    $('seg-other').style.width = otherW.toFixed(2) + '%';
+    $('seg-ideco').style.width = idecoW.toFixed(2) + '%';
+    $('seg-over').style.width = overW.toFixed(2) + '%';
+    var tickLeft = r.base / scale * 100;
+    $('tick').style.left = tickLeft.toFixed(2) + '%';
+    setText('tick-label', (r.otherApplied > 0 ? '合計上限 ' : '上限 ') + C.fmt(r.base) + '円');
+    setText('scale-max', C.fmt(scale) + '円');
+
+    var st = $('limit-status');
+    st.textContent = '';
+    var mark = document.createElement('span');
+    mark.className = 'mark';
+    mark.setAttribute('aria-hidden', 'true');
+    var msg;
+    if (r.belowMinimumLimit) {
+      st.className = 'status is-warn';
+      mark.textContent = '!';
+      msg = '他制度の掛金を引くとiDeCoの枠は月' + C.fmt(r.limit) + '円で、下限の5,000円に届かないため拠出できない可能性があります。勤務先・運営管理機関で確認してください。';
+    } else if (r.overLimit) {
+      st.className = 'status is-warn';
+      mark.textContent = '!';
+      msg = '注意：月額掛金が' + r.categoryLabel + 'の上限 月' + C.fmt(r.limit) + '円 を ' + C.fmt(r.overBy) + '円 超えています。上の節税額は入力額のまま計算しています。';
+    } else {
+      st.className = 'status is-ok';
+      mark.textContent = '✓';
+      msg = '上限 月' + C.fmt(r.limit) + '円 の範囲内です（あと月' + C.fmt(r.limit - r.monthly) + '円 積めます）。';
+    }
+    st.appendChild(mark);
+    st.appendChild(document.createTextNode(msg));
+
+    var mx = $('limit-max');
+    if (r.atMax) {
+      mx.hidden = false;
+      mx.textContent = '上限内の最大 月' + C.fmt(r.atMax.monthly) + '円（年' + C.fmt(r.atMax.annual) + '円）で積んだ場合の節税額：年' + C.fmt(r.atMax.total) + '円（所得税 ' + C.fmt(r.atMax.incomeSave) + '円＋住民税 ' + C.fmt(r.atMax.residentSave) + '円）';
+    } else {
+      mx.hidden = true;
+      mx.textContent = '';
+    }
+  }
+
+  function renderProcess(r) {
+    var list = $('process-list');
+    list.textContent = '';
+    C.processLines(r).forEach(function (line) {
+      var li = document.createElement('li');
+      li.textContent = line;
+      list.appendChild(li);
+    });
+  }
+
+  function render() {
+    syncCategoryUI();
+    var v = C.validate(readRaw());
+    ['other', 'monthly', 'taxable', 'years'].forEach(function (f) { setError(f, v.errors[f]); });
+    var limit = C.limitFor(v.values.category, v.values.other);
+    el.limitHint.textContent = 'この区分の上限は月' + C.fmt(limit) + '円です。';
+    save();
+    if (!v.ok) { clearResult(); return; }
+
+    var r = C.calculate(v.values);
+    lastResult = r;
+    setText('r-total', C.fmt(r.total));
+    setText('r-total-sub', r.noTax
+      ? '課税所得が0円のため、税金は減りません'
+      : '月' + C.fmt(r.monthly) + '円・課税所得' + C.fmt(r.taxableBefore) + '円の場合');
+    setText('r-income', C.fmt(r.incomeSave) + '円');
+    setText('r-resident', r.includeResident ? C.fmt(r.residentSave) + '円' : '含めない');
+    setText('r-resident-note', r.includeResident ? '10%の目安（所得税の課税所得を流用）' : 'チェックで含めます');
+    setText('r-annual', C.fmt(r.annual) + '円');
+    setText('r-net', C.fmt(r.net) + '円');
+    setText('r-rate', r.ratePct.toFixed(1) + '%');
+    var marginalEl = $('r-marginal');
+    marginalEl.textContent = '';
+    if (r.noTax) {
+      marginalEl.textContent = '0%';
+    } else {
+      marginalEl.appendChild(document.createTextNode('所得税' + rateLabel(r.bracketBefore)));
+      if (r.includeResident) {
+        marginalEl.appendChild(document.createElement('wbr'));
+        marginalEl.appendChild(document.createTextNode('＋住民税10%'));
+      }
+    }
+    setText('r-marginal-note', r.noTax ? '' : '所得税は復興込みで' + (C.BRACKETS[r.bracketBefore].rateBp / 100 * 1.021).toFixed(3).replace(/\.?0+$/, '') + '%' + (r.crossesBracket ? '・区分をまたぎます' : ''));
+    setText('r-years-label', r.years + '年');
+    setText('r-long', C.fmt(r.longTerm) + '円');
+
+    renderStair(r);
+    renderRuler(r);
+    renderProcess(r);
+    el.copyText.value = C.copyText(r, PAGE_URL);
+    fitCopyArea();
+    el.copyBtn.disabled = false;
+    el.copyDone.textContent = '';
+  }
+
+  function copy() {
+    if (!lastResult) return;
+    var text = el.copyText.value;
+    var done = function () { el.copyDone.textContent = 'コピーしました'; };
+    var fallback = function () {
+      el.copyText.focus();
+      el.copyText.select();
+      try {
+        if (document.execCommand('copy')) { done(); return; }
+      } catch (e) { /* noop */ }
+      el.copyDone.textContent = 'コピーできませんでした。テキストを選んで手動でコピーしてください。';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  ['input', 'change'].forEach(function (ev) {
+    [el.category, el.other, el.monthly, el.taxable, el.resident, el.years].forEach(function (node) {
+      node.addEventListener(ev, render);
+    });
+  });
+  el.copyBtn.addEventListener('click', copy);
+  $('reset').addEventListener('click', function () { apply(DEFAULTS); render(); });
+  window.addEventListener('resize', function () {
+    if (lastResult && !lastResult.noTax) placeMarkers(lastResult.taxableBefore, lastResult.taxableAfter);
+    fitCopyArea();
+  });
+
+  restore();
+  render();
+})();
+</script>
+<script data-goatcounter="https://fairblue.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
