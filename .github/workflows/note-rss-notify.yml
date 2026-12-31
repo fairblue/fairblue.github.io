@@ -46,7 +46,7 @@ jobs:
           token = os.environ["LINE_CHANNEL_ACCESS_TOKEN"]
           user_id = os.environ["LINE_USER_ID"]
           if not token or not user_id:
-              sys.exit("Secrets LINE_CHANNEL_ACCESS_TOKEN / LINE_USER_ID を設定してください")
+              print("Secrets未設定のためスキップします"); sys.exit(0)
 
           def save(state):
               STATE.write_text(json.dumps(state), encoding="utf-8")
