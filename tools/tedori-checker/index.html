@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-95QMPS6E83');</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>年収 手取り いくら？チェッカー｜全国平均近似で年・月手取りと内訳を試算</title>
+  <meta name="description" content="年収（万円）・年齢区分・扶養人数の3入力だけで、社会保険料・所得税・住民税・年手取り・月手取り（12分割／16分割）・手取り率・計算過程を全国平均近似で試算。外部送信なし、ブラウザ内完結。">
+  <meta property="og:title" content="年収 手取り いくら？チェッカー">
+  <meta property="og:description" content="年収・年齢区分・扶養人数から年手取り・月手取り（ボーナスなし12分割／賞与込み16分割）・手取り率・内訳バー・計算過程を全国平均近似で試算。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://fairblue.github.io/tools/tedori-checker/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      /* 共有土台：固定6トークン（DESIGN.md 2.1 不変契約） */
+      --bg: #F5F5F7;
+      --paper: #FFFFFF;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --line: #D2D2D7;
+      --accent: #0066CC;
+
+      /* Stripe プロファイル固有トークン */
+      --p-canvas: #ffffff;
+      --p-canvas-soft: #f6f9fc;
+      --p-canvas-cream: #f5e9d4;
+      --p-dark: #1c1e54;
+      --p-ink: #0d253d;
+      --p-ink-secondary: #273951;
+      --p-muted: #61718a;
+      --p-accent: #533afd;
+      --p-accent-press: #2e2b8c;
+      --p-accent-soft: #eceaff;
+      --p-tag-bg: #b9b9f9;
+      --p-hairline: #e3e8ee;
+      --p-input-border: #61718a;
+      --p-on-dark: #ffffff;
+      --p-on-dark-muted: #c8d3e3;
+      --p-on-dark-line: #3d427d;
+      --p-on-dark-press: #303470;
+      --p-error: #b8144a;
+      --p-error-bg: #fdf2f5;
+      --p-disabled-bg: #e3e8ee;
+      --p-disabled-ink: #61718a;
+
+      /* 内訳バー4区分（深紺面上で識別・直下に数値併記） */
+      --p-bar-takehome: #ffffff;
+      --p-bar-social: #9d8fff;
+      --p-bar-income: #64b5f6;
+      --p-bar-resident: #f5e9d4;
+
+      /* 書体 */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* 余白（8px基盤・4pxサブトークン） */
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-6: 24px;
+      --sp-8: 32px;
+      --sp-12: 48px;
+      --sp-16: 64px;
+
+      /* 角丸（Stripe文法：ボタン・ピル9999px / 入力6px / カード12px / バー4px） */
+      --radius-bar: 4px;
+      --radius-input: 6px;
+      --radius-card: 12px;
+      --radius-pill: 9999px;
+
+      --container-max: 920px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.5;
+      color: var(--p-ink);
+      background-color: var(--p-canvas);
+    }
+
+    input, button, select, textarea {
+      font: inherit;
+      letter-spacing: inherit;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* 共有土台のキーボードフォーカス床 */
+    :focus-visible {
+      outline: 3px solid var(--p-accent);
+      outline-offset: 2px;
+    }
+
+    .band-dark :focus-visible {
+      outline-color: var(--p-on-dark);
+    }
+
+    /* 面の交替バンド */
+    .band {
+      width: 100%;
+      padding: var(--sp-12) var(--sp-4);
+    }
+
+    .band-white {
+      background-color: var(--p-canvas);
+      color: var(--p-ink);
+    }
+
+    .band-dark {
+      background-color: var(--p-dark);
+      color: var(--p-on-dark);
+    }
+
+    .band-soft {
+      background-color: var(--p-canvas-soft);
+      color: var(--p-ink);
+    }
+
+    .band-cream {
+      background-color: var(--p-canvas-cream);
+      color: var(--p-ink);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+    }
+
+    /* ヘッダー＆入力セクション（Band 1：白） */
+    .site-header {
+      padding-bottom: var(--sp-6);
+      border-bottom: 1px solid var(--p-hairline);
+      margin-bottom: var(--sp-6);
+    }
+
+    h1 {
+      margin: 0 0 var(--sp-3);
+      font-size: clamp(1.5rem, 0.85rem + 3vw, 2.5rem);
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--p-ink);
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .title-chunk {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.55;
+      color: var(--p-muted);
+      max-width: 42em;
+    }
+
+    h2 {
+      margin: 0 0 var(--sp-4);
+      font-size: clamp(22px, 3.5vw, 26px);
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 0 0 var(--sp-3);
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1.35;
+    }
+
+    /* フォーム */
+    .calc-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sp-6);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sp-6);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      min-width: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--p-ink);
+    }
+
+    .field-hint {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+      color: var(--p-muted);
+      text-wrap: pretty;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      min-width: 0;
+    }
+
+    .text-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      max-width: 240px;
+      min-height: 48px;
+      padding: 11px 14px;
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--radius-input);
+      background-color: var(--p-canvas);
+      color: var(--p-ink);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .text-input:focus-visible {
+      outline: 3px solid var(--p-accent);
+      outline-offset: 2px;
+      border: 2px solid var(--p-accent);
+      padding: 10px 13px;
+    }
+
+    .text-input[aria-invalid="true"] {
+      border: 2px solid var(--p-error);
+      padding: 10px 13px;
+      background-color: var(--p-error-bg);
+    }
+
+    .unit-text {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--p-ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* 年齢区分ピル（fieldset） */
+    .age-fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .age-fieldset legend {
+      padding: 0;
+      margin-bottom: var(--sp-2);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--p-ink);
+    }
+
+    .age-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+    }
+
+    .age-fieldset .field-hint,
+    .age-fieldset .field-error {
+      margin-top: var(--sp-3);
+    }
+
+    .age-choice {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .age-choice input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+    }
+
+    .age-choice label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 18px;
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--radius-pill);
+      background-color: var(--p-canvas);
+      color: var(--p-ink);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.2;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .age-choice input[type="radio"]:checked + label {
+      background-color: var(--p-dark);
+      border-color: var(--p-dark);
+      color: var(--p-on-dark);
+    }
+
+    .age-choice input[type="radio"]:focus-visible + label {
+      outline: 3px solid var(--p-accent);
+      outline-offset: 2px;
+    }
+
+    .age-choice label:active {
+      background-color: var(--p-accent-soft);
+      border-color: var(--p-accent);
+      color: var(--p-ink);
+    }
+
+    .age-choice input[type="radio"]:checked + label:active {
+      background-color: var(--p-on-dark-press);
+      border-color: var(--p-on-dark-press);
+      color: var(--p-on-dark);
+    }
+
+    /* エラーメッセージ（色非依存：記号＋原因と直し方＋枠変化） */
+    .field-error {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.45;
+      color: var(--p-error);
+    }
+
+    .field-error[hidden] {
+      display: none;
+    }
+
+    .error-summary {
+      padding: var(--sp-4);
+      border: 2px solid var(--p-error);
+      border-radius: var(--radius-card);
+      background-color: var(--p-error-bg);
+      color: var(--p-error);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .error-summary[hidden] {
+      display: none;
+    }
+
+    .error-summary ul {
+      margin: var(--sp-2) 0 0;
+      padding-left: 20px;
+    }
+
+    /* ボタン（Stripe文法：全ボタン9999pxピル、4状態必須、最小高さ44px） */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-3);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background-color: var(--p-accent);
+      border-color: var(--p-accent);
+      color: var(--p-on-dark);
+    }
+
+    .btn-primary:active {
+      background-color: var(--p-accent-press);
+      border-color: var(--p-accent-press);
+    }
+
+    .btn-secondary {
+      background-color: var(--p-canvas);
+      border-color: var(--p-accent);
+      color: var(--p-accent);
+    }
+
+    .btn-secondary:active {
+      background-color: var(--p-accent-soft);
+      border-color: var(--p-accent-press);
+      color: var(--p-accent-press);
+    }
+
+    .btn-dark {
+      background-color: var(--p-dark);
+      border-color: var(--p-dark);
+      color: var(--p-on-dark);
+    }
+
+    .btn-dark:active {
+      background-color: var(--p-on-dark-press);
+      border-color: var(--p-on-dark-press);
+    }
+
+    .btn:disabled {
+      background-color: var(--p-disabled-bg);
+      border-color: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      cursor: not-allowed;
+    }
+
+    /* Band 2：深紺反転面（唯一の声の大きい箇所） */
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      padding-bottom: var(--sp-6);
+      border-bottom: 1px solid var(--p-on-dark-line);
+    }
+
+    .result-label {
+      margin: 0 0 var(--sp-2);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--p-on-dark-muted);
+    }
+
+    .hero-figure {
+      margin: 0;
+      font-size: clamp(36px, 9vw, 56px);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--p-on-dark);
+      white-space: nowrap;
+    }
+
+    .hero-unit {
+      font-size: clamp(18px, 4vw, 24px);
+      font-weight: 300;
+      margin-left: var(--sp-1);
+    }
+
+    .rate-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+
+    .rate-value {
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--p-on-dark);
+    }
+
+    .result-subrows {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .result-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      padding: var(--sp-4) 0;
+      border-bottom: 1px solid var(--p-on-dark-line);
+    }
+
+    .subrow-title {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--p-on-dark-muted);
+    }
+
+    .subrow-note {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--p-on-dark-muted);
+      margin-top: 2px;
+    }
+
+    .subrow-amount {
+      font-size: clamp(20px, 4.5vw, 24px);
+      font-weight: 300;
+      color: var(--p-on-dark);
+      white-space: nowrap;
+    }
+
+    /* 内訳バー（唯一のアニメーション） */
+    .breakdown-section {
+      padding-top: var(--sp-6);
+    }
+
+    .breakdown-heading {
+      margin: 0 0 var(--sp-3);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--p-on-dark-muted);
+    }
+
+    .bar-track {
+      display: flex;
+      width: 100%;
+      height: 20px;
+      border-radius: var(--radius-bar);
+      overflow: hidden;
+      background-color: var(--p-on-dark-line);
+    }
+
+    .bar-seg {
+      height: 100%;
+      min-width: 0;
+      transition: width 180ms ease-out;
+    }
+
+    .bar-seg-takehome { background-color: var(--p-bar-takehome); }
+    .bar-seg-social { background-color: var(--p-bar-social); }
+    .bar-seg-income { background-color: var(--p-bar-income); }
+    .bar-seg-resident { background-color: var(--p-bar-resident); }
+
+    .bar-legend {
+      margin: var(--sp-4) 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sp-2);
+    }
+
+    .legend-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--p-on-dark);
+    }
+
+    .legend-item .tnum {
+      white-space: nowrap;
+    }
+
+    .legend-name {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      color: var(--p-on-dark-muted);
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .swatch-takehome { background-color: var(--p-bar-takehome); }
+    .swatch-social { background-color: var(--p-bar-social); }
+    .swatch-income { background-color: var(--p-bar-income); }
+    .swatch-resident { background-color: var(--p-bar-resident); }
+
+    .result-invalid-notice {
+      padding: var(--sp-6) 0;
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--p-on-dark);
+    }
+
+    .result-invalid-notice[hidden],
+    .result-valid-body[hidden] {
+      display: none;
+    }
+
+    .age65-callout {
+      margin: var(--sp-4) 0 0;
+      padding-top: var(--sp-3);
+      border-top: 1px solid var(--p-on-dark-line);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--p-on-dark-muted);
+    }
+
+    .age65-callout[hidden] {
+      display: none;
+    }
+
+    /* Band 3：薄青灰（計算過程・会計明細テーブル） */
+    .ledger-panel {
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.45;
+    }
+
+    .ledger-table th,
+    .ledger-table td {
+      padding: 13px var(--sp-3);
+      border-bottom: 1px solid var(--p-hairline);
+      vertical-align: top;
+    }
+
+    .ledger-table th {
+      text-align: left;
+      font-weight: 300;
+      color: var(--p-ink);
+      overflow-wrap: break-word;
+    }
+
+    .ledger-table td {
+      text-align: right;
+      white-space: nowrap;
+      width: 1%;
+      color: var(--p-ink);
+    }
+
+    .ledger-table tr.ledger-sub th {
+      padding-left: var(--sp-6);
+      color: var(--p-muted);
+    }
+
+    .ledger-table tr.ledger-sub td {
+      color: var(--p-muted);
+    }
+
+    .ledger-table tr.ledger-group th,
+    .ledger-table tr.ledger-group td {
+      background-color: var(--p-canvas-soft);
+      font-weight: 400;
+    }
+
+    .ledger-table tr.ledger-total th,
+    .ledger-table tr.ledger-total td {
+      background-color: var(--p-dark);
+      color: var(--p-on-dark);
+      font-weight: 400;
+      border-bottom: 0;
+    }
+
+    .ledger-formula {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--p-muted);
+    }
+
+    .ledger-total .ledger-formula {
+      color: var(--p-on-dark-muted);
+    }
+
+    .section-note {
+      margin: var(--sp-4) 0 0;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--p-muted);
+    }
+
+    /* Band 4：白（コピペ用テキスト） */
+    .copy-label {
+      margin-bottom: var(--sp-2);
+    }
+
+    .copy-box {
+      width: 100%;
+      height: auto;
+      min-height: 280px;
+      min-block-size: 14lh;
+      field-sizing: content;
+      padding: var(--sp-4);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--radius-input);
+      background-color: var(--p-canvas-soft);
+      color: var(--p-ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.6;
+      resize: vertical;
+      margin-bottom: var(--sp-4);
+    }
+
+    .copy-box:focus-visible {
+      outline: 3px solid var(--p-accent);
+      outline-offset: 2px;
+      border: 2px solid var(--p-accent);
+      padding: 15px;
+    }
+
+    .copy-status {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--p-ink-secondary);
+    }
+
+    /* Band 5：クリーム帯（前提・免責＋Fake Door） */
+    .cream-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sp-8);
+    }
+
+    .disclaimer-list {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--p-ink-secondary);
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    .disclaimer-list li + li {
+      margin-top: var(--sp-2);
+    }
+
+    .fakedoor-block {
+      padding-top: var(--sp-6);
+      border-top: 1px solid var(--p-input-border);
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--p-tag-bg);
+      color: var(--p-ink);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: var(--sp-3);
+    }
+
+    .fakedoor-desc {
+      margin: 0 0 var(--sp-4);
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--p-ink-secondary);
+      max-width: 44em;
+    }
+
+    .fakedoor-meta {
+      margin: var(--sp-3) 0 0;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--p-ink-secondary);
+      word-break: break-all;
+    }
+
+    /* フッター（薄青灰） */
+    .site-footer {
+      padding: var(--sp-8) var(--sp-4);
+      background-color: var(--p-canvas-soft);
+      border-top: 1px solid var(--p-hairline);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--p-muted);
+    }
+
+    .site-footer p {
+      margin: 0;
+    }
+
+    .site-footer p + p {
+      margin-top: var(--sp-2);
+    }
+
+    /* レスポンシブ調整（タブレット・PC） */
+    @media (min-width: 680px) {
+      .band {
+        padding: var(--sp-16) var(--sp-6);
+      }
+
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .field-age {
+        grid-column: 1 / -1;
+      }
+
+      .bar-legend {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--sp-3) var(--sp-8);
+      }
+
+      .ledger-table th,
+      .ledger-table td {
+        padding: 14px var(--sp-6);
+      }
+    }
+
+    /* 共有土台：動きの抑制 */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+      button:active, .btn:active {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Band 1：白（タイトル＋入力） -->
+    <section class="band band-white" aria-labelledby="page-title">
+      <div class="container">
+        <header class="site-header">
+          <h1 id="page-title"><span class="title-chunk">年収 手取り いくら？</span><span class="title-chunk">チェッカー</span></h1>
+          <p class="lead">年収・年齢区分・扶養人数の3項目から、年間手取り・月手取り（12分割／16分割）・手取り率と控除の内訳を2027年分（令和9年分）基準の全国平均近似で試算します。</p>
+        </header>
+
+        <form id="tedori-form" class="calc-form" novalidate>
+          <div id="error-summary" class="error-summary" role="alert" aria-live="assertive" hidden>
+            <div id="error-summary-title">▲ 入力内容を確認してください</div>
+            <ul id="error-summary-list"></ul>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="input-income">額面年収（万円）</label>
+              <div class="input-wrap">
+                <input
+                  id="input-income"
+                  name="annualIncomeMan"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  class="text-input"
+                  value="400"
+                  aria-describedby="hint-income error-income"
+                  aria-invalid="false"
+                >
+                <span class="unit-text">万円</span>
+              </div>
+              <p id="hint-income" class="field-hint">半角数字で入力（例：400、600、450.5／上限10,000万円）</p>
+              <p id="error-income" class="field-error" role="alert" hidden></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="input-dependents">扶養人数（控除対象）</label>
+              <div class="input-wrap">
+                <input
+                  id="input-dependents"
+                  name="dependents"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  class="text-input"
+                  value="0"
+                  aria-describedby="hint-dependents error-dependents"
+                  aria-invalid="false"
+                >
+                <span class="unit-text">人</span>
+              </div>
+              <p id="hint-dependents" class="field-hint">0以上の整数（1人あたり38万円の一般扶養控除で近似）</p>
+              <p id="error-dependents" class="field-error" role="alert" hidden></p>
+            </div>
+
+            <fieldset class="age-fieldset field-age" aria-describedby="hint-age error-age">
+              <legend>年齢区分（介護保険料の判定）</legend>
+              <div class="age-group">
+                <span class="age-choice">
+                  <input type="radio" id="age-under40" name="ageGroup" value="under40" checked>
+                  <label for="age-under40">40歳未満</label>
+                </span>
+                <span class="age-choice">
+                  <input type="radio" id="age-40to64" name="ageGroup" value="age40to64">
+                  <label for="age-40to64">40〜64歳</label>
+                </span>
+                <span class="age-choice">
+                  <input type="radio" id="age-65plus" name="ageGroup" value="age65plus">
+                  <label for="age-65plus">65歳以上</label>
+                </span>
+              </div>
+              <p id="hint-age" class="field-hint">40歳以上は介護保険料（0.8%近似）を加算</p>
+              <p id="error-age" class="field-error" role="alert" hidden></p>
+            </fieldset>
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="btn-calc" class="btn btn-primary">手取りを計算する</button>
+            <button type="button" id="btn-reset" class="btn btn-secondary">初期値に戻す</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Band 2：深紺反転面（唯一の声の大きい箇所：年間手取り＋月手取り＋内訳バー） -->
+    <section class="band band-dark" aria-labelledby="result-heading">
+      <div class="container">
+        <h2 id="result-heading" class="sr-only">試算結果</h2>
+
+        <div id="result-invalid-notice" class="result-invalid-notice" hidden>
+          ▲ 入力エラーがあるため試算結果を表示できません。上のフォームの赤枠欄を修正してください。
+        </div>
+
+        <div id="result-valid-body" class="result-valid-body" aria-live="polite">
+          <div class="result-head">
+            <div>
+              <p class="result-label">年間手取り（2027年分・全国平均近似）</p>
+              <p class="hero-figure tnum"><span id="out-annual-takehome">3,164,900</span><span class="hero-unit">円</span></p>
+            </div>
+            <div class="rate-block">
+              <span class="result-label">手取り率</span>
+              <span id="out-takehome-rate" class="rate-value tnum">79.1%</span>
+            </div>
+          </div>
+
+          <ul class="result-subrows">
+            <li class="result-subrow">
+              <div>
+                <span class="subrow-title">月手取り目安（ボーナスなし・12分割）</span>
+                <span class="subrow-note">年間手取り ÷ 12か月</span>
+              </div>
+              <span class="subrow-amount tnum"><span id="out-monthly-12">263,742</span> 円 / 月</span>
+            </li>
+            <li class="result-subrow">
+              <div>
+                <span class="subrow-title">月手取り目安（賞与4か月想定・16分割）</span>
+                <span class="subrow-note">月給12か月＋賞与年4か月（年収 ÷ 16）の1か月分目安</span>
+              </div>
+              <span class="subrow-amount tnum"><span id="out-monthly-16">197,806</span> 円 / 月</span>
+            </li>
+          </ul>
+
+          <div class="breakdown-section">
+            <p class="breakdown-heading">額面年収の内訳（100%構成比）</p>
+            <div class="bar-track" aria-hidden="true">
+              <div id="bar-takehome" class="bar-seg bar-seg-takehome" style="width: 79.1%;"></div>
+              <div id="bar-social" class="bar-seg bar-seg-social" style="width: 14.8%;"></div>
+              <div id="bar-income" class="bar-seg bar-seg-income" style="width: 2.0%;"></div>
+              <div id="bar-resident" class="bar-seg bar-seg-resident" style="width: 4.1%;"></div>
+            </div>
+
+            <ul class="bar-legend">
+              <li class="legend-item">
+                <span class="legend-name"><span class="swatch swatch-takehome" aria-hidden="true"></span>年間手取り</span>
+                <span id="legend-takehome" class="tnum">3,164,900円（79.1%）</span>
+              </li>
+              <li class="legend-item">
+                <span class="legend-name"><span class="swatch swatch-social" aria-hidden="true"></span>社会保険料</span>
+                <span id="legend-social" class="tnum">590,000円（14.8%）</span>
+              </li>
+              <li class="legend-item">
+                <span class="legend-name"><span class="swatch swatch-income" aria-hidden="true"></span>所得税（復興税込）</span>
+                <span id="legend-income" class="tnum">81,100円（2.0%）</span>
+              </li>
+              <li class="legend-item">
+                <span class="legend-name"><span class="swatch swatch-resident" aria-hidden="true"></span>住民税</span>
+                <span id="legend-resident" class="tnum">164,000円（4.1%）</span>
+              </li>
+            </ul>
+
+            <p id="age65-callout" class="age65-callout" hidden>
+              注記：65歳以上は介護保険の第1号被保険者となり、給与天引きではなく自治体へ別途納付（原則年金天引き等・所得段階別）となります。本ツールでは手取り負担の比較目安として0.8%相当を含めて近似しています。また、70歳以上は原則として厚生年金の対象外です。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3：薄青灰（計算過程） -->
+    <section class="band band-soft" aria-labelledby="process-heading">
+      <div class="container">
+        <h2 id="process-heading">計算過程（2027年分・全国平均近似の明細）</h2>
+        <div class="ledger-panel">
+          <table class="ledger-table">
+            <caption class="sr-only">額面年収から年間手取りまでの近似計算過程</caption>
+            <tbody id="ledger-body">
+              <tr class="ledger-group">
+                <th scope="row">額面年収</th>
+                <td id="step-gross" class="tnum">4,000,000&nbsp;円</td>
+              </tr>
+              <tr class="ledger-group">
+                <th scope="row">社会保険料（合計）<span id="step-social-rate" class="ledger-formula">合計料率 <span class="nowrap">14.75%</span>（全国平均近似）</span></th>
+                <td id="step-social-total" class="tnum">-590,000&nbsp;円</td>
+              </tr>
+              <tr class="ledger-sub">
+                <th scope="row">健康保険料（約<span class="nowrap">5.0%</span>）</th>
+                <td id="step-health" class="tnum">-200,000&nbsp;円</td>
+              </tr>
+              <tr class="ledger-sub">
+                <th scope="row">厚生年金保険料（<span class="nowrap">9.15%</span>）</th>
+                <td id="step-pension" class="tnum">-366,000&nbsp;円</td>
+              </tr>
+              <tr class="ledger-sub">
+                <th scope="row">雇用保険料（<span class="nowrap">0.6%</span>）</th>
+                <td id="step-employment" class="tnum">-24,000&nbsp;円</td>
+              </tr>
+              <tr class="ledger-sub">
+                <th scope="row">介護保険料（40歳以上 <span class="nowrap">0.8%</span>）</th>
+                <td id="step-nursing" class="tnum">0&nbsp;円</td>
+              </tr>
+              <tr>
+                <th scope="row">給与所得控除（最低保障<span class="nowrap">65万円</span>近似）<span id="step-salary-ded-formula" class="ledger-formula">年収 × <span class="nowrap">20%</span> + <span class="nowrap">44万円</span></span></th>
+                <td id="step-salary-ded" class="tnum">1,240,000&nbsp;円</td>
+              </tr>
+              <tr>
+                <th scope="row">給与所得（年収 − 給与所得控除）</th>
+                <td id="step-salary-income" class="tnum">2,760,000&nbsp;円</td>
+              </tr>
+              <tr>
+                <th scope="row">所得控除合計（2027年分基準）<span id="step-income-ded-formula" class="ledger-formula">社保 <span class="nowrap">590,000円</span> + 基礎 <span class="nowrap">580,000円</span>（2027年分・合計所得<span class="nowrap">132万円</span>超） + 扶養 <span class="nowrap">0円</span></span></th>
+                <td id="step-income-ded" class="tnum">1,170,000&nbsp;円</td>
+              </tr>
+              <tr class="ledger-group">
+                <th scope="row">課税所得（<span class="nowrap">1,000円</span>未満切捨て）</th>
+                <td id="step-taxable" class="tnum">1,590,000&nbsp;円</td>
+              </tr>
+              <tr>
+                <th scope="row">所得税（復興特別所得税<span class="nowrap">2.1%</span>込）<span id="step-income-tax-formula" class="ledger-formula">速算税率 <span class="nowrap">5%</span>・控除 <span class="nowrap">0円</span> → 復興<span class="nowrap">2.1%</span>加算後<span class="nowrap">100円</span>未満切捨て</span></th>
+                <td id="step-income-tax" class="tnum">-81,100&nbsp;円</td>
+              </tr>
+              <tr>
+                <th scope="row">住民税（所得割<span class="nowrap">10%</span>＋均等割<span class="nowrap">5,000円</span>近似）<span id="step-resident-tax-formula" class="ledger-formula">所得割 <span class="nowrap">159,000円</span> + 均等割 <span class="nowrap">5,000円</span>（課税所得は所得税と同近似）</span></th>
+                <td id="step-resident-tax" class="tnum">-164,000&nbsp;円</td>
+              </tr>
+              <tr class="ledger-total">
+                <th scope="row">年間手取り（近似）<span id="step-total-ded-formula" class="ledger-formula">天引き合計 <span class="nowrap">835,100円</span></span></th>
+                <td id="step-takehome" class="tnum">3,164,900&nbsp;円</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="section-note">※所得税の基礎控除は2027年分（令和9年分）基準として、合計所得132万円以下は95万円・それ以外は58万円で計算しています（国税庁・令和7年度税制改正の特例加算の多くは令和9年分以後58万円に戻ります）。給与所得控除の最低保障額は65万円（年収190万円以下）のまま近似しています。標準報酬月額・賞与の上限額は省略しているため、年収800万円を超える帯では厚生年金の上限等により実際の手取りが多くなる場合があります。</p>
+      </div>
+    </section>
+
+    <!-- Band 4：白（コピペ用テキスト） -->
+    <section class="band band-white" aria-labelledby="copy-heading">
+      <div class="container">
+        <h2 id="copy-heading">コピペ用テキスト</h2>
+        <label class="field-label copy-label" for="copy-text">転職の比較メモや家計相談にそのまま貼り付けられます</label>
+        <textarea id="copy-text" class="copy-box" rows="13" readonly aria-label="試算結果のコピペ用テキスト"></textarea>
+        <div class="actions">
+          <button type="button" id="btn-copy" class="btn btn-primary">試算結果をコピーする</button>
+          <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 5：クリーム帯（免責・前提 ＋ Fake Door） -->
+    <section class="band band-cream" aria-labelledby="notice-heading">
+      <div class="container">
+        <div class="cream-grid">
+          <div>
+            <h2 id="notice-heading">近似計算の前提とご注意</h2>
+            <ul class="disclaimer-list">
+              <li>本ツールは全国平均の保険料率（健康保険約5.0%・厚生年金9.15%・雇用保険0.6%・40歳以上介護保険0.8%）および<strong>2027年分（令和9年分）基準の近似控除</strong>（所得税基礎控除：合計所得132万円以下95万円・それ以外58万円［国税庁・令和7年度税制改正の特例加算の多くは令和9年分以後58万円に戻る］、給与所得控除の最低保障額は65万円のまま近似、扶養控除38万円/人、住民税は所得税と同課税所得で所得割10%＋均等割5,000円）を用いた<strong>近似計算</strong>です。</li>
+              <li>実際の支給額・控除額は、加入する健康保険組合・都道府県・標準報酬月額の上限・賞与の支給回数・配偶者控除・生命保険料控除・医療費控除・ふるさと納税・iDeCo・住宅ローン控除・最新の税制改正などにより異なります。<strong>正確な金額は勤務先から発行される給与明細および源泉徴収票を正としてご確認ください。</strong></li>
+              <li>本ツールは一般的な情報整理を目的とした試算ツールであり、個別の税務相談・投資判断・<strong>金融助言を行うものではありません</strong>。具体的な税務手続きは税務署・自治体・税理士等の専門家へご相談ください。</li>
+            </ul>
+          </div>
+
+          <div class="fakedoor-block" aria-labelledby="fakedoor-heading">
+            <span class="pill-tag">準備中・料金は発生しません</span>
+            <h2 id="fakedoor-heading">手取りアップ チェックシート（買い切り500円・準備中）</h2>
+            <p class="fakedoor-desc">
+              ふるさと納税・iDeCo・NISA・医療費控除・配偶者/扶養控除・年末調整の見落としポイントを、年収帯別に1枚で確認できる買い切り500円のチェックシートを準備しています。公開時の先行案内をご希望の方は、下のボタンからメールでご登録ください（現時点で料金は一切発生しません）。
+            </p>
+            <div class="actions">
+              <a
+                class="btn btn-dark"
+                href="mailto:velvet-orbit-317@muse.ai?subject=%E3%80%90%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E7%99%BB%E9%8C%B2%E3%80%91%E6%89%8B%E5%8F%96%E3%82%8A%E3%82%A2%E3%83%83%E3%83%97%20%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88%EF%BC%88500%E5%86%86%E3%83%BB%E6%BA%96%E5%82%99%E4%B8%AD%EF%BC%89&amp;body=%E6%89%8B%E5%8F%96%E3%82%8A%E3%82%A2%E3%83%83%E3%83%97%20%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88%E3%81%AE%E5%85%AC%E9%96%8B%E6%A1%88%E5%86%85%E3%82%92%E5%B8%8C%E6%9C%9B%E3%81%97%E3%81%BE%E3%81%99%E3%80%82%0A%EF%BC%88%E6%96%99%E9%87%91%E3%81%AF%E7%99%BA%E7%94%9F%E3%81%97%E3%81%AA%E3%81%84%E3%81%93%E3%81%A8%E3%82%92%E7%A2%BA%E8%AA%8D%E6%B8%88%E3%81%BF%EF%BC%89"
+              >先行案内をメールで登録する</a>
+            </div>
+            <p class="fakedoor-meta">宛先：velvet-orbit-317@muse.ai（準備中のため、この登録による請求・料金は一切発生しません）</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>年収 手取り いくら？チェッカー｜全国平均近似計算ツール（ブラウザ内完結・入力データの外部送信なし）</p>
+      <p>※入力値は利便性のためお使いのブラウザ内（localStorage）にのみ保存されます。実際の給与明細・源泉徴収票が正であり、金融・税務助言ではありません。</p>
+    </div>
+  </footer>
+
+  <!-- 純粋計算エンジン（test.js から直接読み取り可能） -->
+  <script id="tedori-engine">
+    (function (root) {
+      'use strict';
+
+      var RATES = {
+        health: 0.05,
+        pension: 0.0915,
+        employment: 0.006,
+        nursing: 0.008,
+        reconstruction: 0.021,
+        residentIncome: 0.10
+      };
+
+      var CONSTANTS = {
+        taxYearLabel: '2027年分（令和9年分）',
+        basicDeductionThreshold: 1320000,
+        basicDeductionLow: 950000,
+        basicDeductionStandard: 580000,
+        salaryDeductionMin: 650000,
+        salaryDeductionMinMaxGross: 1900000,
+        dependentDeductionPerPerson: 380000,
+        residentPerCapita: 5000,
+        maxIncomeMan: 10000,
+        maxDependents: 20
+      };
+
+      var AGE_GROUPS = {
+        under40: { label: '40歳未満', hasNursingCare: false },
+        age40to64: { label: '40〜64歳', hasNursingCare: true },
+        age65plus: { label: '65歳以上', hasNursingCare: true }
+      };
+
+      var INCOME_TAX_BRACKETS = [
+        { max: 1949000, rate: 0.05, deduction: 0 },
+        { max: 3299000, rate: 0.10, deduction: 97500 },
+        { max: 6949000, rate: 0.20, deduction: 427500 },
+        { max: 8999000, rate: 0.23, deduction: 636000 },
+        { max: 17999000, rate: 0.33, deduction: 1536000 },
+        { max: 39999000, rate: 0.40, deduction: 2796000 },
+        { max: Infinity, rate: 0.45, deduction: 4796000 }
+      ];
+
+      function normalizeNumberString(val) {
+        if (typeof val === 'number') return val;
+        if (typeof val !== 'string') return NaN;
+        var trimmed = val.trim().replace(/[０-９．－]/g, function (ch) {
+          return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+        }).replace(/,/g, '');
+        if (trimmed === '') return '';
+        return Number(trimmed);
+      }
+
+      function validateInput(input) {
+        var errors = [];
+        var errorMap = {};
+
+        function addError(field, code, message) {
+          errors.push({ field: field, code: code, message: message });
+          if (!errorMap[field]) errorMap[field] = message;
+        }
+
+        if (!input || typeof input !== 'object') {
+          addError('annualIncomeMan', 'INPUT_MISSING', '入力データが見つかりません。年収（万円）を入力してください。');
+          return { valid: false, hasError: true, errors: errors, errorMap: errorMap };
+        }
+
+        // 年収（万円）
+        var rawIncome = input.annualIncomeMan;
+        var incomeNum = normalizeNumberString(rawIncome);
+        if (rawIncome === null || rawIncome === undefined || incomeNum === '') {
+          addError('annualIncomeMan', 'INCOME_REQUIRED', '額面年収（万円）を入力してください。例：400');
+        } else if (typeof incomeNum !== 'number' || !Number.isFinite(incomeNum)) {
+          addError('annualIncomeMan', 'INCOME_INVALID', '額面年収は半角数字で入力してください。例：400');
+        } else if (incomeNum <= 0) {
+          addError('annualIncomeMan', 'INCOME_TOO_LOW', '額面年収は0より大きい数値（例：400）を入力してください。');
+        } else if (incomeNum > CONSTANTS.maxIncomeMan) {
+          addError('annualIncomeMan', 'INCOME_TOO_HIGH', '額面年収は10,000万円（1億円）以下で入力してください。');
+        }
+
+        // 年齢区分
+        var ageGroup = input.ageGroup;
+        if (!ageGroup || !Object.prototype.hasOwnProperty.call(AGE_GROUPS, ageGroup)) {
+          addError('ageGroup', 'AGE_INVALID', '年齢区分を40歳未満・40〜64歳・65歳以上から選択してください。');
+        }
+
+        // 扶養人数
+        var rawDep = input.dependents;
+        var depNum = normalizeNumberString(rawDep);
+        if (rawDep === null || rawDep === undefined || depNum === '') {
+          addError('dependents', 'DEPENDENTS_REQUIRED', '扶養人数を入力してください。該当なしの場合は 0 を入力します。');
+        } else if (typeof depNum !== 'number' || !Number.isFinite(depNum) || !Number.isInteger(depNum) || depNum < 0) {
+          addError('dependents', 'DEPENDENTS_INVALID', '扶養人数は0以上の整数で入力してください。例：0、1、2');
+        } else if (depNum > CONSTANTS.maxDependents) {
+          addError('dependents', 'DEPENDENTS_TOO_HIGH', '扶養人数は20人以下で入力してください。');
+        }
+
+        if (errors.length > 0) {
+          return {
+            valid: false,
+            hasError: true,
+            errors: errors,
+            errorMap: errorMap
+          };
+        }
+
+        return {
+          valid: true,
+          hasError: false,
+          errors: [],
+          errorMap: {},
+          normalized: {
+            annualIncomeMan: incomeNum,
+            ageGroup: ageGroup,
+            dependents: depNum
+          }
+        };
+      }
+
+      function calcSalaryDeduction(grossYen) {
+        if (grossYen <= CONSTANTS.salaryDeductionMinMaxGross) {
+          return {
+            amount: Math.min(grossYen, CONSTANTS.salaryDeductionMin),
+            formulaLabel: '190万円以下：最低保障65万円近似（年収上限）'
+          };
+        }
+        if (grossYen <= 3600000) {
+          return {
+            amount: Math.floor(grossYen * 0.3 + 80000),
+            formulaLabel: '年収 × 30% + 8万円'
+          };
+        }
+        if (grossYen <= 6600000) {
+          return {
+            amount: Math.floor(grossYen * 0.2 + 440000),
+            formulaLabel: '年収 × 20% + 44万円'
+          };
+        }
+        if (grossYen <= 8500000) {
+          return {
+            amount: Math.floor(grossYen * 0.1 + 1100000),
+            formulaLabel: '年収 × 10% + 110万円'
+          };
+        }
+        return {
+          amount: 1950000,
+          formulaLabel: '850万円超：上限195万円'
+        };
+      }
+
+      function calcBasicDeduction(totalIncomeYen) {
+        if (totalIncomeYen <= CONSTANTS.basicDeductionThreshold) {
+          return {
+            amount: CONSTANTS.basicDeductionLow,
+            formulaLabel: '2027年分・合計所得132万円以下'
+          };
+        }
+        return {
+          amount: CONSTANTS.basicDeductionStandard,
+          formulaLabel: '2027年分・合計所得132万円超'
+        };
+      }
+
+      function calcIncomeTaxBase(taxableIncome) {
+        if (taxableIncome <= 0) {
+          return {
+            rate: 0,
+            quickDeduction: 0,
+            baseTax: 0,
+            totalTax: 0
+          };
+        }
+        var bracket = INCOME_TAX_BRACKETS[INCOME_TAX_BRACKETS.length - 1];
+        for (var i = 0; i < INCOME_TAX_BRACKETS.length; i++) {
+          if (taxableIncome <= INCOME_TAX_BRACKETS[i].max) {
+            bracket = INCOME_TAX_BRACKETS[i];
+            break;
+          }
+        }
+        var baseTax = Math.max(0, Math.floor(taxableIncome * bracket.rate - bracket.deduction));
+        var totalTax = Math.floor((baseTax * (1 + RATES.reconstruction)) / 100) * 100;
+        return {
+          rate: bracket.rate,
+          quickDeduction: bracket.deduction,
+          baseTax: baseTax,
+          totalTax: totalTax
+        };
+      }
+
+      function calculateTedori(input) {
+        var check = validateInput(input);
+        if (!check.valid) {
+          return {
+            valid: false,
+            hasError: true,
+            errors: check.errors,
+            errorMap: check.errorMap
+          };
+        }
+
+        var norm = check.normalized;
+        var grossYen = Math.round(norm.annualIncomeMan * 10000);
+        var ageMeta = AGE_GROUPS[norm.ageGroup];
+
+        var healthInsurance = Math.round(grossYen * RATES.health);
+        var pension = Math.round(grossYen * RATES.pension);
+        var employmentInsurance = Math.round(grossYen * RATES.employment);
+        var nursingCare = ageMeta.hasNursingCare ? Math.round(grossYen * RATES.nursing) : 0;
+        var socialInsuranceTotal = healthInsurance + pension + employmentInsurance + nursingCare;
+        var socialInsuranceRatePercent = Math.round(
+          (RATES.health + RATES.pension + RATES.employment + (ageMeta.hasNursingCare ? RATES.nursing : 0)) * 10000
+        ) / 100;
+
+        var salaryDed = calcSalaryDeduction(grossYen);
+        var salaryIncome = Math.max(0, grossYen - salaryDed.amount);
+
+        var basicDed = calcBasicDeduction(salaryIncome);
+        var basicDeduction = basicDed.amount;
+        var dependentDeduction = norm.dependents * CONSTANTS.dependentDeductionPerPerson;
+        var totalIncomeDeduction = socialInsuranceTotal + basicDeduction + dependentDeduction;
+
+        var taxableIncome = Math.floor(Math.max(0, salaryIncome - totalIncomeDeduction) / 1000) * 1000;
+
+        var incomeTaxInfo = calcIncomeTaxBase(taxableIncome);
+        var incomeTax = incomeTaxInfo.totalTax;
+
+        var residentIncomePortion = Math.floor(taxableIncome * RATES.residentIncome);
+        var residentPerCapita = taxableIncome > 0 ? CONSTANTS.residentPerCapita : 0;
+        var residentTax = residentIncomePortion + residentPerCapita;
+
+        var totalDeduction = socialInsuranceTotal + incomeTax + residentTax;
+        var annualTakeHome = Math.max(0, grossYen - totalDeduction);
+        var monthly12 = Math.round(annualTakeHome / 12);
+        var monthly16 = Math.round(annualTakeHome / 16);
+
+        var takeHomeRate = Math.round((annualTakeHome / grossYen) * 1000) / 10;
+        var socialRate = Math.round((socialInsuranceTotal / grossYen) * 1000) / 10;
+        var incomeTaxRate = Math.round((incomeTax / grossYen) * 1000) / 10;
+        var residentTaxRate = Math.round((residentTax / grossYen) * 1000) / 10;
+
+        return {
+          valid: true,
+          hasError: false,
+          errors: [],
+          errorMap: {},
+          input: norm,
+          ageLabel: ageMeta.label,
+          grossYen: grossYen,
+          socialInsurance: {
+            health: healthInsurance,
+            pension: pension,
+            employment: employmentInsurance,
+            nursing: nursingCare,
+            total: socialInsuranceTotal,
+            ratePercent: socialInsuranceRatePercent
+          },
+          salaryDeduction: salaryDed.amount,
+          salaryDeductionFormula: salaryDed.formulaLabel,
+          salaryIncome: salaryIncome,
+          deductions: {
+            social: socialInsuranceTotal,
+            basic: basicDeduction,
+            basicFormula: basicDed.formulaLabel,
+            dependent: dependentDeduction,
+            total: totalIncomeDeduction
+          },
+          taxableIncome: taxableIncome,
+          incomeTaxDetail: incomeTaxInfo,
+          incomeTax: incomeTax,
+          residentTaxDetail: {
+            incomePortion: residentIncomePortion,
+            perCapita: residentPerCapita,
+            total: residentTax
+          },
+          residentTax: residentTax,
+          totalDeduction: totalDeduction,
+          annualTakeHome: annualTakeHome,
+          monthly12: monthly12,
+          monthly16: monthly16,
+          takeHomeRate: takeHomeRate,
+          ratios: {
+            takeHome: takeHomeRate,
+            socialInsurance: socialRate,
+            incomeTax: incomeTaxRate,
+            residentTax: residentTaxRate,
+            exact: {
+              takeHome: (annualTakeHome / grossYen) * 100,
+              socialInsurance: (socialInsuranceTotal / grossYen) * 100,
+              incomeTax: (incomeTax / grossYen) * 100,
+              residentTax: (residentTax / grossYen) * 100
+            }
+          }
+        };
+      }
+
+      function formatYen(num) {
+        return Math.round(num).toLocaleString('ja-JP');
+      }
+
+      function formatRate(num) {
+        return num.toFixed(1) + '%';
+      }
+
+      function formatCopyText(res) {
+        if (!res || !res.valid) return '';
+        var lines = [
+          '【年収 手取り いくら？チェッカー 試算結果（2027年分・全国平均近似）】',
+          '条件：額面年収 ' + res.input.annualIncomeMan + '万円 / ' + res.ageLabel + ' / 扶養 ' + res.input.dependents + '人',
+          '・年間手取り：約 ' + formatYen(res.annualTakeHome) + '円（手取り率 ' + formatRate(res.takeHomeRate) + '）',
+          '・月手取り（ボーナスなし・12分割）：約 ' + formatYen(res.monthly12) + '円 / 月',
+          '・月手取り（賞与4か月想定・16分割）：約 ' + formatYen(res.monthly16) + '円 / 月',
+          '--- 天引き内訳（年額近似） ---',
+          '・社会保険料：' + formatYen(res.socialInsurance.total) + '円（健保 ' + formatYen(res.socialInsurance.health) + '円 / 厚生年金 ' + formatYen(res.socialInsurance.pension) + '円 / 雇用 ' + formatYen(res.socialInsurance.employment) + '円 / 介護 ' + formatYen(res.socialInsurance.nursing) + '円）',
+          '・所得税（復興特別所得税2.1%込）：' + formatYen(res.incomeTax) + '円',
+          '・住民税（所得割10%＋均等割5,000円近似）：' + formatYen(res.residentTax) + '円',
+          '※2027年分（令和9年分）基準の全国平均近似です（基礎控除：合計所得132万円以下95万円／それ以外58万円、給与所得控除最低保障65万円近似）。実際の給与明細・源泉徴収票をご確認ください。'
+        ];
+        return lines.join('\n');
+      }
+
+      var api = {
+        RATES: RATES,
+        CONSTANTS: CONSTANTS,
+        AGE_GROUPS: AGE_GROUPS,
+        INCOME_TAX_BRACKETS: INCOME_TAX_BRACKETS,
+        validateInput: validateInput,
+        calcSalaryDeduction: calcSalaryDeduction,
+        calcBasicDeduction: calcBasicDeduction,
+        calcIncomeTaxBase: calcIncomeTaxBase,
+        calculateTedori: calculateTedori,
+        formatYen: formatYen,
+        formatRate: formatRate,
+        formatCopyText: formatCopyText
+      };
+
+      if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+      }
+      if (root) {
+        root.TedoriEngine = api;
+      }
+    })(typeof globalThis !== 'undefined' ? globalThis : this);
+  </script>
+
+  <!-- UI バインディング＆localStorage永続化 -->
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'tedori_checker_v1_state';
+      var engine = window.TedoriEngine;
+      if (!engine) return;
+
+      var form = document.getElementById('tedori-form');
+      var inputIncome = document.getElementById('input-income');
+      var inputDependents = document.getElementById('input-dependents');
+      var ageRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="ageGroup"]'));
+      var btnReset = document.getElementById('btn-reset');
+      var btnCopy = document.getElementById('btn-copy');
+      var copyTextEl = document.getElementById('copy-text');
+      var copyStatusEl = document.getElementById('copy-status');
+
+      var errorSummary = document.getElementById('error-summary');
+      var errorSummaryList = document.getElementById('error-summary-list');
+      var errorIncome = document.getElementById('error-income');
+      var errorDependents = document.getElementById('error-dependents');
+      var errorAge = document.getElementById('error-age');
+
+      var resultValidBody = document.getElementById('result-valid-body');
+      var resultInvalidNotice = document.getElementById('result-invalid-notice');
+      var age65Callout = document.getElementById('age65-callout');
+
+      function getSelectedAge() {
+        for (var i = 0; i < ageRadios.length; i++) {
+          if (ageRadios[i].checked) return ageRadios[i].value;
+        }
+        return '';
+      }
+
+      function setSelectedAge(val) {
+        var matched = false;
+        for (var i = 0; i < ageRadios.length; i++) {
+          ageRadios[i].checked = (ageRadios[i].value === val);
+          if (ageRadios[i].checked) matched = true;
+        }
+        if (!matched && ageRadios.length > 0) {
+          ageRadios[0].checked = true;
+        }
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            if (saved.annualIncomeMan !== undefined) inputIncome.value = String(saved.annualIncomeMan);
+            if (saved.dependents !== undefined) inputDependents.value = String(saved.dependents);
+            if (saved.ageGroup) setSelectedAge(saved.ageGroup);
+          }
+        } catch (e) {
+          // localStorage利用不可時は既定値を使用
+        }
+      }
+
+      function saveState(state) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // プライベートモード等では保存をスキップ
+        }
+      }
+
+      function setFieldError(inputEl, errEl, message) {
+        if (message) {
+          if (inputEl) inputEl.setAttribute('aria-invalid', 'true');
+          errEl.textContent = '▲ ' + message;
+          errEl.hidden = false;
+        } else {
+          if (inputEl) inputEl.setAttribute('aria-invalid', 'false');
+          errEl.textContent = '';
+          errEl.hidden = true;
+        }
+      }
+
+      function setText(id, value) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = value;
+      }
+
+      function setFormulaText(id, value) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = '';
+        var tokenRe = /[\d,]+(?:\.\d+)?(?:万円|円|%)/g;
+        var lastIndex = 0;
+        var match;
+        while ((match = tokenRe.exec(value)) !== null) {
+          if (match.index > lastIndex) {
+            el.appendChild(document.createTextNode(value.slice(lastIndex, match.index)));
+          }
+          var span = document.createElement('span');
+          span.className = 'nowrap';
+          span.textContent = match[0];
+          el.appendChild(span);
+          lastIndex = tokenRe.lastIndex;
+        }
+        if (lastIndex < value.length) {
+          el.appendChild(document.createTextNode(value.slice(lastIndex)));
+        }
+      }
+
+      function syncCopyBoxHeight() {
+        if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('field-sizing', 'content')) {
+          return;
+        }
+        copyTextEl.style.height = 'auto';
+        copyTextEl.style.height = (copyTextEl.scrollHeight + 4) + 'px';
+      }
+
+      function setBarWidth(id, pct) {
+        var el = document.getElementById(id);
+        if (el) el.style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
+      }
+
+      function render() {
+        var currentInput = {
+          annualIncomeMan: inputIncome.value,
+          ageGroup: getSelectedAge(),
+          dependents: inputDependents.value
+        };
+
+        var res = engine.calculateTedori(currentInput);
+
+        setFieldError(inputIncome, errorIncome, res.errorMap ? res.errorMap.annualIncomeMan : '');
+        setFieldError(inputDependents, errorDependents, res.errorMap ? res.errorMap.dependents : '');
+        setFieldError(null, errorAge, res.errorMap ? res.errorMap.ageGroup : '');
+
+        if (!res.valid) {
+          errorSummaryList.innerHTML = '';
+          for (var i = 0; i < res.errors.length; i++) {
+            var li = document.createElement('li');
+            li.textContent = res.errors[i].message;
+            errorSummaryList.appendChild(li);
+          }
+          errorSummary.hidden = false;
+          resultValidBody.hidden = true;
+          resultInvalidNotice.hidden = false;
+          copyTextEl.value = '';
+          btnCopy.disabled = true;
+          copyStatusEl.textContent = '';
+          return;
+        }
+
+        errorSummary.hidden = true;
+        errorSummaryList.innerHTML = '';
+        resultValidBody.hidden = false;
+        resultInvalidNotice.hidden = true;
+        btnCopy.disabled = false;
+
+        saveState(res.input);
+
+        // Band 2：結果サマリー
+        setText('out-annual-takehome', engine.formatYen(res.annualTakeHome));
+        setText('out-takehome-rate', engine.formatRate(res.takeHomeRate));
+        setText('out-monthly-12', engine.formatYen(res.monthly12));
+        setText('out-monthly-16', engine.formatYen(res.monthly16));
+
+        setBarWidth('bar-takehome', res.ratios.exact.takeHome);
+        setBarWidth('bar-social', res.ratios.exact.socialInsurance);
+        setBarWidth('bar-income', res.ratios.exact.incomeTax);
+        setBarWidth('bar-resident', res.ratios.exact.residentTax);
+
+        setText('legend-takehome', engine.formatYen(res.annualTakeHome) + '円（' + engine.formatRate(res.ratios.takeHome) + '）');
+        setText('legend-social', engine.formatYen(res.socialInsurance.total) + '円（' + engine.formatRate(res.ratios.socialInsurance) + '）');
+        setText('legend-income', engine.formatYen(res.incomeTax) + '円（' + engine.formatRate(res.ratios.incomeTax) + '）');
+        setText('legend-resident', engine.formatYen(res.residentTax) + '円（' + engine.formatRate(res.ratios.residentTax) + '）');
+
+        age65Callout.hidden = (res.input.ageGroup !== 'age65plus');
+
+        // Band 3：計算過程明細
+        setText('step-gross', engine.formatYen(res.grossYen) + '\u00A0円');
+        setFormulaText('step-social-rate', '合計料率 ' + res.socialInsurance.ratePercent + '%（全国平均近似）');
+        setText('step-social-total', '-' + engine.formatYen(res.socialInsurance.total) + '\u00A0円');
+        setText('step-health', '-' + engine.formatYen(res.socialInsurance.health) + '\u00A0円');
+        setText('step-pension', '-' + engine.formatYen(res.socialInsurance.pension) + '\u00A0円');
+        setText('step-employment', '-' + engine.formatYen(res.socialInsurance.employment) + '\u00A0円');
+        setText('step-nursing', res.socialInsurance.nursing > 0 ? '-' + engine.formatYen(res.socialInsurance.nursing) + '\u00A0円' : '0\u00A0円');
+
+        setText('step-salary-ded', engine.formatYen(res.salaryDeduction) + '\u00A0円');
+        setFormulaText('step-salary-ded-formula', res.salaryDeductionFormula);
+        setText('step-salary-income', engine.formatYen(res.salaryIncome) + '\u00A0円');
+
+        setText('step-income-ded', engine.formatYen(res.deductions.total) + '\u00A0円');
+        setFormulaText(
+          'step-income-ded-formula',
+          '社保 ' + engine.formatYen(res.deductions.social) + '円 + 基礎 ' + engine.formatYen(res.deductions.basic) + '円（' + res.deductions.basicFormula + '） + 扶養 ' + engine.formatYen(res.deductions.dependent) + '円'
+        );
+
+        setText('step-taxable', engine.formatYen(res.taxableIncome) + '\u00A0円');
+
+        setText('step-income-tax', res.incomeTax > 0 ? '-' + engine.formatYen(res.incomeTax) + '\u00A0円' : '0\u00A0円');
+        setFormulaText(
+          'step-income-tax-formula',
+          res.taxableIncome > 0
+            ? '速算税率 ' + Math.round(res.incomeTaxDetail.rate * 100) + '%・控除 ' + engine.formatYen(res.incomeTaxDetail.quickDeduction) + '円 → 復興2.1%加算後100円未満切捨て'
+            : '課税所得0円のため非課税'
+        );
+
+        setText('step-resident-tax', res.residentTax > 0 ? '-' + engine.formatYen(res.residentTax) + '\u00A0円' : '0\u00A0円');
+        setFormulaText(
+          'step-resident-tax-formula',
+          res.taxableIncome > 0
+            ? '所得割 ' + engine.formatYen(res.residentTaxDetail.incomePortion) + '円 + 均等割 ' + engine.formatYen(res.residentTaxDetail.perCapita) + '円（課税所得は所得税と同近似）'
+            : '課税所得0円のため0円近似'
+        );
+
+        setText('step-takehome', engine.formatYen(res.annualTakeHome) + '\u00A0円');
+        setFormulaText('step-total-ded-formula', '天引き合計 ' + engine.formatYen(res.totalDeduction) + '円');
+
+        // Band 4：コピペ用テキスト
+        copyTextEl.value = engine.formatCopyText(res);
+        syncCopyBoxHeight();
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        render();
+        if (!errorSummary.hidden) {
+          var firstInvalid = form.querySelector('[aria-invalid="true"]');
+          if (firstInvalid) firstInvalid.focus();
+        }
+      });
+
+      inputIncome.addEventListener('input', render);
+      inputDependents.addEventListener('input', render);
+      for (var i = 0; i < ageRadios.length; i++) {
+        ageRadios[i].addEventListener('change', render);
+      }
+
+      btnReset.addEventListener('click', function () {
+        inputIncome.value = '400';
+        inputDependents.value = '0';
+        setSelectedAge('under40');
+        copyStatusEl.textContent = '';
+        render();
+      });
+
+      btnCopy.addEventListener('click', function () {
+        var text = copyTextEl.value;
+        if (!text) return;
+
+        function onSuccess() {
+          copyStatusEl.textContent = '試算結果をコピーしました。';
+        }
+
+        function fallbackCopy() {
+          copyTextEl.focus();
+          copyTextEl.select();
+          try {
+            var ok = document.execCommand('copy');
+            copyStatusEl.textContent = ok
+              ? '試算結果をコピーしました。'
+              : 'コピーに失敗しました。テキスト欄を選択して手動でコピーしてください。';
+          } catch (err) {
+            copyStatusEl.textContent = 'コピーに失敗しました。テキスト欄を選択して手動でコピーしてください。';
+          }
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(onSuccess, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      window.addEventListener('resize', syncCopyBoxHeight);
+
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
