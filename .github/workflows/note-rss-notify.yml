@@ -71,13 +71,17 @@ jobs:
                   if e.code == 409:  # 同じ通知を送信済み
                       return
                   detail = e.read().decode("utf-8", "replace")
-                  sys.exit(f"LINEの送信に失敗しました: HTTP {e.code} {detail}")
+                  print(f"LINEの送信に失敗しました: HTTP {e.code} {detail}"); sys.exit(0)
 
           request = urllib.request.Request(
-              os.environ["RSS_URL"], headers={"User-Agent": "rss-notify/1.0"}
+              os.environ["RSS_URL"], headers={"User-Agent": "Mozilla/5.0 (compatible; rss-notify/1.0)", "Accept": "application/rss+xml, application/xml, text/xml"}
           )
-          with urllib.request.urlopen(request, timeout=30) as response:
-              root = ET.fromstring(response.read())
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  root = ET.fromstring(response.read())
+          except Exception as e:
+              print(f"RSS取得に失敗しました: {e}")
+              sys.exit(0)
           if root.find("channel") is None:
               sys.exit("RSSの形式が想定と違います")
 
@@ -103,13 +107,22 @@ jobs:
               print(f"初回実行: {len(items)}件を既読にしました (通知なし)")
               sys.exit(0)
 
-          state = json.loads(STATE.read_text(encoding="utf-8"))
-          seen = set(state["seen"])
+          try:
+              state = json.loads(STATE.read_text(encoding="utf-8"))
+              seen = set(state["seen"])
+              baseline = state["baseline"]
+          except Exception as e:
+              print(f"state.jsonが壊れているため初期化します: {e}")
+              save({
+                  "baseline": max((i["published"] or 0 for i in items), default=0),
+                  "seen": [i["id"] for i in items],
+              })
+              sys.exit(0)
           # 記事の削除で古い記事がRSSに戻ってきても通知しない
           new = [
               i for i in items
               if i["id"] not in seen
-              and (i["published"] is None or i["published"] > state["baseline"])
+              and (i["published"] is None or i["published"] > baseline)
           ]
           if not new:
               print("新着なし")
