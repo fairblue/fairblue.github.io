@@ -43,8 +43,8 @@ jobs:
           from pathlib import Path
 
           STATE = Path("state.json")
-          token = os.environ["LINE_CHANNEL_ACCESS_TOKEN"]
-          user_id = os.environ["LINE_USER_ID"]
+          token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN", "").strip()
+          user_id = os.environ.get("LINE_USER_ID", "").strip()
           if not token or not user_id:
               print("Secrets未設定のためスキップします"); sys.exit(0)
 
@@ -72,6 +72,8 @@ jobs:
                       return
                   detail = e.read().decode("utf-8", "replace")
                   print(f"LINEの送信に失敗しました: HTTP {e.code} {detail}"); sys.exit(0)
+              except Exception as e:
+                  print(f"LINEの送信に失敗しました: {type(e).__name__}: {e}"); sys.exit(0)
 
           request = urllib.request.Request(
               os.environ["RSS_URL"], headers={"User-Agent": "Mozilla/5.0 (compatible; rss-notify/1.0)", "Accept": "application/rss+xml, application/xml, text/xml"}
@@ -85,6 +87,12 @@ jobs:
           if root.find("channel") is None:
               sys.exit("RSSの形式が想定と違います")
 
+          def safe_ts(date):
+              try:
+                  return parsedate_to_datetime(date).timestamp() if date else None
+              except Exception:
+                  return None
+
           items = []
           for node in root.iter("item"):
               link = (node.findtext("link") or "").strip()
@@ -96,7 +104,7 @@ jobs:
                   "id": item_id,
                   "title": (node.findtext("title") or "(無題)").strip()[:100],
                   "link": link or item_id,
-                  "published": parsedate_to_datetime(date).timestamp() if date else None,
+                  "published": safe_ts(date),
               })
 
           if not STATE.exists():
