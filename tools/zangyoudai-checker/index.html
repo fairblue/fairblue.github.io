@@ -1,0 +1,2912 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-95QMPS6E83');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>残業代 いくら？チェッカー｜基礎時給・割増率・固定残業代差額を即時試算</title>
+  <meta name="description" content="算定基礎月給と残業時間から、労働基準法37条の割増率（60時間超1.5倍・深夜+0.25・法定休日1.35倍・法定内1.0倍）で残業代と基礎時給、固定残業代との差額を即時試算。月給別早見表・除外手当7種つき。登録不要・外部送信なし。">
+  <meta property="og:title" content="残業代 いくら？チェッカー｜基礎時給・割増率・固定残業代差額を即時試算">
+  <meta property="og:description" content="月給・平均所定労働時間・時間外/深夜/法定休日/法定内時間から残業代を即時検算。月60時間超1.5倍や固定残業代差額、除外できる手当7種まで1画面で確認できます。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fairblue.github.io/tools/zangyoudai-checker/">
+  <meta property="og:image" content="https://fairblue.github.io/tools/zangyoudai-checker/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      /* 共有土台の固定6トークン（DESIGN.md 2.1・無改変契約） */
+      --bg: #F5F5F7;
+      --paper: #FFFFFF;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --line: #D2D2D7;
+      --accent: #0066CC;
+
+      /* Stripe プロファイル固有トークン（DESIGN.md 3.4 + 共有土台コントラスト床整合） */
+      --p-primary: #533afd;
+      --p-primary-deep: #4434d4;
+      --p-primary-press: #2e2b8c;
+      --p-primary-soft: #b9b9f9;
+      --p-on-primary: #ffffff;
+
+      --p-dark: #1c1e54;
+      --p-dark-surface: #25286a;
+      --p-dark-line: #3b3f82;
+      --p-on-dark: #ffffff;
+      --p-on-dark-muted: #d0d8f2;
+
+      --p-ink: #0d253d;
+      --p-ink-secondary: #273951;
+      --p-ink-mute: #52627a;
+
+      --p-canvas: #ffffff;
+      --p-canvas-soft: #f6f9fc;
+      --p-canvas-cream: #f5e9d4;
+
+      --p-hairline: #e3e8ee;
+      --p-hairline-cream: #d9c8a9;
+      --p-input-border: #64748d;
+      --p-scroll-edge: rgba(246, 249, 252, 0.92);
+
+      --p-error: #c4164c;
+      --p-error-bg: #fdf2f6;
+      --p-disabled-bg: #e3e8ee;
+      --p-disabled-ink: #61718a;
+
+      /* 構成バー区分色（暗面上で識別可能・テキスト凡例と併用） */
+      --p-bar-ot60: #7c6bff;
+      --p-bar-otover: #f59e6c;
+      --p-bar-night: #56c2e6;
+      --p-bar-holiday: #f277a0;
+      --p-bar-within: #73d6a2;
+
+      /* タイポグラフィ・余白・角丸トークン（Stripe 8px 基盤 + 2/4/12 サブトークン） */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+      --space-section: 56px;
+
+      --radius-xs: 4px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 9999px;
+
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      font-size: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--p-ink);
+      background-color: var(--p-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--p-primary);
+      text-underline-offset: 3px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--p-primary);
+      outline-offset: 2px;
+    }
+
+    .band-dark :focus-visible,
+    .result-panel :focus-visible {
+      outline-color: var(--p-on-dark);
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: absolute;
+      inset-block-start: -100px;
+      inset-inline-start: var(--space-4);
+      z-index: 100;
+      padding: var(--space-3) var(--space-4);
+      min-height: 44px;
+      background-color: var(--p-dark);
+      color: var(--p-on-dark);
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      font-weight: 400;
+    }
+
+    .skip-link:focus {
+      inset-block-start: var(--space-4);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: var(--space-4);
+    }
+
+    /* 文節単位の改行制御 */
+    .chunk,
+    .title-chunk {
+      display: inline-block;
+    }
+
+    /* 数値・金額の等幅＋語中改行禁止 */
+    .num,
+    .yen {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* 面の交替バンド（白 / 深紺 / 薄青灰 / クリーム） */
+    .band {
+      padding-block: var(--space-8);
+    }
+
+    .band-white {
+      background-color: var(--p-canvas);
+      color: var(--p-ink);
+    }
+
+    .band-dark {
+      background-color: var(--p-dark);
+      color: var(--p-on-dark);
+    }
+
+    .band-soft {
+      background-color: var(--p-canvas-soft);
+      color: var(--p-ink);
+    }
+
+    .band-cream {
+      background-color: var(--p-canvas-cream);
+      color: var(--p-ink);
+    }
+
+    /* ヘッダー */
+    .site-header {
+      border-bottom: 1px solid var(--p-hairline);
+      padding-block: var(--space-4);
+      background-color: var(--p-canvas);
+    }
+
+    .site-title {
+      margin: 0 0 var(--space-1);
+      font-size: clamp(24px, 4.6vw, 34px);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--p-ink);
+    }
+
+    .site-lead {
+      margin: 0;
+      max-width: 60em;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--p-ink-secondary);
+      text-wrap: pretty;
+    }
+
+    .section-heading {
+      margin: 0 0 var(--space-2);
+      font-size: clamp(21px, 3.4vw, 28px);
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--p-ink);
+    }
+
+    .section-sub {
+      margin: 0 0 var(--space-4);
+      max-width: 52em;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--p-ink-mute);
+      text-wrap: pretty;
+    }
+
+    .subsection-heading {
+      margin: var(--space-6) 0 var(--space-3);
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      color: var(--p-ink);
+    }
+
+    /* ワークスペース帯（モバイル：深紺結果が先頭→白フォーム、PC：左フォーム・右深紺結果の横並び） */
+    .workspace-band {
+      padding-block: var(--space-4) var(--space-8);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .workspace-form-col {
+      order: 2;
+      min-width: 0;
+    }
+
+    .workspace-result-col {
+      order: 1;
+      min-width: 0;
+    }
+
+    /* 深紺反転面（唯一の「声の大きい瞬間」） */
+    .result-panel {
+      padding: var(--space-4) var(--space-4);
+      border-radius: var(--radius-lg);
+      background-color: var(--p-dark);
+      color: var(--p-on-dark);
+    }
+
+    .hero-label {
+      margin: 0 0 var(--space-1);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--p-on-dark-muted);
+    }
+
+    .hero-amount-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-4);
+      padding-block-end: var(--space-4);
+      border-bottom: 1px solid var(--p-dark-line);
+    }
+
+    .hero-amount {
+      margin: 0;
+      font-size: clamp(34px, 9vw, 52px);
+      font-weight: 300;
+      line-height: 1.03;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--p-on-dark);
+    }
+
+    .hero-status-note {
+      margin: 0;
+      font-size: 12px;
+      color: var(--p-on-dark-muted);
+    }
+
+    .hero-metrics {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .hero-metric-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-3);
+      padding-block: var(--space-3);
+      border-bottom: 1px solid var(--p-dark-line);
+    }
+
+    .hero-metric-label {
+      font-size: 13px;
+      color: var(--p-on-dark-muted);
+    }
+
+    .hero-metric-val {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: var(--space-1) var(--space-2);
+      margin-inline-start: auto;
+      text-align: end;
+      font-size: 17px;
+      font-weight: 300;
+      font-variant-numeric: tabular-nums;
+      color: var(--p-on-dark);
+    }
+
+    .diff-badge {
+      display: inline-block;
+      padding: 2px var(--space-2);
+      font-size: 12px;
+      font-weight: 400;
+      border-radius: var(--radius-pill);
+      background-color: var(--p-dark-surface);
+      border: 1px solid var(--p-on-dark-muted);
+      color: var(--p-on-dark);
+      white-space: nowrap;
+    }
+
+    /* 区分構成バー（1本の水平帯＋テキスト凡例） */
+    .composition-wrap {
+      margin-block-start: var(--space-4);
+    }
+
+    .composition-bar {
+      display: flex;
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      background-color: var(--p-dark-surface);
+      border: 1px solid var(--p-dark-line);
+    }
+
+    .comp-seg {
+      height: 100%;
+      min-width: 0;
+    }
+
+    .comp-seg-ot60 { background-color: var(--p-bar-ot60); }
+    .comp-seg-otover { background-color: var(--p-bar-otover); }
+    .comp-seg-night { background-color: var(--p-bar-night); }
+    .comp-seg-holiday { background-color: var(--p-bar-holiday); }
+    .comp-seg-within { background-color: var(--p-bar-within); }
+
+    .composition-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-4);
+      margin: var(--space-2) 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12px;
+      color: var(--p-on-dark-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      white-space: nowrap;
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    .hero-empty-notice {
+      margin: var(--space-3) 0 0;
+      padding: var(--space-3);
+      border: 1px solid var(--p-dark-line);
+      border-radius: var(--radius-md);
+      background-color: var(--p-dark-surface);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--p-on-dark);
+    }
+
+    .result-jump-note {
+      margin: var(--space-3) 0 0;
+      font-size: 12px;
+      color: var(--p-on-dark-muted);
+    }
+
+    /* 入力フォーム */
+    .form-intro-heading {
+      margin: 0 0 var(--space-1);
+      font-size: clamp(19px, 3vw, 22px);
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: var(--p-ink);
+    }
+
+    .form-intro-sub {
+      margin: 0 0 var(--space-4);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--p-ink-mute);
+      text-wrap: pretty;
+    }
+
+    .error-summary {
+      margin-block-end: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--p-error-bg);
+      border: 2px solid var(--p-error);
+      border-radius: var(--radius-md);
+      color: var(--p-error);
+    }
+
+    .error-summary-title {
+      margin: 0 0 var(--space-1);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .error-summary-list {
+      margin: 0;
+      padding-inline-start: 20px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .error-summary-list li + li {
+      margin-block-start: var(--space-1);
+    }
+
+    .form-fieldset {
+      margin: 0 0 var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-lg);
+      background-color: var(--p-canvas);
+    }
+
+    .form-legend {
+      padding-inline: var(--space-2);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--p-ink);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3) var(--space-4);
+    }
+
+    .hours-groups {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    .field-parent-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding-block-end: var(--space-3);
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .field-parent-group:last-child {
+      padding-block-end: 0;
+      border-bottom: 0;
+    }
+
+    /* 内数（うち深夜）の従属インデント表現 */
+    .field-sub {
+      margin-inline-start: var(--space-3);
+      padding-inline-start: var(--space-3);
+      border-inline-start: 1px solid var(--p-input-border);
+    }
+
+    .sub-branch-mark {
+      color: var(--p-ink-mute);
+      margin-inline-end: 2px;
+      user-select: none;
+    }
+
+    .field-standalone {
+      margin-block-start: var(--space-3);
+      padding-block-start: var(--space-3);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      min-width: 0;
+    }
+
+    .field-label {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-2);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--p-ink);
+    }
+
+    .field-tag {
+      display: inline-block;
+      padding: 2px var(--space-2);
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.2;
+      white-space: nowrap;
+      border-radius: var(--radius-pill);
+      background-color: var(--p-canvas-soft);
+      color: var(--p-ink-secondary);
+      border: 1px solid var(--p-hairline);
+    }
+
+    .field-tag-required {
+      background-color: var(--p-primary-soft);
+      color: var(--p-primary-press);
+      border-color: var(--p-primary-soft);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .text-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      font-variant-numeric: tabular-nums;
+      color: var(--p-ink);
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--p-primary);
+    }
+
+    .text-input[aria-invalid="true"] {
+      border: 2px solid var(--p-error);
+      padding: 7px 11px;
+      background-color: var(--p-error-bg);
+    }
+
+    .text-input:disabled {
+      background-color: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      border-color: var(--p-hairline);
+      cursor: not-allowed;
+    }
+
+    .input-unit {
+      flex-shrink: 0;
+      font-size: 14px;
+      color: var(--p-ink-secondary);
+      white-space: nowrap;
+    }
+
+    .field-hint {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--p-ink-mute);
+      text-wrap: pretty;
+    }
+
+    .field-error {
+      margin: var(--space-1) 0 0;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--p-error);
+    }
+
+    .field-error[hidden] {
+      display: none;
+    }
+
+    /* ボタン群（Stripe 9999px ピル文法 + 44px 以上タップ床） */
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-block-start: var(--space-4);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 20px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.3;
+      text-align: center;
+      white-space: nowrap;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--p-primary);
+      color: var(--p-on-primary);
+      border: 1px solid var(--p-primary);
+    }
+
+    .btn-primary:active {
+      background-color: var(--p-primary-press);
+      border-color: var(--p-primary-press);
+    }
+
+    .btn-secondary {
+      background-color: var(--p-canvas);
+      color: var(--p-primary);
+      border: 1px solid var(--p-primary);
+    }
+
+    .btn-secondary:active {
+      background-color: var(--p-primary-press);
+      border-color: var(--p-primary-press);
+      color: var(--p-on-primary);
+    }
+
+    .btn:disabled {
+      background-color: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      border-color: var(--p-disabled-bg);
+      cursor: not-allowed;
+    }
+
+    /* テーブル外殻（説明文を表の外に出して狭幅でも完全に折り返す） */
+    .table-shell {
+      position: relative;
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-lg);
+      background-color: var(--p-canvas);
+      overflow: hidden;
+    }
+
+    .table-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--p-canvas-soft);
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .table-meta-title {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--p-ink-mute);
+      text-wrap: pretty;
+    }
+
+    .scroll-guide-badge {
+      display: none;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 2px var(--space-2);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+      white-space: nowrap;
+      border-radius: var(--radius-pill);
+      background-color: var(--p-canvas);
+      color: var(--p-primary);
+      border: 1px solid var(--p-primary);
+    }
+
+    .table-shell[data-scrollable="true"] .scroll-guide-badge {
+      display: inline-flex;
+    }
+
+    .table-scroll-area {
+      position: relative;
+    }
+
+    /* 横スクロール可能時の右端インジケーター（影・グラデーション不使用の単色エッジ帯） */
+    .table-scroll-cue {
+      display: none;
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: 22px;
+      pointer-events: none;
+      z-index: 3;
+      background-color: var(--p-scroll-edge);
+      border-inline-start: 1px solid var(--p-hairline);
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--p-primary);
+    }
+
+    .table-shell[data-scrollable="true"]:not([data-at-end="true"]) .table-scroll-cue {
+      display: flex;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      max-inline-size: 100%;
+      background-color: var(--p-canvas);
+      container-type: inline-size;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--p-ink);
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: var(--space-3) var(--space-4);
+      text-align: start;
+      border-bottom: 1px solid var(--p-hairline);
+      vertical-align: middle;
+    }
+
+    .data-table thead th {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--p-ink-secondary);
+      background-color: var(--p-canvas-soft);
+      white-space: nowrap;
+    }
+
+    .data-table tbody th {
+      font-weight: 400;
+      color: var(--p-ink);
+    }
+
+    .data-table tbody tr.is-zero th,
+    .data-table tbody tr.is-zero td {
+      color: var(--p-ink-mute);
+    }
+
+    .data-table tbody tr:last-child th,
+    .data-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .data-table tfoot th,
+    .data-table tfoot td {
+      font-weight: 600;
+      background-color: var(--p-canvas-soft);
+      border-top: 1px solid var(--p-input-border);
+      border-bottom: 0;
+    }
+
+    .col-num {
+      text-align: end !important;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .row-subnote {
+      display: block;
+      margin-block-start: 2px;
+      font-size: 12px;
+      color: var(--p-ink-mute);
+    }
+
+    /* 区分別内訳テーブル：狭幅では @container でカード化＋0円行を1行に圧縮 */
+    @container (width < 520px) {
+      .breakdown-table,
+      .breakdown-table thead,
+      .breakdown-table tbody,
+      .breakdown-table tfoot,
+      .breakdown-table tr,
+      .breakdown-table th,
+      .breakdown-table td {
+        display: block;
+      }
+
+      .breakdown-table thead {
+        display: none;
+      }
+
+      .breakdown-table tbody tr,
+      .breakdown-table tfoot tr {
+        padding: var(--space-3) var(--space-4);
+        border-bottom: 1px solid var(--p-hairline);
+      }
+
+      .breakdown-table tfoot tr {
+        background-color: var(--p-canvas-soft);
+        border-top: 1px solid var(--p-input-border);
+        border-bottom: 0;
+      }
+
+      .breakdown-table tbody tr:last-child {
+        border-bottom: 0;
+      }
+
+      .breakdown-table tbody th,
+      .breakdown-table tfoot th {
+        padding: 0 0 var(--space-1);
+        border-top: 0;
+        border-bottom: 0;
+        font-weight: 500;
+      }
+
+      .breakdown-table tbody td,
+      .breakdown-table tfoot td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: var(--space-3);
+        padding: 2px 0;
+        border-top: 0;
+        border-bottom: 0;
+        text-align: end;
+      }
+
+      .breakdown-table td:nth-child(2)::before {
+        content: "時間";
+        color: var(--p-ink-mute);
+        font-weight: 400;
+      }
+
+      .breakdown-table td:nth-child(3)::before {
+        content: "倍率";
+        color: var(--p-ink-mute);
+        font-weight: 400;
+      }
+
+      .breakdown-table td:nth-child(4)::before {
+        content: "金額";
+        color: var(--p-ink-mute);
+        font-weight: 400;
+      }
+
+      /* 0円区分は1行のコンパクト表示へ圧縮 */
+      .breakdown-table tbody tr.is-zero {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-4);
+      }
+
+      .breakdown-table tbody tr.is-zero th {
+        padding: 0;
+        font-size: 13px;
+        font-weight: 400;
+      }
+
+      .breakdown-table tbody tr.is-zero .row-subnote {
+        display: none;
+      }
+
+      .breakdown-table tbody tr.is-zero td:nth-child(2),
+      .breakdown-table tbody tr.is-zero td:nth-child(3) {
+        display: none;
+      }
+
+      .breakdown-table tbody tr.is-zero td:nth-child(4) {
+        padding: 0;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+
+      .breakdown-table tbody tr.is-zero td:nth-child(4)::before {
+        content: none;
+      }
+    }
+
+    /* 月給別早見表：768pxで全8列が収まる余白・サイズ設計＋1列目左固定 */
+    .quick-table th,
+    .quick-table td {
+      padding: var(--space-2) var(--space-3);
+      font-size: 13px;
+    }
+
+    .quick-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background-color: var(--p-canvas);
+      border-inline-end: 1px solid var(--p-hairline);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .quick-table thead th:first-child {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 2;
+      background-color: var(--p-canvas-soft);
+      border-inline-end: 1px solid var(--p-hairline);
+    }
+
+    @media (min-width: 720px) and (max-width: 959px) {
+      .quick-table th,
+      .quick-table td {
+        padding: 10px 7px;
+        font-size: 13px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .quick-table th,
+      .quick-table td {
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+    }
+
+    /* 計算過程ステップ */
+    .steps-list {
+      margin: 0;
+      padding: var(--space-4);
+      list-style: none;
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-lg);
+    }
+
+    .steps-list li {
+      padding-block: var(--space-3);
+      border-bottom: 1px solid var(--p-hairline);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--p-ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .steps-list li:first-child {
+      padding-block-start: 0;
+    }
+
+    .steps-list li:last-child {
+      padding-block-end: 0;
+      border-bottom: 0;
+    }
+
+    /* 除外できる手当7種 */
+    .allowance-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-lg);
+    }
+
+    .allowance-item {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .allowance-item:last-child {
+      border-bottom: 0;
+    }
+
+    .allowance-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--p-ink);
+    }
+
+    .allowance-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--p-ink-secondary);
+    }
+
+    .substance-note {
+      margin: var(--space-4) 0 0;
+      padding: var(--space-4);
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--p-ink);
+    }
+
+    /* コピペ用テキスト */
+    .copy-box {
+      margin-block-start: var(--space-8);
+    }
+
+    .copy-textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: var(--space-4);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--p-ink);
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-input-border);
+      border-radius: var(--radius-md);
+      resize: vertical;
+      overflow-y: auto;
+    }
+
+    .copy-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-block-start: var(--space-3);
+    }
+
+    .copy-status {
+      font-size: 14px;
+      color: var(--p-ink-secondary);
+    }
+
+    /* Band 6: クリーム帯（免責＋Fake Door） */
+    .disclaimer-list {
+      margin: 0;
+      padding-inline-start: 20px;
+      max-width: 52em;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--p-ink-secondary);
+    }
+
+    .disclaimer-list li + li {
+      margin-block-start: var(--space-2);
+    }
+
+    .fakedoor-block {
+      margin-block-start: var(--space-8);
+      padding-block-start: var(--space-8);
+      border-top: 1px solid var(--p-hairline-cream);
+    }
+
+    .fakedoor-title {
+      margin: 0 0 var(--space-2);
+      font-size: clamp(18px, 3vw, 21px);
+      font-weight: 400;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: var(--p-ink);
+    }
+
+    .fakedoor-meta {
+      display: inline-block;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--p-ink-secondary);
+    }
+
+    .fakedoor-text {
+      margin: 0 0 var(--space-4);
+      max-width: 48em;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--p-ink-secondary);
+      text-wrap: pretty;
+    }
+
+    /* フッター（white） */
+    .site-footer {
+      padding-block: var(--space-6);
+      border-top: 1px solid var(--p-hairline);
+      background-color: var(--p-canvas);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--p-ink-mute);
+    }
+
+    .footer-meta {
+      margin: 0;
+    }
+
+    @media (min-width: 720px) {
+      .band {
+        padding-block: var(--space-section);
+      }
+
+      .workspace-band {
+        padding-block: var(--space-6) var(--space-section);
+      }
+
+      .result-panel {
+        padding: var(--space-6);
+      }
+
+      .form-fieldset,
+      .steps-list {
+        padding: var(--space-4) var(--space-6);
+      }
+
+      .field-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hours-groups {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-6);
+      }
+
+      .field-parent-group {
+        padding-block-end: 0;
+        border-bottom: 0;
+      }
+
+      .field-standalone {
+        max-width: calc(50% - var(--space-3));
+      }
+
+      .allowance-item {
+        grid-template-columns: 220px 1fr;
+        gap: var(--space-4);
+        align-items: baseline;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.32fr) minmax(340px, 0.98fr);
+        gap: var(--space-8);
+      }
+
+      .workspace-form-col {
+        order: 1;
+      }
+
+      .workspace-result-col {
+        order: 2;
+        position: sticky;
+        top: var(--space-6);
+      }
+
+      .result-panel {
+        padding: var(--space-8) var(--space-6);
+      }
+
+      .result-jump-note {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+
+      button:active {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">本文へスキップ</a>
+
+  <header class="site-header">
+    <div class="container">
+      <h1 class="site-title">
+        <span class="title-chunk">残業代</span>
+        <span class="title-chunk">いくら？</span><span class="title-chunk">チェッカー</span>
+      </h1>
+      <p class="site-lead">労働基準法37条の割増率（<span class="num">60時間超1.5倍</span>・<span class="num">深夜+0.25</span>・<span class="num">法定休日1.35倍</span>）で基礎時給・合計残業代・固定残業代差額を試算。</p>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Band 1+2: ワークスペース（PCは左入力＋右深紺結果の横並び、スマホは深紺結果を先頭に出して入力をすぐ下に配置） -->
+    <section class="band band-white workspace-band" aria-labelledby="form-heading">
+      <div class="container">
+        <div class="workspace-grid">
+          <div class="workspace-form-col">
+            <h2 id="form-heading" class="form-intro-heading">
+              <span class="chunk">計算条件を</span><span class="chunk">入力</span>
+            </h2>
+            <p class="form-intro-sub">ブラウザ内だけで即時計算し、外部へ送信しません（端末の localStorage にのみ保存）。</p>
+
+            <div id="error-summary" class="error-summary" role="alert" hidden>
+              <p class="error-summary-title">入力エラーがあります。修正すると計算結果を表示します。</p>
+              <ul id="error-summary-list" class="error-summary-list"></ul>
+            </div>
+
+            <form id="calc-form" novalidate aria-labelledby="form-heading">
+              <fieldset class="form-fieldset">
+                <legend class="form-legend">
+                  <span class="chunk">1. 基礎時給の</span><span class="chunk">算定条件</span>
+                </legend>
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="field-label" for="baseMonthlySalary">
+                      <span>算定基礎月給</span>
+                      <span class="field-tag field-tag-required">必須</span>
+                    </label>
+                    <div class="input-wrap">
+                      <input
+                        id="baseMonthlySalary"
+                        name="baseMonthlySalary"
+                        class="text-input"
+                        type="text"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        enterkeyhint="next"
+                        aria-invalid="false"
+                        aria-describedby="hint-baseMonthlySalary"
+                        data-error="err-baseMonthlySalary"
+                        value="300000"
+                        required
+                      >
+                      <span class="input-unit">円</span>
+                    </div>
+                    <p id="hint-baseMonthlySalary" class="field-hint">基本給＋対象手当（除外手当7種は下部参照）</p>
+                    <p id="err-baseMonthlySalary" class="field-error" hidden></p>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="avgMonthlyHours">
+                      <span>1か月の平均所定労働時間</span>
+                      <span class="field-tag field-tag-required">必須</span>
+                    </label>
+                    <div class="input-wrap">
+                      <input
+                        id="avgMonthlyHours"
+                        name="avgMonthlyHours"
+                        class="text-input"
+                        type="text"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        enterkeyhint="next"
+                        aria-invalid="false"
+                        aria-describedby="hint-avgMonthlyHours"
+                        data-error="err-avgMonthlyHours"
+                        value="160"
+                        required
+                      >
+                      <span class="input-unit">時間</span>
+                    </div>
+                    <p id="hint-avgMonthlyHours" class="field-hint">年休120日・8hなら約<span class="num">163.3時間</span>（初期値<span class="num">160時間</span>）</p>
+                    <p id="err-avgMonthlyHours" class="field-error" hidden></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-fieldset">
+                <legend class="form-legend">
+                  <span class="chunk">2. 残業・休日労働時間</span><span class="chunk">（月合計・0.5時間刻み可）</span>
+                </legend>
+
+                <div class="hours-groups">
+                  <div class="field-parent-group">
+                    <div class="field">
+                      <label class="field-label" for="overtimeHours">
+                        <span>法定時間外労働時間</span>
+                        <span class="field-tag">×1.25 / 60h超 ×1.5</span>
+                      </label>
+                      <div class="input-wrap">
+                        <input
+                          id="overtimeHours"
+                          name="overtimeHours"
+                          class="text-input"
+                          type="text"
+                          inputmode="decimal"
+                          autocomplete="off"
+                          autocorrect="off"
+                          autocapitalize="none"
+                          spellcheck="false"
+                          enterkeyhint="next"
+                          aria-invalid="false"
+                          aria-describedby="hint-overtimeHours"
+                          data-error="err-overtimeHours"
+                          value="20"
+                        >
+                        <span class="input-unit">時間</span>
+                      </div>
+                      <p id="hint-overtimeHours" class="field-hint">1日8h・週40h超の分（60h超は自動1.5倍）</p>
+                      <p id="err-overtimeHours" class="field-error" hidden></p>
+                    </div>
+
+                    <div class="field field-sub">
+                      <label class="field-label" for="overtimeNightHours">
+                        <span><span class="sub-branch-mark" aria-hidden="true">└</span>うち深夜</span>
+                        <span class="field-tag">22〜翌5時・+0.25</span>
+                      </label>
+                      <div class="input-wrap">
+                        <input
+                          id="overtimeNightHours"
+                          name="overtimeNightHours"
+                          class="text-input"
+                          type="text"
+                          inputmode="decimal"
+                          autocomplete="off"
+                          autocorrect="off"
+                          autocapitalize="none"
+                          spellcheck="false"
+                          enterkeyhint="next"
+                          aria-invalid="false"
+                          aria-describedby="hint-overtimeNightHours"
+                          data-error="err-overtimeNightHours"
+                          value="0"
+                        >
+                        <span class="input-unit">時間</span>
+                      </div>
+                      <p id="hint-overtimeNightHours" class="field-hint">法定時間外の内数（60h超の深夜も+0.25）</p>
+                      <p id="err-overtimeNightHours" class="field-error" hidden></p>
+                    </div>
+                  </div>
+
+                  <div class="field-parent-group">
+                    <div class="field">
+                      <label class="field-label" for="holidayHours">
+                        <span>法定休日労働時間</span>
+                        <span class="field-tag">×1.35</span>
+                      </label>
+                      <div class="input-wrap">
+                        <input
+                          id="holidayHours"
+                          name="holidayHours"
+                          class="text-input"
+                          type="text"
+                          inputmode="decimal"
+                          autocomplete="off"
+                          autocorrect="off"
+                          autocapitalize="none"
+                          spellcheck="false"
+                          enterkeyhint="next"
+                          aria-invalid="false"
+                          aria-describedby="hint-holidayHours"
+                          data-error="err-holidayHours"
+                          value="0"
+                        >
+                        <span class="input-unit">時間</span>
+                      </div>
+                      <p id="hint-holidayHours" class="field-hint">週1日（または4週4日）の法定休日勤務</p>
+                      <p id="err-holidayHours" class="field-error" hidden></p>
+                    </div>
+
+                    <div class="field field-sub">
+                      <label class="field-label" for="holidayNightHours">
+                        <span><span class="sub-branch-mark" aria-hidden="true">└</span>うち法定休日の深夜</span>
+                        <span class="field-tag">内数・+0.25</span>
+                      </label>
+                      <div class="input-wrap">
+                        <input
+                          id="holidayNightHours"
+                          name="holidayNightHours"
+                          class="text-input"
+                          type="text"
+                          inputmode="decimal"
+                          autocomplete="off"
+                          autocorrect="off"
+                          autocapitalize="none"
+                          spellcheck="false"
+                          enterkeyhint="next"
+                          aria-invalid="false"
+                          aria-describedby="hint-holidayNightHours"
+                          data-error="err-holidayNightHours"
+                          value="0"
+                        >
+                        <span class="input-unit">時間</span>
+                      </div>
+                      <p id="hint-holidayNightHours" class="field-hint">法定休日の内数（合計1.60倍）</p>
+                      <p id="err-holidayNightHours" class="field-error" hidden></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field field-standalone">
+                  <label class="field-label" for="statutoryWithinHours">
+                    <span>法定内残業時間</span>
+                    <span class="field-tag">×1.00</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input
+                      id="statutoryWithinHours"
+                      name="statutoryWithinHours"
+                      class="text-input"
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      enterkeyhint="next"
+                      aria-invalid="false"
+                      aria-describedby="hint-statutoryWithinHours"
+                      data-error="err-statutoryWithinHours"
+                      value="0"
+                    >
+                    <span class="input-unit">時間</span>
+                  </div>
+                  <p id="hint-statutoryWithinHours" class="field-hint">所定超・法定8h以内の分（割増なし）</p>
+                  <p id="err-statutoryWithinHours" class="field-error" hidden></p>
+                </div>
+              </fieldset>
+
+              <fieldset class="form-fieldset">
+                <legend class="form-legend">
+                  <span class="chunk">3. 固定残業代</span><span class="chunk">（任意・差額比較）</span>
+                </legend>
+                <div class="field">
+                  <label class="field-label" for="fixedOvertimePay">
+                    <span>固定残業代（みなし残業）</span>
+                    <span class="field-tag">任意</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input
+                      id="fixedOvertimePay"
+                      name="fixedOvertimePay"
+                      class="text-input"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      enterkeyhint="done"
+                      aria-invalid="false"
+                      aria-describedby="hint-fixedOvertimePay"
+                      data-error="err-fixedOvertimePay"
+                      value=""
+                    >
+                    <span class="input-unit">円</span>
+                  </div>
+                  <p id="hint-fixedOvertimePay" class="field-hint">入力時のみ合計残業代との差額を表示（例：50000）</p>
+                  <p id="err-fixedOvertimePay" class="field-error" hidden></p>
+                </div>
+              </fieldset>
+
+              <div class="form-actions">
+                <button type="submit" id="btn-calc" class="btn btn-primary">残業代を計算する</button>
+                <button type="button" id="btn-reset" class="btn btn-secondary">初期値に戻す</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 深紺反転面（唯一の「声の大きい瞬間」） -->
+          <div id="result-panel" class="workspace-result-col" aria-labelledby="result-heading">
+            <div class="result-panel">
+              <p id="result-heading" class="hero-label">合計残業代（参考値）</p>
+              <div class="hero-amount-row">
+                <p id="res-total" class="hero-amount" aria-live="polite">46,875円</p>
+                <p id="res-status-note" class="hero-status-note">各区分で円未満四捨五入の合計</p>
+              </div>
+
+              <ul class="hero-metrics">
+                <li class="hero-metric-row">
+                  <span class="hero-metric-label">基礎時給</span>
+                  <span id="res-hourly" class="hero-metric-val">1,875円 / 時間</span>
+                </li>
+                <li class="hero-metric-row">
+                  <span class="hero-metric-label">対象残業時間（深夜は内数）</span>
+                  <span id="res-hours" class="hero-metric-val">20時間</span>
+                </li>
+                <li id="res-fixed-row" class="hero-metric-row" hidden>
+                  <span id="res-fixed-label" class="hero-metric-label">固定残業代との差額</span>
+                  <span id="res-fixed-val" class="hero-metric-val">—</span>
+                </li>
+              </ul>
+
+              <div id="composition-wrap" class="composition-wrap">
+                <div id="composition-bar" class="composition-bar" role="img" aria-label="区分別の金額構成比"></div>
+                <ul id="composition-legend" class="composition-legend"></ul>
+              </div>
+
+              <p id="hero-error-notice" class="hero-empty-notice" hidden>
+                入力値にエラーがあるため計算結果をクリアしています。入力欄のエラー表示を確認して修正してください。
+              </p>
+
+              <p class="result-jump-note">下の条件を変えると自動更新されます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: soft #f6f9fc（区分別内訳・計算過程） -->
+    <section class="band band-soft" aria-labelledby="breakdown-heading">
+      <div class="container">
+        <h2 id="breakdown-heading" class="section-heading">
+          <span class="chunk">区分別内訳と</span><span class="chunk">計算過程</span>
+        </h2>
+        <p class="section-sub">区分ごとに「基礎時給 × 倍率 × 時間」を計算し、円未満を四捨五入して合算しています。</p>
+
+        <div class="table-shell">
+          <div class="table-meta-bar">
+            <p id="breakdown-meta" class="table-meta-title">残業代の区分別内訳（時間・割増倍率・金額）</p>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="breakdown-meta" class="table-wrapper">
+            <table class="data-table breakdown-table">
+              <caption class="visually-hidden">残業代の区分別内訳（時間・割増倍率・金額）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">区分</th>
+                  <th scope="col" class="col-num">時間</th>
+                  <th scope="col" class="col-num">倍率</th>
+                  <th scope="col" class="col-num">金額</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-tbody"></tbody>
+              <tfoot id="breakdown-tfoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <h3 class="subsection-heading">計算過程</h3>
+        <ol id="steps-list" class="steps-list"></ol>
+      </div>
+    </section>
+
+    <!-- Band 4: white #ffffff（月給別早見表） -->
+    <section class="band band-white" aria-labelledby="quick-table-heading">
+      <div class="container">
+        <h2 id="quick-table-heading" class="section-heading">
+          <span class="chunk">月給別</span> <span class="chunk">残業代早見表</span>
+        </h2>
+        <p class="section-sub">1か月の平均所定労働時間<span class="num">160時間</span>・法定時間外労働のみ（深夜・法定休日なし）の参考値です。<span class="num">80時間</span>は<span class="num">60時間</span>まで×1.25、超える<span class="num">20時間</span>を×1.50で算出しています。</p>
+
+        <div id="quick-table-shell" class="table-shell" data-scrollable="false" data-at-end="false">
+          <div class="table-meta-bar">
+            <p id="quick-table-meta" class="table-meta-title">算定基礎月給 <span class="num">20万〜50万円</span>・平均所定<span class="num">160時間</span>の法定時間外残業代</p>
+            <span class="scroll-guide-badge" aria-hidden="true">← 横スクロール可 →</span>
+          </div>
+          <div class="table-scroll-area">
+            <div id="quick-table-wrapper" tabindex="0" role="region" aria-labelledby="quick-table-meta" class="table-wrapper">
+              <table class="data-table quick-table">
+                <caption class="visually-hidden">算定基礎月給 20万〜50万円・平均所定労働時間160時間での法定時間外残業代早見表</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">月給</th>
+                    <th scope="col" class="col-num">基礎時給</th>
+                    <th scope="col" class="col-num">10時間</th>
+                    <th scope="col" class="col-num">20時間</th>
+                    <th scope="col" class="col-num">30時間</th>
+                    <th scope="col" class="col-num">45時間</th>
+                    <th scope="col" class="col-num">60時間</th>
+                    <th scope="col" class="col-num">80時間</th>
+                  </tr>
+                </thead>
+                <tbody id="quick-tbody"></tbody>
+              </table>
+            </div>
+            <div class="table-scroll-cue" aria-hidden="true">›</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 5: soft #f6f9fc（除外できる手当7種・コピペ用テキスト） -->
+    <section class="band band-soft" aria-labelledby="allowance-heading">
+      <div class="container">
+        <h2 id="allowance-heading" class="section-heading">
+          <span class="chunk">算定基礎月給から</span><span class="chunk">除外できる手当</span><span class="chunk">（7種類）</span>
+        </h2>
+        <p class="section-sub">労働基準法第37条第5項・施行規則第21条で限定列挙されている以下の7種類のみ除外できます。役職手当・資格手当・皆勤手当などは原則として算定基礎月給に含めます。</p>
+
+        <ul id="allowance-list" class="allowance-list"></ul>
+
+        <p class="substance-note">
+          <strong>重要：手当の「名称」ではなく「実態（支給基準）」で判断されます。</strong>
+          たとえば「住宅手当」「家族手当」「通勤手当」という名称であっても、住宅費用・扶養家族数・通勤距離などに関係なく全員に一律定額で支給されている場合は除外できず、算定基礎月給に含める必要があります。
+        </p>
+
+        <div class="copy-box">
+          <h3 id="copy-heading" class="subsection-heading">コピペ用テキスト</h3>
+          <label class="visually-hidden" for="copy-text">計算結果のコピペ用テキスト</label>
+          <textarea id="copy-text" class="copy-textarea" readonly aria-labelledby="copy-heading"></textarea>
+          <div class="copy-actions">
+            <button type="button" id="btn-copy" class="btn btn-primary">結果をコピーする</button>
+            <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 6: cream #f5e9d4（免責・Fake Door） -->
+    <section class="band band-cream" aria-labelledby="disclaimer-heading">
+      <div class="container">
+        <h2 id="disclaimer-heading" class="section-heading">
+          <span class="chunk">ご利用上の注意と</span><span class="chunk">免責</span>
+        </h2>
+        <ul class="disclaimer-list">
+          <li>本ツールの計算結果は、労働基準法第37条の法定割増率（下限）に基づく<strong>参考値</strong>です。実際の残業代は勤務先の<strong>就業規則・雇用契約書</strong>（法定を上回る割増率や端数処理ルールなど）が正となります。</li>
+          <li><strong>対象外</strong>：管理監督者（深夜割増を除く）、変形労働時間制、フレックスタイム制、裁量労働制、歩合給（出来高払制）には、本ツールの計算式をそのまま適用できません。</li>
+          <li>固定残業代（みなし残業）との差額は単純比較による参考表示であり、固定残業代制度の法的な有効性を判定するものではありません。</li>
+          <li>未払い残業代の具体的なご相談は、所轄の<strong>労働基準監督署（総合労働相談コーナー）</strong>や弁護士・社会保険労務士などの専門家へご相談ください。</li>
+          <li>本ツールは情報整理のための試算ツールであり、個別の<strong>法律助言</strong>を行うものではありません。</li>
+        </ul>
+
+        <div class="fakedoor-block">
+          <h3 class="fakedoor-title">
+            <span class="chunk">残業代チェックシート</span>
+            <span class="fakedoor-meta">（<span class="yen">買い切り500円</span>・<span class="chunk">提供準備中</span>）</span>
+          </h3>
+          <p class="fakedoor-text">給与明細・雇用契約書・タイムカードから算定基礎月給の漏れや固定残業代の超過を点検できるチェックシートを提供準備中です。先行案内登録で料金は発生しません。</p>
+          <a
+            class="btn btn-primary"
+            href="mailto:velvet-orbit-317@muse.ai?subject=%E6%AE%8B%E6%A5%AD%E4%BB%A3%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E7%99%BB%E9%8C%B2&body=%E6%AE%8B%E6%A5%AD%E4%BB%A3%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%88%EF%BC%88%E8%B2%B7%E3%81%84%E5%88%87%E3%82%8A500%E5%86%86%E3%83%BB%E6%BA%96%E5%82%99%E4%B8%AD%EF%BC%89%E3%81%AE%E5%85%88%E8%A1%8C%E6%A1%88%E5%86%85%E3%82%92%E5%B8%8C%E6%9C%9B%E3%81%97%E3%81%BE%E3%81%99%E3%80%82%0A%0A%E6%B0%97%E3%81%AB%E3%81%AA%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E7%82%B9%EF%BC%88%E4%BB%BB%E6%84%8F%EF%BC%89%EF%BC%9A"
+          >先行案内を登録（無料）</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-meta">残業代 いくら？チェッカー｜労働基準法第37条・厚生労働省「割増賃金の基礎となる賃金」基準（確認日：2027-01-02）｜ブラウザ内完結・外部送信なし</p>
+    </div>
+  </footer>
+
+  <div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <script id="zangyoudai-engine">
+    (function (root) {
+      'use strict';
+
+      var RATES = Object.freeze({
+        overtimeUpTo60: 1.25,
+        overtimeOver60: 1.5,
+        nightExtra: 0.25,
+        holiday: 1.35,
+        statutoryWithin: 1.0,
+        overtimeThreshold: 60
+      });
+
+      var DEFAULTS = Object.freeze({
+        baseMonthlySalary: 300000,
+        avgMonthlyHours: 160,
+        overtimeHours: 20,
+        overtimeNightHours: 0,
+        holidayHours: 0,
+        holidayNightHours: 0,
+        statutoryWithinHours: 0,
+        fixedOvertimePay: ''
+      });
+
+      var LIMITS = Object.freeze({
+        maxSalaryYen: 100000000,
+        maxHoursPerMonth: 744
+      });
+
+      var EXCLUDABLE_ALLOWANCES = Object.freeze([
+        {
+          name: '1. 家族手当',
+          desc: '扶養家族の人数や構成に応じて支給される手当。扶養の有無に関係なく全員に一律定額で支給される場合は除外できません。'
+        },
+        {
+          name: '2. 通勤手当',
+          desc: '通勤距離や実際の交通費（定期代など）に応じて支給される手当。距離等に関係なく全員一律定額の場合は除外できません。'
+        },
+        {
+          name: '3. 別居手当',
+          desc: '単身赴任などの個人的事情に応じて支給される手当。'
+        },
+        {
+          name: '4. 子女教育手当',
+          desc: '子女の人数や就学状況に応じて支給される手当。'
+        },
+        {
+          name: '5. 住宅手当',
+          desc: '家賃や住宅ローンなど住宅費用の負担に応じて支給される手当。全員に一律同額（例：全員月2万円）で支給される場合は除外できません。'
+        },
+        {
+          name: '6. 臨時に支払われた賃金',
+          desc: '結婚祝金・病気見舞金など、臨時的・突発的な事由で支払われる賃金。'
+        },
+        {
+          name: '7. 1か月を超える期間ごとに支払われる賃金',
+          desc: '賞与（ボーナス）など、1か月を超える期間ごとに算定・支給される賃金。'
+        }
+      ]);
+
+      function normalizeNumberString(raw) {
+        if (raw === null || raw === undefined) return '';
+        return String(raw)
+          .trim()
+          .replace(/[０-９]/g, function (ch) {
+            return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
+          })
+          .replace(/[．。]/g, '.')
+          .replace(/[−ー―‐]/g, '-')
+          .replace(/[,，\s　]/g, '');
+      }
+
+      function parseNumericField(raw, opts) {
+        if (typeof raw === 'number') {
+          if (!Number.isFinite(raw)) {
+            return { ok: false, code: opts.invalidCode, message: opts.label + 'は有効な数値で入力してください。' };
+          }
+          return validateRange(raw, opts);
+        }
+
+        var str = normalizeNumberString(raw);
+        if (str === '') {
+          if (opts.required) {
+            return { ok: false, code: opts.requiredCode, message: opts.label + 'を入力してください。' };
+          }
+          return { ok: true, value: opts.emptyValue };
+        }
+
+        if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(str)) {
+          return { ok: false, code: opts.invalidCode, message: opts.label + 'は半角数字で入力してください。' };
+        }
+
+        var num = Number(str);
+        if (!Number.isFinite(num)) {
+          return { ok: false, code: opts.invalidCode, message: opts.label + 'は有効な数値で入力してください。' };
+        }
+
+        return validateRange(num, opts);
+      }
+
+      function validateRange(num, opts) {
+        if (opts.mustBePositive && num <= 0) {
+          return { ok: false, code: opts.nonPositiveCode, message: opts.label + 'は0より大きい数値で入力してください。' };
+        }
+        if (!opts.mustBePositive && num < 0) {
+          return { ok: false, code: opts.negativeCode, message: opts.label + 'は0以上で入力してください（負数は指定できません）。' };
+        }
+        if (typeof opts.max === 'number' && num > opts.max) {
+          return { ok: false, code: opts.tooHighCode, message: opts.label + 'は' + opts.max.toLocaleString('ja-JP') + opts.unit + '以下で入力してください。' };
+        }
+        return { ok: true, value: num };
+      }
+
+      function roundYen(value) {
+        if (!Number.isFinite(value) || value === 0) return 0;
+        return Math.round(value + 1e-11);
+      }
+
+      function roundDecimal(value, digits) {
+        var factor = Math.pow(10, digits);
+        return Math.round((value + 1e-11) * factor) / factor;
+      }
+
+      function formatYen(amount) {
+        if (!Number.isFinite(amount)) return '—';
+        return Math.round(amount).toLocaleString('ja-JP') + '円';
+      }
+
+      function formatSignedYen(amount) {
+        if (!Number.isFinite(amount)) return '—';
+        var rounded = Math.round(amount);
+        if (rounded > 0) return '+' + rounded.toLocaleString('ja-JP') + '円';
+        if (rounded < 0) return '−' + Math.abs(rounded).toLocaleString('ja-JP') + '円';
+        return '0円';
+      }
+
+      function formatHourlyRate(rate) {
+        if (!Number.isFinite(rate)) return '—';
+        var rounded = roundDecimal(rate, 2);
+        var parts = rounded.toFixed(2).replace(/\.?0+$/, '').split('.');
+        var intPart = Number(parts[0]).toLocaleString('ja-JP');
+        return (parts.length > 1 ? intPart + '.' + parts[1] : intPart) + '円';
+      }
+
+      function formatHours(hours) {
+        if (!Number.isFinite(hours)) return '—';
+        var rounded = roundDecimal(hours, 2);
+        var text = rounded.toFixed(2).replace(/\.?0+$/, '');
+        return text + '時間';
+      }
+
+      function validateInput(rawInput) {
+        var errors = [];
+        var errorMap = {};
+
+        function pushError(field, code, message) {
+          errors.push({ field: field, code: code, message: message });
+          if (!errorMap[field]) {
+            errorMap[field] = message;
+          }
+        }
+
+        if (!rawInput || typeof rawInput !== 'object') {
+          pushError('baseMonthlySalary', 'INPUT_MISSING', '入力条件が指定されていません。');
+          return { valid: false, errors: errors, errorMap: errorMap, parsed: null };
+        }
+
+        var salaryRes = parseNumericField(rawInput.baseMonthlySalary, {
+          label: '算定基礎月給',
+          unit: '円',
+          required: true,
+          emptyValue: 0,
+          mustBePositive: false,
+          max: LIMITS.maxSalaryYen,
+          requiredCode: 'SALARY_REQUIRED',
+          invalidCode: 'SALARY_INVALID',
+          negativeCode: 'SALARY_NEGATIVE',
+          tooHighCode: 'SALARY_TOO_HIGH'
+        });
+        if (!salaryRes.ok) pushError('baseMonthlySalary', salaryRes.code, salaryRes.message);
+
+        var avgHoursRes = parseNumericField(rawInput.avgMonthlyHours, {
+          label: '1か月の平均所定労働時間',
+          unit: '時間',
+          required: true,
+          emptyValue: 0,
+          mustBePositive: true,
+          max: LIMITS.maxHoursPerMonth,
+          requiredCode: 'AVG_HOURS_REQUIRED',
+          invalidCode: 'AVG_HOURS_INVALID',
+          nonPositiveCode: 'AVG_HOURS_NON_POSITIVE',
+          tooHighCode: 'AVG_HOURS_TOO_HIGH'
+        });
+        if (!avgHoursRes.ok) pushError('avgMonthlyHours', avgHoursRes.code, avgHoursRes.message);
+
+        var otRes = parseNumericField(rawInput.overtimeHours, {
+          label: '法定時間外労働時間',
+          unit: '時間',
+          required: false,
+          emptyValue: 0,
+          mustBePositive: false,
+          max: LIMITS.maxHoursPerMonth,
+          invalidCode: 'HOURS_INVALID',
+          negativeCode: 'HOURS_NEGATIVE',
+          tooHighCode: 'HOURS_TOO_HIGH'
+        });
+        if (!otRes.ok) pushError('overtimeHours', otRes.code, otRes.message);
+
+        var otNightRes = parseNumericField(rawInput.overtimeNightHours, {
+          label: 'うち深夜（22時〜翌5時）時間',
+          unit: '時間',
+          required: false,
+          emptyValue: 0,
+          mustBePositive: false,
+          max: LIMITS.maxHoursPerMonth,
+          invalidCode: 'HOURS_INVALID',
+          negativeCode: 'HOURS_NEGATIVE',
+          tooHighCode: 'HOURS_TOO_HIGH'
+        });
+        if (!otNightRes.ok) pushError('overtimeNightHours', otNightRes.code, otNightRes.message);
+
+        var holRes = parseNumericField(rawInput.holidayHours, {
+          label: '法定休日労働時間',
+          unit: '時間',
+          required: false,
+          emptyValue: 0,
+          mustBePositive: false,
+          max: LIMITS.maxHoursPerMonth,
+          invalidCode: 'HOURS_INVALID',
+          negativeCode: 'HOURS_NEGATIVE',
+          tooHighCode: 'HOURS_TOO_HIGH'
+        });
+        if (!holRes.ok) pushError('holidayHours', holRes.code, holRes.message);
+
+        var holNightRes = parseNumericField(rawInput.holidayNightHours, {
+          label: 'うち法定休日の深夜時間',
+          unit: '時間',
+          required: false,
+          emptyValue: 0,
+          mustBePositive: false,
+          max: LIMITS.maxHoursPerMonth,
+          invalidCode: 'HOURS_INVALID',
+          negativeCode: 'HOURS_NEGATIVE',
+          tooHighCode: 'HOURS_TOO_HIGH'
+        });
+        if (!holNightRes.ok) pushError('holidayNightHours', holNightRes.code, holNightRes.message);
+
+        var withinRes = parseNumericField(rawInput.statutoryWithinHours, {
+          label: '法定内残業時間',
+          unit: '時間',
+          required: false,
+          emptyValue: 0,
+          mustBePositive: false,
+          max: LIMITS.maxHoursPerMonth,
+          invalidCode: 'HOURS_INVALID',
+          negativeCode: 'HOURS_NEGATIVE',
+          tooHighCode: 'HOURS_TOO_HIGH'
+        });
+        if (!withinRes.ok) pushError('statutoryWithinHours', withinRes.code, withinRes.message);
+
+        var fixedRes = parseNumericField(rawInput.fixedOvertimePay, {
+          label: '固定残業代',
+          unit: '円',
+          required: false,
+          emptyValue: null,
+          mustBePositive: false,
+          max: LIMITS.maxSalaryYen,
+          invalidCode: 'FIXED_PAY_INVALID',
+          negativeCode: 'FIXED_PAY_NEGATIVE',
+          tooHighCode: 'FIXED_PAY_TOO_HIGH'
+        });
+        if (!fixedRes.ok) pushError('fixedOvertimePay', fixedRes.code, fixedRes.message);
+
+        if (otRes.ok && otNightRes.ok && otNightRes.value > otRes.value) {
+          pushError(
+            'overtimeNightHours',
+            'OVERTIME_NIGHT_EXCEEDS_PARENT',
+            '法定時間外のうち深夜時間は、法定時間外労働時間（' + formatHours(otRes.value) + '）以下で入力してください。'
+          );
+        }
+
+        if (holRes.ok && holNightRes.ok && holNightRes.value > holRes.value) {
+          pushError(
+            'holidayNightHours',
+            'HOLIDAY_NIGHT_EXCEEDS_PARENT',
+            '法定休日のうち深夜時間は、法定休日労働時間（' + formatHours(holRes.value) + '）以下で入力してください。'
+          );
+        }
+
+        if (errors.length > 0) {
+          return { valid: false, errors: errors, errorMap: errorMap, parsed: null };
+        }
+
+        return {
+          valid: true,
+          errors: [],
+          errorMap: {},
+          parsed: {
+            baseMonthlySalary: salaryRes.value,
+            avgMonthlyHours: avgHoursRes.value,
+            overtimeHours: otRes.value,
+            overtimeNightHours: otNightRes.value,
+            holidayHours: holRes.value,
+            holidayNightHours: holNightRes.value,
+            statutoryWithinHours: withinRes.value,
+            fixedOvertimePay: fixedRes.value
+          }
+        };
+      }
+
+      function calculateZangyoudai(rawInput) {
+        var check = validateInput(rawInput);
+        if (!check.valid) {
+          return {
+            valid: false,
+            hasError: true,
+            errors: check.errors,
+            errorMap: check.errorMap,
+            result: null
+          };
+        }
+
+        var p = check.parsed;
+        var hourlyRate = p.baseMonthlySalary / p.avgMonthlyHours;
+
+        var otUpTo60Hours = Math.min(p.overtimeHours, RATES.overtimeThreshold);
+        var otOver60Hours = Math.max(0, roundDecimal(p.overtimeHours - RATES.overtimeThreshold, 6));
+
+        var otUpTo60Raw = (p.baseMonthlySalary * 125 * otUpTo60Hours) / (p.avgMonthlyHours * 100);
+        var otOver60Raw = (p.baseMonthlySalary * 150 * otOver60Hours) / (p.avgMonthlyHours * 100);
+        var otNightRaw = (p.baseMonthlySalary * 25 * p.overtimeNightHours) / (p.avgMonthlyHours * 100);
+        var holidayRaw = (p.baseMonthlySalary * 135 * p.holidayHours) / (p.avgMonthlyHours * 100);
+        var holidayNightRaw = (p.baseMonthlySalary * 25 * p.holidayNightHours) / (p.avgMonthlyHours * 100);
+        var withinRaw = (p.baseMonthlySalary * 100 * p.statutoryWithinHours) / (p.avgMonthlyHours * 100);
+
+        var otUpTo60Pay = roundYen(otUpTo60Raw);
+        var otOver60Pay = roundYen(otOver60Raw);
+        var otNightPay = roundYen(otNightRaw);
+        var holidayPay = roundYen(holidayRaw);
+        var holidayNightPay = roundYen(holidayNightRaw);
+        var withinPay = roundYen(withinRaw);
+
+        var totalOvertimePay =
+          otUpTo60Pay +
+          otOver60Pay +
+          otNightPay +
+          holidayPay +
+          holidayNightPay +
+          withinPay;
+
+        var totalWorkedOvertimeHours = roundDecimal(
+          p.overtimeHours + p.holidayHours + p.statutoryWithinHours,
+          2
+        );
+
+        var breakdown = [
+          {
+            id: 'overtimeUpTo60',
+            label: '法定時間外（月60時間まで）',
+            note: '',
+            hours: otUpTo60Hours,
+            rateLabel: '×1.25',
+            rateNumeric: 1.25,
+            isSubset: false,
+            rawAmount: otUpTo60Raw,
+            amount: otUpTo60Pay
+          },
+          {
+            id: 'overtimeOver60',
+            label: '法定時間外（月60時間超）',
+            note: '',
+            hours: otOver60Hours,
+            rateLabel: '×1.50',
+            rateNumeric: 1.5,
+            isSubset: false,
+            rawAmount: otOver60Raw,
+            amount: otOver60Pay
+          },
+          {
+            id: 'overtimeNightExtra',
+            label: '深夜上乗せ（時間外のうち深夜）',
+            note: '内数・60h超の深夜も+0.25で合計1.75倍',
+            hours: p.overtimeNightHours,
+            rateLabel: '+0.25',
+            rateNumeric: 0.25,
+            isSubset: true,
+            rawAmount: otNightRaw,
+            amount: otNightPay
+          },
+          {
+            id: 'holiday',
+            label: '法定休日労働',
+            note: '',
+            hours: p.holidayHours,
+            rateLabel: '×1.35',
+            rateNumeric: 1.35,
+            isSubset: false,
+            rawAmount: holidayRaw,
+            amount: holidayPay
+          },
+          {
+            id: 'holidayNightExtra',
+            label: '深夜上乗せ（法定休日のうち深夜）',
+            note: '内数・休日1.35+深夜0.25で合計1.60倍',
+            hours: p.holidayNightHours,
+            rateLabel: '+0.25',
+            rateNumeric: 0.25,
+            isSubset: true,
+            rawAmount: holidayNightRaw,
+            amount: holidayNightPay
+          },
+          {
+            id: 'statutoryWithin',
+            label: '法定内残業',
+            note: '所定超・法定以内（割増なし）',
+            hours: p.statutoryWithinHours,
+            rateLabel: '×1.00',
+            rateNumeric: 1.0,
+            isSubset: false,
+            rawAmount: withinRaw,
+            amount: withinPay
+          }
+        ];
+
+        var fixedOvertime = null;
+        if (p.fixedOvertimePay !== null) {
+          var diff = totalOvertimePay - p.fixedOvertimePay;
+          var status = diff > 0 ? 'exceeded' : diff < 0 ? 'within' : 'exact';
+          var statusLabel =
+            status === 'exceeded'
+              ? '固定残業代を超過（追加支給の目安）'
+              : status === 'within'
+                ? '固定残業代の範囲内'
+                : '固定残業代と同額';
+          fixedOvertime = {
+            amount: p.fixedOvertimePay,
+            diff: diff,
+            status: status,
+            statusLabel: statusLabel
+          };
+        }
+
+        var nightTotalPay = otNightPay + holidayNightPay;
+        var composition = [
+          { key: 'ot60', label: '時間外60h以内', amount: otUpTo60Pay, pct: totalOvertimePay > 0 ? (otUpTo60Pay / totalOvertimePay) * 100 : 0 },
+          { key: 'otover', label: '時間外60h超', amount: otOver60Pay, pct: totalOvertimePay > 0 ? (otOver60Pay / totalOvertimePay) * 100 : 0 },
+          { key: 'night', label: '深夜上乗せ計', amount: nightTotalPay, pct: totalOvertimePay > 0 ? (nightTotalPay / totalOvertimePay) * 100 : 0 },
+          { key: 'holiday', label: '法定休日', amount: holidayPay, pct: totalOvertimePay > 0 ? (holidayPay / totalOvertimePay) * 100 : 0 },
+          { key: 'within', label: '法定内残業', amount: withinPay, pct: totalOvertimePay > 0 ? (withinPay / totalOvertimePay) * 100 : 0 }
+        ];
+
+        var steps = [];
+        steps.push(
+          '1. 基礎時給：' +
+            formatYen(p.baseMonthlySalary) +
+            ' ÷ ' +
+            formatHours(p.avgMonthlyHours) +
+            ' ＝ ' +
+            formatHourlyRate(hourlyRate) +
+            ' / 時間'
+        );
+
+        var stepIdx = 2;
+        for (var i = 0; i < breakdown.length; i++) {
+          var row = breakdown[i];
+          if (row.hours > 0) {
+            var rawDisplay = roundDecimal(row.rawAmount, 2).toLocaleString('ja-JP');
+            steps.push(
+              stepIdx +
+                '. ' +
+                row.label +
+                '：' +
+                formatHourlyRate(hourlyRate) +
+                ' × ' +
+                row.rateNumeric +
+                ' × ' +
+                formatHours(row.hours) +
+                ' ＝ ' +
+                rawDisplay +
+                '円 → 円未満四捨五入で ' +
+                formatYen(row.amount)
+            );
+            stepIdx++;
+          }
+        }
+
+        if (stepIdx === 2) {
+          steps.push('2. 残業時間の入力がすべて0時間のため、残業代合計は0円です。');
+          stepIdx++;
+        }
+
+        steps.push(
+          stepIdx +
+            '. 合計残業代（各区分金額の合算）：' +
+            formatYen(totalOvertimePay)
+        );
+        stepIdx++;
+
+        if (fixedOvertime) {
+          steps.push(
+            stepIdx +
+              '. 固定残業代との差額：' +
+              formatYen(totalOvertimePay) +
+              ' − ' +
+              formatYen(fixedOvertime.amount) +
+              ' ＝ ' +
+              formatSignedYen(fixedOvertime.diff) +
+              '（' +
+              fixedOvertime.statusLabel +
+              '）'
+          );
+        }
+
+        return {
+          valid: true,
+          hasError: false,
+          errors: [],
+          errorMap: {},
+          input: p,
+          hourlyRate: hourlyRate,
+          overtimeUpTo60Hours: otUpTo60Hours,
+          overtimeOver60Hours: otOver60Hours,
+          overtimeUpTo60Pay: otUpTo60Pay,
+          overtimeOver60Pay: otOver60Pay,
+          overtimeNightExtraPay: otNightPay,
+          holidayPay: holidayPay,
+          holidayNightExtraPay: holidayNightPay,
+          statutoryWithinPay: withinPay,
+          totalOvertimePay: totalOvertimePay,
+          totalWorkedOvertimeHours: totalWorkedOvertimeHours,
+          breakdown: breakdown,
+          fixedOvertime: fixedOvertime,
+          composition: composition,
+          steps: steps
+        };
+      }
+
+      function buildQuickReferenceTable() {
+        var salaries = [200000, 250000, 300000, 350000, 400000, 450000, 500000];
+        var hourColumns = [10, 20, 30, 45, 60, 80];
+        var rows = [];
+
+        for (var i = 0; i < salaries.length; i++) {
+          var salary = salaries[i];
+          var cells = [];
+          for (var j = 0; j < hourColumns.length; j++) {
+            var h = hourColumns[j];
+            var calc = calculateZangyoudai({
+              baseMonthlySalary: salary,
+              avgMonthlyHours: 160,
+              overtimeHours: h,
+              overtimeNightHours: 0,
+              holidayHours: 0,
+              holidayNightHours: 0,
+              statutoryWithinHours: 0,
+              fixedOvertimePay: ''
+            });
+            cells.push({ hours: h, amount: calc.totalOvertimePay });
+          }
+          rows.push({
+            salary: salary,
+            salaryLabel: Math.round(salary / 10000) + '万円',
+            hourlyRate: salary / 160,
+            cells: cells
+          });
+        }
+
+        return {
+          avgMonthlyHours: 160,
+          hourColumns: hourColumns,
+          rows: rows
+        };
+      }
+
+      function formatCopyText(calcResult) {
+        if (!calcResult || !calcResult.valid) return '';
+        var p = calcResult.input;
+        var lines = [
+          '【残業代 試算メモ（参考値）】',
+          '算定基礎月給：' + formatYen(p.baseMonthlySalary),
+          '1か月の平均所定労働時間：' + formatHours(p.avgMonthlyHours),
+          '基礎時給：' + formatHourlyRate(calcResult.hourlyRate) + ' / 時間',
+          '合計残業代：' + formatYen(calcResult.totalOvertimePay)
+        ];
+
+        if (calcResult.fixedOvertime) {
+          lines.push(
+            '固定残業代：' +
+              formatYen(calcResult.fixedOvertime.amount) +
+              '（差額 ' +
+              formatSignedYen(calcResult.fixedOvertime.diff) +
+              ' / ' +
+              calcResult.fixedOvertime.statusLabel +
+              '）'
+          );
+        }
+
+        lines.push('');
+        lines.push('［区分別内訳］');
+        for (var i = 0; i < calcResult.breakdown.length; i++) {
+          var row = calcResult.breakdown[i];
+          if (row.hours > 0) {
+            lines.push(
+              '・' +
+                row.label +
+                '：' +
+                formatHours(row.hours) +
+                '（' +
+                row.rateLabel +
+                '）＝ ' +
+                formatYen(row.amount)
+            );
+          }
+        }
+        if (calcResult.totalWorkedOvertimeHours === 0) {
+          lines.push('・残業時間入力なし（0時間）＝ 0円');
+        }
+
+        lines.push('');
+        lines.push('※労働基準法第37条の法定割増率に基づく参考値（各区分で円未満四捨五入）。就業規則・雇用契約が正となります。');
+        return lines.join('\n');
+      }
+
+      var api = {
+        RATES: RATES,
+        DEFAULTS: DEFAULTS,
+        LIMITS: LIMITS,
+        EXCLUDABLE_ALLOWANCES: EXCLUDABLE_ALLOWANCES,
+        normalizeNumberString: normalizeNumberString,
+        roundYen: roundYen,
+        formatYen: formatYen,
+        formatSignedYen: formatSignedYen,
+        formatHourlyRate: formatHourlyRate,
+        formatHours: formatHours,
+        validateInput: validateInput,
+        calculateZangyoudai: calculateZangyoudai,
+        buildQuickReferenceTable: buildQuickReferenceTable,
+        formatCopyText: formatCopyText
+      };
+
+      if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+      }
+      if (root) {
+        root.ZangyoudaiEngine = api;
+      }
+    })(typeof globalThis !== 'undefined' ? globalThis : window);
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var engine = globalThis.ZangyoudaiEngine;
+      if (!engine) return;
+
+      var STORAGE_KEY = 'zangyoudai_checker_v1';
+      var FIELD_IDS = [
+        'baseMonthlySalary',
+        'avgMonthlyHours',
+        'overtimeHours',
+        'overtimeNightHours',
+        'holidayHours',
+        'holidayNightHours',
+        'statutoryWithinHours',
+        'fixedOvertimePay'
+      ];
+
+      var form = document.getElementById('calc-form');
+      var errorSummary = document.getElementById('error-summary');
+      var errorSummaryList = document.getElementById('error-summary-list');
+      var btnReset = document.getElementById('btn-reset');
+      var btnCopy = document.getElementById('btn-copy');
+      var copyTextarea = document.getElementById('copy-text');
+      var copyStatus = document.getElementById('copy-status');
+      var liveAnnouncer = document.getElementById('live-announcer');
+
+      var resTotal = document.getElementById('res-total');
+      var resStatusNote = document.getElementById('res-status-note');
+      var resHourly = document.getElementById('res-hourly');
+      var resHours = document.getElementById('res-hours');
+      var resFixedRow = document.getElementById('res-fixed-row');
+      var resFixedLabel = document.getElementById('res-fixed-label');
+      var resFixedVal = document.getElementById('res-fixed-val');
+      var resultPanel = document.getElementById('result-panel');
+      var compositionWrap = document.getElementById('composition-wrap');
+      var compositionBar = document.getElementById('composition-bar');
+      var compositionLegend = document.getElementById('composition-legend');
+      var heroErrorNotice = document.getElementById('hero-error-notice');
+      var breakdownTbody = document.getElementById('breakdown-tbody');
+      var breakdownTfoot = document.getElementById('breakdown-tfoot');
+      var stepsList = document.getElementById('steps-list');
+      var quickTbody = document.getElementById('quick-tbody');
+      var quickTableShell = document.getElementById('quick-table-shell');
+      var quickTableWrapper = document.getElementById('quick-table-wrapper');
+      var allowanceList = document.getElementById('allowance-list');
+
+      function fitCopyTextarea() {
+        if (!copyTextarea) return;
+        copyTextarea.style.height = 'auto';
+        var nextHeight = Math.max(200, copyTextarea.scrollHeight + 12);
+        copyTextarea.style.height = nextHeight + 'px';
+      }
+
+      function updateQuickTableScrollState() {
+        if (!quickTableShell || !quickTableWrapper) return;
+        var overflow = quickTableWrapper.scrollWidth - quickTableWrapper.clientWidth;
+        var scrollable = overflow > 2;
+        quickTableShell.dataset.scrollable = scrollable ? 'true' : 'false';
+        var atEnd = !scrollable || (quickTableWrapper.scrollLeft + quickTableWrapper.clientWidth >= quickTableWrapper.scrollWidth - 2);
+        quickTableShell.dataset.atEnd = atEnd ? 'true' : 'false';
+      }
+
+      var inputs = {};
+      for (var i = 0; i < FIELD_IDS.length; i++) {
+        inputs[FIELD_IDS[i]] = document.getElementById(FIELD_IDS[i]);
+      }
+
+      var touchedFields = new Set();
+      var hasSubmitted = false;
+      var announceTimer = null;
+
+      function announcePolite(message) {
+        if (!liveAnnouncer) return;
+        clearTimeout(announceTimer);
+        liveAnnouncer.textContent = '';
+        announceTimer = setTimeout(function () {
+          liveAnnouncer.textContent = message;
+        }, 250);
+      }
+
+      function linkFieldError(el, shown) {
+        var errorId = el.dataset.error;
+        if (!errorId) return;
+        var current = (el.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter(function (id) { return id && id !== errorId; });
+        if (shown) current.push(errorId);
+        if (current.length > 0) {
+          el.setAttribute('aria-describedby', current.join(' '));
+        } else {
+          el.removeAttribute('aria-describedby');
+        }
+      }
+
+      function readFormValues() {
+        var values = {};
+        for (var j = 0; j < FIELD_IDS.length; j++) {
+          var id = FIELD_IDS[j];
+          values[id] = inputs[id] ? inputs[id].value : '';
+        }
+        return values;
+      }
+
+      function saveToStorage(values) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+        } catch (_e) {
+          // localStorage unavailable
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return null;
+          return parsed;
+        } catch (_e) {
+          return null;
+        }
+      }
+
+      function clearStorage() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (_e) {
+          // ignore
+        }
+      }
+
+      function applyValuesToForm(values) {
+        for (var j = 0; j < FIELD_IDS.length; j++) {
+          var id = FIELD_IDS[j];
+          if (inputs[id] && Object.prototype.hasOwnProperty.call(values, id)) {
+            inputs[id].value = values[id] === null || values[id] === undefined ? '' : String(values[id]);
+          }
+        }
+      }
+
+      function renderStaticSections() {
+        // 月給別早見表
+        var quick = engine.buildQuickReferenceTable();
+        var quickFrag = document.createDocumentFragment();
+        for (var r = 0; r < quick.rows.length; r++) {
+          var rowData = quick.rows[r];
+          var tr = document.createElement('tr');
+
+          var th = document.createElement('th');
+          th.setAttribute('scope', 'row');
+          th.textContent = rowData.salaryLabel;
+          tr.appendChild(th);
+
+          var tdHourly = document.createElement('td');
+          tdHourly.className = 'col-num';
+          tdHourly.textContent = engine.formatHourlyRate(rowData.hourlyRate);
+          tr.appendChild(tdHourly);
+
+          for (var c = 0; c < rowData.cells.length; c++) {
+            var td = document.createElement('td');
+            td.className = 'col-num';
+            td.textContent = engine.formatYen(rowData.cells[c].amount);
+            tr.appendChild(td);
+          }
+          quickFrag.appendChild(tr);
+        }
+        quickTbody.replaceChildren(quickFrag);
+
+        // 除外できる手当7種
+        var allowFrag = document.createDocumentFragment();
+        for (var a = 0; a < engine.EXCLUDABLE_ALLOWANCES.length; a++) {
+          var item = engine.EXCLUDABLE_ALLOWANCES[a];
+          var li = document.createElement('li');
+          li.className = 'allowance-item';
+
+          var nameSpan = document.createElement('span');
+          nameSpan.className = 'allowance-name';
+          nameSpan.textContent = item.name;
+
+          var descP = document.createElement('p');
+          descP.className = 'allowance-desc';
+          descP.textContent = item.desc;
+
+          li.appendChild(nameSpan);
+          li.appendChild(descP);
+          allowFrag.appendChild(li);
+        }
+        allowanceList.replaceChildren(allowFrag);
+      }
+
+      function clearResultsForError() {
+        // 入力エラー時は旧値を残さない
+        resTotal.textContent = '—';
+        resStatusNote.textContent = '入力エラーのため試算を停止しています';
+        resHourly.textContent = '—';
+        resHours.textContent = '—';
+        resFixedRow.hidden = true;
+        resFixedVal.textContent = '—';
+
+        compositionWrap.hidden = true;
+        compositionBar.replaceChildren();
+        compositionLegend.replaceChildren();
+        heroErrorNotice.hidden = false;
+
+        var emptyTr = document.createElement('tr');
+        var emptyTd = document.createElement('td');
+        emptyTd.setAttribute('colspan', '4');
+        emptyTd.textContent = '入力エラーを修正すると区分別内訳を表示します。';
+        emptyTr.appendChild(emptyTd);
+        breakdownTbody.replaceChildren(emptyTr);
+        breakdownTfoot.replaceChildren();
+
+        var emptyLi = document.createElement('li');
+        emptyLi.textContent = '入力エラーを修正すると計算過程を表示します。';
+        stepsList.replaceChildren(emptyLi);
+
+        copyTextarea.value = '';
+        fitCopyTextarea();
+        btnCopy.disabled = true;
+        copyStatus.textContent = '';
+      }
+
+      function renderResult(res) {
+        heroErrorNotice.hidden = true;
+        resTotal.textContent = engine.formatYen(res.totalOvertimePay);
+        resStatusNote.textContent = '各区分で円未満四捨五入の合計';
+        resHourly.replaceChildren();
+        var hourlySpan = document.createElement('span');
+        hourlySpan.className = 'yen';
+        hourlySpan.textContent = engine.formatHourlyRate(res.hourlyRate);
+        resHourly.appendChild(hourlySpan);
+        var hourlyUnit = document.createElement('span');
+        hourlyUnit.className = 'num';
+        hourlyUnit.textContent = '/ 時間';
+        resHourly.appendChild(hourlyUnit);
+
+        resHours.replaceChildren();
+        var hoursSpan = document.createElement('span');
+        hoursSpan.className = 'num';
+        hoursSpan.textContent = engine.formatHours(res.totalWorkedOvertimeHours);
+        resHours.appendChild(hoursSpan);
+
+        if (res.fixedOvertime) {
+          resFixedRow.hidden = false;
+          resFixedLabel.replaceChildren();
+          resFixedLabel.appendChild(document.createTextNode('固定残業代（'));
+          var fixedAmtSpan = document.createElement('span');
+          fixedAmtSpan.className = 'yen';
+          fixedAmtSpan.textContent = engine.formatYen(res.fixedOvertime.amount);
+          resFixedLabel.appendChild(fixedAmtSpan);
+          resFixedLabel.appendChild(document.createTextNode('）との差額'));
+          resFixedVal.replaceChildren();
+
+          var badge = document.createElement('span');
+          badge.className = 'diff-badge';
+          badge.textContent = res.fixedOvertime.statusLabel;
+          resFixedVal.appendChild(badge);
+
+          var diffSpan = document.createElement('span');
+          diffSpan.className = 'yen';
+          diffSpan.textContent = engine.formatSignedYen(res.fixedOvertime.diff);
+          resFixedVal.appendChild(diffSpan);
+        } else {
+          resFixedRow.hidden = true;
+          resFixedVal.textContent = '—';
+        }
+
+        // 区分構成バー
+        if (res.totalOvertimePay > 0) {
+          compositionWrap.hidden = false;
+          var barFrag = document.createDocumentFragment();
+          var legFrag = document.createDocumentFragment();
+          var ariaParts = [];
+
+          for (var i = 0; i < res.composition.length; i++) {
+            var seg = res.composition[i];
+            if (seg.amount <= 0) continue;
+
+            var div = document.createElement('div');
+            div.className = 'comp-seg comp-seg-' + seg.key;
+            div.style.width = seg.pct.toFixed(2) + '%';
+            barFrag.appendChild(div);
+
+            var li = document.createElement('li');
+            li.className = 'legend-item';
+
+            var swatch = document.createElement('span');
+            swatch.className = 'legend-swatch comp-seg-' + seg.key;
+            swatch.setAttribute('aria-hidden', 'true');
+
+            var pctText = Math.round(seg.pct) + '%';
+            li.appendChild(swatch);
+            li.appendChild(document.createTextNode(seg.label + ' '));
+            var amtSpan = document.createElement('span');
+            amtSpan.className = 'yen';
+            amtSpan.textContent = engine.formatYen(seg.amount);
+            li.appendChild(amtSpan);
+            li.appendChild(document.createTextNode('（' + pctText + '）'));
+            legFrag.appendChild(li);
+            ariaParts.push(seg.label + ' ' + pctText);
+          }
+
+          compositionBar.replaceChildren(barFrag);
+          compositionBar.setAttribute('aria-label', '区分別の金額構成比：' + ariaParts.join('、'));
+          compositionLegend.replaceChildren(legFrag);
+        } else {
+          compositionWrap.hidden = true;
+          compositionBar.replaceChildren();
+          compositionLegend.replaceChildren();
+        }
+
+        // 区分別内訳テーブル
+        var tbodyFrag = document.createDocumentFragment();
+        for (var b = 0; b < res.breakdown.length; b++) {
+          var row = res.breakdown[b];
+          var tr = document.createElement('tr');
+          if (row.hours === 0 && row.amount === 0) {
+            tr.className = 'is-zero';
+          }
+
+          var th = document.createElement('th');
+          th.setAttribute('scope', 'row');
+          th.textContent = row.label;
+          if (row.note) {
+            var noteSpan = document.createElement('span');
+            noteSpan.className = 'row-subnote';
+            noteSpan.textContent = row.note;
+            th.appendChild(noteSpan);
+          }
+          tr.appendChild(th);
+
+          var tdH = document.createElement('td');
+          tdH.className = 'col-num';
+          tdH.textContent = engine.formatHours(row.hours);
+          tr.appendChild(tdH);
+
+          var tdR = document.createElement('td');
+          tdR.className = 'col-num';
+          tdR.textContent = row.rateLabel;
+          tr.appendChild(tdR);
+
+          var tdA = document.createElement('td');
+          tdA.className = 'col-num';
+          tdA.textContent = engine.formatYen(row.amount);
+          tr.appendChild(tdA);
+
+          tbodyFrag.appendChild(tr);
+        }
+        breakdownTbody.replaceChildren(tbodyFrag);
+
+        // 合計フッター行
+        var footTr = document.createElement('tr');
+        var footTh = document.createElement('th');
+        footTh.setAttribute('scope', 'row');
+        footTh.textContent = '合計残業代';
+        footTr.appendChild(footTh);
+
+        var footH = document.createElement('td');
+        footH.className = 'col-num';
+        footH.textContent = engine.formatHours(res.totalWorkedOvertimeHours);
+        footTr.appendChild(footH);
+
+        var footR = document.createElement('td');
+        footR.className = 'col-num';
+        footR.textContent = '—';
+        footTr.appendChild(footR);
+
+        var footA = document.createElement('td');
+        footA.className = 'col-num';
+        footA.textContent = engine.formatYen(res.totalOvertimePay);
+        footTr.appendChild(footA);
+
+        breakdownTfoot.replaceChildren(footTr);
+
+        // 計算過程（金額・時間・単位の語中改行を防止）
+        var stepFrag = document.createDocumentFragment();
+        var tokenRegex = /([+\-−]?\d[\d,.]*(?:円|時間)|\/\s*時間|×\s*[\d.]+)/g;
+        for (var s = 0; s < res.steps.length; s++) {
+          var stepLi = document.createElement('li');
+          var rawStep = res.steps[s];
+          var lastIndex = 0;
+          var match;
+          tokenRegex.lastIndex = 0;
+          while ((match = tokenRegex.exec(rawStep)) !== null) {
+            if (match.index > lastIndex) {
+              stepLi.appendChild(document.createTextNode(rawStep.slice(lastIndex, match.index)));
+            }
+            var tokSpan = document.createElement('span');
+            tokSpan.className = 'yen';
+            tokSpan.textContent = match[0];
+            stepLi.appendChild(tokSpan);
+            lastIndex = tokenRegex.lastIndex;
+          }
+          if (lastIndex < rawStep.length) {
+            stepLi.appendChild(document.createTextNode(rawStep.slice(lastIndex)));
+          }
+          stepFrag.appendChild(stepLi);
+        }
+        stepsList.replaceChildren(stepFrag);
+
+        // コピペ用テキスト
+        copyTextarea.value = engine.formatCopyText(res);
+        fitCopyTextarea();
+        btnCopy.disabled = false;
+      }
+
+      function syncErrorsUI(res, options) {
+        var opts = options || {};
+        var forceShowAll = Boolean(opts.forceShowAll);
+        var showSummary = false;
+
+        for (var j = 0; j < FIELD_IDS.length; j++) {
+          var id = FIELD_IDS[j];
+          var el = inputs[id];
+          var errEl = document.getElementById('err-' + id);
+          if (!el || !errEl) continue;
+
+          var errMsg = res.errorMap ? res.errorMap[id] : null;
+          var shouldShowFieldError = Boolean(errMsg) && (forceShowAll || hasSubmitted || touchedFields.has(id));
+
+          if (shouldShowFieldError) {
+            el.setAttribute('aria-invalid', 'true');
+            errEl.textContent = '× ' + errMsg;
+            errEl.hidden = false;
+            linkFieldError(el, true);
+            showSummary = true;
+          } else {
+            el.setAttribute('aria-invalid', 'false');
+            errEl.textContent = '';
+            errEl.hidden = true;
+            linkFieldError(el, false);
+          }
+        }
+
+        if (!res.valid && (forceShowAll || hasSubmitted || showSummary || res.errors.length > 0)) {
+          var frag = document.createDocumentFragment();
+          for (var e = 0; e < res.errors.length; e++) {
+            var li = document.createElement('li');
+            li.textContent = res.errors[e].message;
+            frag.appendChild(li);
+          }
+          errorSummaryList.replaceChildren(frag);
+          errorSummary.hidden = false;
+        } else {
+          errorSummaryList.replaceChildren();
+          errorSummary.hidden = true;
+        }
+      }
+
+      function recalculate(options) {
+        var opts = options || {};
+        var values = readFormValues();
+        saveToStorage(values);
+
+        var res = engine.calculateZangyoudai(values);
+        if (!res.valid) {
+          syncErrorsUI(res, { forceShowAll: Boolean(opts.forceShowAll) });
+          clearResultsForError();
+          if (opts.announce && res.errors.length > 0) {
+            announcePolite(res.errors[0].message);
+          }
+          return res;
+        }
+
+        syncErrorsUI(res, { forceShowAll: false });
+        renderResult(res);
+        if (opts.announce) {
+          announcePolite('合計残業代は' + engine.formatYen(res.totalOvertimePay) + 'です。');
+        }
+        return res;
+      }
+
+      // イベント登録
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        hasSubmitted = true;
+        for (var j = 0; j < FIELD_IDS.length; j++) {
+          touchedFields.add(FIELD_IDS[j]);
+        }
+        var res = recalculate({ forceShowAll: true, announce: true });
+        if (!res.valid && res.errors.length > 0) {
+          var firstField = inputs[res.errors[0].field];
+          if (firstField) firstField.focus();
+        } else if (res.valid && resultPanel && window.innerWidth < 960) {
+          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          resultPanel.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+
+      for (var k = 0; k < FIELD_IDS.length; k++) {
+        (function (id) {
+          var el = inputs[id];
+          if (!el) return;
+          el.addEventListener('input', function () {
+            touchedFields.add(id);
+            if (id === 'overtimeHours') touchedFields.add('overtimeNightHours');
+            if (id === 'holidayHours') touchedFields.add('holidayNightHours');
+            copyStatus.textContent = '';
+            // 入力中は即座に再計算し、異常時は旧値を残さずクリアする
+            recalculate({ forceShowAll: false, announce: false });
+          });
+          el.addEventListener('blur', function () {
+            touchedFields.add(id);
+            recalculate({ forceShowAll: false, announce: true });
+          });
+        })(FIELD_IDS[k]);
+      }
+
+      btnReset.addEventListener('click', function () {
+        clearStorage();
+        touchedFields.clear();
+        hasSubmitted = false;
+        applyValuesToForm(engine.DEFAULTS);
+        copyStatus.textContent = '';
+        recalculate({ forceShowAll: false, announce: true });
+        inputs.baseMonthlySalary.focus();
+      });
+
+      btnCopy.addEventListener('click', function () {
+        var text = copyTextarea.value;
+        if (!text) return;
+
+        function onSuccess() {
+          copyStatus.textContent = '計算結果をコピーしました。';
+        }
+
+        function onFallback() {
+          copyTextarea.focus();
+          copyTextarea.select();
+          try {
+            var ok = document.execCommand('copy');
+            copyStatus.textContent = ok ? '計算結果をコピーしました。' : '自動コピーに失敗しました。テキストを選択してコピーしてください。';
+          } catch (_err) {
+            copyStatus.textContent = '自動コピーに失敗しました。テキストを選択してコピーしてください。';
+          }
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onSuccess, onFallback);
+        } else {
+          onFallback();
+        }
+      });
+
+      // 初期描画
+      renderStaticSections();
+      var saved = loadFromStorage();
+      if (saved) {
+        applyValuesToForm(saved);
+      } else {
+        applyValuesToForm(engine.DEFAULTS);
+      }
+      recalculate({ forceShowAll: false, announce: false });
+      updateQuickTableScrollState();
+
+      if (quickTableWrapper) {
+        quickTableWrapper.addEventListener('scroll', updateQuickTableScrollState, { passive: true });
+      }
+      window.addEventListener('resize', function () {
+        updateQuickTableScrollState();
+        fitCopyTextarea();
+      });
+    })();
+  </script>
+</body>
+</html>
