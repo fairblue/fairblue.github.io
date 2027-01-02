@@ -1,0 +1,55 @@
+name: Brand Notify Watcher
+
+on:
+  schedule:
+    # 毎時0分に実行（過剰なポーリングを避け1時間間隔とする）
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    inputs:
+      notify_first:
+        description: '初回登録分も通知する（通常は false）'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore watcher state cache
+        uses: actions/cache@v4
+        with:
+          path: watcher/state.json
+          key: brand-notify-state-${{ github.run_id }}
+          restore-keys: |
+            brand-notify-state-
+
+      - name: Run brand notify watcher
+        env:
+          BRAND_NOTIFY_SUBSCRIBERS: ${{ secrets.BRAND_NOTIFY_SUBSCRIBERS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          NOTIFY_FIRST: ${{ github.event.inputs.notify_first || 'false' }}
+        run: |
+          if [ -z "$BRAND_NOTIFY_SUBSCRIBERS" ]; then
+            echo "BRAND_NOTIFY_SUBSCRIBERS が未設定のためスキップします。"
+            exit 0
+          fi
+          ARGS="--state watcher/state.json"
+          if [ "$NOTIFY_FIRST" = "true" ]; then
+            ARGS="$ARGS --notify-first"
+          fi
+          python3 watcher/watch.py $ARGS

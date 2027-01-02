@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ga4-tag: G-95QMPS6E83 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-95QMPS6E83"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-95QMPS6E83');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ブランド新着ウォッチ ― 好きなブランド・話題の新着をメールで受け取る</title>
+  <meta name="description" content="好きなブランドや気になるトピックを無料5件まで登録。Googleニュース・Google検索・X最新の3導線とRSS URLを即時生成し、メール通知（試験運用）も申し込めます。自動送信なしの軽量Webツール。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ブランド新着ウォッチ ― 好きなブランド・話題の新着をメールで受け取る">
+  <meta property="og:description" content="好きなブランド・話題を無料5件まで登録。今すぐ確認3導線、RSS URL生成、メール通知の試験運用申込まで1ページで完結します。">
+  <meta property="og:url" content="https://fairblue.github.io/tools/brand-notify/">
+  <meta property="og:image" content="https://fairblue.github.io/tools/brand-notify/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ブランド新着ウォッチ ― 好きなブランド・話題の新着をメールで受け取る">
+  <meta name="twitter:description" content="好きなブランド・話題を無料5件まで登録。今すぐ確認3導線・RSS URL・メール通知（試験運用）で見逃しを減らします。">
+  <meta name="twitter:image" content="https://fairblue.github.io/tools/brand-notify/og.png">
+  <style>
+    :root {
+      /* 共有土台 固定6トークン（不変契約） */
+      --bg: #F5F5F7;
+      --paper: #FFFFFF;
+      --ink: #1D1D1F;
+      --sub: #6E6E73;
+      --line: #D2D2D7;
+      --accent: #0066CC;
+
+      /* Notion プロファイル固有トークン */
+      --p-primary: #5645d4;
+      --p-primary-pressed: #4534b3;
+      --p-on-primary: #ffffff;
+      --p-brand-navy: #0a1530;
+      --p-navy-surface: #162447;
+      --p-navy-line: #8296bc;
+      --p-on-dark: #ffffff;
+      --p-on-dark-muted: #d4dce8;
+      --p-on-dark-pressed: #e5e3df;
+      --p-link: #005bab;
+      --p-link-pressed: #00427d;
+      --p-canvas: #ffffff;
+      --p-surface: #f6f5f4;
+      --p-surface-soft: #fafaf9;
+      --p-hairline: #e5e3df;
+      --p-hairline-soft: #ede9e4;
+      --p-border-input: #787671;
+      --p-ink: #1a1a1a;
+      --p-charcoal: #37352f;
+      --p-slate: #5d5b54;
+      --p-disabled-bg: #e5e3df;
+      --p-disabled-ink: #5d5b54;
+      --p-disabled-dark-bg: #253457;
+      --p-disabled-dark-ink: #9ca9c4;
+      --p-secondary-pressed: #f0eeec;
+      --p-error: #b91c1c;
+      --p-error-bg: #fef2f2;
+      --p-error-on-dark: #fca5a5;
+      --p-error-dark-bg: #2c1622;
+      --p-success: #157347;
+      --p-success-bg: #edf7f0;
+      --p-paused-bg: #f0eeec;
+
+      /* Notion パステル分類タグ（6カテゴリ） */
+      --p-tag-fashion: #fde0ec;
+      --p-tag-gadget: #dcecfa;
+      --p-tag-game: #e6e0f5;
+      --p-tag-food: #ffe8d4;
+      --p-tag-music: #d9f3e1;
+      --p-tag-other: #f0eeec;
+
+      /* タイポグラフィ・余白・角丸（Notion 4px/8px 基盤） */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-section: 64px;
+      --radius-tag: 6px;
+      --radius-control: 8px;
+      --radius-card: 12px;
+      --radius-pill: 9999px;
+      --max-width: 960px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      color: var(--p-ink);
+      background-color: var(--p-canvas);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      color: var(--p-ink);
+      background-color: var(--p-canvas);
+      overflow-x: hidden;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--p-primary);
+      outline-offset: 2px;
+    }
+
+    .band-dark :focus-visible {
+      outline: 3px solid var(--p-on-dark);
+      outline-offset: 2px;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: var(--space-4);
+      top: -100px;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      background-color: var(--p-ink);
+      color: var(--p-canvas);
+      border-radius: var(--radius-control);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .skip-link:focus {
+      top: var(--space-4);
+    }
+
+    /* バンド構造（面の交替：white -> soft -> dark -> white -> soft -> white） */
+    .band {
+      width: 100%;
+      padding: var(--space-section) var(--space-4);
+    }
+
+    .band-white {
+      background-color: var(--p-canvas);
+      color: var(--p-ink);
+    }
+
+    .band-soft {
+      background-color: var(--p-surface);
+      color: var(--p-ink);
+    }
+
+    .band-dark {
+      background-color: var(--p-brand-navy);
+      color: var(--p-on-dark);
+    }
+
+    .band-header {
+      padding-top: var(--space-10);
+      padding-bottom: var(--space-section);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    /* ヘッダー・見出し（Notion タイポ梯子） */
+    .site-head {
+      padding-bottom: var(--space-6);
+      border-bottom: 1px solid var(--p-hairline);
+      margin-bottom: var(--space-8);
+    }
+
+    .site-title {
+      margin: 0 0 var(--space-3);
+      font-size: clamp(24px, 5vw, 44px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      color: var(--p-ink);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .site-lead {
+      margin: 0;
+      max-width: 44em;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--p-charcoal);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(20px, 3.2vw, 28px);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .band-dark .section-title {
+      color: var(--p-on-dark);
+    }
+
+    .section-sub {
+      margin: var(--space-2) 0 0;
+      max-width: 44em;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--p-slate);
+    }
+
+    .band-dark .section-sub {
+      color: var(--p-on-dark-muted);
+    }
+
+    .slot-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-3);
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--p-ink);
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    /* 未登録時サンプルバー */
+    .sample-box {
+      padding: var(--space-4) var(--space-5);
+      margin-bottom: var(--space-6);
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-card);
+    }
+
+    .sample-box[hidden] {
+      display: none;
+    }
+
+    .sample-title {
+      margin: 0 0 var(--space-2);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--p-ink);
+    }
+
+    .sample-desc {
+      margin: 0 0 var(--space-3);
+      font-size: 14px;
+      color: var(--p-slate);
+    }
+
+    .sample-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* フォーム */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--p-ink);
+    }
+
+    .band-dark .field-label {
+      color: var(--p-on-dark);
+    }
+
+    .chunk {
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .req-mark {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--p-charcoal);
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-tag);
+    }
+
+    .opt-mark {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--p-slate);
+    }
+
+    .field-hint {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--p-slate);
+    }
+
+    .band-dark .field-hint {
+      color: var(--p-on-dark-muted);
+    }
+
+    .text-input,
+    .select-input,
+    .text-area {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--p-ink);
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-border-input);
+      border-radius: var(--radius-control);
+    }
+
+    .band-dark .text-input {
+      background-color: var(--p-navy-surface);
+      color: var(--p-on-dark);
+      border-color: var(--p-navy-line);
+    }
+
+    .text-input:focus-visible,
+    .select-input:focus-visible,
+    .text-area:focus-visible {
+      border-color: var(--p-primary);
+    }
+
+    .band-dark .text-input:focus-visible {
+      border-color: var(--p-on-dark);
+    }
+
+    /* エラー状態（色非依存：2px枠 + パディング1px調整で文字ずれ防止） */
+    :is(.text-input, .select-input):is(:user-invalid, [aria-invalid="true"]) {
+      border: 2px solid var(--p-error);
+      padding: 9px 13px;
+    }
+
+    .band-dark .text-input:is(:user-invalid, [aria-invalid="true"]) {
+      border: 2px solid var(--p-error-on-dark);
+      padding: 9px 13px;
+    }
+
+    .field-error {
+      margin: 0;
+      padding: var(--space-2) var(--space-3);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--p-error);
+      background-color: var(--p-error-bg);
+      border: 1px solid var(--p-error);
+      border-radius: var(--radius-control);
+    }
+
+    .field-error[hidden] {
+      display: none;
+    }
+
+    .band-dark .field-error {
+      color: var(--p-error-on-dark);
+      background-color: var(--p-error-dark-bg);
+      border-color: var(--p-error-on-dark);
+    }
+
+    .limit-banner {
+      margin-top: var(--space-5);
+      padding: var(--space-4) var(--space-5);
+      background-color: var(--p-error-bg);
+      border: 2px solid var(--p-error);
+      border-radius: var(--radius-control);
+      color: var(--p-error);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .limit-banner[hidden] {
+      display: none;
+    }
+
+    .limit-banner p {
+      margin: 0 0 var(--space-2);
+    }
+
+    .limit-banner p:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-6);
+    }
+
+    /* ボタン文法（Notion：全通常ボタン 8px 矩形・4状態必須・44px床） */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+      text-decoration: none;
+      border-radius: var(--radius-control);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn-primary {
+      background-color: var(--p-primary);
+      color: var(--p-on-primary);
+      border-color: var(--p-primary);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background-color: var(--p-primary-pressed);
+      border-color: var(--p-primary-pressed);
+    }
+
+    .btn-secondary {
+      background-color: var(--p-canvas);
+      color: var(--p-ink);
+      border-color: var(--p-border-input);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      background-color: var(--p-secondary-pressed);
+    }
+
+    .btn-on-dark {
+      background-color: var(--p-canvas);
+      color: var(--p-ink);
+      border-color: var(--p-canvas);
+    }
+
+    .btn-on-dark:active:not(:disabled) {
+      background-color: var(--p-on-dark-pressed);
+      border-color: var(--p-on-dark-pressed);
+    }
+
+    .btn-secondary-dark {
+      background-color: var(--p-navy-surface);
+      color: var(--p-on-dark);
+      border-color: var(--p-navy-line);
+    }
+
+    .btn-secondary-dark:active:not(:disabled) {
+      background-color: var(--p-brand-navy);
+    }
+
+    .btn-danger {
+      background-color: var(--p-canvas);
+      color: var(--p-error);
+      border-color: var(--p-error);
+    }
+
+    .btn-danger:active:not(:disabled) {
+      background-color: var(--p-error-bg);
+    }
+
+    .btn:disabled,
+    .btn[aria-disabled="true"] {
+      background-color: var(--p-disabled-bg);
+      color: var(--p-disabled-ink);
+      border-color: var(--p-hairline);
+      cursor: not-allowed;
+    }
+
+    .band-dark .btn:disabled {
+      background-color: var(--p-disabled-dark-bg);
+      color: var(--p-disabled-dark-ink);
+      border-color: var(--p-navy-line);
+    }
+
+    .status-note {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--p-success);
+    }
+
+    .band-dark .status-note {
+      color: var(--p-on-dark);
+    }
+
+    /* ウォッチ一覧（Band 2: soft 面上の白カード 12px） */
+    .empty-state {
+      padding: var(--space-8) var(--space-6);
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-card);
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-title {
+      margin: 0 0 var(--space-2);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--p-ink);
+    }
+
+    .empty-desc {
+      margin: 0 0 var(--space-4);
+      font-size: 15px;
+      color: var(--p-slate);
+    }
+
+    .watch-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .watch-card {
+      padding: var(--space-6);
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-card);
+    }
+
+    .watch-card-paused {
+      background-color: var(--p-surface-soft);
+      border-color: var(--p-border-input);
+    }
+
+    .watch-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .watch-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .watch-name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--p-ink);
+      overflow-wrap: anywhere;
+    }
+
+    .watch-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* Notion 分類タグ（6px 角丸）とステータスバッジ（9999px ピル） */
+    .cat-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--p-ink);
+      border-radius: var(--radius-tag);
+      white-space: nowrap;
+    }
+
+    .cat-fashion { background-color: var(--p-tag-fashion); }
+    .cat-gadget { background-color: var(--p-tag-gadget); }
+    .cat-game { background-color: var(--p-tag-game); }
+    .cat-food { background-color: var(--p-tag-food); }
+    .cat-music { background-color: var(--p-tag-music); }
+    .cat-other { background-color: var(--p-tag-other); color: var(--p-charcoal); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .status-active {
+      background-color: var(--p-success-bg);
+      color: var(--p-success);
+    }
+
+    .status-paused {
+      background-color: var(--p-paused-bg);
+      color: var(--p-slate);
+    }
+
+    .freq-pill {
+      background-color: var(--p-surface);
+      color: var(--p-charcoal);
+      border: 1px solid var(--p-hairline);
+    }
+
+    .watch-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      font-size: 14px;
+      color: var(--p-slate);
+    }
+
+    .watch-meta-item {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .check-links-block {
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--p-hairline-soft);
+      margin-bottom: var(--space-4);
+    }
+
+    .block-label {
+      margin: 0 0 var(--space-2);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--p-charcoal);
+    }
+
+    .check-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* リンク青（主CTA紫と明確分離・44px床） */
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--p-link);
+      background-color: var(--p-surface-soft);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-control);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .ext-link:active {
+      color: var(--p-link-pressed);
+      background-color: var(--p-surface);
+    }
+
+    .inline-link {
+      color: var(--p-link);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 500;
+    }
+
+    .inline-link:active {
+      color: var(--p-link-pressed);
+    }
+
+    .rss-block {
+      margin-bottom: var(--space-4);
+    }
+
+    .rss-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: var(--space-2);
+    }
+
+    .rss-code {
+      flex: 1 1 220px;
+      min-width: 0;
+      margin: 0;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--p-charcoal);
+      background-color: var(--p-surface-soft);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-control);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .watch-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--p-hairline-soft);
+    }
+
+    .watch-control-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* コピペ用テキスト */
+    .export-block {
+      margin-top: var(--space-8);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .text-area {
+      min-height: 140px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    /* Band 3: 深紺反転面（メール通知の試験運用申込） */
+    .trial-notice {
+      margin: 0 0 var(--space-6);
+      padding: var(--space-4) var(--space-5);
+      background-color: var(--p-navy-surface);
+      border: 1px solid var(--p-navy-line);
+      border-radius: var(--radius-control);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--p-on-dark);
+    }
+
+    .mail-form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-3);
+      row-gap: var(--space-2);
+      align-items: stretch;
+    }
+
+    .mail-form-label,
+    .mail-form-hint,
+    .mail-form-error {
+      grid-column: 1 / -1;
+    }
+
+    .mail-form-input {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .mail-form-submit {
+      grid-column: 2;
+      grid-row: 2;
+      white-space: nowrap;
+    }
+
+    .mail-result-box {
+      margin-top: var(--space-6);
+      padding: var(--space-5);
+      background-color: var(--p-navy-surface);
+      border: 1px solid var(--p-navy-line);
+      border-radius: var(--radius-card);
+    }
+
+    .mail-result-box[hidden] {
+      display: none;
+    }
+
+    .mail-result-title {
+      margin: 0 0 var(--space-2);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--p-on-dark);
+    }
+
+    .mail-result-desc {
+      margin: 0 0 var(--space-4);
+      font-size: 14px;
+      color: var(--p-on-dark-muted);
+    }
+
+    .mail-preview {
+      width: 100%;
+      min-height: 132px;
+      margin-bottom: var(--space-4);
+      padding: var(--space-3);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--p-on-dark);
+      background-color: var(--p-brand-navy);
+      border: 1px solid var(--p-navy-line);
+      border-radius: var(--radius-control);
+      resize: vertical;
+    }
+
+    .mail-result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    /* Band 4: 料金比較表（Notion comparison-table 文法：8px 角丸） */
+    .table-wrap {
+      width: 100%;
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-control);
+      background-color: var(--p-canvas);
+      overflow: hidden;
+    }
+
+    .plan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    .plan-table th,
+    .plan-table td {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--p-hairline-soft);
+      vertical-align: top;
+    }
+
+    .plan-table thead th {
+      background-color: var(--p-surface-soft);
+      font-weight: 600;
+      color: var(--p-ink);
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .plan-table tbody tr:last-child th,
+    .plan-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .plan-table tbody th {
+      font-weight: 600;
+      color: var(--p-charcoal);
+      width: 28%;
+    }
+
+    .plan-num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--p-ink);
+    }
+
+    .plan-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+      padding: var(--space-4) var(--space-5);
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-control);
+    }
+
+    .plan-foot-text {
+      margin: 0;
+      font-size: 14px;
+      color: var(--p-charcoal);
+    }
+
+    /* Band 5: 使い方3ステップ（番号付き縦リスト）＋コツ */
+    .step-list {
+      list-style: none;
+      margin: 0 0 var(--space-8);
+      padding: 0;
+      border-top: 1px solid var(--p-hairline);
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      gap: var(--space-4);
+      padding: var(--space-5) 0;
+      border-bottom: 1px solid var(--p-hairline);
+    }
+
+    .step-num {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--p-slate);
+    }
+
+    .step-title {
+      margin: 0 0 var(--space-1);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--p-ink);
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--p-charcoal);
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+
+    .tip-panel {
+      padding: var(--space-6);
+      background-color: var(--p-canvas);
+      border: 1px solid var(--p-hairline);
+      border-radius: var(--radius-card);
+    }
+
+    .tip-title {
+      margin: 0 0 var(--space-2);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--p-ink);
+    }
+
+    .tip-body {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--p-charcoal);
+    }
+
+    /* Band 6: 注意書き・プライバシー・フッター */
+    .notice-list {
+      margin: 0 0 var(--space-8);
+      padding: 0 0 0 var(--space-5);
+      max-width: 46em;
+    }
+
+    .notice-list li {
+      margin-bottom: var(--space-3);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--p-charcoal);
+    }
+
+    .site-footer {
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--p-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      font-size: 13px;
+      color: var(--p-slate);
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0;
+      color: var(--p-link);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 500;
+    }
+
+    @media (max-width: 720px) {
+      .band {
+        padding: var(--space-10) var(--space-4);
+      }
+      .band-header {
+        padding-top: var(--space-8);
+      }
+      .form-grid,
+      .tips-grid {
+        grid-template-columns: 1fr;
+      }
+      .mail-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .mail-form-input,
+      .mail-form-submit {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      .mail-form-submit {
+        margin-top: var(--space-1);
+        width: 100%;
+      }
+      .watch-card {
+        padding: var(--space-4);
+      }
+      .step-item {
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: var(--space-3);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .table-wrap {
+        border: none;
+        background-color: transparent;
+        overflow: visible;
+      }
+      .plan-table {
+        display: block;
+      }
+      .plan-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .plan-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+      .plan-table tbody tr {
+        display: flex;
+        flex-direction: column;
+        background-color: var(--p-canvas);
+        border: 1px solid var(--p-hairline);
+        border-radius: var(--radius-control);
+        overflow: hidden;
+      }
+      .plan-table tbody th {
+        display: block;
+        width: 100%;
+        padding: var(--space-3) var(--space-4);
+        background-color: var(--p-surface-soft);
+        border-bottom: 1px solid var(--p-hairline);
+        font-size: 14px;
+      }
+      .plan-table tbody td {
+        display: block;
+        width: 100%;
+        padding: var(--space-3) var(--space-4);
+        border-bottom: 1px solid var(--p-hairline-soft);
+      }
+      .plan-table tbody td:last-child {
+        border-bottom: none;
+      }
+      .plan-table tbody td::before {
+        content: attr(data-plan);
+        display: block;
+        margin-bottom: var(--space-1);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--p-slate);
+      }
+    }
+
+    @media (max-width: 390px) {
+      .band {
+        padding: var(--space-8) var(--space-3);
+      }
+      .empty-state {
+        padding: var(--space-6) var(--space-4);
+      }
+      .form-actions .btn,
+      .watch-control-buttons .btn,
+      .mail-result-actions .btn {
+        width: 100%;
+      }
+      .rss-row .btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+      button:active {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">本文へ移動</a>
+
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Band 1: white (#ffffff) ヘッダー + ウォッチ登録フォーム -->
+  <header class="band band-white band-header">
+    <div class="container">
+      <div class="site-head">
+        <h1 class="site-title">ブランド新着ウォッチ</h1>
+        <p class="site-lead">好きなブランドや気になるトピックの新着を整理し、今すぐ確認リンク・RSS URL・メール通知（試験運用）で見逃しを減らす無料ツールです。</p>
+      </div>
+
+      <main id="main-content">
+        <section aria-labelledby="register-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="register-heading" class="section-title">ウォッチを登録する</h2>
+              <p class="section-sub">無料枠は5件まで。登録内容はご利用中のブラウザ内（localStorage）にのみ保存されます。</p>
+            </div>
+          </div>
+
+          <div id="sample-box" class="sample-box">
+            <p class="sample-title">まずは例から試せます（1タップで入力欄に反映）</p>
+            <p class="sample-desc">まだウォッチが未登録です。代表例をフォームに入れて、検索導線やRSS URLの出方を試せます。</p>
+            <div id="sample-actions" class="sample-actions"></div>
+          </div>
+
+          <form id="watch-form" novalidate>
+            <div class="form-grid">
+              <div class="field field-full">
+                <label for="watch-name" class="field-label">
+                  ブランド名・トピック名
+                  <span class="req-mark">必須・最大40文字</span>
+                </label>
+                <input
+                  id="watch-name"
+                  name="name"
+                  type="text"
+                  class="text-input"
+                  maxlength="40"
+                  required
+                  autocomplete="off"
+                  placeholder="例：Nike Air Max / YOASOBI"
+                  aria-describedby="watch-name-hint"
+                  aria-invalid="false"
+                  data-error="watch-name-error"
+                >
+                <p id="watch-name-hint" class="field-hint">新着を追いたいブランド名、製品シリーズ、アーティスト名などを入力してください。</p>
+                <p id="watch-name-error" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="field field-full">
+                <label for="watch-keywords" class="field-label">
+                  キーワード（カンマ区切り・最大5件）
+                  <span class="opt-mark">任意</span>
+                </label>
+                <input
+                  id="watch-keywords"
+                  name="keywords"
+                  type="text"
+                  class="text-input"
+                  autocomplete="off"
+                  placeholder="例：新作, 発売日, コラボ"
+                  aria-describedby="watch-keywords-hint"
+                  aria-invalid="false"
+                  data-error="watch-keywords-error"
+                >
+                <p id="watch-keywords-hint" class="field-hint">空欄のままならブランド名だけで検索します。複数入れると「いずれかを含む記事」を広く拾います。</p>
+                <p id="watch-keywords-error" class="field-error" role="alert" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="watch-category" class="field-label">
+                  カテゴリ
+                  <span class="req-mark">必須</span>
+                </label>
+                <select id="watch-category" name="category" class="select-input" aria-invalid="false">
+                  <option value="ファッション">ファッション</option>
+                  <option value="ガジェット">ガジェット</option>
+                  <option value="ゲーム・アニメ">ゲーム・アニメ</option>
+                  <option value="飲食">飲食</option>
+                  <option value="音楽・ライブ">音楽・ライブ</option>
+                  <option value="その他">その他</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="watch-frequency" class="field-label">
+                  希望する通知頻度
+                  <span class="req-mark">必須</span>
+                </label>
+                <select id="watch-frequency" name="frequency" class="select-input" aria-invalid="false">
+                  <option value="each">新着ごと</option>
+                  <option value="daily">1日まとめ</option>
+                </select>
+              </div>
+
+              <div class="field field-full">
+                <label for="watch-official-url" class="field-label">
+                  公式サイトURL
+                  <span class="opt-mark">任意・https:// のみ</span>
+                </label>
+                <input
+                  id="watch-official-url"
+                  name="officialUrl"
+                  type="url"
+                  class="text-input"
+                  autocomplete="off"
+                  placeholder="例：https://example.com/"
+                  aria-describedby="watch-official-url-hint"
+                  aria-invalid="false"
+                  data-error="watch-official-url-error"
+                >
+                <p id="watch-official-url-hint" class="field-hint">一次情報をすぐ確かめられるよう、公式サイトURLをメモしておけます（https:// 形式のみ対応）。</p>
+                <p id="watch-official-url-error" class="field-error" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <div id="limit-banner" class="limit-banner" role="alert" hidden>
+              <p id="limit-banner-text"></p>
+              <p><a href="#pricing-section" class="inline-link">料金プラン・拡張枠（月額300円・提供準備中）の案内を見る</a></p>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="add-watch-btn" class="btn btn-primary">ウォッチを追加する</button>
+              <button type="button" id="clear-form-btn" class="btn btn-secondary">入力をクリア</button>
+              <p id="form-status" class="status-note" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </header>
+
+  <!-- Band 2: soft (#f6f5f4) 登録済みウォッチ一覧 + コピペ用テキスト -->
+  <section class="band band-soft" aria-labelledby="list-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="list-heading" class="section-title">登録中のウォッチ一覧</h2>
+          <p class="section-sub">各ウォッチからGoogleニュース・Google検索・X最新の3導線を開けるほか、GoogleニュースのRSS URLをコピーできます。</p>
+        </div>
+        <span id="slot-counter" class="slot-counter">登録中 0 / 5 件</span>
+      </div>
+
+      <div id="empty-state" class="empty-state">
+        <p class="empty-title"><span class="chunk">まだウォッチが</span><span class="chunk">ありません</span></p>
+        <p class="empty-desc">上のフォームから好きなブランドや話題を1件追加すると、ここに確認リンクとRSS URLが表示されます。</p>
+        <a href="#register-heading" class="btn btn-secondary">登録フォームへ戻る</a>
+      </div>
+
+      <ul id="watch-list" class="watch-list"></ul>
+
+      <div class="export-block">
+        <div class="section-head">
+          <div>
+            <h3 class="section-title" style="font-size: 20px;"><span class="chunk">コピペ用テキスト</span><span class="chunk">（登録一覧）</span></h3>
+            <p class="section-sub">メモアプリへの控えや、RSS URLの一括バックアップに使えます。</p>
+          </div>
+        </div>
+        <label for="export-text" class="visually-hidden">登録済みウォッチ一覧のコピペ用テキスト</label>
+        <textarea id="export-text" class="text-area" readonly></textarea>
+        <div class="form-actions">
+          <button type="button" id="copy-export-btn" class="btn btn-secondary">一覧をコピーする</button>
+          <p id="export-status" class="status-note" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 3: dark (#0a1530) メール通知の試験運用申込（ページ唯一の面反転） -->
+  <section id="mail-section" class="band band-dark" aria-labelledby="mail-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="mail-heading" class="section-title"><span class="chunk">メール通知を申し込む</span><span class="chunk">（試験運用・無料）</span></h2>
+          <p class="section-sub">登録中のウォッチ一覧を本文にまとめた申込メールを作成し、通知開始を依頼できます。</p>
+        </div>
+      </div>
+
+      <p class="trial-notice">
+        メール通知は試験運用の申込受付中です。申込メールを送ると、確認のうえ配信を開始します。料金は発生しません。配信停止は返信でいつでもできます。
+      </p>
+
+      <form id="mail-form" novalidate>
+        <div class="mail-form-grid">
+          <label for="notify-email" class="field-label mail-form-label">
+            通知を受け取るメールアドレス
+          </label>
+          <input
+            id="notify-email"
+            name="email"
+            type="email"
+            class="text-input mail-form-input"
+            autocomplete="email"
+            placeholder="name@example.com"
+            aria-describedby="notify-email-hint"
+            aria-invalid="false"
+            data-error="notify-email-error"
+          >
+          <p id="notify-email-hint" class="field-hint mail-form-hint">このアドレスはブラウザ（localStorage）には保存されず、外部サーバーへも自動送信しません。</p>
+          <p id="notify-email-error" class="field-error mail-form-error" role="alert" hidden></p>
+          <button type="submit" id="build-mail-btn" class="btn btn-on-dark mail-form-submit" disabled>申込メールを作成する</button>
+        </div>
+        <p id="mail-disabled-hint" class="field-hint" style="margin-top: var(--space-3);">※ウォッチを1件以上登録すると、申込メールを作成できるようになります。</p>
+      </form>
+
+      <div id="mail-result-box" class="mail-result-box" hidden>
+        <h3 class="mail-result-title">申込メールの準備ができました</h3>
+        <p class="mail-result-desc">下のボタンからメールアプリを起動して送信してください。Webメールをお使いの場合は、宛先（velvet-orbit-317@muse.ai）と本文をコピーして送信できます。</p>
+        <label for="mail-preview-text" class="visually-hidden">作成された申込メール本文</label>
+        <textarea id="mail-preview-text" class="mail-preview" readonly></textarea>
+        <div class="mail-result-actions">
+          <a id="mailto-launch-link" href="mailto:velvet-orbit-317@muse.ai" class="btn btn-on-dark">メールアプリで申込を送る</a>
+          <button type="button" id="copy-mail-body-btn" class="btn btn-secondary-dark">本文をコピーする</button>
+          <p id="mail-copy-status" class="status-note" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 4: white (#ffffff) 料金プラン（Fake Door） -->
+  <section id="pricing-section" class="band band-white" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="pricing-heading" class="section-title">料金プラン</h2>
+          <p class="section-sub">現在は無料枠（5件まで）をすぐにお使いいただけます。20件まで登録できる拡張枠は提供を準備中です。</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="plan-table">
+          <thead>
+            <tr>
+              <th scope="col">項目</th>
+              <th scope="col"><span class="chunk">無料枠</span><span class="chunk">（現在利用可能）</span></th>
+              <th scope="col"><span class="chunk">拡張枠</span><span class="chunk">（提供を準備中）</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">料金</th>
+              <td data-plan="無料枠（現在利用可能）"><span class="plan-num">0円</span></td>
+              <td data-plan="拡張枠（提供を準備中）"><span class="plan-num">月額 300円</span><span class="chunk">（準備中・先行案内無料）</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="chunk">ウォッチ</span><span class="chunk">登録上限</span></th>
+              <td data-plan="無料枠（現在利用可能）"><span class="plan-num">5件</span>まで</td>
+              <td data-plan="拡張枠（提供を準備中）"><span class="plan-num">20件</span>まで</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="chunk">今すぐ確認3導線・</span><span class="chunk">RSS URL</span></th>
+              <td data-plan="無料枠（現在利用可能）">利用可能</td>
+              <td data-plan="拡張枠（提供を準備中）">利用可能</td>
+            </tr>
+            <tr>
+              <th scope="row">メール通知</th>
+              <td data-plan="無料枠（現在利用可能）"><span class="chunk">試験運用・</span><span class="chunk">申込受付中</span></td>
+              <td data-plan="拡張枠（提供を準備中）"><span class="chunk">新着ごと・1日まとめ対応</span><span class="chunk">（準備中）</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="plan-foot">
+        <p class="plan-foot-text">拡張枠（月額300円・20件・1日まとめ対応）は提供を準備中です。先行案内登録で料金は発生しません。</p>
+        <a id="pro-waitlist-link" href="mailto:velvet-orbit-317@muse.ai" class="btn btn-primary">拡張枠の先行案内を登録する</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 5: soft (#f6f5f4) 使い方3ステップ + 見逃しを減らすコツ -->
+  <section class="band band-soft" aria-labelledby="howto-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="howto-heading" class="section-title"><span class="chunk">使い方</span><span class="chunk">（3ステップ）</span></h2>
+          <p class="section-sub">アカウント作成や専用アプリのインストールは不要です。</p>
+        </div>
+      </div>
+
+      <ol class="step-list">
+        <li class="step-item">
+          <span class="step-num" aria-hidden="true">01</span>
+          <div>
+            <h3 class="step-title">登録する</h3>
+            <p class="step-desc">好きなブランド名やトピック名、気になるキーワード（新作・コラボ・ライブ等）を入力してウォッチ一覧に追加します。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num" aria-hidden="true">02</span>
+          <div>
+            <h3 class="step-title">申込メールを送る</h3>
+            <p class="step-desc">通知を受け取りたいメールアドレスを入力し、登録一覧が自動入力された申込メールを送信します（試験運用・無料）。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num" aria-hidden="true">03</span>
+          <div>
+            <h3 class="step-title">新着がメールで届く</h3>
+            <p class="step-desc">確認のうえ配信を開始します。GoogleニュースRSSで新着記事を検知した際にメールでお知らせします。</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">見逃しを減らすコツ</h2>
+        </div>
+      </div>
+
+      <div class="tips-grid">
+        <article class="tip-panel">
+          <h3 class="tip-title">キーワードの絞り方</h3>
+          <p class="tip-body">ブランド名だけだと一般的な話題や過去記事が多く混ざる場合があります。「新作」「発売日」「コラボ」「再販」「ツアー」「先行抽選」など、行動につながる語を2〜3個カンマ区切りで足すと重要な発表を拾いやすくなります。逆に絞り込みすぎると見逃すため、最大5件のうち広めの語を残すのが安全です。</p>
+        </article>
+        <article class="tip-panel">
+          <h3 class="tip-title">公式アカウントとの併用</h3>
+          <p class="tip-body">ニュースRSSは記事メディアを横断して拾える強みがある一方、ブランド直販のゲリラ販売や公式SNSだけの告知は遅れることがあります。優先度の高いブランドは公式サイトURLも登録し、この画面の「X検索（最新）」や各ブランドの公式LINE・メルマガと併用すると見逃しをさらに減らせます。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 6: white (#ffffff) 注意書き・個人情報の扱い・フッター -->
+  <footer class="band band-white" aria-labelledby="notice-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="notice-heading" class="section-title"><span class="chunk">ご利用上の注意・</span><span class="chunk">個人情報の扱い</span></h2>
+        </div>
+      </div>
+
+      <ul class="notice-list">
+        <li>本ツールおよびメール通知は、すべての新着情報や公式発表を保証するものではありません。配信元の反映遅延や未掲載の媒体が生じる場合があります。</li>
+        <li>発売日・価格・抽選方法・販売条件などは、必ず各ブランドの公式発表・公式サイトを正としてご確認ください。</li>
+        <li>このページは入力内容を外部サーバーへ自動送信しません。登録したウォッチ一覧はご利用中のブラウザ（localStorage）にのみ保存され、メールアドレスはブラウザにも保存しません。</li>
+        <li>申込メールで送信いただいたメールアドレスは、新着通知および試験運用に関する連絡の目的のみに使用します。配信停止や登録削除は、届いたメールへの返信でいつでも依頼できます。</li>
+      </ul>
+
+      <div class="site-footer">
+        <p style="margin: 0;">ブランド新着ウォッチ ― 好きなブランド・話題の新着をメールで受け取る</p>
+        <a href="../" class="footer-link">無料ツール集トップへ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 純粋ロジックエンジン（test.js から抽出検証） -->
+  <script id="brand-notify-engine">
+    (function (root) {
+      'use strict';
+
+      var MAX_FREE_WATCHES = 5;
+      var MAX_NAME_LENGTH = 40;
+      var MAX_KEYWORDS = 5;
+      var STORAGE_KEY = 'brand_notify_watches_v1';
+      var APPLICATION_EMAIL = 'velvet-orbit-317@muse.ai';
+
+      var CATEGORIES = [
+        'ファッション',
+        'ガジェット',
+        'ゲーム・アニメ',
+        '飲食',
+        '音楽・ライブ',
+        'その他'
+      ];
+
+      var FREQUENCIES = [
+        { value: 'each', label: '新着ごと' },
+        { value: 'daily', label: '1日まとめ' }
+      ];
+
+      var SAMPLE_WATCHES = [
+        {
+          label: 'スニーカー新作の例（Nike Air Max）',
+          name: 'Nike Air Max',
+          keywords: ['新作', '発売日', '抽選'],
+          category: 'ファッション',
+          frequency: 'each',
+          officialUrl: 'https://www.nike.com/jp/'
+        },
+        {
+          label: 'ライブ情報の例（YOASOBI）',
+          name: 'YOASOBI',
+          keywords: ['ライブ', 'ツアー', '先行'],
+          category: '音楽・ライブ',
+          frequency: 'each',
+          officialUrl: 'https://www.yoasobi-music.jp/'
+        },
+        {
+          label: '新型ガジェットの例（Sony WH-1000XM）',
+          name: 'Sony WH-1000XM',
+          keywords: ['新型', '発表', '発売日'],
+          category: 'ガジェット',
+          frequency: 'daily',
+          officialUrl: 'https://www.sony.jp/'
+        }
+      ];
+
+      function countChars(str) {
+        return Array.from(String(str || '')).length;
+      }
+
+      function parseKeywords(raw) {
+        var text = typeof raw === 'string'
+          ? raw
+          : (Array.isArray(raw) ? raw.join(',') : '');
+        var trimmed = text.trim();
+        if (!trimmed) {
+          return { valid: true, keywords: [], error: null };
+        }
+        var parts = trimmed.split(/[,、，]/);
+        var seen = {};
+        var list = [];
+        for (var i = 0; i < parts.length; i++) {
+          var item = parts[i].trim();
+          if (!item) continue;
+          if (!seen[item]) {
+            seen[item] = true;
+            list.push(item);
+          }
+        }
+        if (list.length > MAX_KEYWORDS) {
+          return {
+            valid: false,
+            keywords: list,
+            error: 'キーワードは' + MAX_KEYWORDS + '件以内で入力してください（現在 ' + list.length + ' 件）。カンマ区切りの数を減らしてください。'
+          };
+        }
+        return { valid: true, keywords: list, error: null };
+      }
+
+      function validateHttpsUrl(raw) {
+        var trimmed = String(raw || '').trim();
+        if (!trimmed) {
+          return { valid: true, url: '', error: null };
+        }
+        if (/\s/.test(trimmed)) {
+          return {
+            valid: false,
+            url: trimmed,
+            error: '公式サイトURLに空白を含めないでください（例：https://example.com）。'
+          };
+        }
+        var parsed;
+        try {
+          parsed = new URL(trimmed);
+        } catch (e) {
+          return {
+            valid: false,
+            url: trimmed,
+            error: '公式サイトURLの形式が正しくありません。https:// から始まるURLを入力してください（例：https://example.com）。'
+          };
+        }
+        if (parsed.protocol !== 'https:') {
+          return {
+            valid: false,
+            url: trimmed,
+            error: '公式サイトURLは安全のため https:// で始まるURLのみ登録できます。'
+          };
+        }
+        if (!parsed.hostname || parsed.hostname.indexOf('.') === -1) {
+          return {
+            valid: false,
+            url: trimmed,
+            error: '公式サイトURLのドメイン名が正しくありません（例：https://example.com）。'
+          };
+        }
+        return { valid: true, url: parsed.href, error: null };
+      }
+
+      function validateEmail(raw) {
+        var trimmed = String(raw || '').trim();
+        if (!trimmed) {
+          return {
+            valid: false,
+            email: '',
+            error: '通知を受け取るメールアドレスを入力してください（例：name@example.com）。'
+          };
+        }
+        if (trimmed.length > 254 || trimmed.indexOf('..') !== -1) {
+          return {
+            valid: false,
+            email: trimmed,
+            error: 'メールアドレスの形式が正しくありません。「@」とドメインを含む形式で入力してください（例：name@example.com）。'
+          };
+        }
+        var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        if (!emailPattern.test(trimmed)) {
+          return {
+            valid: false,
+            email: trimmed,
+            error: 'メールアドレスの形式が正しくありません。「@」とドメインを含む形式で入力してください（例：name@example.com）。'
+          };
+        }
+        return { valid: true, email: trimmed, error: null };
+      }
+
+      function validateWatchInput(input, existingWatches) {
+        var src = input || {};
+        var errors = {};
+        var limitExceeded = false;
+
+        if (Array.isArray(existingWatches) && existingWatches.length >= MAX_FREE_WATCHES) {
+          limitExceeded = true;
+          errors.limit = '無料枠の上限（' + MAX_FREE_WATCHES + '件）に達しています。既存のウォッチを削除するか、拡張枠（月額300円・20件対応・提供準備中）の先行案内をご利用ください。';
+        }
+
+        var name = String(src.name || '').trim();
+        var nameLength = countChars(name);
+        if (!name) {
+          errors.name = 'ブランド名・トピック名を入力してください（例：Nike Air Max）。';
+        } else if (nameLength > MAX_NAME_LENGTH) {
+          errors.name = 'ブランド名・トピック名は' + MAX_NAME_LENGTH + '文字以内で入力してください（現在 ' + nameLength + ' 文字）。';
+        }
+
+        var kwResult = parseKeywords(src.keywords);
+        if (!kwResult.valid) {
+          errors.keywords = kwResult.error;
+        }
+
+        var category = String(src.category || 'その他').trim();
+        if (CATEGORIES.indexOf(category) === -1) {
+          errors.category = 'カテゴリは一覧から選択してください。';
+        }
+
+        var frequency = String(src.frequency || 'each').trim();
+        if (frequency !== 'each' && frequency !== 'daily') {
+          errors.frequency = '通知頻度は「新着ごと」または「1日まとめ」を選択してください。';
+        }
+
+        var urlResult = validateHttpsUrl(src.officialUrl);
+        if (!urlResult.valid) {
+          errors.officialUrl = urlResult.error;
+        }
+
+        var hasErrors = Object.keys(errors).length > 0;
+        if (hasErrors) {
+          return {
+            valid: false,
+            limitExceeded: limitExceeded,
+            errors: errors,
+            watch: null
+          };
+        }
+
+        return {
+          valid: true,
+          limitExceeded: false,
+          errors: {},
+          watch: {
+            name: name,
+            keywords: kwResult.keywords,
+            category: category,
+            frequency: frequency,
+            officialUrl: urlResult.url
+          }
+        };
+      }
+
+      function createWatch(validated, nowIso, idOverride) {
+        var timestamp = nowIso || new Date().toISOString();
+        var id = idOverride || ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8));
+        return {
+          id: id,
+          name: validated.name,
+          keywords: validated.keywords.slice(),
+          category: validated.category,
+          frequency: validated.frequency,
+          officialUrl: validated.officialUrl || '',
+          paused: false,
+          createdAt: timestamp
+        };
+      }
+
+      function addWatch(existingWatches, input, nowIso, idOverride) {
+        var list = Array.isArray(existingWatches) ? existingWatches.slice() : [];
+        var check = validateWatchInput(input, list);
+        if (!check.valid) {
+          return {
+            ok: false,
+            limitExceeded: check.limitExceeded,
+            errors: check.errors,
+            watch: null,
+            watches: list
+          };
+        }
+        var created = createWatch(check.watch, nowIso, idOverride);
+        list.push(created);
+        return {
+          ok: true,
+          limitExceeded: false,
+          errors: {},
+          watch: created,
+          watches: list
+        };
+      }
+
+      function removeWatch(watches, id) {
+        if (!Array.isArray(watches)) return [];
+        return watches.filter(function (w) { return w.id !== id; });
+      }
+
+      function toggleWatchPaused(watches, id) {
+        if (!Array.isArray(watches)) return [];
+        return watches.map(function (w) {
+          if (w.id !== id) return w;
+          return {
+            id: w.id,
+            name: w.name,
+            keywords: w.keywords.slice(),
+            category: w.category,
+            frequency: w.frequency,
+            officialUrl: w.officialUrl,
+            paused: !w.paused,
+            createdAt: w.createdAt
+          };
+        });
+      }
+
+      function buildSearchQuery(watch) {
+        var name = String((watch && watch.name) || '').trim();
+        if (!name) return '';
+        var rawKws = Array.isArray(watch && watch.keywords) ? watch.keywords : [];
+        var kws = [];
+        for (var i = 0; i < rawKws.length; i++) {
+          var k = String(rawKws[i] || '').trim();
+          if (k && k !== name && kws.indexOf(k) === -1) {
+            kws.push(k);
+          }
+        }
+        if (kws.length === 0) return name;
+        if (kws.length === 1) return name + ' ' + kws[0];
+        return name + ' (' + kws.join(' OR ') + ')';
+      }
+
+      function buildWatchUrls(watch) {
+        var query = buildSearchQuery(watch);
+        var encoded = encodeURIComponent(query);
+        return {
+          query: query,
+          googleNewsUrl: 'https://news.google.com/search?q=' + encoded + '&hl=ja&gl=JP&ceid=JP:ja',
+          googleSearchUrl: 'https://www.google.com/search?q=' + encoded + '&hl=ja',
+          xSearchUrl: 'https://x.com/search?q=' + encoded + '&f=live',
+          rssUrl: 'https://news.google.com/rss/search?q=' + encoded + '&hl=ja&gl=JP&ceid=JP:ja'
+        };
+      }
+
+      function formatFrequencyLabel(frequency) {
+        return frequency === 'daily' ? '1日まとめ' : '新着ごと';
+      }
+
+      function formatWatchListText(watches) {
+        if (!Array.isArray(watches) || watches.length === 0) {
+          return '現在登録されているウォッチはありません。';
+        }
+        var lines = ['【ブランド新着ウォッチ 登録一覧（' + watches.length + '/' + MAX_FREE_WATCHES + '件）】'];
+        for (var i = 0; i < watches.length; i++) {
+          var w = watches[i];
+          var urls = buildWatchUrls(w);
+          var kwLabel = (w.keywords && w.keywords.length > 0) ? w.keywords.join(', ') : '（ブランド名のみ）';
+          var statusLabel = w.paused ? '一時停止' : '監視中';
+          lines.push('');
+          lines.push((i + 1) + '. ' + w.name + ' [' + w.category + ' / ' + formatFrequencyLabel(w.frequency) + ' / ' + statusLabel + ']');
+          lines.push('   キーワード: ' + kwLabel);
+          if (w.officialUrl) {
+            lines.push('   公式サイト: ' + w.officialUrl);
+          }
+          lines.push('   RSS URL: ' + urls.rssUrl);
+        }
+        return lines.join('\n');
+      }
+
+      function buildApplicationMailto(emailRaw, watches) {
+        var emailCheck = validateEmail(emailRaw);
+        if (!emailCheck.valid) {
+          return {
+            valid: false,
+            error: emailCheck.error,
+            email: emailCheck.email,
+            subject: '',
+            body: '',
+            mailtoUrl: ''
+          };
+        }
+        if (!Array.isArray(watches) || watches.length === 0) {
+          return {
+            valid: false,
+            error: '先にウォッチを1件以上登録してから申込メールを作成してください。',
+            email: emailCheck.email,
+            subject: '',
+            body: '',
+            mailtoUrl: ''
+          };
+        }
+        var activeWatches = watches.filter(function (w) { return !w.paused; });
+        var subject = '【ブランド新着ウォッチ】メール通知（試験運用）の申込';
+        var bodyLines = [
+          'ブランド新着ウォッチ 試験運用窓口 様',
+          '',
+          '以下の内容でメール通知（試験運用・無料）の配信開始を申し込みます。',
+          '※確認のうえ配信開始となること、返信でいつでも配信停止できることを確認済みです。',
+          '',
+          '通知先メールアドレス: ' + emailCheck.email,
+          '登録ウォッチ数: ' + watches.length + '件（うち監視中 ' + activeWatches.length + '件）',
+          '',
+          formatWatchListText(watches),
+          '',
+          'よろしくお願いいたします。'
+        ];
+        var body = bodyLines.join('\n');
+        var mailtoUrl = 'mailto:' + APPLICATION_EMAIL
+          + '?subject=' + encodeURIComponent(subject)
+          + '&body=' + encodeURIComponent(body);
+
+        return {
+          valid: true,
+          error: null,
+          email: emailCheck.email,
+          subject: subject,
+          body: body,
+          mailtoUrl: mailtoUrl
+        };
+      }
+
+      function buildProWaitlistMailto() {
+        var subject = '【ブランド新着ウォッチ】拡張枠（月額300円・20件）先行案内の登録';
+        var body = [
+          'ブランド新着ウォッチ 運営窓口 様',
+          '',
+          '拡張枠（月額300円・20件・1日まとめ対応／現在提供準備中）の先行案内を希望します。',
+          '※先行案内登録による料金は発生しないことを確認済みです。',
+          '',
+          '興味のある用途（任意）: '
+        ].join('\n');
+        return 'mailto:' + APPLICATION_EMAIL
+          + '?subject=' + encodeURIComponent(subject)
+          + '&body=' + encodeURIComponent(body);
+      }
+
+      function serializeWatches(watches) {
+        if (!Array.isArray(watches)) return '[]';
+        var safeList = watches.slice(0, MAX_FREE_WATCHES).map(function (w) {
+          return {
+            id: String(w.id || ''),
+            name: String(w.name || ''),
+            keywords: Array.isArray(w.keywords) ? w.keywords.slice(0, MAX_KEYWORDS) : [],
+            category: CATEGORIES.indexOf(w.category) !== -1 ? w.category : 'その他',
+            frequency: w.frequency === 'daily' ? 'daily' : 'each',
+            officialUrl: validateHttpsUrl(w.officialUrl).valid ? validateHttpsUrl(w.officialUrl).url : '',
+            paused: Boolean(w.paused),
+            createdAt: String(w.createdAt || '')
+          };
+        });
+        return JSON.stringify(safeList);
+      }
+
+      function deserializeWatches(rawJson) {
+        if (!rawJson || typeof rawJson !== 'string') return [];
+        var parsed;
+        try {
+          parsed = JSON.parse(rawJson);
+        } catch (e) {
+          return [];
+        }
+        if (!Array.isArray(parsed)) return [];
+        var result = [];
+        for (var i = 0; i < parsed.length && result.length < MAX_FREE_WATCHES; i++) {
+          var item = parsed[i];
+          if (!item || typeof item !== 'object') continue;
+          var name = String(item.name || '').trim();
+          if (!name || countChars(name) > MAX_NAME_LENGTH) continue;
+          var kwCheck = parseKeywords(item.keywords);
+          var urlCheck = validateHttpsUrl(item.officialUrl);
+          result.push({
+            id: String(item.id || ('w_restored_' + i)),
+            name: name,
+            keywords: kwCheck.valid ? kwCheck.keywords : kwCheck.keywords.slice(0, MAX_KEYWORDS),
+            category: CATEGORIES.indexOf(item.category) !== -1 ? item.category : 'その他',
+            frequency: item.frequency === 'daily' ? 'daily' : 'each',
+            officialUrl: urlCheck.valid ? urlCheck.url : '',
+            paused: Boolean(item.paused),
+            createdAt: String(item.createdAt || '')
+          });
+        }
+        return result;
+      }
+
+      var api = {
+        MAX_FREE_WATCHES: MAX_FREE_WATCHES,
+        MAX_NAME_LENGTH: MAX_NAME_LENGTH,
+        MAX_KEYWORDS: MAX_KEYWORDS,
+        STORAGE_KEY: STORAGE_KEY,
+        APPLICATION_EMAIL: APPLICATION_EMAIL,
+        CATEGORIES: CATEGORIES,
+        FREQUENCIES: FREQUENCIES,
+        SAMPLE_WATCHES: SAMPLE_WATCHES,
+        countChars: countChars,
+        parseKeywords: parseKeywords,
+        validateHttpsUrl: validateHttpsUrl,
+        validateEmail: validateEmail,
+        validateWatchInput: validateWatchInput,
+        createWatch: createWatch,
+        addWatch: addWatch,
+        removeWatch: removeWatch,
+        toggleWatchPaused: toggleWatchPaused,
+        buildSearchQuery: buildSearchQuery,
+        buildWatchUrls: buildWatchUrls,
+        formatFrequencyLabel: formatFrequencyLabel,
+        formatWatchListText: formatWatchListText,
+        buildApplicationMailto: buildApplicationMailto,
+        buildProWaitlistMailto: buildProWaitlistMailto,
+        serializeWatches: serializeWatches,
+        deserializeWatches: deserializeWatches
+      };
+
+      if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+      }
+      if (root) {
+        root.BrandNotifyEngine = api;
+      }
+    })(typeof globalThis !== 'undefined' ? globalThis : this);
+  </script>
+
+  <!-- UIコントローラー（DOM操作はすべて createElement / textContent のみ） -->
+  <script>
+    (function () {
+      'use strict';
+
+      var engine = window.BrandNotifyEngine;
+      if (!engine) return;
+
+      var watches = [];
+      var announceTimer = null;
+
+      var announcer = document.getElementById('live-announcer');
+      var sampleBox = document.getElementById('sample-box');
+      var sampleActions = document.getElementById('sample-actions');
+      var watchForm = document.getElementById('watch-form');
+      var nameInput = document.getElementById('watch-name');
+      var keywordsInput = document.getElementById('watch-keywords');
+      var categorySelect = document.getElementById('watch-category');
+      var frequencySelect = document.getElementById('watch-frequency');
+      var officialUrlInput = document.getElementById('watch-official-url');
+      var limitBanner = document.getElementById('limit-banner');
+      var limitBannerText = document.getElementById('limit-banner-text');
+      var clearFormBtn = document.getElementById('clear-form-btn');
+      var formStatus = document.getElementById('form-status');
+
+      var slotCounter = document.getElementById('slot-counter');
+      var emptyState = document.getElementById('empty-state');
+      var watchListEl = document.getElementById('watch-list');
+      var exportText = document.getElementById('export-text');
+      var copyExportBtn = document.getElementById('copy-export-btn');
+      var exportStatus = document.getElementById('export-status');
+
+      var mailForm = document.getElementById('mail-form');
+      var notifyEmailInput = document.getElementById('notify-email');
+      var buildMailBtn = document.getElementById('build-mail-btn');
+      var mailDisabledHint = document.getElementById('mail-disabled-hint');
+      var mailResultBox = document.getElementById('mail-result-box');
+      var mailPreviewText = document.getElementById('mail-preview-text');
+      var mailtoLaunchLink = document.getElementById('mailto-launch-link');
+      var copyMailBodyBtn = document.getElementById('copy-mail-body-btn');
+      var mailCopyStatus = document.getElementById('mail-copy-status');
+      var proWaitlistLink = document.getElementById('pro-waitlist-link');
+
+      var CATEGORY_CLASS_MAP = {
+        'ファッション': 'cat-fashion',
+        'ガジェット': 'cat-gadget',
+        'ゲーム・アニメ': 'cat-game',
+        '飲食': 'cat-food',
+        '音楽・ライブ': 'cat-music',
+        'その他': 'cat-other'
+      };
+
+      function announce(message) {
+        if (!announcer) return;
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announceTimer = setTimeout(function () {
+          announcer.textContent = message;
+        }, 200);
+      }
+
+      function setFieldError(inputEl, errorMessage) {
+        if (!inputEl) return;
+        var errorId = inputEl.dataset.error;
+        var errorEl = errorId ? document.getElementById(errorId) : null;
+        var currentDescribedBy = (inputEl.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter(function (id) { return id && id !== errorId; });
+
+        if (errorMessage) {
+          inputEl.setAttribute('aria-invalid', 'true');
+          if (errorId) {
+            currentDescribedBy.push(errorId);
+          }
+          if (errorEl) {
+            errorEl.textContent = '▲ ' + errorMessage;
+            errorEl.hidden = false;
+          }
+        } else {
+          inputEl.setAttribute('aria-invalid', 'false');
+          if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.hidden = true;
+          }
+        }
+
+        if (currentDescribedBy.length > 0) {
+          inputEl.setAttribute('aria-describedby', currentDescribedBy.join(' '));
+        } else {
+          inputEl.removeAttribute('aria-describedby');
+        }
+      }
+
+      function clearAllWatchErrors() {
+        setFieldError(nameInput, '');
+        setFieldError(keywordsInput, '');
+        setFieldError(officialUrlInput, '');
+        limitBanner.hidden = true;
+        limitBannerText.textContent = '';
+      }
+
+      function loadFromStorage() {
+        try {
+          var raw = window.localStorage.getItem(engine.STORAGE_KEY);
+          watches = engine.deserializeWatches(raw);
+        } catch (e) {
+          watches = [];
+        }
+      }
+
+      function saveToStorage() {
+        try {
+          window.localStorage.setItem(engine.STORAGE_KEY, engine.serializeWatches(watches));
+        } catch (e) {
+          // プライベートブラウジング等で保存不可でも動作を継続する
+        }
+      }
+
+      function copyToClipboard(text, statusEl, successMessage) {
+        var done = function () {
+          if (statusEl) statusEl.textContent = successMessage;
+          announce(successMessage);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            fallbackCopy(text, statusEl, successMessage);
+          });
+        } else {
+          fallbackCopy(text, statusEl, successMessage);
+        }
+      }
+
+      function fallbackCopy(text, statusEl, successMessage) {
+        var temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          if (statusEl) statusEl.textContent = successMessage;
+          announce(successMessage);
+        } catch (e) {
+          if (statusEl) statusEl.textContent = 'コピーに失敗しました。手動で選択してコピーしてください。';
+        }
+        document.body.removeChild(temp);
+      }
+
+      function buildSamples() {
+        sampleActions.replaceChildren();
+        engine.SAMPLE_WATCHES.forEach(function (sample) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-secondary';
+          btn.textContent = sample.label;
+          btn.addEventListener('click', function () {
+            clearAllWatchErrors();
+            nameInput.value = sample.name;
+            keywordsInput.value = sample.keywords.join(', ');
+            categorySelect.value = sample.category;
+            frequencySelect.value = sample.frequency;
+            officialUrlInput.value = sample.officialUrl;
+            formStatus.textContent = 'サンプルを入力欄に反映しました。「ウォッチを追加する」を押して登録してください。';
+            announce('サンプルを入力欄に反映しました');
+            nameInput.focus();
+          });
+          sampleActions.appendChild(btn);
+        });
+      }
+
+      function createExternalLink(label, href) {
+        var a = document.createElement('a');
+        a.className = 'ext-link';
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = label;
+        return a;
+      }
+
+      function createWatchCard(watch) {
+        var urls = engine.buildWatchUrls(watch);
+        var li = document.createElement('li');
+        li.className = watch.paused ? 'watch-card watch-card-paused' : 'watch-card';
+
+        // 上段：名前 + タグ + ステータス
+        var top = document.createElement('div');
+        top.className = 'watch-top';
+
+        var titleGroup = document.createElement('div');
+        titleGroup.className = 'watch-title-group';
+
+        var catTag = document.createElement('span');
+        catTag.className = 'cat-tag ' + (CATEGORY_CLASS_MAP[watch.category] || 'cat-other');
+        catTag.textContent = watch.category;
+
+        var nameHeading = document.createElement('h3');
+        nameHeading.className = 'watch-name';
+        nameHeading.textContent = watch.name;
+
+        titleGroup.appendChild(catTag);
+        titleGroup.appendChild(nameHeading);
+
+        var badges = document.createElement('div');
+        badges.className = 'watch-badges';
+
+        var freqPill = document.createElement('span');
+        freqPill.className = 'status-pill freq-pill';
+        freqPill.textContent = engine.formatFrequencyLabel(watch.frequency);
+
+        var statusPill = document.createElement('span');
+        statusPill.className = 'status-pill ' + (watch.paused ? 'status-paused' : 'status-active');
+        statusPill.textContent = watch.paused ? '一時停止' : '監視中';
+
+        badges.appendChild(freqPill);
+        badges.appendChild(statusPill);
+
+        top.appendChild(titleGroup);
+        top.appendChild(badges);
+        li.appendChild(top);
+
+        // メタ情報：キーワード・公式サイト
+        var meta = document.createElement('div');
+        meta.className = 'watch-meta';
+
+        var kwText = document.createElement('p');
+        kwText.className = 'watch-meta-item';
+        kwText.textContent = 'キーワード：' + (watch.keywords.length > 0 ? watch.keywords.join(' / ') : 'ブランド名のみ');
+        meta.appendChild(kwText);
+
+        if (watch.officialUrl) {
+          var officialWrap = document.createElement('p');
+          officialWrap.className = 'watch-meta-item';
+          var officialLink = document.createElement('a');
+          officialLink.className = 'inline-link';
+          officialLink.href = watch.officialUrl;
+          officialLink.target = '_blank';
+          officialLink.rel = 'noopener noreferrer';
+          officialLink.textContent = '公式サイトを開く';
+          officialWrap.appendChild(officialLink);
+          meta.appendChild(officialWrap);
+        }
+        li.appendChild(meta);
+
+        // 今すぐ確認 3導線
+        var linksBlock = document.createElement('div');
+        linksBlock.className = 'check-links-block';
+
+        var linksLabel = document.createElement('p');
+        linksLabel.className = 'block-label';
+        linksLabel.textContent = '今すぐ確認（新規タブで開く）';
+        linksBlock.appendChild(linksLabel);
+
+        var linksRow = document.createElement('div');
+        linksRow.className = 'check-links';
+        linksRow.appendChild(createExternalLink('Googleニュース検索', urls.googleNewsUrl));
+        linksRow.appendChild(createExternalLink('Google検索', urls.googleSearchUrl));
+        linksRow.appendChild(createExternalLink('X検索（最新）', urls.xSearchUrl));
+        linksBlock.appendChild(linksRow);
+        li.appendChild(linksBlock);
+
+        // RSS URL + コピー
+        var rssBlock = document.createElement('div');
+        rssBlock.className = 'rss-block';
+
+        var rssLabel = document.createElement('p');
+        rssLabel.className = 'block-label';
+        rssLabel.textContent = 'Googleニュース RSS URL';
+        rssBlock.appendChild(rssLabel);
+
+        var rssRow = document.createElement('div');
+        rssRow.className = 'rss-row';
+
+        var rssCode = document.createElement('code');
+        rssCode.className = 'rss-code';
+        rssCode.textContent = urls.rssUrl;
+
+        var rssCopyStatus = document.createElement('span');
+        rssCopyStatus.className = 'status-note';
+        rssCopyStatus.setAttribute('role', 'status');
+        rssCopyStatus.setAttribute('aria-live', 'polite');
+
+        var copyRssBtn = document.createElement('button');
+        copyRssBtn.type = 'button';
+        copyRssBtn.className = 'btn btn-secondary';
+        copyRssBtn.textContent = 'RSS URLをコピー';
+        copyRssBtn.addEventListener('click', function () {
+          copyToClipboard(urls.rssUrl, rssCopyStatus, 'RSS URLをコピーしました');
+        });
+
+        rssRow.appendChild(rssCode);
+        rssRow.appendChild(copyRssBtn);
+        rssBlock.appendChild(rssRow);
+        li.appendChild(rssBlock);
+
+        // 管理操作（一時停止/再開・削除）
+        var controls = document.createElement('div');
+        controls.className = 'watch-controls';
+
+        var btnGroup = document.createElement('div');
+        btnGroup.className = 'watch-control-buttons';
+
+        var toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'btn btn-secondary';
+        toggleBtn.textContent = watch.paused ? '監視を再開する' : '一時停止する';
+        toggleBtn.addEventListener('click', function () {
+          watches = engine.toggleWatchPaused(watches, watch.id);
+          saveToStorage();
+          render();
+          announce(watch.name + (watch.paused ? ' の監視を再開しました' : ' を一時停止しました'));
+        });
+
+        var deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn-danger';
+        deleteBtn.textContent = '削除する';
+        deleteBtn.addEventListener('click', function () {
+          watches = engine.removeWatch(watches, watch.id);
+          saveToStorage();
+          clearAllWatchErrors();
+          render();
+          announce(watch.name + ' を削除しました');
+        });
+
+        btnGroup.appendChild(toggleBtn);
+        btnGroup.appendChild(deleteBtn);
+        controls.appendChild(btnGroup);
+        controls.appendChild(rssCopyStatus);
+        li.appendChild(controls);
+
+        return li;
+      }
+
+      function render() {
+        slotCounter.textContent = '登録中 ' + watches.length + ' / ' + engine.MAX_FREE_WATCHES + ' 件';
+
+        var isEmpty = watches.length === 0;
+        sampleBox.hidden = !isEmpty;
+        emptyState.hidden = !isEmpty;
+
+        watchListEl.replaceChildren();
+        watches.forEach(function (w) {
+          watchListEl.appendChild(createWatchCard(w));
+        });
+
+        exportText.value = engine.formatWatchListText(watches);
+        copyExportBtn.disabled = isEmpty;
+
+        buildMailBtn.disabled = isEmpty;
+        mailDisabledHint.hidden = !isEmpty;
+        if (isEmpty) {
+          mailResultBox.hidden = true;
+        } else if (!mailResultBox.hidden && notifyEmailInput.value.trim()) {
+          // 既に申込メール作成済みなら最新ウォッチ一覧で自動再構築
+          var refreshed = engine.buildApplicationMailto(notifyEmailInput.value, watches);
+          if (refreshed.valid) {
+            mailPreviewText.value = '宛先: ' + engine.APPLICATION_EMAIL + '\n件名: ' + refreshed.subject + '\n\n' + refreshed.body;
+            mailtoLaunchLink.href = refreshed.mailtoUrl;
+          }
+        }
+      }
+
+      // ウォッチ登録送信
+      watchForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        formStatus.textContent = '';
+        clearAllWatchErrors();
+
+        var result = engine.addWatch(watches, {
+          name: nameInput.value,
+          keywords: keywordsInput.value,
+          category: categorySelect.value,
+          frequency: frequencySelect.value,
+          officialUrl: officialUrlInput.value
+        });
+
+        if (!result.ok) {
+          if (result.limitExceeded && result.errors.limit) {
+            limitBannerText.textContent = '▲ ' + result.errors.limit;
+            limitBanner.hidden = false;
+          }
+          if (result.errors.name) setFieldError(nameInput, result.errors.name);
+          if (result.errors.keywords) setFieldError(keywordsInput, result.errors.keywords);
+          if (result.errors.officialUrl) setFieldError(officialUrlInput, result.errors.officialUrl);
+
+          var firstInvalid = result.errors.name ? nameInput
+            : (result.errors.keywords ? keywordsInput
+              : (result.errors.officialUrl ? officialUrlInput : null));
+          if (firstInvalid) {
+            firstInvalid.focus();
+          } else if (result.limitExceeded) {
+            announce(result.errors.limit);
+          }
+          return;
+        }
+
+        watches = result.watches;
+        saveToStorage();
+        watchForm.reset();
+        clearAllWatchErrors();
+        render();
+        formStatus.textContent = '「' + result.watch.name + '」を登録しました。';
+        announce(result.watch.name + ' をウォッチに追加しました');
+      });
+
+      clearFormBtn.addEventListener('click', function () {
+        watchForm.reset();
+        clearAllWatchErrors();
+        formStatus.textContent = '';
+        nameInput.focus();
+      });
+
+      // 入力離脱時の個別エラー同期（操作前エラーを出さない）
+      nameInput.addEventListener('blur', function () {
+        if (!nameInput.value.trim()) return;
+        if (engine.countChars(nameInput.value.trim()) > engine.MAX_NAME_LENGTH) {
+          var msg = 'ブランド名・トピック名は' + engine.MAX_NAME_LENGTH + '文字以内で入力してください。';
+          setFieldError(nameInput, msg);
+          announce(msg);
+        } else {
+          setFieldError(nameInput, '');
+        }
+      });
+
+      nameInput.addEventListener('input', function () {
+        if (nameInput.getAttribute('aria-invalid') === 'true') {
+          var trimmed = nameInput.value.trim();
+          if (trimmed && engine.countChars(trimmed) <= engine.MAX_NAME_LENGTH) {
+            setFieldError(nameInput, '');
+          }
+        }
+      });
+
+      keywordsInput.addEventListener('blur', function () {
+        var check = engine.parseKeywords(keywordsInput.value);
+        if (!check.valid) {
+          setFieldError(keywordsInput, check.error);
+          announce(check.error);
+        } else {
+          setFieldError(keywordsInput, '');
+        }
+      });
+
+      keywordsInput.addEventListener('input', function () {
+        if (keywordsInput.getAttribute('aria-invalid') === 'true') {
+          var check = engine.parseKeywords(keywordsInput.value);
+          if (check.valid) setFieldError(keywordsInput, '');
+        }
+      });
+
+      officialUrlInput.addEventListener('blur', function () {
+        var check = engine.validateHttpsUrl(officialUrlInput.value);
+        if (!check.valid) {
+          setFieldError(officialUrlInput, check.error);
+          announce(check.error);
+        } else {
+          setFieldError(officialUrlInput, '');
+        }
+      });
+
+      officialUrlInput.addEventListener('input', function () {
+        if (officialUrlInput.getAttribute('aria-invalid') === 'true') {
+          var check = engine.validateHttpsUrl(officialUrlInput.value);
+          if (check.valid) setFieldError(officialUrlInput, '');
+        }
+      });
+
+      // コピペ用テキストのコピー
+      copyExportBtn.addEventListener('click', function () {
+        copyToClipboard(exportText.value, exportStatus, '登録一覧をコピーしました');
+      });
+
+      // メール通知申込フォーム（メールアドレスは localStorage へ一切保存しない）
+      mailForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        mailCopyStatus.textContent = '';
+        setFieldError(notifyEmailInput, '');
+
+        var mailResult = engine.buildApplicationMailto(notifyEmailInput.value, watches);
+        if (!mailResult.valid) {
+          setFieldError(notifyEmailInput, mailResult.error);
+          mailResultBox.hidden = true;
+          notifyEmailInput.focus();
+          return;
+        }
+
+        mailPreviewText.value = '宛先: ' + engine.APPLICATION_EMAIL + '\n件名: ' + mailResult.subject + '\n\n' + mailResult.body;
+        mailtoLaunchLink.href = mailResult.mailtoUrl;
+        mailResultBox.hidden = false;
+        announce('申込メールを作成しました。メールアプリで送信してください。');
+      });
+
+      notifyEmailInput.addEventListener('blur', function () {
+        if (!notifyEmailInput.value.trim()) return;
+        var check = engine.validateEmail(notifyEmailInput.value);
+        if (!check.valid) {
+          setFieldError(notifyEmailInput, check.error);
+          announce(check.error);
+        } else {
+          setFieldError(notifyEmailInput, '');
+        }
+      });
+
+      notifyEmailInput.addEventListener('input', function () {
+        if (notifyEmailInput.getAttribute('aria-invalid') === 'true') {
+          var check = engine.validateEmail(notifyEmailInput.value);
+          if (check.valid) setFieldError(notifyEmailInput, '');
+        }
+      });
+
+      copyMailBodyBtn.addEventListener('click', function () {
+        copyToClipboard(mailPreviewText.value, mailCopyStatus, '申込メール本文をコピーしました');
+      });
+
+      // 初期化
+      proWaitlistLink.href = engine.buildProWaitlistMailto();
+      buildSamples();
+      loadFromStorage();
+      render();
+    })();
+  </script>
+</body>
+</html>

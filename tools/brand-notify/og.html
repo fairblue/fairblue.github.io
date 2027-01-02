@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1200">
+  <title>ブランド新着ウォッチ OGP</title>
+  <style>
+    :root {
+      --p-brand-navy: #0a1530;
+      --p-navy-surface: #162447;
+      --p-navy-line: #8296bc;
+      --p-on-dark: #ffffff;
+      --p-on-dark-muted: #d4dce8;
+      --p-primary: #5645d4;
+      --p-tag-fashion: #fde0ec;
+      --p-tag-music: #d9f3e1;
+      --p-tag-gadget: #dcecfa;
+      --p-ink: #1a1a1a;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background-color: var(--p-brand-navy);
+      color: var(--p-on-dark);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .og-canvas {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 1200px;
+      height: 630px;
+      padding: 56px 72px 52px;
+      background-color: var(--p-brand-navy);
+    }
+
+    .og-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .og-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 18px;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--p-on-dark);
+      background-color: var(--p-primary);
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .og-note {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--p-on-dark-muted);
+      white-space: nowrap;
+    }
+
+    .og-main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .og-title {
+      margin: 0;
+      font-size: 64px;
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -1px;
+      color: var(--p-on-dark);
+      white-space: nowrap;
+    }
+
+    .og-subtitle {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--p-on-dark-muted);
+    }
+
+    .og-preview-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 28px 36px;
+      background-color: var(--p-navy-surface);
+      border: 1px solid var(--p-navy-line);
+      border-radius: 12px;
+    }
+
+    .og-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--p-navy-line);
+    }
+
+    .og-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .og-row-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .og-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--p-ink);
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .og-tag-fashion { background-color: var(--p-tag-fashion); }
+    .og-tag-music { background-color: var(--p-tag-music); }
+    .og-tag-gadget { background-color: var(--p-tag-gadget); }
+
+    .og-brand {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--p-on-dark);
+    }
+
+    .og-kw {
+      font-size: 18px;
+      color: var(--p-on-dark-muted);
+      font-family: var(--font-mono);
+    }
+
+    .og-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 20px;
+      color: var(--p-on-dark-muted);
+    }
+
+    .og-url {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--p-on-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="og-canvas">
+    <div class="og-top">
+      <span class="og-badge">無料枠 5件・メール通知（試験運用）</span>
+      <p class="og-note">アカウント不要・自動送信なし</p>
+    </div>
+
+    <div class="og-main">
+      <h1 class="og-title">ブランド新着ウォッチ</h1>
+      <p class="og-subtitle">好きなブランド・話題の新着、確認リンク・RSS・メールで見逃しを減らす</p>
+
+      <div class="og-preview-card">
+        <div class="og-row">
+          <div class="og-row-left">
+            <span class="og-tag og-tag-fashion">ファッション</span>
+            <span class="og-brand">Nike Air Max</span>
+          </div>
+          <span class="og-kw">新作 / 発売日 / 抽選</span>
+        </div>
+        <div class="og-row">
+          <div class="og-row-left">
+            <span class="og-tag og-tag-music">音楽・ライブ</span>
+            <span class="og-brand">YOASOBI</span>
+          </div>
+          <span class="og-kw">ライブ / ツアー / 先行</span>
+        </div>
+        <div class="og-row">
+          <div class="og-row-left">
+            <span class="og-tag og-tag-gadget">ガジェット</span>
+            <span class="og-brand">Sony WH-1000XM</span>
+          </div>
+          <span class="og-kw">新型 / 発表 / 発売日</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="og-footer">
+      <span>Googleニュース / Google検索 / X最新 / RSS URL対応</span>
+      <span class="og-url">fairblue.github.io/tools/brand-notify/</span>
+    </div>
+  </div>
+</body>
+</html>
